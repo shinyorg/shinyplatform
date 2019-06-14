@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using Shiny.Infrastructure;
 using Shiny.Settings;
 
 
@@ -7,6 +8,11 @@ namespace Shiny
 {
     class SqliteSettings : AbstractSettings
     {
+        readonly ShinySqliteConnection conn;
+        public SqliteSettings(ShinySqliteConnection conn, ISerializer serializer) : base(serializer)
+            => this.conn = conn;
+
+
         public override bool Contains(string key)
         {
             throw new NotImplementedException();

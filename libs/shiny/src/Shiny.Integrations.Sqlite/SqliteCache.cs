@@ -1,42 +1,44 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Text;
 using System.Threading.Tasks;
 using Shiny.Caching;
 
+
 namespace Shiny
 {
-    class SqliteCache : ICache
+    class SqliteCache : AbstractTimerCache
     {
-        public TimeSpan DefaultLifeSpan { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
-        public bool Enabled { get => throw new NotImplementedException(); set => throw new NotImplementedException(); }
+        readonly ShinySqliteConnection conn;
+        public SqliteCache(ShinySqliteConnection conn)
+            => this.conn = conn;
 
-        public Task Clear()
+
+        public override Task Clear()
         {
             throw new NotImplementedException();
         }
 
-        public Task<T> Get<T>(string key)
+        public override Task<T> Get<T>(string key)
         {
             throw new NotImplementedException();
         }
 
-        public Task<IEnumerable<CacheItem>> GetCachedItems()
+        public override Task<IEnumerable<CacheItem>> GetCachedItems()
         {
             throw new NotImplementedException();
         }
 
-        public Task<bool> Remove(string key)
+        public override Task<bool> Remove(string key)
         {
             throw new NotImplementedException();
         }
 
-        public Task Set(string key, object obj, TimeSpan? timeSpan = null)
+        public override Task Set(string key, object obj, TimeSpan? timeSpan = null)
         {
             throw new NotImplementedException();
         }
 
-        public Task<T> TryGet<T>(string key, Func<Task<T>> getter, TimeSpan? timeSpan = null)
+        protected override Task OnTimerElapsed()
         {
             throw new NotImplementedException();
         }
