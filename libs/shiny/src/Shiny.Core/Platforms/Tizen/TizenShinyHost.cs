@@ -1,5 +1,6 @@
 ﻿using System;
 using Microsoft.Extensions.DependencyInjection;
+using Shiny.IO;
 
 
 namespace Shiny
@@ -14,7 +15,7 @@ namespace Shiny
                 //services.AddSingleton<IPowerManager, PowerManagerImpl>();
                 //services.AddSingleton<IJobManager, JobManager>();
                 //services.AddSingleton<IRepository, FileSystemRepositoryImpl>();
-                //services.AddSingleton<IFileSystem, FileSystemImpl>();
+                services.AddSingleton<IFileSystem, FileSystemImpl>();
                 //services.AddSingleton<ISettings, SettingsImpl>();
                 platformBuild?.Invoke(services);
             });
