@@ -15,7 +15,7 @@ RedirectFrom: index
 
 2. In your shared code project.  Create a Shiny startup file:
 
-snippet: YourShinyStartup
+snippet: YourShinyStartup.cs
 
 ### Android
 
