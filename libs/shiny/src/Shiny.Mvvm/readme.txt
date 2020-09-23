@@ -1,5 +1,5 @@
 -------------------------
-Shiny.Hosting
+Shiny.Mvvm
 -------------------------
 
 GitHub: https://github.com/shinyorg/Shiny
