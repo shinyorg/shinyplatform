@@ -1,6 +1,6 @@
-----------
-Shiny.Core
-----------
+-----
+Shiny
+-----
 
 GitHub: https://github.com/shinyorg/Shiny
 Samples: https://github.com/shinyorg/ShinySamples
