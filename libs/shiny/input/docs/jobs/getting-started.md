@@ -1,4 +1,5 @@
-Title: iOS
+Title: Getting Started
+Order: 1
 ---
 
 #iOS
@@ -18,6 +19,22 @@ Please note that this framework uses background fetch on iOS.  Be aware of the f
 public override void PerformFetch(UIApplication application, Action<UIBackgroundFetchResult> completionHandler) 
     => this.ShinyPerformFetch(completionHandler);
 ```
+
+
+
+3.Add the following to your AndroidManifest.xml
+
+```xml
+<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+<uses-permission android:name="android.permission.BATTERY_STATS" />	
+<uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+```
+
+
+### NOTES
+* If Doze is enabled, the reschedule period is not guaranteed to be an average of 10 mins.  It may be much longer. 
+* IF YOU ARE NOT SCHEDULING YOUR JOBS ON EVERY START - If you application force quits, Android will not restart the job scheduler.  For this, there is CrossJobs.EnsureJobServiceStarted
+
 
 3. Add the following to your info.plist
 ```xml

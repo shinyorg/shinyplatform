@@ -1,16 +1,12 @@
-Title: Getting Started
+Title: Startup
 Order: 1
+RedirectFrom: docs/getting-started/index
 ---
-
-## Platform Setup
-
-
- 
 
 
 ## Setup
 
-1. The first thing is to install any of the nuget packages you need from above.  
+1. The first thing is to install Shiny.Core as it used by all of the Shiny libraries (or Shiny which contains the code gen, but we'll get to that later).  
 
 2. In your shared code project.  Create a Shiny startup file:
 
@@ -38,27 +34,6 @@ As another alternative, you can have Shiny generate a startup file automatically
 The best option is to install the [![ShinyNugetShield]][ShinyNuget] in your head Android project.  The next thing is to add an [assembly: Shiny.ShinyApplication] to any class in the same head project.  This will tell Shiny to generate not only all the necessary boilerplate (Android application and all activities that are marked as partial - and the AppDelegate on iOS), but also generate all of the startup configuration to register services with Shiny.
 
 
-
-
-### UWP
-
-1. Add the following to your App.xaml.cs constructor
-
-```csharp
-this.ShinyInit(new YourStartup());
-```
-
-2. Add the following to your Package.appxmanifest under the <Application><Extensions> node
-
-```xml
-<Extension Category="windows.backgroundTasks" EntryPoint="Shiny.ShinyBackgroundTask">
-    <BackgroundTasks>
-        <Task Type="general"/>
-        <Task Type="systemEvent"/>
-        <Task Type="timer"/>
-    </BackgroundTasks>
-</Extension>
-```
 
 Out of the box, Shiny automatically adds all of the services for Jobs, file system, power monitoring, and settings (as well as several other services need by the Shiny internals)
 

@@ -1,4 +1,6 @@
-# ACR Background Jobs Plugin for Xamarin & Windows
+Title: API
+Order: 2
+---
 
 
 ## PLATFORMS
@@ -24,29 +26,13 @@ iOS, Android, & UWP implementations use [Xamarin Essentials](https://github.com/
     * Internet connectivity via WiFi
 
 ## DOCS
-* Setup
-    * [Android](platform_android.md)
-    * [iOS](platform_ios.md)
-    * [UWP](platform_uwp.md)
 * [Running Adhoc One-Time Tasks](#adhoc)
 * [Scheduling Background Jobs](#schedule)
 * [Cancelling Jobs](#cancel)
 * [Running Jobs On-Demand](#ondemand)
 * [Querying Jobs, Run Logs, & Events](other.md)
-* Dependency Injection
-    * [Autofac](autofac.md)
-    * [DryIoc](dryioc.md)
 * [FAQ - Frequently Asked Questions](faq.md)
     
-## SETUP
-
-Install From [![NuGet](https://img.shields.io/nuget/v/Plugin.Jobs.svg?maxAge=2592000)](https://www.nuget.org/packages/Plugin.Jobs/)
-
-Follow the Setup Guids
-* [Android](platform_android.md)
-* [iOS](platform_ios.md)
-* [UWP](platform_uwp.md)
-
 ## HOW TO USE
 
 

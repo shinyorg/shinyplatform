@@ -1,5 +1,5 @@
-Title: NuGet Packages
-Order: 2
+Title: All Shiny Nugets
+Order: 1
 ---
 
 |Project|NuGet|Preview|Description|
