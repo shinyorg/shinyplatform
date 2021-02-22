@@ -10,7 +10,7 @@ using AndroidX.Core.App;
 
 namespace Shiny
 {
-    public abstract class ShinyAndroidForegroundService<TService, TDelegate> : Service where TService : IShinyForegroundManager
+    public abstract class ShinyAndroidForegroundService<TService, TDelegate> : Service
     {
         static int idCount = 0;
         int? notificationId;
@@ -41,19 +41,23 @@ namespace Shiny
 
         public override StartCommandResult OnStartCommand(Intent? intent, StartCommandFlags flags, int startId)
         {
-             
             this.Service = this.Resolve<TService>();
             this.Delegates = this.ResolveAll<TDelegate>().ToList();
             this.Context = this.Resolve<IAndroidContext>();
 
             if (this.Context.IsMinApiLevel(26))
             {
-                this.Service
-                    .WhenAnyProperty()
-                    .Subscribe(_ => this.SetNotification())
-                    .DisposedBy(this.DestroyWith);
+                if (this.Service is IShinyForegroundManager npc)
+                {
+                    npc
+                        .WhenAnyProperty()
+                        .Subscribe(_ => this.SetNotification())
+                        .DisposedBy(this.DestroyWith);
 
-                this.SetNotification();
+                    this.SetNotification();
+                }
+                else
+                    throw new ArgumentException($"{typeof(TService).FullName} does not implement IShinyForegroundManager");
             }
             this.OnStart(intent);
             return StartCommandResult.Sticky;
@@ -77,6 +81,8 @@ namespace Shiny
 
         void SetNotification()
         {
+            // TODO: want notification data, launch intent, icons, channels/actions - sounds not needed
+                // if notifications are brought into core, the notification is still created async
             //var pendingIntent = this.GetLaunchPendingIntent(notification);
             this.notificationBuilder ??= new NotificationCompat.Builder(this.Context.AppContext);
             this.notificationBuilder
