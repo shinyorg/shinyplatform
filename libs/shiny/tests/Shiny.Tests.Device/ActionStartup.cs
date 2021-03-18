@@ -3,7 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
 
-namespace Shiny.Tests.Devices
+namespace Shiny.Tests
 {
     public class ActionStartup : IShinyStartup
     {
