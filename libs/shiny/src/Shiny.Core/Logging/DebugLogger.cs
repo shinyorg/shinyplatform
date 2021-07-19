@@ -7,6 +7,10 @@ namespace Shiny.Logging
 {
     public class DebugLogger : ILogger
     {
+        readonly string categoryName;
+        public DebugLogger(string categoryName)
+            => this.categoryName = categoryName;
+
         public IDisposable BeginScope<TState>(TState state)
             => NullScope.Instance;
 
