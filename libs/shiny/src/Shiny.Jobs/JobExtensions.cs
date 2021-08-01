@@ -1,11 +1,9 @@
 ﻿using System;
 using System.Threading.Tasks;
+using Microsoft.Extensions.DependencyInjection;
 using Shiny.Jobs;
 using Shiny.Jobs.Infrastructure;
 using Shiny.Infrastructure;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.DependencyInjection.Extensions;
-using Microsoft.Extensions.Logging;
 
 
 namespace Shiny
@@ -35,32 +33,17 @@ namespace Shiny
 
 
         /// <summary>
-        /// This will run any jobs marked with RunOnForeground
-        /// </summary>
-        /// <param name="services"></param>
-        /// <param name="interval"></param>
-        public static void UseJobForegroundService(this IServiceCollection services, TimeSpan? interval = null)
-        {
-            JobLifecycleTask.Interval = interval ?? TimeSpan.FromSeconds(30);
-            services.TryAddSingleton<JobLifecycleTask>();
-        }
-
-
-        /// <summary>
         /// Register a job on the job manager
         /// </summary>
-        /// <param name="services"></param>
-        /// <param name="jobInfo"></param>
-        public static void RegisterJob(this IServiceCollection services, JobInfo jobInfo)
-            => StartupModule.AddJob(jobInfo);
+        /// <param name="services">The service collection to register with</param>
+        /// <param name="jobInfo">The job info to register</param>
+        /// <param name="clearJobQueueFirst">If set to true, before registering all new jobs during startup, an command will be issued to clear out any previous jobs - this is useful during application upgrades or if you aren't manually registering jobs</param>
+        public static void RegisterJob(this IServiceCollection services, JobInfo jobInfo, bool clearJobQueueFirst = false)
+        {
+            JobsStartup.AddJob(jobInfo);
+            services.UseJobs(clearJobQueueFirst, jobInfo.RunOnForeground ? TimeSpan.FromSeconds(30) : null);
+        }
 
-
-        /// <summary>
-        /// This will clear any previously registered jobs before registering new startup jobs - this is useful if you only use startup jobs and you want to clean up potentially old versions of jobs
-        /// </summary>
-        /// <param name="services"></param>
-        public static void ClearJobQueueBeforeRegistration(this IServiceCollection services)
-            => StartupModule.ClearJobsBeforeRegistering = true;
 
         /// <summary>
         /// Registers a job on the job manager
@@ -76,16 +59,13 @@ namespace Shiny
                                        bool clearJobQueueFirst = false,
                                        params (string Key, object value)[] parameters)
         {
-            if (clearJobQueueFirst)
-                services.ClearJobQueueBeforeRegistration();
-
             services.RegisterJob(new JobInfo(jobType, identifier)
             {
                 RequiredInternetAccess = requiredNetwork,
                 RunOnForeground = runInForeground,
                 Repeat = true,
                 Parameters = parameters?.ToDictionary()
-            });
+            }, clearJobQueueFirst);
         }
 
         public static void SetParameter<T>(this JobInfo job, string key, T value)
