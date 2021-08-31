@@ -1,4 +1,5 @@
-﻿using System;
+﻿#if DEVICE_TESTS && !WINDOWS_UWP
+using System;
 using Newtonsoft.Json;
 
 
@@ -38,3 +39,4 @@ namespace Shiny.Tests.Push
         public string ClientCertUrl { get; set; }
     }
 }
+#endif

@@ -22,7 +22,7 @@ namespace Shiny.Tests
         [Fact(DisplayName = "Platform - App Version")]
         public void AppVersion()
             => Assert.Equal("1", ShinyHost.Resolve<IPlatform>().AppVersion);
-    
+
 
         [Fact(DisplayName = "Platform - InvokeOnMainThread Async /w Result")]
         public async Task InvokeOnMainThreadAsyncWithResult()

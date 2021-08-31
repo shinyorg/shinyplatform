@@ -1,4 +1,5 @@
-﻿using System;
+﻿#if DEVICE_TESTS
+using System;
 using System.Linq;
 using System.Reactive.Linq;
 using System.Reactive.Threading.Tasks;
@@ -281,3 +282,4 @@ namespace Shiny.Tests.BluetoothLE
         }
     }
 }
+#endif

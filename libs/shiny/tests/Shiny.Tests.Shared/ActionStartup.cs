@@ -1,4 +1,5 @@
-﻿using System;
+﻿#if DEVICE_TESTS
+using System;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Xunit.Abstractions;
@@ -19,3 +20,4 @@ namespace Shiny.Tests
         public IServiceProvider CreateServiceProvider(IServiceCollection services) => null;
     }
 }
+#endif

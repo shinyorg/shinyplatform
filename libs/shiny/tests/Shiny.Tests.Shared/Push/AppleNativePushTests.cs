@@ -1,4 +1,5 @@
-﻿using System;
+﻿#if __IOS__
+using System;
 using System.Reactive.Linq;
 using System.Reactive.Threading.Tasks;
 using System.Threading.Tasks;
@@ -92,3 +93,4 @@ namespace Shiny.Tests.Push
         public string PushType { get; set; } = "alert";
     }
 }
+#endif

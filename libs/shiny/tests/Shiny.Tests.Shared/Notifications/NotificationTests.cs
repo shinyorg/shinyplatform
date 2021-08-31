@@ -1,4 +1,5 @@
-﻿using System;
+﻿#if DEVICE_TESTS
+using System;
 using System.Linq;
 using System.Threading.Tasks;
 using FluentAssertions;
@@ -127,3 +128,4 @@ namespace Shiny.Tests.Push
             });
     }
 }
+#endif

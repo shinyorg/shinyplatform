@@ -1,4 +1,5 @@
-﻿using System;
+﻿#if DEVICE_TESTS && !WINDOWS_UWP
+using System;
 using System.Collections.Generic;
 using System.Reactive.Linq;
 using System.Reactive.Threading.Tasks;
@@ -143,3 +144,4 @@ namespace Shiny.Tests.Push
         }
     }
 }
+#endif

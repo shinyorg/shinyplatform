@@ -1,4 +1,5 @@
-﻿using System;
+﻿#if DEVICE_TESTS
+using System;
 using System.Reactive.Linq;
 using System.Reactive.Threading.Tasks;
 using System.Threading.Tasks;
@@ -9,7 +10,7 @@ using Xunit;
 using Xunit.Abstractions;
 
 
-namespace Shiny.Tests.Gps
+namespace Shiny.Tests.Locations
 {
     public class GpsManagerTests
     {
@@ -39,3 +40,4 @@ namespace Shiny.Tests.Gps
         }
     }
 }
+#endif
