@@ -17345,6 +17345,1724 @@ namespace Samples.Droid
 			global::Shiny.Push.AzureNotificationHubs.Resource.Styleable.View_paddingEnd = global::Samples.Droid.Resource.Styleable.View_paddingEnd;
 			global::Shiny.Push.AzureNotificationHubs.Resource.Styleable.View_paddingStart = global::Samples.Droid.Resource.Styleable.View_paddingStart;
 			global::Shiny.Push.AzureNotificationHubs.Resource.Styleable.View_theme = global::Samples.Droid.Resource.Styleable.View_theme;
+			global::Shiny.Push.Common.Resource.Animation.abc_fade_in = global::Samples.Droid.Resource.Animation.abc_fade_in;
+			global::Shiny.Push.Common.Resource.Animation.abc_fade_out = global::Samples.Droid.Resource.Animation.abc_fade_out;
+			global::Shiny.Push.Common.Resource.Animation.abc_grow_fade_in_from_bottom = global::Samples.Droid.Resource.Animation.abc_grow_fade_in_from_bottom;
+			global::Shiny.Push.Common.Resource.Animation.abc_popup_enter = global::Samples.Droid.Resource.Animation.abc_popup_enter;
+			global::Shiny.Push.Common.Resource.Animation.abc_popup_exit = global::Samples.Droid.Resource.Animation.abc_popup_exit;
+			global::Shiny.Push.Common.Resource.Animation.abc_shrink_fade_out_from_bottom = global::Samples.Droid.Resource.Animation.abc_shrink_fade_out_from_bottom;
+			global::Shiny.Push.Common.Resource.Animation.abc_slide_in_bottom = global::Samples.Droid.Resource.Animation.abc_slide_in_bottom;
+			global::Shiny.Push.Common.Resource.Animation.abc_slide_in_top = global::Samples.Droid.Resource.Animation.abc_slide_in_top;
+			global::Shiny.Push.Common.Resource.Animation.abc_slide_out_bottom = global::Samples.Droid.Resource.Animation.abc_slide_out_bottom;
+			global::Shiny.Push.Common.Resource.Animation.abc_slide_out_top = global::Samples.Droid.Resource.Animation.abc_slide_out_top;
+			global::Shiny.Push.Common.Resource.Animation.abc_tooltip_enter = global::Samples.Droid.Resource.Animation.abc_tooltip_enter;
+			global::Shiny.Push.Common.Resource.Animation.abc_tooltip_exit = global::Samples.Droid.Resource.Animation.abc_tooltip_exit;
+			global::Shiny.Push.Common.Resource.Animation.btn_checkbox_to_checked_box_inner_merged_animation = global::Samples.Droid.Resource.Animation.btn_checkbox_to_checked_box_inner_merged_animation;
+			global::Shiny.Push.Common.Resource.Animation.btn_checkbox_to_checked_box_outer_merged_animation = global::Samples.Droid.Resource.Animation.btn_checkbox_to_checked_box_outer_merged_animation;
+			global::Shiny.Push.Common.Resource.Animation.btn_checkbox_to_checked_icon_null_animation = global::Samples.Droid.Resource.Animation.btn_checkbox_to_checked_icon_null_animation;
+			global::Shiny.Push.Common.Resource.Animation.btn_checkbox_to_unchecked_box_inner_merged_animation = global::Samples.Droid.Resource.Animation.btn_checkbox_to_unchecked_box_inner_merged_animation;
+			global::Shiny.Push.Common.Resource.Animation.btn_checkbox_to_unchecked_check_path_merged_animation = global::Samples.Droid.Resource.Animation.btn_checkbox_to_unchecked_check_path_merged_animation;
+			global::Shiny.Push.Common.Resource.Animation.btn_checkbox_to_unchecked_icon_null_animation = global::Samples.Droid.Resource.Animation.btn_checkbox_to_unchecked_icon_null_animation;
+			global::Shiny.Push.Common.Resource.Animation.btn_radio_to_off_mtrl_dot_group_animation = global::Samples.Droid.Resource.Animation.btn_radio_to_off_mtrl_dot_group_animation;
+			global::Shiny.Push.Common.Resource.Animation.btn_radio_to_off_mtrl_ring_outer_animation = global::Samples.Droid.Resource.Animation.btn_radio_to_off_mtrl_ring_outer_animation;
+			global::Shiny.Push.Common.Resource.Animation.btn_radio_to_off_mtrl_ring_outer_path_animation = global::Samples.Droid.Resource.Animation.btn_radio_to_off_mtrl_ring_outer_path_animation;
+			global::Shiny.Push.Common.Resource.Animation.btn_radio_to_on_mtrl_dot_group_animation = global::Samples.Droid.Resource.Animation.btn_radio_to_on_mtrl_dot_group_animation;
+			global::Shiny.Push.Common.Resource.Animation.btn_radio_to_on_mtrl_ring_outer_animation = global::Samples.Droid.Resource.Animation.btn_radio_to_on_mtrl_ring_outer_animation;
+			global::Shiny.Push.Common.Resource.Animation.btn_radio_to_on_mtrl_ring_outer_path_animation = global::Samples.Droid.Resource.Animation.btn_radio_to_on_mtrl_ring_outer_path_animation;
+			global::Shiny.Push.Common.Resource.Animation.fragment_fast_out_extra_slow_in = global::Samples.Droid.Resource.Animation.fragment_fast_out_extra_slow_in;
+			global::Shiny.Push.Common.Resource.Animator.fragment_close_enter = global::Samples.Droid.Resource.Animator.fragment_close_enter;
+			global::Shiny.Push.Common.Resource.Animator.fragment_close_exit = global::Samples.Droid.Resource.Animator.fragment_close_exit;
+			global::Shiny.Push.Common.Resource.Animator.fragment_fade_enter = global::Samples.Droid.Resource.Animator.fragment_fade_enter;
+			global::Shiny.Push.Common.Resource.Animator.fragment_fade_exit = global::Samples.Droid.Resource.Animator.fragment_fade_exit;
+			global::Shiny.Push.Common.Resource.Animator.fragment_open_enter = global::Samples.Droid.Resource.Animator.fragment_open_enter;
+			global::Shiny.Push.Common.Resource.Animator.fragment_open_exit = global::Samples.Droid.Resource.Animator.fragment_open_exit;
+			global::Shiny.Push.Common.Resource.Attribute.actionBarDivider = global::Samples.Droid.Resource.Attribute.actionBarDivider;
+			global::Shiny.Push.Common.Resource.Attribute.actionBarItemBackground = global::Samples.Droid.Resource.Attribute.actionBarItemBackground;
+			global::Shiny.Push.Common.Resource.Attribute.actionBarPopupTheme = global::Samples.Droid.Resource.Attribute.actionBarPopupTheme;
+			global::Shiny.Push.Common.Resource.Attribute.actionBarSize = global::Samples.Droid.Resource.Attribute.actionBarSize;
+			global::Shiny.Push.Common.Resource.Attribute.actionBarSplitStyle = global::Samples.Droid.Resource.Attribute.actionBarSplitStyle;
+			global::Shiny.Push.Common.Resource.Attribute.actionBarStyle = global::Samples.Droid.Resource.Attribute.actionBarStyle;
+			global::Shiny.Push.Common.Resource.Attribute.actionBarTabBarStyle = global::Samples.Droid.Resource.Attribute.actionBarTabBarStyle;
+			global::Shiny.Push.Common.Resource.Attribute.actionBarTabStyle = global::Samples.Droid.Resource.Attribute.actionBarTabStyle;
+			global::Shiny.Push.Common.Resource.Attribute.actionBarTabTextStyle = global::Samples.Droid.Resource.Attribute.actionBarTabTextStyle;
+			global::Shiny.Push.Common.Resource.Attribute.actionBarTheme = global::Samples.Droid.Resource.Attribute.actionBarTheme;
+			global::Shiny.Push.Common.Resource.Attribute.actionBarWidgetTheme = global::Samples.Droid.Resource.Attribute.actionBarWidgetTheme;
+			global::Shiny.Push.Common.Resource.Attribute.actionButtonStyle = global::Samples.Droid.Resource.Attribute.actionButtonStyle;
+			global::Shiny.Push.Common.Resource.Attribute.actionDropDownStyle = global::Samples.Droid.Resource.Attribute.actionDropDownStyle;
+			global::Shiny.Push.Common.Resource.Attribute.actionLayout = global::Samples.Droid.Resource.Attribute.actionLayout;
+			global::Shiny.Push.Common.Resource.Attribute.actionMenuTextAppearance = global::Samples.Droid.Resource.Attribute.actionMenuTextAppearance;
+			global::Shiny.Push.Common.Resource.Attribute.actionMenuTextColor = global::Samples.Droid.Resource.Attribute.actionMenuTextColor;
+			global::Shiny.Push.Common.Resource.Attribute.actionModeBackground = global::Samples.Droid.Resource.Attribute.actionModeBackground;
+			global::Shiny.Push.Common.Resource.Attribute.actionModeCloseButtonStyle = global::Samples.Droid.Resource.Attribute.actionModeCloseButtonStyle;
+			global::Shiny.Push.Common.Resource.Attribute.actionModeCloseContentDescription = global::Samples.Droid.Resource.Attribute.actionModeCloseContentDescription;
+			global::Shiny.Push.Common.Resource.Attribute.actionModeCloseDrawable = global::Samples.Droid.Resource.Attribute.actionModeCloseDrawable;
+			global::Shiny.Push.Common.Resource.Attribute.actionModeCopyDrawable = global::Samples.Droid.Resource.Attribute.actionModeCopyDrawable;
+			global::Shiny.Push.Common.Resource.Attribute.actionModeCutDrawable = global::Samples.Droid.Resource.Attribute.actionModeCutDrawable;
+			global::Shiny.Push.Common.Resource.Attribute.actionModeFindDrawable = global::Samples.Droid.Resource.Attribute.actionModeFindDrawable;
+			global::Shiny.Push.Common.Resource.Attribute.actionModePasteDrawable = global::Samples.Droid.Resource.Attribute.actionModePasteDrawable;
+			global::Shiny.Push.Common.Resource.Attribute.actionModePopupWindowStyle = global::Samples.Droid.Resource.Attribute.actionModePopupWindowStyle;
+			global::Shiny.Push.Common.Resource.Attribute.actionModeSelectAllDrawable = global::Samples.Droid.Resource.Attribute.actionModeSelectAllDrawable;
+			global::Shiny.Push.Common.Resource.Attribute.actionModeShareDrawable = global::Samples.Droid.Resource.Attribute.actionModeShareDrawable;
+			global::Shiny.Push.Common.Resource.Attribute.actionModeSplitBackground = global::Samples.Droid.Resource.Attribute.actionModeSplitBackground;
+			global::Shiny.Push.Common.Resource.Attribute.actionModeStyle = global::Samples.Droid.Resource.Attribute.actionModeStyle;
+			global::Shiny.Push.Common.Resource.Attribute.actionModeTheme = global::Samples.Droid.Resource.Attribute.actionModeTheme;
+			global::Shiny.Push.Common.Resource.Attribute.actionModeWebSearchDrawable = global::Samples.Droid.Resource.Attribute.actionModeWebSearchDrawable;
+			global::Shiny.Push.Common.Resource.Attribute.actionOverflowButtonStyle = global::Samples.Droid.Resource.Attribute.actionOverflowButtonStyle;
+			global::Shiny.Push.Common.Resource.Attribute.actionOverflowMenuStyle = global::Samples.Droid.Resource.Attribute.actionOverflowMenuStyle;
+			global::Shiny.Push.Common.Resource.Attribute.actionProviderClass = global::Samples.Droid.Resource.Attribute.actionProviderClass;
+			global::Shiny.Push.Common.Resource.Attribute.actionViewClass = global::Samples.Droid.Resource.Attribute.actionViewClass;
+			global::Shiny.Push.Common.Resource.Attribute.activityChooserViewStyle = global::Samples.Droid.Resource.Attribute.activityChooserViewStyle;
+			global::Shiny.Push.Common.Resource.Attribute.alertDialogButtonGroupStyle = global::Samples.Droid.Resource.Attribute.alertDialogButtonGroupStyle;
+			global::Shiny.Push.Common.Resource.Attribute.alertDialogCenterButtons = global::Samples.Droid.Resource.Attribute.alertDialogCenterButtons;
+			global::Shiny.Push.Common.Resource.Attribute.alertDialogStyle = global::Samples.Droid.Resource.Attribute.alertDialogStyle;
+			global::Shiny.Push.Common.Resource.Attribute.alertDialogTheme = global::Samples.Droid.Resource.Attribute.alertDialogTheme;
+			global::Shiny.Push.Common.Resource.Attribute.allowStacking = global::Samples.Droid.Resource.Attribute.allowStacking;
+			global::Shiny.Push.Common.Resource.Attribute.alpha = global::Samples.Droid.Resource.Attribute.alpha;
+			global::Shiny.Push.Common.Resource.Attribute.alphabeticModifiers = global::Samples.Droid.Resource.Attribute.alphabeticModifiers;
+			global::Shiny.Push.Common.Resource.Attribute.arrowHeadLength = global::Samples.Droid.Resource.Attribute.arrowHeadLength;
+			global::Shiny.Push.Common.Resource.Attribute.arrowShaftLength = global::Samples.Droid.Resource.Attribute.arrowShaftLength;
+			global::Shiny.Push.Common.Resource.Attribute.autoCompleteTextViewStyle = global::Samples.Droid.Resource.Attribute.autoCompleteTextViewStyle;
+			global::Shiny.Push.Common.Resource.Attribute.autoSizeMaxTextSize = global::Samples.Droid.Resource.Attribute.autoSizeMaxTextSize;
+			global::Shiny.Push.Common.Resource.Attribute.autoSizeMinTextSize = global::Samples.Droid.Resource.Attribute.autoSizeMinTextSize;
+			global::Shiny.Push.Common.Resource.Attribute.autoSizePresetSizes = global::Samples.Droid.Resource.Attribute.autoSizePresetSizes;
+			global::Shiny.Push.Common.Resource.Attribute.autoSizeStepGranularity = global::Samples.Droid.Resource.Attribute.autoSizeStepGranularity;
+			global::Shiny.Push.Common.Resource.Attribute.autoSizeTextType = global::Samples.Droid.Resource.Attribute.autoSizeTextType;
+			global::Shiny.Push.Common.Resource.Attribute.background = global::Samples.Droid.Resource.Attribute.background;
+			global::Shiny.Push.Common.Resource.Attribute.backgroundSplit = global::Samples.Droid.Resource.Attribute.backgroundSplit;
+			global::Shiny.Push.Common.Resource.Attribute.backgroundStacked = global::Samples.Droid.Resource.Attribute.backgroundStacked;
+			global::Shiny.Push.Common.Resource.Attribute.backgroundTint = global::Samples.Droid.Resource.Attribute.backgroundTint;
+			global::Shiny.Push.Common.Resource.Attribute.backgroundTintMode = global::Samples.Droid.Resource.Attribute.backgroundTintMode;
+			global::Shiny.Push.Common.Resource.Attribute.barLength = global::Samples.Droid.Resource.Attribute.barLength;
+			global::Shiny.Push.Common.Resource.Attribute.borderlessButtonStyle = global::Samples.Droid.Resource.Attribute.borderlessButtonStyle;
+			global::Shiny.Push.Common.Resource.Attribute.buttonBarButtonStyle = global::Samples.Droid.Resource.Attribute.buttonBarButtonStyle;
+			global::Shiny.Push.Common.Resource.Attribute.buttonBarNegativeButtonStyle = global::Samples.Droid.Resource.Attribute.buttonBarNegativeButtonStyle;
+			global::Shiny.Push.Common.Resource.Attribute.buttonBarNeutralButtonStyle = global::Samples.Droid.Resource.Attribute.buttonBarNeutralButtonStyle;
+			global::Shiny.Push.Common.Resource.Attribute.buttonBarPositiveButtonStyle = global::Samples.Droid.Resource.Attribute.buttonBarPositiveButtonStyle;
+			global::Shiny.Push.Common.Resource.Attribute.buttonBarStyle = global::Samples.Droid.Resource.Attribute.buttonBarStyle;
+			global::Shiny.Push.Common.Resource.Attribute.buttonCompat = global::Samples.Droid.Resource.Attribute.buttonCompat;
+			global::Shiny.Push.Common.Resource.Attribute.buttonGravity = global::Samples.Droid.Resource.Attribute.buttonGravity;
+			global::Shiny.Push.Common.Resource.Attribute.buttonIconDimen = global::Samples.Droid.Resource.Attribute.buttonIconDimen;
+			global::Shiny.Push.Common.Resource.Attribute.buttonPanelSideLayout = global::Samples.Droid.Resource.Attribute.buttonPanelSideLayout;
+			global::Shiny.Push.Common.Resource.Attribute.buttonStyle = global::Samples.Droid.Resource.Attribute.buttonStyle;
+			global::Shiny.Push.Common.Resource.Attribute.buttonStyleSmall = global::Samples.Droid.Resource.Attribute.buttonStyleSmall;
+			global::Shiny.Push.Common.Resource.Attribute.buttonTint = global::Samples.Droid.Resource.Attribute.buttonTint;
+			global::Shiny.Push.Common.Resource.Attribute.buttonTintMode = global::Samples.Droid.Resource.Attribute.buttonTintMode;
+			global::Shiny.Push.Common.Resource.Attribute.checkboxStyle = global::Samples.Droid.Resource.Attribute.checkboxStyle;
+			global::Shiny.Push.Common.Resource.Attribute.checkedTextViewStyle = global::Samples.Droid.Resource.Attribute.checkedTextViewStyle;
+			global::Shiny.Push.Common.Resource.Attribute.closeIcon = global::Samples.Droid.Resource.Attribute.closeIcon;
+			global::Shiny.Push.Common.Resource.Attribute.closeItemLayout = global::Samples.Droid.Resource.Attribute.closeItemLayout;
+			global::Shiny.Push.Common.Resource.Attribute.collapseContentDescription = global::Samples.Droid.Resource.Attribute.collapseContentDescription;
+			global::Shiny.Push.Common.Resource.Attribute.collapseIcon = global::Samples.Droid.Resource.Attribute.collapseIcon;
+			global::Shiny.Push.Common.Resource.Attribute.color = global::Samples.Droid.Resource.Attribute.color;
+			global::Shiny.Push.Common.Resource.Attribute.colorAccent = global::Samples.Droid.Resource.Attribute.colorAccent;
+			global::Shiny.Push.Common.Resource.Attribute.colorBackgroundFloating = global::Samples.Droid.Resource.Attribute.colorBackgroundFloating;
+			global::Shiny.Push.Common.Resource.Attribute.colorButtonNormal = global::Samples.Droid.Resource.Attribute.colorButtonNormal;
+			global::Shiny.Push.Common.Resource.Attribute.colorControlActivated = global::Samples.Droid.Resource.Attribute.colorControlActivated;
+			global::Shiny.Push.Common.Resource.Attribute.colorControlHighlight = global::Samples.Droid.Resource.Attribute.colorControlHighlight;
+			global::Shiny.Push.Common.Resource.Attribute.colorControlNormal = global::Samples.Droid.Resource.Attribute.colorControlNormal;
+			global::Shiny.Push.Common.Resource.Attribute.colorError = global::Samples.Droid.Resource.Attribute.colorError;
+			global::Shiny.Push.Common.Resource.Attribute.colorPrimary = global::Samples.Droid.Resource.Attribute.colorPrimary;
+			global::Shiny.Push.Common.Resource.Attribute.colorPrimaryDark = global::Samples.Droid.Resource.Attribute.colorPrimaryDark;
+			global::Shiny.Push.Common.Resource.Attribute.colorSwitchThumbNormal = global::Samples.Droid.Resource.Attribute.colorSwitchThumbNormal;
+			global::Shiny.Push.Common.Resource.Attribute.commitIcon = global::Samples.Droid.Resource.Attribute.commitIcon;
+			global::Shiny.Push.Common.Resource.Attribute.contentDescription = global::Samples.Droid.Resource.Attribute.contentDescription;
+			global::Shiny.Push.Common.Resource.Attribute.contentInsetEnd = global::Samples.Droid.Resource.Attribute.contentInsetEnd;
+			global::Shiny.Push.Common.Resource.Attribute.contentInsetEndWithActions = global::Samples.Droid.Resource.Attribute.contentInsetEndWithActions;
+			global::Shiny.Push.Common.Resource.Attribute.contentInsetLeft = global::Samples.Droid.Resource.Attribute.contentInsetLeft;
+			global::Shiny.Push.Common.Resource.Attribute.contentInsetRight = global::Samples.Droid.Resource.Attribute.contentInsetRight;
+			global::Shiny.Push.Common.Resource.Attribute.contentInsetStart = global::Samples.Droid.Resource.Attribute.contentInsetStart;
+			global::Shiny.Push.Common.Resource.Attribute.contentInsetStartWithNavigation = global::Samples.Droid.Resource.Attribute.contentInsetStartWithNavigation;
+			global::Shiny.Push.Common.Resource.Attribute.controlBackground = global::Samples.Droid.Resource.Attribute.controlBackground;
+			global::Shiny.Push.Common.Resource.Attribute.customNavigationLayout = global::Samples.Droid.Resource.Attribute.customNavigationLayout;
+			global::Shiny.Push.Common.Resource.Attribute.defaultQueryHint = global::Samples.Droid.Resource.Attribute.defaultQueryHint;
+			global::Shiny.Push.Common.Resource.Attribute.dialogCornerRadius = global::Samples.Droid.Resource.Attribute.dialogCornerRadius;
+			global::Shiny.Push.Common.Resource.Attribute.dialogPreferredPadding = global::Samples.Droid.Resource.Attribute.dialogPreferredPadding;
+			global::Shiny.Push.Common.Resource.Attribute.dialogTheme = global::Samples.Droid.Resource.Attribute.dialogTheme;
+			global::Shiny.Push.Common.Resource.Attribute.displayOptions = global::Samples.Droid.Resource.Attribute.displayOptions;
+			global::Shiny.Push.Common.Resource.Attribute.divider = global::Samples.Droid.Resource.Attribute.divider;
+			global::Shiny.Push.Common.Resource.Attribute.dividerHorizontal = global::Samples.Droid.Resource.Attribute.dividerHorizontal;
+			global::Shiny.Push.Common.Resource.Attribute.dividerPadding = global::Samples.Droid.Resource.Attribute.dividerPadding;
+			global::Shiny.Push.Common.Resource.Attribute.dividerVertical = global::Samples.Droid.Resource.Attribute.dividerVertical;
+			global::Shiny.Push.Common.Resource.Attribute.drawableBottomCompat = global::Samples.Droid.Resource.Attribute.drawableBottomCompat;
+			global::Shiny.Push.Common.Resource.Attribute.drawableEndCompat = global::Samples.Droid.Resource.Attribute.drawableEndCompat;
+			global::Shiny.Push.Common.Resource.Attribute.drawableLeftCompat = global::Samples.Droid.Resource.Attribute.drawableLeftCompat;
+			global::Shiny.Push.Common.Resource.Attribute.drawableRightCompat = global::Samples.Droid.Resource.Attribute.drawableRightCompat;
+			global::Shiny.Push.Common.Resource.Attribute.drawableSize = global::Samples.Droid.Resource.Attribute.drawableSize;
+			global::Shiny.Push.Common.Resource.Attribute.drawableStartCompat = global::Samples.Droid.Resource.Attribute.drawableStartCompat;
+			global::Shiny.Push.Common.Resource.Attribute.drawableTint = global::Samples.Droid.Resource.Attribute.drawableTint;
+			global::Shiny.Push.Common.Resource.Attribute.drawableTintMode = global::Samples.Droid.Resource.Attribute.drawableTintMode;
+			global::Shiny.Push.Common.Resource.Attribute.drawableTopCompat = global::Samples.Droid.Resource.Attribute.drawableTopCompat;
+			global::Shiny.Push.Common.Resource.Attribute.drawerArrowStyle = global::Samples.Droid.Resource.Attribute.drawerArrowStyle;
+			global::Shiny.Push.Common.Resource.Attribute.drawerLayoutStyle = global::Samples.Droid.Resource.Attribute.drawerLayoutStyle;
+			global::Shiny.Push.Common.Resource.Attribute.dropdownListPreferredItemHeight = global::Samples.Droid.Resource.Attribute.dropdownListPreferredItemHeight;
+			global::Shiny.Push.Common.Resource.Attribute.dropDownListViewStyle = global::Samples.Droid.Resource.Attribute.dropDownListViewStyle;
+			global::Shiny.Push.Common.Resource.Attribute.editTextBackground = global::Samples.Droid.Resource.Attribute.editTextBackground;
+			global::Shiny.Push.Common.Resource.Attribute.editTextColor = global::Samples.Droid.Resource.Attribute.editTextColor;
+			global::Shiny.Push.Common.Resource.Attribute.editTextStyle = global::Samples.Droid.Resource.Attribute.editTextStyle;
+			global::Shiny.Push.Common.Resource.Attribute.elevation = global::Samples.Droid.Resource.Attribute.elevation;
+			global::Shiny.Push.Common.Resource.Attribute.expandActivityOverflowButtonDrawable = global::Samples.Droid.Resource.Attribute.expandActivityOverflowButtonDrawable;
+			global::Shiny.Push.Common.Resource.Attribute.firstBaselineToTopHeight = global::Samples.Droid.Resource.Attribute.firstBaselineToTopHeight;
+			global::Shiny.Push.Common.Resource.Attribute.font = global::Samples.Droid.Resource.Attribute.font;
+			global::Shiny.Push.Common.Resource.Attribute.fontFamily = global::Samples.Droid.Resource.Attribute.fontFamily;
+			global::Shiny.Push.Common.Resource.Attribute.fontProviderAuthority = global::Samples.Droid.Resource.Attribute.fontProviderAuthority;
+			global::Shiny.Push.Common.Resource.Attribute.fontProviderCerts = global::Samples.Droid.Resource.Attribute.fontProviderCerts;
+			global::Shiny.Push.Common.Resource.Attribute.fontProviderFetchStrategy = global::Samples.Droid.Resource.Attribute.fontProviderFetchStrategy;
+			global::Shiny.Push.Common.Resource.Attribute.fontProviderFetchTimeout = global::Samples.Droid.Resource.Attribute.fontProviderFetchTimeout;
+			global::Shiny.Push.Common.Resource.Attribute.fontProviderPackage = global::Samples.Droid.Resource.Attribute.fontProviderPackage;
+			global::Shiny.Push.Common.Resource.Attribute.fontProviderQuery = global::Samples.Droid.Resource.Attribute.fontProviderQuery;
+			global::Shiny.Push.Common.Resource.Attribute.fontProviderSystemFontFamily = global::Samples.Droid.Resource.Attribute.fontProviderSystemFontFamily;
+			global::Shiny.Push.Common.Resource.Attribute.fontStyle = global::Samples.Droid.Resource.Attribute.fontStyle;
+			global::Shiny.Push.Common.Resource.Attribute.fontVariationSettings = global::Samples.Droid.Resource.Attribute.fontVariationSettings;
+			global::Shiny.Push.Common.Resource.Attribute.fontWeight = global::Samples.Droid.Resource.Attribute.fontWeight;
+			global::Shiny.Push.Common.Resource.Attribute.gapBetweenBars = global::Samples.Droid.Resource.Attribute.gapBetweenBars;
+			global::Shiny.Push.Common.Resource.Attribute.goIcon = global::Samples.Droid.Resource.Attribute.goIcon;
+			global::Shiny.Push.Common.Resource.Attribute.height = global::Samples.Droid.Resource.Attribute.height;
+			global::Shiny.Push.Common.Resource.Attribute.hideOnContentScroll = global::Samples.Droid.Resource.Attribute.hideOnContentScroll;
+			global::Shiny.Push.Common.Resource.Attribute.homeAsUpIndicator = global::Samples.Droid.Resource.Attribute.homeAsUpIndicator;
+			global::Shiny.Push.Common.Resource.Attribute.homeLayout = global::Samples.Droid.Resource.Attribute.homeLayout;
+			global::Shiny.Push.Common.Resource.Attribute.icon = global::Samples.Droid.Resource.Attribute.icon;
+			global::Shiny.Push.Common.Resource.Attribute.iconifiedByDefault = global::Samples.Droid.Resource.Attribute.iconifiedByDefault;
+			global::Shiny.Push.Common.Resource.Attribute.iconTint = global::Samples.Droid.Resource.Attribute.iconTint;
+			global::Shiny.Push.Common.Resource.Attribute.iconTintMode = global::Samples.Droid.Resource.Attribute.iconTintMode;
+			global::Shiny.Push.Common.Resource.Attribute.imageButtonStyle = global::Samples.Droid.Resource.Attribute.imageButtonStyle;
+			global::Shiny.Push.Common.Resource.Attribute.indeterminateProgressStyle = global::Samples.Droid.Resource.Attribute.indeterminateProgressStyle;
+			global::Shiny.Push.Common.Resource.Attribute.initialActivityCount = global::Samples.Droid.Resource.Attribute.initialActivityCount;
+			global::Shiny.Push.Common.Resource.Attribute.isLightTheme = global::Samples.Droid.Resource.Attribute.isLightTheme;
+			global::Shiny.Push.Common.Resource.Attribute.itemPadding = global::Samples.Droid.Resource.Attribute.itemPadding;
+			global::Shiny.Push.Common.Resource.Attribute.lastBaselineToBottomHeight = global::Samples.Droid.Resource.Attribute.lastBaselineToBottomHeight;
+			global::Shiny.Push.Common.Resource.Attribute.layout = global::Samples.Droid.Resource.Attribute.layout;
+			global::Shiny.Push.Common.Resource.Attribute.lineHeight = global::Samples.Droid.Resource.Attribute.lineHeight;
+			global::Shiny.Push.Common.Resource.Attribute.listChoiceBackgroundIndicator = global::Samples.Droid.Resource.Attribute.listChoiceBackgroundIndicator;
+			global::Shiny.Push.Common.Resource.Attribute.listChoiceIndicatorMultipleAnimated = global::Samples.Droid.Resource.Attribute.listChoiceIndicatorMultipleAnimated;
+			global::Shiny.Push.Common.Resource.Attribute.listChoiceIndicatorSingleAnimated = global::Samples.Droid.Resource.Attribute.listChoiceIndicatorSingleAnimated;
+			global::Shiny.Push.Common.Resource.Attribute.listDividerAlertDialog = global::Samples.Droid.Resource.Attribute.listDividerAlertDialog;
+			global::Shiny.Push.Common.Resource.Attribute.listItemLayout = global::Samples.Droid.Resource.Attribute.listItemLayout;
+			global::Shiny.Push.Common.Resource.Attribute.listLayout = global::Samples.Droid.Resource.Attribute.listLayout;
+			global::Shiny.Push.Common.Resource.Attribute.listMenuViewStyle = global::Samples.Droid.Resource.Attribute.listMenuViewStyle;
+			global::Shiny.Push.Common.Resource.Attribute.listPopupWindowStyle = global::Samples.Droid.Resource.Attribute.listPopupWindowStyle;
+			global::Shiny.Push.Common.Resource.Attribute.listPreferredItemHeight = global::Samples.Droid.Resource.Attribute.listPreferredItemHeight;
+			global::Shiny.Push.Common.Resource.Attribute.listPreferredItemHeightLarge = global::Samples.Droid.Resource.Attribute.listPreferredItemHeightLarge;
+			global::Shiny.Push.Common.Resource.Attribute.listPreferredItemHeightSmall = global::Samples.Droid.Resource.Attribute.listPreferredItemHeightSmall;
+			global::Shiny.Push.Common.Resource.Attribute.listPreferredItemPaddingEnd = global::Samples.Droid.Resource.Attribute.listPreferredItemPaddingEnd;
+			global::Shiny.Push.Common.Resource.Attribute.listPreferredItemPaddingLeft = global::Samples.Droid.Resource.Attribute.listPreferredItemPaddingLeft;
+			global::Shiny.Push.Common.Resource.Attribute.listPreferredItemPaddingRight = global::Samples.Droid.Resource.Attribute.listPreferredItemPaddingRight;
+			global::Shiny.Push.Common.Resource.Attribute.listPreferredItemPaddingStart = global::Samples.Droid.Resource.Attribute.listPreferredItemPaddingStart;
+			global::Shiny.Push.Common.Resource.Attribute.logo = global::Samples.Droid.Resource.Attribute.logo;
+			global::Shiny.Push.Common.Resource.Attribute.logoDescription = global::Samples.Droid.Resource.Attribute.logoDescription;
+			global::Shiny.Push.Common.Resource.Attribute.maxButtonHeight = global::Samples.Droid.Resource.Attribute.maxButtonHeight;
+			global::Shiny.Push.Common.Resource.Attribute.measureWithLargestChild = global::Samples.Droid.Resource.Attribute.measureWithLargestChild;
+			global::Shiny.Push.Common.Resource.Attribute.menu = global::Samples.Droid.Resource.Attribute.menu;
+			global::Shiny.Push.Common.Resource.Attribute.multiChoiceItemLayout = global::Samples.Droid.Resource.Attribute.multiChoiceItemLayout;
+			global::Shiny.Push.Common.Resource.Attribute.navigationContentDescription = global::Samples.Droid.Resource.Attribute.navigationContentDescription;
+			global::Shiny.Push.Common.Resource.Attribute.navigationIcon = global::Samples.Droid.Resource.Attribute.navigationIcon;
+			global::Shiny.Push.Common.Resource.Attribute.navigationMode = global::Samples.Droid.Resource.Attribute.navigationMode;
+			global::Shiny.Push.Common.Resource.Attribute.nestedScrollViewStyle = global::Samples.Droid.Resource.Attribute.nestedScrollViewStyle;
+			global::Shiny.Push.Common.Resource.Attribute.numericModifiers = global::Samples.Droid.Resource.Attribute.numericModifiers;
+			global::Shiny.Push.Common.Resource.Attribute.overlapAnchor = global::Samples.Droid.Resource.Attribute.overlapAnchor;
+			global::Shiny.Push.Common.Resource.Attribute.paddingBottomNoButtons = global::Samples.Droid.Resource.Attribute.paddingBottomNoButtons;
+			global::Shiny.Push.Common.Resource.Attribute.paddingEnd = global::Samples.Droid.Resource.Attribute.paddingEnd;
+			global::Shiny.Push.Common.Resource.Attribute.paddingStart = global::Samples.Droid.Resource.Attribute.paddingStart;
+			global::Shiny.Push.Common.Resource.Attribute.paddingTopNoTitle = global::Samples.Droid.Resource.Attribute.paddingTopNoTitle;
+			global::Shiny.Push.Common.Resource.Attribute.panelBackground = global::Samples.Droid.Resource.Attribute.panelBackground;
+			global::Shiny.Push.Common.Resource.Attribute.panelMenuListTheme = global::Samples.Droid.Resource.Attribute.panelMenuListTheme;
+			global::Shiny.Push.Common.Resource.Attribute.panelMenuListWidth = global::Samples.Droid.Resource.Attribute.panelMenuListWidth;
+			global::Shiny.Push.Common.Resource.Attribute.popupMenuStyle = global::Samples.Droid.Resource.Attribute.popupMenuStyle;
+			global::Shiny.Push.Common.Resource.Attribute.popupTheme = global::Samples.Droid.Resource.Attribute.popupTheme;
+			global::Shiny.Push.Common.Resource.Attribute.popupWindowStyle = global::Samples.Droid.Resource.Attribute.popupWindowStyle;
+			global::Shiny.Push.Common.Resource.Attribute.preserveIconSpacing = global::Samples.Droid.Resource.Attribute.preserveIconSpacing;
+			global::Shiny.Push.Common.Resource.Attribute.progressBarPadding = global::Samples.Droid.Resource.Attribute.progressBarPadding;
+			global::Shiny.Push.Common.Resource.Attribute.progressBarStyle = global::Samples.Droid.Resource.Attribute.progressBarStyle;
+			global::Shiny.Push.Common.Resource.Attribute.queryBackground = global::Samples.Droid.Resource.Attribute.queryBackground;
+			global::Shiny.Push.Common.Resource.Attribute.queryHint = global::Samples.Droid.Resource.Attribute.queryHint;
+			global::Shiny.Push.Common.Resource.Attribute.queryPatterns = global::Samples.Droid.Resource.Attribute.queryPatterns;
+			global::Shiny.Push.Common.Resource.Attribute.radioButtonStyle = global::Samples.Droid.Resource.Attribute.radioButtonStyle;
+			global::Shiny.Push.Common.Resource.Attribute.ratingBarStyle = global::Samples.Droid.Resource.Attribute.ratingBarStyle;
+			global::Shiny.Push.Common.Resource.Attribute.ratingBarStyleIndicator = global::Samples.Droid.Resource.Attribute.ratingBarStyleIndicator;
+			global::Shiny.Push.Common.Resource.Attribute.ratingBarStyleSmall = global::Samples.Droid.Resource.Attribute.ratingBarStyleSmall;
+			global::Shiny.Push.Common.Resource.Attribute.searchHintIcon = global::Samples.Droid.Resource.Attribute.searchHintIcon;
+			global::Shiny.Push.Common.Resource.Attribute.searchIcon = global::Samples.Droid.Resource.Attribute.searchIcon;
+			global::Shiny.Push.Common.Resource.Attribute.searchViewStyle = global::Samples.Droid.Resource.Attribute.searchViewStyle;
+			global::Shiny.Push.Common.Resource.Attribute.seekBarStyle = global::Samples.Droid.Resource.Attribute.seekBarStyle;
+			global::Shiny.Push.Common.Resource.Attribute.selectableItemBackground = global::Samples.Droid.Resource.Attribute.selectableItemBackground;
+			global::Shiny.Push.Common.Resource.Attribute.selectableItemBackgroundBorderless = global::Samples.Droid.Resource.Attribute.selectableItemBackgroundBorderless;
+			global::Shiny.Push.Common.Resource.Attribute.shortcutMatchRequired = global::Samples.Droid.Resource.Attribute.shortcutMatchRequired;
+			global::Shiny.Push.Common.Resource.Attribute.showAsAction = global::Samples.Droid.Resource.Attribute.showAsAction;
+			global::Shiny.Push.Common.Resource.Attribute.showDividers = global::Samples.Droid.Resource.Attribute.showDividers;
+			global::Shiny.Push.Common.Resource.Attribute.showText = global::Samples.Droid.Resource.Attribute.showText;
+			global::Shiny.Push.Common.Resource.Attribute.showTitle = global::Samples.Droid.Resource.Attribute.showTitle;
+			global::Shiny.Push.Common.Resource.Attribute.singleChoiceItemLayout = global::Samples.Droid.Resource.Attribute.singleChoiceItemLayout;
+			global::Shiny.Push.Common.Resource.Attribute.spinBars = global::Samples.Droid.Resource.Attribute.spinBars;
+			global::Shiny.Push.Common.Resource.Attribute.spinnerDropDownItemStyle = global::Samples.Droid.Resource.Attribute.spinnerDropDownItemStyle;
+			global::Shiny.Push.Common.Resource.Attribute.spinnerStyle = global::Samples.Droid.Resource.Attribute.spinnerStyle;
+			global::Shiny.Push.Common.Resource.Attribute.splitTrack = global::Samples.Droid.Resource.Attribute.splitTrack;
+			global::Shiny.Push.Common.Resource.Attribute.srcCompat = global::Samples.Droid.Resource.Attribute.srcCompat;
+			global::Shiny.Push.Common.Resource.Attribute.state_above_anchor = global::Samples.Droid.Resource.Attribute.state_above_anchor;
+			global::Shiny.Push.Common.Resource.Attribute.subMenuArrow = global::Samples.Droid.Resource.Attribute.subMenuArrow;
+			global::Shiny.Push.Common.Resource.Attribute.submitBackground = global::Samples.Droid.Resource.Attribute.submitBackground;
+			global::Shiny.Push.Common.Resource.Attribute.subtitle = global::Samples.Droid.Resource.Attribute.subtitle;
+			global::Shiny.Push.Common.Resource.Attribute.subtitleTextAppearance = global::Samples.Droid.Resource.Attribute.subtitleTextAppearance;
+			global::Shiny.Push.Common.Resource.Attribute.subtitleTextColor = global::Samples.Droid.Resource.Attribute.subtitleTextColor;
+			global::Shiny.Push.Common.Resource.Attribute.subtitleTextStyle = global::Samples.Droid.Resource.Attribute.subtitleTextStyle;
+			global::Shiny.Push.Common.Resource.Attribute.suggestionRowLayout = global::Samples.Droid.Resource.Attribute.suggestionRowLayout;
+			global::Shiny.Push.Common.Resource.Attribute.switchMinWidth = global::Samples.Droid.Resource.Attribute.switchMinWidth;
+			global::Shiny.Push.Common.Resource.Attribute.switchPadding = global::Samples.Droid.Resource.Attribute.switchPadding;
+			global::Shiny.Push.Common.Resource.Attribute.switchStyle = global::Samples.Droid.Resource.Attribute.switchStyle;
+			global::Shiny.Push.Common.Resource.Attribute.switchTextAppearance = global::Samples.Droid.Resource.Attribute.switchTextAppearance;
+			global::Shiny.Push.Common.Resource.Attribute.textAllCaps = global::Samples.Droid.Resource.Attribute.textAllCaps;
+			global::Shiny.Push.Common.Resource.Attribute.textAppearanceLargePopupMenu = global::Samples.Droid.Resource.Attribute.textAppearanceLargePopupMenu;
+			global::Shiny.Push.Common.Resource.Attribute.textAppearanceListItem = global::Samples.Droid.Resource.Attribute.textAppearanceListItem;
+			global::Shiny.Push.Common.Resource.Attribute.textAppearanceListItemSecondary = global::Samples.Droid.Resource.Attribute.textAppearanceListItemSecondary;
+			global::Shiny.Push.Common.Resource.Attribute.textAppearanceListItemSmall = global::Samples.Droid.Resource.Attribute.textAppearanceListItemSmall;
+			global::Shiny.Push.Common.Resource.Attribute.textAppearancePopupMenuHeader = global::Samples.Droid.Resource.Attribute.textAppearancePopupMenuHeader;
+			global::Shiny.Push.Common.Resource.Attribute.textAppearanceSearchResultSubtitle = global::Samples.Droid.Resource.Attribute.textAppearanceSearchResultSubtitle;
+			global::Shiny.Push.Common.Resource.Attribute.textAppearanceSearchResultTitle = global::Samples.Droid.Resource.Attribute.textAppearanceSearchResultTitle;
+			global::Shiny.Push.Common.Resource.Attribute.textAppearanceSmallPopupMenu = global::Samples.Droid.Resource.Attribute.textAppearanceSmallPopupMenu;
+			global::Shiny.Push.Common.Resource.Attribute.textColorAlertDialogListItem = global::Samples.Droid.Resource.Attribute.textColorAlertDialogListItem;
+			global::Shiny.Push.Common.Resource.Attribute.textColorSearchUrl = global::Samples.Droid.Resource.Attribute.textColorSearchUrl;
+			global::Shiny.Push.Common.Resource.Attribute.textLocale = global::Samples.Droid.Resource.Attribute.textLocale;
+			global::Shiny.Push.Common.Resource.Attribute.theme = global::Samples.Droid.Resource.Attribute.theme;
+			global::Shiny.Push.Common.Resource.Attribute.thickness = global::Samples.Droid.Resource.Attribute.thickness;
+			global::Shiny.Push.Common.Resource.Attribute.thumbTextPadding = global::Samples.Droid.Resource.Attribute.thumbTextPadding;
+			global::Shiny.Push.Common.Resource.Attribute.thumbTint = global::Samples.Droid.Resource.Attribute.thumbTint;
+			global::Shiny.Push.Common.Resource.Attribute.thumbTintMode = global::Samples.Droid.Resource.Attribute.thumbTintMode;
+			global::Shiny.Push.Common.Resource.Attribute.tickMark = global::Samples.Droid.Resource.Attribute.tickMark;
+			global::Shiny.Push.Common.Resource.Attribute.tickMarkTint = global::Samples.Droid.Resource.Attribute.tickMarkTint;
+			global::Shiny.Push.Common.Resource.Attribute.tickMarkTintMode = global::Samples.Droid.Resource.Attribute.tickMarkTintMode;
+			global::Shiny.Push.Common.Resource.Attribute.tint = global::Samples.Droid.Resource.Attribute.tint;
+			global::Shiny.Push.Common.Resource.Attribute.tintMode = global::Samples.Droid.Resource.Attribute.tintMode;
+			global::Shiny.Push.Common.Resource.Attribute.title = global::Samples.Droid.Resource.Attribute.title;
+			global::Shiny.Push.Common.Resource.Attribute.titleMargin = global::Samples.Droid.Resource.Attribute.titleMargin;
+			global::Shiny.Push.Common.Resource.Attribute.titleMarginBottom = global::Samples.Droid.Resource.Attribute.titleMarginBottom;
+			global::Shiny.Push.Common.Resource.Attribute.titleMarginEnd = global::Samples.Droid.Resource.Attribute.titleMarginEnd;
+			global::Shiny.Push.Common.Resource.Attribute.titleMargins = global::Samples.Droid.Resource.Attribute.titleMargins;
+			global::Shiny.Push.Common.Resource.Attribute.titleMarginStart = global::Samples.Droid.Resource.Attribute.titleMarginStart;
+			global::Shiny.Push.Common.Resource.Attribute.titleMarginTop = global::Samples.Droid.Resource.Attribute.titleMarginTop;
+			global::Shiny.Push.Common.Resource.Attribute.titleTextAppearance = global::Samples.Droid.Resource.Attribute.titleTextAppearance;
+			global::Shiny.Push.Common.Resource.Attribute.titleTextColor = global::Samples.Droid.Resource.Attribute.titleTextColor;
+			global::Shiny.Push.Common.Resource.Attribute.titleTextStyle = global::Samples.Droid.Resource.Attribute.titleTextStyle;
+			global::Shiny.Push.Common.Resource.Attribute.toolbarNavigationButtonStyle = global::Samples.Droid.Resource.Attribute.toolbarNavigationButtonStyle;
+			global::Shiny.Push.Common.Resource.Attribute.toolbarStyle = global::Samples.Droid.Resource.Attribute.toolbarStyle;
+			global::Shiny.Push.Common.Resource.Attribute.tooltipForegroundColor = global::Samples.Droid.Resource.Attribute.tooltipForegroundColor;
+			global::Shiny.Push.Common.Resource.Attribute.tooltipFrameBackground = global::Samples.Droid.Resource.Attribute.tooltipFrameBackground;
+			global::Shiny.Push.Common.Resource.Attribute.tooltipText = global::Samples.Droid.Resource.Attribute.tooltipText;
+			global::Shiny.Push.Common.Resource.Attribute.track = global::Samples.Droid.Resource.Attribute.track;
+			global::Shiny.Push.Common.Resource.Attribute.trackTint = global::Samples.Droid.Resource.Attribute.trackTint;
+			global::Shiny.Push.Common.Resource.Attribute.trackTintMode = global::Samples.Droid.Resource.Attribute.trackTintMode;
+			global::Shiny.Push.Common.Resource.Attribute.ttcIndex = global::Samples.Droid.Resource.Attribute.ttcIndex;
+			global::Shiny.Push.Common.Resource.Attribute.viewInflaterClass = global::Samples.Droid.Resource.Attribute.viewInflaterClass;
+			global::Shiny.Push.Common.Resource.Attribute.voiceIcon = global::Samples.Droid.Resource.Attribute.voiceIcon;
+			global::Shiny.Push.Common.Resource.Attribute.windowActionBar = global::Samples.Droid.Resource.Attribute.windowActionBar;
+			global::Shiny.Push.Common.Resource.Attribute.windowActionBarOverlay = global::Samples.Droid.Resource.Attribute.windowActionBarOverlay;
+			global::Shiny.Push.Common.Resource.Attribute.windowActionModeOverlay = global::Samples.Droid.Resource.Attribute.windowActionModeOverlay;
+			global::Shiny.Push.Common.Resource.Attribute.windowFixedHeightMajor = global::Samples.Droid.Resource.Attribute.windowFixedHeightMajor;
+			global::Shiny.Push.Common.Resource.Attribute.windowFixedHeightMinor = global::Samples.Droid.Resource.Attribute.windowFixedHeightMinor;
+			global::Shiny.Push.Common.Resource.Attribute.windowFixedWidthMajor = global::Samples.Droid.Resource.Attribute.windowFixedWidthMajor;
+			global::Shiny.Push.Common.Resource.Attribute.windowFixedWidthMinor = global::Samples.Droid.Resource.Attribute.windowFixedWidthMinor;
+			global::Shiny.Push.Common.Resource.Attribute.windowMinWidthMajor = global::Samples.Droid.Resource.Attribute.windowMinWidthMajor;
+			global::Shiny.Push.Common.Resource.Attribute.windowMinWidthMinor = global::Samples.Droid.Resource.Attribute.windowMinWidthMinor;
+			global::Shiny.Push.Common.Resource.Attribute.windowNoTitle = global::Samples.Droid.Resource.Attribute.windowNoTitle;
+			global::Shiny.Push.Common.Resource.Boolean.abc_action_bar_embed_tabs = global::Samples.Droid.Resource.Boolean.abc_action_bar_embed_tabs;
+			global::Shiny.Push.Common.Resource.Boolean.abc_config_actionMenuItemAllCaps = global::Samples.Droid.Resource.Boolean.abc_config_actionMenuItemAllCaps;
+			global::Shiny.Push.Common.Resource.Color.abc_background_cache_hint_selector_material_dark = global::Samples.Droid.Resource.Color.abc_background_cache_hint_selector_material_dark;
+			global::Shiny.Push.Common.Resource.Color.abc_background_cache_hint_selector_material_light = global::Samples.Droid.Resource.Color.abc_background_cache_hint_selector_material_light;
+			global::Shiny.Push.Common.Resource.Color.abc_btn_colored_borderless_text_material = global::Samples.Droid.Resource.Color.abc_btn_colored_borderless_text_material;
+			global::Shiny.Push.Common.Resource.Color.abc_btn_colored_text_material = global::Samples.Droid.Resource.Color.abc_btn_colored_text_material;
+			global::Shiny.Push.Common.Resource.Color.abc_color_highlight_material = global::Samples.Droid.Resource.Color.abc_color_highlight_material;
+			global::Shiny.Push.Common.Resource.Color.abc_decor_view_status_guard = global::Samples.Droid.Resource.Color.abc_decor_view_status_guard;
+			global::Shiny.Push.Common.Resource.Color.abc_decor_view_status_guard_light = global::Samples.Droid.Resource.Color.abc_decor_view_status_guard_light;
+			global::Shiny.Push.Common.Resource.Color.abc_hint_foreground_material_dark = global::Samples.Droid.Resource.Color.abc_hint_foreground_material_dark;
+			global::Shiny.Push.Common.Resource.Color.abc_hint_foreground_material_light = global::Samples.Droid.Resource.Color.abc_hint_foreground_material_light;
+			global::Shiny.Push.Common.Resource.Color.abc_primary_text_disable_only_material_dark = global::Samples.Droid.Resource.Color.abc_primary_text_disable_only_material_dark;
+			global::Shiny.Push.Common.Resource.Color.abc_primary_text_disable_only_material_light = global::Samples.Droid.Resource.Color.abc_primary_text_disable_only_material_light;
+			global::Shiny.Push.Common.Resource.Color.abc_primary_text_material_dark = global::Samples.Droid.Resource.Color.abc_primary_text_material_dark;
+			global::Shiny.Push.Common.Resource.Color.abc_primary_text_material_light = global::Samples.Droid.Resource.Color.abc_primary_text_material_light;
+			global::Shiny.Push.Common.Resource.Color.abc_search_url_text = global::Samples.Droid.Resource.Color.abc_search_url_text;
+			global::Shiny.Push.Common.Resource.Color.abc_search_url_text_normal = global::Samples.Droid.Resource.Color.abc_search_url_text_normal;
+			global::Shiny.Push.Common.Resource.Color.abc_search_url_text_pressed = global::Samples.Droid.Resource.Color.abc_search_url_text_pressed;
+			global::Shiny.Push.Common.Resource.Color.abc_search_url_text_selected = global::Samples.Droid.Resource.Color.abc_search_url_text_selected;
+			global::Shiny.Push.Common.Resource.Color.abc_secondary_text_material_dark = global::Samples.Droid.Resource.Color.abc_secondary_text_material_dark;
+			global::Shiny.Push.Common.Resource.Color.abc_secondary_text_material_light = global::Samples.Droid.Resource.Color.abc_secondary_text_material_light;
+			global::Shiny.Push.Common.Resource.Color.abc_tint_btn_checkable = global::Samples.Droid.Resource.Color.abc_tint_btn_checkable;
+			global::Shiny.Push.Common.Resource.Color.abc_tint_default = global::Samples.Droid.Resource.Color.abc_tint_default;
+			global::Shiny.Push.Common.Resource.Color.abc_tint_edittext = global::Samples.Droid.Resource.Color.abc_tint_edittext;
+			global::Shiny.Push.Common.Resource.Color.abc_tint_seek_thumb = global::Samples.Droid.Resource.Color.abc_tint_seek_thumb;
+			global::Shiny.Push.Common.Resource.Color.abc_tint_spinner = global::Samples.Droid.Resource.Color.abc_tint_spinner;
+			global::Shiny.Push.Common.Resource.Color.abc_tint_switch_track = global::Samples.Droid.Resource.Color.abc_tint_switch_track;
+			global::Shiny.Push.Common.Resource.Color.accent_material_dark = global::Samples.Droid.Resource.Color.accent_material_dark;
+			global::Shiny.Push.Common.Resource.Color.accent_material_light = global::Samples.Droid.Resource.Color.accent_material_light;
+			global::Shiny.Push.Common.Resource.Color.androidx_core_ripple_material_light = global::Samples.Droid.Resource.Color.androidx_core_ripple_material_light;
+			global::Shiny.Push.Common.Resource.Color.androidx_core_secondary_text_default_material_light = global::Samples.Droid.Resource.Color.androidx_core_secondary_text_default_material_light;
+			global::Shiny.Push.Common.Resource.Color.background_floating_material_dark = global::Samples.Droid.Resource.Color.background_floating_material_dark;
+			global::Shiny.Push.Common.Resource.Color.background_floating_material_light = global::Samples.Droid.Resource.Color.background_floating_material_light;
+			global::Shiny.Push.Common.Resource.Color.background_material_dark = global::Samples.Droid.Resource.Color.background_material_dark;
+			global::Shiny.Push.Common.Resource.Color.background_material_light = global::Samples.Droid.Resource.Color.background_material_light;
+			global::Shiny.Push.Common.Resource.Color.bright_foreground_disabled_material_dark = global::Samples.Droid.Resource.Color.bright_foreground_disabled_material_dark;
+			global::Shiny.Push.Common.Resource.Color.bright_foreground_disabled_material_light = global::Samples.Droid.Resource.Color.bright_foreground_disabled_material_light;
+			global::Shiny.Push.Common.Resource.Color.bright_foreground_inverse_material_dark = global::Samples.Droid.Resource.Color.bright_foreground_inverse_material_dark;
+			global::Shiny.Push.Common.Resource.Color.bright_foreground_inverse_material_light = global::Samples.Droid.Resource.Color.bright_foreground_inverse_material_light;
+			global::Shiny.Push.Common.Resource.Color.bright_foreground_material_dark = global::Samples.Droid.Resource.Color.bright_foreground_material_dark;
+			global::Shiny.Push.Common.Resource.Color.bright_foreground_material_light = global::Samples.Droid.Resource.Color.bright_foreground_material_light;
+			global::Shiny.Push.Common.Resource.Color.button_material_dark = global::Samples.Droid.Resource.Color.button_material_dark;
+			global::Shiny.Push.Common.Resource.Color.button_material_light = global::Samples.Droid.Resource.Color.button_material_light;
+			global::Shiny.Push.Common.Resource.Color.dim_foreground_disabled_material_dark = global::Samples.Droid.Resource.Color.dim_foreground_disabled_material_dark;
+			global::Shiny.Push.Common.Resource.Color.dim_foreground_disabled_material_light = global::Samples.Droid.Resource.Color.dim_foreground_disabled_material_light;
+			global::Shiny.Push.Common.Resource.Color.dim_foreground_material_dark = global::Samples.Droid.Resource.Color.dim_foreground_material_dark;
+			global::Shiny.Push.Common.Resource.Color.dim_foreground_material_light = global::Samples.Droid.Resource.Color.dim_foreground_material_light;
+			global::Shiny.Push.Common.Resource.Color.error_color_material_dark = global::Samples.Droid.Resource.Color.error_color_material_dark;
+			global::Shiny.Push.Common.Resource.Color.error_color_material_light = global::Samples.Droid.Resource.Color.error_color_material_light;
+			global::Shiny.Push.Common.Resource.Color.foreground_material_dark = global::Samples.Droid.Resource.Color.foreground_material_dark;
+			global::Shiny.Push.Common.Resource.Color.foreground_material_light = global::Samples.Droid.Resource.Color.foreground_material_light;
+			global::Shiny.Push.Common.Resource.Color.highlighted_text_material_dark = global::Samples.Droid.Resource.Color.highlighted_text_material_dark;
+			global::Shiny.Push.Common.Resource.Color.highlighted_text_material_light = global::Samples.Droid.Resource.Color.highlighted_text_material_light;
+			global::Shiny.Push.Common.Resource.Color.material_blue_grey_800 = global::Samples.Droid.Resource.Color.material_blue_grey_800;
+			global::Shiny.Push.Common.Resource.Color.material_blue_grey_900 = global::Samples.Droid.Resource.Color.material_blue_grey_900;
+			global::Shiny.Push.Common.Resource.Color.material_blue_grey_950 = global::Samples.Droid.Resource.Color.material_blue_grey_950;
+			global::Shiny.Push.Common.Resource.Color.material_deep_teal_200 = global::Samples.Droid.Resource.Color.material_deep_teal_200;
+			global::Shiny.Push.Common.Resource.Color.material_deep_teal_500 = global::Samples.Droid.Resource.Color.material_deep_teal_500;
+			global::Shiny.Push.Common.Resource.Color.material_grey_100 = global::Samples.Droid.Resource.Color.material_grey_100;
+			global::Shiny.Push.Common.Resource.Color.material_grey_300 = global::Samples.Droid.Resource.Color.material_grey_300;
+			global::Shiny.Push.Common.Resource.Color.material_grey_50 = global::Samples.Droid.Resource.Color.material_grey_50;
+			global::Shiny.Push.Common.Resource.Color.material_grey_600 = global::Samples.Droid.Resource.Color.material_grey_600;
+			global::Shiny.Push.Common.Resource.Color.material_grey_800 = global::Samples.Droid.Resource.Color.material_grey_800;
+			global::Shiny.Push.Common.Resource.Color.material_grey_850 = global::Samples.Droid.Resource.Color.material_grey_850;
+			global::Shiny.Push.Common.Resource.Color.material_grey_900 = global::Samples.Droid.Resource.Color.material_grey_900;
+			global::Shiny.Push.Common.Resource.Color.notification_action_color_filter = global::Samples.Droid.Resource.Color.notification_action_color_filter;
+			global::Shiny.Push.Common.Resource.Color.notification_icon_bg_color = global::Samples.Droid.Resource.Color.notification_icon_bg_color;
+			global::Shiny.Push.Common.Resource.Color.primary_dark_material_dark = global::Samples.Droid.Resource.Color.primary_dark_material_dark;
+			global::Shiny.Push.Common.Resource.Color.primary_dark_material_light = global::Samples.Droid.Resource.Color.primary_dark_material_light;
+			global::Shiny.Push.Common.Resource.Color.primary_material_dark = global::Samples.Droid.Resource.Color.primary_material_dark;
+			global::Shiny.Push.Common.Resource.Color.primary_material_light = global::Samples.Droid.Resource.Color.primary_material_light;
+			global::Shiny.Push.Common.Resource.Color.primary_text_default_material_dark = global::Samples.Droid.Resource.Color.primary_text_default_material_dark;
+			global::Shiny.Push.Common.Resource.Color.primary_text_default_material_light = global::Samples.Droid.Resource.Color.primary_text_default_material_light;
+			global::Shiny.Push.Common.Resource.Color.primary_text_disabled_material_dark = global::Samples.Droid.Resource.Color.primary_text_disabled_material_dark;
+			global::Shiny.Push.Common.Resource.Color.primary_text_disabled_material_light = global::Samples.Droid.Resource.Color.primary_text_disabled_material_light;
+			global::Shiny.Push.Common.Resource.Color.ripple_material_dark = global::Samples.Droid.Resource.Color.ripple_material_dark;
+			global::Shiny.Push.Common.Resource.Color.ripple_material_light = global::Samples.Droid.Resource.Color.ripple_material_light;
+			global::Shiny.Push.Common.Resource.Color.secondary_text_default_material_dark = global::Samples.Droid.Resource.Color.secondary_text_default_material_dark;
+			global::Shiny.Push.Common.Resource.Color.secondary_text_default_material_light = global::Samples.Droid.Resource.Color.secondary_text_default_material_light;
+			global::Shiny.Push.Common.Resource.Color.secondary_text_disabled_material_dark = global::Samples.Droid.Resource.Color.secondary_text_disabled_material_dark;
+			global::Shiny.Push.Common.Resource.Color.secondary_text_disabled_material_light = global::Samples.Droid.Resource.Color.secondary_text_disabled_material_light;
+			global::Shiny.Push.Common.Resource.Color.switch_thumb_disabled_material_dark = global::Samples.Droid.Resource.Color.switch_thumb_disabled_material_dark;
+			global::Shiny.Push.Common.Resource.Color.switch_thumb_disabled_material_light = global::Samples.Droid.Resource.Color.switch_thumb_disabled_material_light;
+			global::Shiny.Push.Common.Resource.Color.switch_thumb_material_dark = global::Samples.Droid.Resource.Color.switch_thumb_material_dark;
+			global::Shiny.Push.Common.Resource.Color.switch_thumb_material_light = global::Samples.Droid.Resource.Color.switch_thumb_material_light;
+			global::Shiny.Push.Common.Resource.Color.switch_thumb_normal_material_dark = global::Samples.Droid.Resource.Color.switch_thumb_normal_material_dark;
+			global::Shiny.Push.Common.Resource.Color.switch_thumb_normal_material_light = global::Samples.Droid.Resource.Color.switch_thumb_normal_material_light;
+			global::Shiny.Push.Common.Resource.Color.tooltip_background_dark = global::Samples.Droid.Resource.Color.tooltip_background_dark;
+			global::Shiny.Push.Common.Resource.Color.tooltip_background_light = global::Samples.Droid.Resource.Color.tooltip_background_light;
+			global::Shiny.Push.Common.Resource.Dimension.abc_action_bar_content_inset_material = global::Samples.Droid.Resource.Dimension.abc_action_bar_content_inset_material;
+			global::Shiny.Push.Common.Resource.Dimension.abc_action_bar_content_inset_with_nav = global::Samples.Droid.Resource.Dimension.abc_action_bar_content_inset_with_nav;
+			global::Shiny.Push.Common.Resource.Dimension.abc_action_bar_default_height_material = global::Samples.Droid.Resource.Dimension.abc_action_bar_default_height_material;
+			global::Shiny.Push.Common.Resource.Dimension.abc_action_bar_default_padding_end_material = global::Samples.Droid.Resource.Dimension.abc_action_bar_default_padding_end_material;
+			global::Shiny.Push.Common.Resource.Dimension.abc_action_bar_default_padding_start_material = global::Samples.Droid.Resource.Dimension.abc_action_bar_default_padding_start_material;
+			global::Shiny.Push.Common.Resource.Dimension.abc_action_bar_elevation_material = global::Samples.Droid.Resource.Dimension.abc_action_bar_elevation_material;
+			global::Shiny.Push.Common.Resource.Dimension.abc_action_bar_icon_vertical_padding_material = global::Samples.Droid.Resource.Dimension.abc_action_bar_icon_vertical_padding_material;
+			global::Shiny.Push.Common.Resource.Dimension.abc_action_bar_overflow_padding_end_material = global::Samples.Droid.Resource.Dimension.abc_action_bar_overflow_padding_end_material;
+			global::Shiny.Push.Common.Resource.Dimension.abc_action_bar_overflow_padding_start_material = global::Samples.Droid.Resource.Dimension.abc_action_bar_overflow_padding_start_material;
+			global::Shiny.Push.Common.Resource.Dimension.abc_action_bar_stacked_max_height = global::Samples.Droid.Resource.Dimension.abc_action_bar_stacked_max_height;
+			global::Shiny.Push.Common.Resource.Dimension.abc_action_bar_stacked_tab_max_width = global::Samples.Droid.Resource.Dimension.abc_action_bar_stacked_tab_max_width;
+			global::Shiny.Push.Common.Resource.Dimension.abc_action_bar_subtitle_bottom_margin_material = global::Samples.Droid.Resource.Dimension.abc_action_bar_subtitle_bottom_margin_material;
+			global::Shiny.Push.Common.Resource.Dimension.abc_action_bar_subtitle_top_margin_material = global::Samples.Droid.Resource.Dimension.abc_action_bar_subtitle_top_margin_material;
+			global::Shiny.Push.Common.Resource.Dimension.abc_action_button_min_height_material = global::Samples.Droid.Resource.Dimension.abc_action_button_min_height_material;
+			global::Shiny.Push.Common.Resource.Dimension.abc_action_button_min_width_material = global::Samples.Droid.Resource.Dimension.abc_action_button_min_width_material;
+			global::Shiny.Push.Common.Resource.Dimension.abc_action_button_min_width_overflow_material = global::Samples.Droid.Resource.Dimension.abc_action_button_min_width_overflow_material;
+			global::Shiny.Push.Common.Resource.Dimension.abc_alert_dialog_button_bar_height = global::Samples.Droid.Resource.Dimension.abc_alert_dialog_button_bar_height;
+			global::Shiny.Push.Common.Resource.Dimension.abc_alert_dialog_button_dimen = global::Samples.Droid.Resource.Dimension.abc_alert_dialog_button_dimen;
+			global::Shiny.Push.Common.Resource.Dimension.abc_button_inset_horizontal_material = global::Samples.Droid.Resource.Dimension.abc_button_inset_horizontal_material;
+			global::Shiny.Push.Common.Resource.Dimension.abc_button_inset_vertical_material = global::Samples.Droid.Resource.Dimension.abc_button_inset_vertical_material;
+			global::Shiny.Push.Common.Resource.Dimension.abc_button_padding_horizontal_material = global::Samples.Droid.Resource.Dimension.abc_button_padding_horizontal_material;
+			global::Shiny.Push.Common.Resource.Dimension.abc_button_padding_vertical_material = global::Samples.Droid.Resource.Dimension.abc_button_padding_vertical_material;
+			global::Shiny.Push.Common.Resource.Dimension.abc_cascading_menus_min_smallest_width = global::Samples.Droid.Resource.Dimension.abc_cascading_menus_min_smallest_width;
+			global::Shiny.Push.Common.Resource.Dimension.abc_config_prefDialogWidth = global::Samples.Droid.Resource.Dimension.abc_config_prefDialogWidth;
+			global::Shiny.Push.Common.Resource.Dimension.abc_control_corner_material = global::Samples.Droid.Resource.Dimension.abc_control_corner_material;
+			global::Shiny.Push.Common.Resource.Dimension.abc_control_inset_material = global::Samples.Droid.Resource.Dimension.abc_control_inset_material;
+			global::Shiny.Push.Common.Resource.Dimension.abc_control_padding_material = global::Samples.Droid.Resource.Dimension.abc_control_padding_material;
+			global::Shiny.Push.Common.Resource.Dimension.abc_dialog_corner_radius_material = global::Samples.Droid.Resource.Dimension.abc_dialog_corner_radius_material;
+			global::Shiny.Push.Common.Resource.Dimension.abc_dialog_fixed_height_major = global::Samples.Droid.Resource.Dimension.abc_dialog_fixed_height_major;
+			global::Shiny.Push.Common.Resource.Dimension.abc_dialog_fixed_height_minor = global::Samples.Droid.Resource.Dimension.abc_dialog_fixed_height_minor;
+			global::Shiny.Push.Common.Resource.Dimension.abc_dialog_fixed_width_major = global::Samples.Droid.Resource.Dimension.abc_dialog_fixed_width_major;
+			global::Shiny.Push.Common.Resource.Dimension.abc_dialog_fixed_width_minor = global::Samples.Droid.Resource.Dimension.abc_dialog_fixed_width_minor;
+			global::Shiny.Push.Common.Resource.Dimension.abc_dialog_list_padding_bottom_no_buttons = global::Samples.Droid.Resource.Dimension.abc_dialog_list_padding_bottom_no_buttons;
+			global::Shiny.Push.Common.Resource.Dimension.abc_dialog_list_padding_top_no_title = global::Samples.Droid.Resource.Dimension.abc_dialog_list_padding_top_no_title;
+			global::Shiny.Push.Common.Resource.Dimension.abc_dialog_min_width_major = global::Samples.Droid.Resource.Dimension.abc_dialog_min_width_major;
+			global::Shiny.Push.Common.Resource.Dimension.abc_dialog_min_width_minor = global::Samples.Droid.Resource.Dimension.abc_dialog_min_width_minor;
+			global::Shiny.Push.Common.Resource.Dimension.abc_dialog_padding_material = global::Samples.Droid.Resource.Dimension.abc_dialog_padding_material;
+			global::Shiny.Push.Common.Resource.Dimension.abc_dialog_padding_top_material = global::Samples.Droid.Resource.Dimension.abc_dialog_padding_top_material;
+			global::Shiny.Push.Common.Resource.Dimension.abc_dialog_title_divider_material = global::Samples.Droid.Resource.Dimension.abc_dialog_title_divider_material;
+			global::Shiny.Push.Common.Resource.Dimension.abc_disabled_alpha_material_dark = global::Samples.Droid.Resource.Dimension.abc_disabled_alpha_material_dark;
+			global::Shiny.Push.Common.Resource.Dimension.abc_disabled_alpha_material_light = global::Samples.Droid.Resource.Dimension.abc_disabled_alpha_material_light;
+			global::Shiny.Push.Common.Resource.Dimension.abc_dropdownitem_icon_width = global::Samples.Droid.Resource.Dimension.abc_dropdownitem_icon_width;
+			global::Shiny.Push.Common.Resource.Dimension.abc_dropdownitem_text_padding_left = global::Samples.Droid.Resource.Dimension.abc_dropdownitem_text_padding_left;
+			global::Shiny.Push.Common.Resource.Dimension.abc_dropdownitem_text_padding_right = global::Samples.Droid.Resource.Dimension.abc_dropdownitem_text_padding_right;
+			global::Shiny.Push.Common.Resource.Dimension.abc_edit_text_inset_bottom_material = global::Samples.Droid.Resource.Dimension.abc_edit_text_inset_bottom_material;
+			global::Shiny.Push.Common.Resource.Dimension.abc_edit_text_inset_horizontal_material = global::Samples.Droid.Resource.Dimension.abc_edit_text_inset_horizontal_material;
+			global::Shiny.Push.Common.Resource.Dimension.abc_edit_text_inset_top_material = global::Samples.Droid.Resource.Dimension.abc_edit_text_inset_top_material;
+			global::Shiny.Push.Common.Resource.Dimension.abc_floating_window_z = global::Samples.Droid.Resource.Dimension.abc_floating_window_z;
+			global::Shiny.Push.Common.Resource.Dimension.abc_list_item_height_large_material = global::Samples.Droid.Resource.Dimension.abc_list_item_height_large_material;
+			global::Shiny.Push.Common.Resource.Dimension.abc_list_item_height_material = global::Samples.Droid.Resource.Dimension.abc_list_item_height_material;
+			global::Shiny.Push.Common.Resource.Dimension.abc_list_item_height_small_material = global::Samples.Droid.Resource.Dimension.abc_list_item_height_small_material;
+			global::Shiny.Push.Common.Resource.Dimension.abc_list_item_padding_horizontal_material = global::Samples.Droid.Resource.Dimension.abc_list_item_padding_horizontal_material;
+			global::Shiny.Push.Common.Resource.Dimension.abc_panel_menu_list_width = global::Samples.Droid.Resource.Dimension.abc_panel_menu_list_width;
+			global::Shiny.Push.Common.Resource.Dimension.abc_progress_bar_height_material = global::Samples.Droid.Resource.Dimension.abc_progress_bar_height_material;
+			global::Shiny.Push.Common.Resource.Dimension.abc_search_view_preferred_height = global::Samples.Droid.Resource.Dimension.abc_search_view_preferred_height;
+			global::Shiny.Push.Common.Resource.Dimension.abc_search_view_preferred_width = global::Samples.Droid.Resource.Dimension.abc_search_view_preferred_width;
+			global::Shiny.Push.Common.Resource.Dimension.abc_seekbar_track_background_height_material = global::Samples.Droid.Resource.Dimension.abc_seekbar_track_background_height_material;
+			global::Shiny.Push.Common.Resource.Dimension.abc_seekbar_track_progress_height_material = global::Samples.Droid.Resource.Dimension.abc_seekbar_track_progress_height_material;
+			global::Shiny.Push.Common.Resource.Dimension.abc_select_dialog_padding_start_material = global::Samples.Droid.Resource.Dimension.abc_select_dialog_padding_start_material;
+			global::Shiny.Push.Common.Resource.Dimension.abc_star_big = global::Samples.Droid.Resource.Dimension.abc_star_big;
+			global::Shiny.Push.Common.Resource.Dimension.abc_star_medium = global::Samples.Droid.Resource.Dimension.abc_star_medium;
+			global::Shiny.Push.Common.Resource.Dimension.abc_star_small = global::Samples.Droid.Resource.Dimension.abc_star_small;
+			global::Shiny.Push.Common.Resource.Dimension.abc_switch_padding = global::Samples.Droid.Resource.Dimension.abc_switch_padding;
+			global::Shiny.Push.Common.Resource.Dimension.abc_text_size_body_1_material = global::Samples.Droid.Resource.Dimension.abc_text_size_body_1_material;
+			global::Shiny.Push.Common.Resource.Dimension.abc_text_size_body_2_material = global::Samples.Droid.Resource.Dimension.abc_text_size_body_2_material;
+			global::Shiny.Push.Common.Resource.Dimension.abc_text_size_button_material = global::Samples.Droid.Resource.Dimension.abc_text_size_button_material;
+			global::Shiny.Push.Common.Resource.Dimension.abc_text_size_caption_material = global::Samples.Droid.Resource.Dimension.abc_text_size_caption_material;
+			global::Shiny.Push.Common.Resource.Dimension.abc_text_size_display_1_material = global::Samples.Droid.Resource.Dimension.abc_text_size_display_1_material;
+			global::Shiny.Push.Common.Resource.Dimension.abc_text_size_display_2_material = global::Samples.Droid.Resource.Dimension.abc_text_size_display_2_material;
+			global::Shiny.Push.Common.Resource.Dimension.abc_text_size_display_3_material = global::Samples.Droid.Resource.Dimension.abc_text_size_display_3_material;
+			global::Shiny.Push.Common.Resource.Dimension.abc_text_size_display_4_material = global::Samples.Droid.Resource.Dimension.abc_text_size_display_4_material;
+			global::Shiny.Push.Common.Resource.Dimension.abc_text_size_headline_material = global::Samples.Droid.Resource.Dimension.abc_text_size_headline_material;
+			global::Shiny.Push.Common.Resource.Dimension.abc_text_size_large_material = global::Samples.Droid.Resource.Dimension.abc_text_size_large_material;
+			global::Shiny.Push.Common.Resource.Dimension.abc_text_size_medium_material = global::Samples.Droid.Resource.Dimension.abc_text_size_medium_material;
+			global::Shiny.Push.Common.Resource.Dimension.abc_text_size_menu_header_material = global::Samples.Droid.Resource.Dimension.abc_text_size_menu_header_material;
+			global::Shiny.Push.Common.Resource.Dimension.abc_text_size_menu_material = global::Samples.Droid.Resource.Dimension.abc_text_size_menu_material;
+			global::Shiny.Push.Common.Resource.Dimension.abc_text_size_small_material = global::Samples.Droid.Resource.Dimension.abc_text_size_small_material;
+			global::Shiny.Push.Common.Resource.Dimension.abc_text_size_subhead_material = global::Samples.Droid.Resource.Dimension.abc_text_size_subhead_material;
+			global::Shiny.Push.Common.Resource.Dimension.abc_text_size_subtitle_material_toolbar = global::Samples.Droid.Resource.Dimension.abc_text_size_subtitle_material_toolbar;
+			global::Shiny.Push.Common.Resource.Dimension.abc_text_size_title_material = global::Samples.Droid.Resource.Dimension.abc_text_size_title_material;
+			global::Shiny.Push.Common.Resource.Dimension.abc_text_size_title_material_toolbar = global::Samples.Droid.Resource.Dimension.abc_text_size_title_material_toolbar;
+			global::Shiny.Push.Common.Resource.Dimension.compat_button_inset_horizontal_material = global::Samples.Droid.Resource.Dimension.compat_button_inset_horizontal_material;
+			global::Shiny.Push.Common.Resource.Dimension.compat_button_inset_vertical_material = global::Samples.Droid.Resource.Dimension.compat_button_inset_vertical_material;
+			global::Shiny.Push.Common.Resource.Dimension.compat_button_padding_horizontal_material = global::Samples.Droid.Resource.Dimension.compat_button_padding_horizontal_material;
+			global::Shiny.Push.Common.Resource.Dimension.compat_button_padding_vertical_material = global::Samples.Droid.Resource.Dimension.compat_button_padding_vertical_material;
+			global::Shiny.Push.Common.Resource.Dimension.compat_control_corner_material = global::Samples.Droid.Resource.Dimension.compat_control_corner_material;
+			global::Shiny.Push.Common.Resource.Dimension.compat_notification_large_icon_max_height = global::Samples.Droid.Resource.Dimension.compat_notification_large_icon_max_height;
+			global::Shiny.Push.Common.Resource.Dimension.compat_notification_large_icon_max_width = global::Samples.Droid.Resource.Dimension.compat_notification_large_icon_max_width;
+			global::Shiny.Push.Common.Resource.Dimension.def_drawer_elevation = global::Samples.Droid.Resource.Dimension.def_drawer_elevation;
+			global::Shiny.Push.Common.Resource.Dimension.disabled_alpha_material_dark = global::Samples.Droid.Resource.Dimension.disabled_alpha_material_dark;
+			global::Shiny.Push.Common.Resource.Dimension.disabled_alpha_material_light = global::Samples.Droid.Resource.Dimension.disabled_alpha_material_light;
+			global::Shiny.Push.Common.Resource.Dimension.highlight_alpha_material_colored = global::Samples.Droid.Resource.Dimension.highlight_alpha_material_colored;
+			global::Shiny.Push.Common.Resource.Dimension.highlight_alpha_material_dark = global::Samples.Droid.Resource.Dimension.highlight_alpha_material_dark;
+			global::Shiny.Push.Common.Resource.Dimension.highlight_alpha_material_light = global::Samples.Droid.Resource.Dimension.highlight_alpha_material_light;
+			global::Shiny.Push.Common.Resource.Dimension.hint_alpha_material_dark = global::Samples.Droid.Resource.Dimension.hint_alpha_material_dark;
+			global::Shiny.Push.Common.Resource.Dimension.hint_alpha_material_light = global::Samples.Droid.Resource.Dimension.hint_alpha_material_light;
+			global::Shiny.Push.Common.Resource.Dimension.hint_pressed_alpha_material_dark = global::Samples.Droid.Resource.Dimension.hint_pressed_alpha_material_dark;
+			global::Shiny.Push.Common.Resource.Dimension.hint_pressed_alpha_material_light = global::Samples.Droid.Resource.Dimension.hint_pressed_alpha_material_light;
+			global::Shiny.Push.Common.Resource.Dimension.notification_action_icon_size = global::Samples.Droid.Resource.Dimension.notification_action_icon_size;
+			global::Shiny.Push.Common.Resource.Dimension.notification_action_text_size = global::Samples.Droid.Resource.Dimension.notification_action_text_size;
+			global::Shiny.Push.Common.Resource.Dimension.notification_big_circle_margin = global::Samples.Droid.Resource.Dimension.notification_big_circle_margin;
+			global::Shiny.Push.Common.Resource.Dimension.notification_content_margin_start = global::Samples.Droid.Resource.Dimension.notification_content_margin_start;
+			global::Shiny.Push.Common.Resource.Dimension.notification_large_icon_height = global::Samples.Droid.Resource.Dimension.notification_large_icon_height;
+			global::Shiny.Push.Common.Resource.Dimension.notification_large_icon_width = global::Samples.Droid.Resource.Dimension.notification_large_icon_width;
+			global::Shiny.Push.Common.Resource.Dimension.notification_main_column_padding_top = global::Samples.Droid.Resource.Dimension.notification_main_column_padding_top;
+			global::Shiny.Push.Common.Resource.Dimension.notification_media_narrow_margin = global::Samples.Droid.Resource.Dimension.notification_media_narrow_margin;
+			global::Shiny.Push.Common.Resource.Dimension.notification_right_icon_size = global::Samples.Droid.Resource.Dimension.notification_right_icon_size;
+			global::Shiny.Push.Common.Resource.Dimension.notification_right_side_padding_top = global::Samples.Droid.Resource.Dimension.notification_right_side_padding_top;
+			global::Shiny.Push.Common.Resource.Dimension.notification_small_icon_background_padding = global::Samples.Droid.Resource.Dimension.notification_small_icon_background_padding;
+			global::Shiny.Push.Common.Resource.Dimension.notification_small_icon_size_as_large = global::Samples.Droid.Resource.Dimension.notification_small_icon_size_as_large;
+			global::Shiny.Push.Common.Resource.Dimension.notification_subtext_size = global::Samples.Droid.Resource.Dimension.notification_subtext_size;
+			global::Shiny.Push.Common.Resource.Dimension.notification_top_pad = global::Samples.Droid.Resource.Dimension.notification_top_pad;
+			global::Shiny.Push.Common.Resource.Dimension.notification_top_pad_large_text = global::Samples.Droid.Resource.Dimension.notification_top_pad_large_text;
+			global::Shiny.Push.Common.Resource.Dimension.tooltip_corner_radius = global::Samples.Droid.Resource.Dimension.tooltip_corner_radius;
+			global::Shiny.Push.Common.Resource.Dimension.tooltip_horizontal_padding = global::Samples.Droid.Resource.Dimension.tooltip_horizontal_padding;
+			global::Shiny.Push.Common.Resource.Dimension.tooltip_margin = global::Samples.Droid.Resource.Dimension.tooltip_margin;
+			global::Shiny.Push.Common.Resource.Dimension.tooltip_precise_anchor_extra_offset = global::Samples.Droid.Resource.Dimension.tooltip_precise_anchor_extra_offset;
+			global::Shiny.Push.Common.Resource.Dimension.tooltip_precise_anchor_threshold = global::Samples.Droid.Resource.Dimension.tooltip_precise_anchor_threshold;
+			global::Shiny.Push.Common.Resource.Dimension.tooltip_vertical_padding = global::Samples.Droid.Resource.Dimension.tooltip_vertical_padding;
+			global::Shiny.Push.Common.Resource.Dimension.tooltip_y_offset_non_touch = global::Samples.Droid.Resource.Dimension.tooltip_y_offset_non_touch;
+			global::Shiny.Push.Common.Resource.Dimension.tooltip_y_offset_touch = global::Samples.Droid.Resource.Dimension.tooltip_y_offset_touch;
+			global::Shiny.Push.Common.Resource.Drawable.abc_ab_share_pack_mtrl_alpha = global::Samples.Droid.Resource.Drawable.abc_ab_share_pack_mtrl_alpha;
+			global::Shiny.Push.Common.Resource.Drawable.abc_action_bar_item_background_material = global::Samples.Droid.Resource.Drawable.abc_action_bar_item_background_material;
+			global::Shiny.Push.Common.Resource.Drawable.abc_btn_borderless_material = global::Samples.Droid.Resource.Drawable.abc_btn_borderless_material;
+			global::Shiny.Push.Common.Resource.Drawable.abc_btn_check_material = global::Samples.Droid.Resource.Drawable.abc_btn_check_material;
+			global::Shiny.Push.Common.Resource.Drawable.abc_btn_check_material_anim = global::Samples.Droid.Resource.Drawable.abc_btn_check_material_anim;
+			global::Shiny.Push.Common.Resource.Drawable.abc_btn_check_to_on_mtrl_000 = global::Samples.Droid.Resource.Drawable.abc_btn_check_to_on_mtrl_000;
+			global::Shiny.Push.Common.Resource.Drawable.abc_btn_check_to_on_mtrl_015 = global::Samples.Droid.Resource.Drawable.abc_btn_check_to_on_mtrl_015;
+			global::Shiny.Push.Common.Resource.Drawable.abc_btn_colored_material = global::Samples.Droid.Resource.Drawable.abc_btn_colored_material;
+			global::Shiny.Push.Common.Resource.Drawable.abc_btn_default_mtrl_shape = global::Samples.Droid.Resource.Drawable.abc_btn_default_mtrl_shape;
+			global::Shiny.Push.Common.Resource.Drawable.abc_btn_radio_material = global::Samples.Droid.Resource.Drawable.abc_btn_radio_material;
+			global::Shiny.Push.Common.Resource.Drawable.abc_btn_radio_material_anim = global::Samples.Droid.Resource.Drawable.abc_btn_radio_material_anim;
+			global::Shiny.Push.Common.Resource.Drawable.abc_btn_radio_to_on_mtrl_000 = global::Samples.Droid.Resource.Drawable.abc_btn_radio_to_on_mtrl_000;
+			global::Shiny.Push.Common.Resource.Drawable.abc_btn_radio_to_on_mtrl_015 = global::Samples.Droid.Resource.Drawable.abc_btn_radio_to_on_mtrl_015;
+			global::Shiny.Push.Common.Resource.Drawable.abc_btn_switch_to_on_mtrl_00001 = global::Samples.Droid.Resource.Drawable.abc_btn_switch_to_on_mtrl_00001;
+			global::Shiny.Push.Common.Resource.Drawable.abc_btn_switch_to_on_mtrl_00012 = global::Samples.Droid.Resource.Drawable.abc_btn_switch_to_on_mtrl_00012;
+			global::Shiny.Push.Common.Resource.Drawable.abc_cab_background_internal_bg = global::Samples.Droid.Resource.Drawable.abc_cab_background_internal_bg;
+			global::Shiny.Push.Common.Resource.Drawable.abc_cab_background_top_material = global::Samples.Droid.Resource.Drawable.abc_cab_background_top_material;
+			global::Shiny.Push.Common.Resource.Drawable.abc_cab_background_top_mtrl_alpha = global::Samples.Droid.Resource.Drawable.abc_cab_background_top_mtrl_alpha;
+			global::Shiny.Push.Common.Resource.Drawable.abc_control_background_material = global::Samples.Droid.Resource.Drawable.abc_control_background_material;
+			global::Shiny.Push.Common.Resource.Drawable.abc_dialog_material_background = global::Samples.Droid.Resource.Drawable.abc_dialog_material_background;
+			global::Shiny.Push.Common.Resource.Drawable.abc_edit_text_material = global::Samples.Droid.Resource.Drawable.abc_edit_text_material;
+			global::Shiny.Push.Common.Resource.Drawable.abc_ic_ab_back_material = global::Samples.Droid.Resource.Drawable.abc_ic_ab_back_material;
+			global::Shiny.Push.Common.Resource.Drawable.abc_ic_arrow_drop_right_black_24dp = global::Samples.Droid.Resource.Drawable.abc_ic_arrow_drop_right_black_24dp;
+			global::Shiny.Push.Common.Resource.Drawable.abc_ic_clear_material = global::Samples.Droid.Resource.Drawable.abc_ic_clear_material;
+			global::Shiny.Push.Common.Resource.Drawable.abc_ic_commit_search_api_mtrl_alpha = global::Samples.Droid.Resource.Drawable.abc_ic_commit_search_api_mtrl_alpha;
+			global::Shiny.Push.Common.Resource.Drawable.abc_ic_go_search_api_material = global::Samples.Droid.Resource.Drawable.abc_ic_go_search_api_material;
+			global::Shiny.Push.Common.Resource.Drawable.abc_ic_menu_copy_mtrl_am_alpha = global::Samples.Droid.Resource.Drawable.abc_ic_menu_copy_mtrl_am_alpha;
+			global::Shiny.Push.Common.Resource.Drawable.abc_ic_menu_cut_mtrl_alpha = global::Samples.Droid.Resource.Drawable.abc_ic_menu_cut_mtrl_alpha;
+			global::Shiny.Push.Common.Resource.Drawable.abc_ic_menu_overflow_material = global::Samples.Droid.Resource.Drawable.abc_ic_menu_overflow_material;
+			global::Shiny.Push.Common.Resource.Drawable.abc_ic_menu_paste_mtrl_am_alpha = global::Samples.Droid.Resource.Drawable.abc_ic_menu_paste_mtrl_am_alpha;
+			global::Shiny.Push.Common.Resource.Drawable.abc_ic_menu_selectall_mtrl_alpha = global::Samples.Droid.Resource.Drawable.abc_ic_menu_selectall_mtrl_alpha;
+			global::Shiny.Push.Common.Resource.Drawable.abc_ic_menu_share_mtrl_alpha = global::Samples.Droid.Resource.Drawable.abc_ic_menu_share_mtrl_alpha;
+			global::Shiny.Push.Common.Resource.Drawable.abc_ic_search_api_material = global::Samples.Droid.Resource.Drawable.abc_ic_search_api_material;
+			global::Shiny.Push.Common.Resource.Drawable.abc_ic_voice_search_api_material = global::Samples.Droid.Resource.Drawable.abc_ic_voice_search_api_material;
+			global::Shiny.Push.Common.Resource.Drawable.abc_item_background_holo_dark = global::Samples.Droid.Resource.Drawable.abc_item_background_holo_dark;
+			global::Shiny.Push.Common.Resource.Drawable.abc_item_background_holo_light = global::Samples.Droid.Resource.Drawable.abc_item_background_holo_light;
+			global::Shiny.Push.Common.Resource.Drawable.abc_list_divider_material = global::Samples.Droid.Resource.Drawable.abc_list_divider_material;
+			global::Shiny.Push.Common.Resource.Drawable.abc_list_divider_mtrl_alpha = global::Samples.Droid.Resource.Drawable.abc_list_divider_mtrl_alpha;
+			global::Shiny.Push.Common.Resource.Drawable.abc_list_focused_holo = global::Samples.Droid.Resource.Drawable.abc_list_focused_holo;
+			global::Shiny.Push.Common.Resource.Drawable.abc_list_longpressed_holo = global::Samples.Droid.Resource.Drawable.abc_list_longpressed_holo;
+			global::Shiny.Push.Common.Resource.Drawable.abc_list_pressed_holo_dark = global::Samples.Droid.Resource.Drawable.abc_list_pressed_holo_dark;
+			global::Shiny.Push.Common.Resource.Drawable.abc_list_pressed_holo_light = global::Samples.Droid.Resource.Drawable.abc_list_pressed_holo_light;
+			global::Shiny.Push.Common.Resource.Drawable.abc_list_selector_background_transition_holo_dark = global::Samples.Droid.Resource.Drawable.abc_list_selector_background_transition_holo_dark;
+			global::Shiny.Push.Common.Resource.Drawable.abc_list_selector_background_transition_holo_light = global::Samples.Droid.Resource.Drawable.abc_list_selector_background_transition_holo_light;
+			global::Shiny.Push.Common.Resource.Drawable.abc_list_selector_disabled_holo_dark = global::Samples.Droid.Resource.Drawable.abc_list_selector_disabled_holo_dark;
+			global::Shiny.Push.Common.Resource.Drawable.abc_list_selector_disabled_holo_light = global::Samples.Droid.Resource.Drawable.abc_list_selector_disabled_holo_light;
+			global::Shiny.Push.Common.Resource.Drawable.abc_list_selector_holo_dark = global::Samples.Droid.Resource.Drawable.abc_list_selector_holo_dark;
+			global::Shiny.Push.Common.Resource.Drawable.abc_list_selector_holo_light = global::Samples.Droid.Resource.Drawable.abc_list_selector_holo_light;
+			global::Shiny.Push.Common.Resource.Drawable.abc_menu_hardkey_panel_mtrl_mult = global::Samples.Droid.Resource.Drawable.abc_menu_hardkey_panel_mtrl_mult;
+			global::Shiny.Push.Common.Resource.Drawable.abc_popup_background_mtrl_mult = global::Samples.Droid.Resource.Drawable.abc_popup_background_mtrl_mult;
+			global::Shiny.Push.Common.Resource.Drawable.abc_ratingbar_indicator_material = global::Samples.Droid.Resource.Drawable.abc_ratingbar_indicator_material;
+			global::Shiny.Push.Common.Resource.Drawable.abc_ratingbar_material = global::Samples.Droid.Resource.Drawable.abc_ratingbar_material;
+			global::Shiny.Push.Common.Resource.Drawable.abc_ratingbar_small_material = global::Samples.Droid.Resource.Drawable.abc_ratingbar_small_material;
+			global::Shiny.Push.Common.Resource.Drawable.abc_scrubber_control_off_mtrl_alpha = global::Samples.Droid.Resource.Drawable.abc_scrubber_control_off_mtrl_alpha;
+			global::Shiny.Push.Common.Resource.Drawable.abc_scrubber_control_to_pressed_mtrl_000 = global::Samples.Droid.Resource.Drawable.abc_scrubber_control_to_pressed_mtrl_000;
+			global::Shiny.Push.Common.Resource.Drawable.abc_scrubber_control_to_pressed_mtrl_005 = global::Samples.Droid.Resource.Drawable.abc_scrubber_control_to_pressed_mtrl_005;
+			global::Shiny.Push.Common.Resource.Drawable.abc_scrubber_primary_mtrl_alpha = global::Samples.Droid.Resource.Drawable.abc_scrubber_primary_mtrl_alpha;
+			global::Shiny.Push.Common.Resource.Drawable.abc_scrubber_track_mtrl_alpha = global::Samples.Droid.Resource.Drawable.abc_scrubber_track_mtrl_alpha;
+			global::Shiny.Push.Common.Resource.Drawable.abc_seekbar_thumb_material = global::Samples.Droid.Resource.Drawable.abc_seekbar_thumb_material;
+			global::Shiny.Push.Common.Resource.Drawable.abc_seekbar_tick_mark_material = global::Samples.Droid.Resource.Drawable.abc_seekbar_tick_mark_material;
+			global::Shiny.Push.Common.Resource.Drawable.abc_seekbar_track_material = global::Samples.Droid.Resource.Drawable.abc_seekbar_track_material;
+			global::Shiny.Push.Common.Resource.Drawable.abc_spinner_mtrl_am_alpha = global::Samples.Droid.Resource.Drawable.abc_spinner_mtrl_am_alpha;
+			global::Shiny.Push.Common.Resource.Drawable.abc_spinner_textfield_background_material = global::Samples.Droid.Resource.Drawable.abc_spinner_textfield_background_material;
+			global::Shiny.Push.Common.Resource.Drawable.abc_star_black_48dp = global::Samples.Droid.Resource.Drawable.abc_star_black_48dp;
+			global::Shiny.Push.Common.Resource.Drawable.abc_star_half_black_48dp = global::Samples.Droid.Resource.Drawable.abc_star_half_black_48dp;
+			global::Shiny.Push.Common.Resource.Drawable.abc_switch_thumb_material = global::Samples.Droid.Resource.Drawable.abc_switch_thumb_material;
+			global::Shiny.Push.Common.Resource.Drawable.abc_switch_track_mtrl_alpha = global::Samples.Droid.Resource.Drawable.abc_switch_track_mtrl_alpha;
+			global::Shiny.Push.Common.Resource.Drawable.abc_tab_indicator_material = global::Samples.Droid.Resource.Drawable.abc_tab_indicator_material;
+			global::Shiny.Push.Common.Resource.Drawable.abc_tab_indicator_mtrl_alpha = global::Samples.Droid.Resource.Drawable.abc_tab_indicator_mtrl_alpha;
+			global::Shiny.Push.Common.Resource.Drawable.abc_textfield_activated_mtrl_alpha = global::Samples.Droid.Resource.Drawable.abc_textfield_activated_mtrl_alpha;
+			global::Shiny.Push.Common.Resource.Drawable.abc_textfield_default_mtrl_alpha = global::Samples.Droid.Resource.Drawable.abc_textfield_default_mtrl_alpha;
+			global::Shiny.Push.Common.Resource.Drawable.abc_textfield_search_activated_mtrl_alpha = global::Samples.Droid.Resource.Drawable.abc_textfield_search_activated_mtrl_alpha;
+			global::Shiny.Push.Common.Resource.Drawable.abc_textfield_search_default_mtrl_alpha = global::Samples.Droid.Resource.Drawable.abc_textfield_search_default_mtrl_alpha;
+			global::Shiny.Push.Common.Resource.Drawable.abc_textfield_search_material = global::Samples.Droid.Resource.Drawable.abc_textfield_search_material;
+			global::Shiny.Push.Common.Resource.Drawable.abc_text_cursor_material = global::Samples.Droid.Resource.Drawable.abc_text_cursor_material;
+			global::Shiny.Push.Common.Resource.Drawable.abc_text_select_handle_left_mtrl = global::Samples.Droid.Resource.Drawable.abc_text_select_handle_left_mtrl;
+			global::Shiny.Push.Common.Resource.Drawable.abc_text_select_handle_middle_mtrl = global::Samples.Droid.Resource.Drawable.abc_text_select_handle_middle_mtrl;
+			global::Shiny.Push.Common.Resource.Drawable.abc_text_select_handle_right_mtrl = global::Samples.Droid.Resource.Drawable.abc_text_select_handle_right_mtrl;
+			global::Shiny.Push.Common.Resource.Drawable.abc_vector_test = global::Samples.Droid.Resource.Drawable.abc_vector_test;
+			global::Shiny.Push.Common.Resource.Drawable.btn_checkbox_checked_mtrl = global::Samples.Droid.Resource.Drawable.btn_checkbox_checked_mtrl;
+			global::Shiny.Push.Common.Resource.Drawable.btn_checkbox_checked_to_unchecked_mtrl_animation = global::Samples.Droid.Resource.Drawable.btn_checkbox_checked_to_unchecked_mtrl_animation;
+			global::Shiny.Push.Common.Resource.Drawable.btn_checkbox_unchecked_mtrl = global::Samples.Droid.Resource.Drawable.btn_checkbox_unchecked_mtrl;
+			global::Shiny.Push.Common.Resource.Drawable.btn_checkbox_unchecked_to_checked_mtrl_animation = global::Samples.Droid.Resource.Drawable.btn_checkbox_unchecked_to_checked_mtrl_animation;
+			global::Shiny.Push.Common.Resource.Drawable.btn_radio_off_mtrl = global::Samples.Droid.Resource.Drawable.btn_radio_off_mtrl;
+			global::Shiny.Push.Common.Resource.Drawable.btn_radio_off_to_on_mtrl_animation = global::Samples.Droid.Resource.Drawable.btn_radio_off_to_on_mtrl_animation;
+			global::Shiny.Push.Common.Resource.Drawable.btn_radio_on_mtrl = global::Samples.Droid.Resource.Drawable.btn_radio_on_mtrl;
+			global::Shiny.Push.Common.Resource.Drawable.btn_radio_on_to_off_mtrl_animation = global::Samples.Droid.Resource.Drawable.btn_radio_on_to_off_mtrl_animation;
+			global::Shiny.Push.Common.Resource.Drawable.notification_action_background = global::Samples.Droid.Resource.Drawable.notification_action_background;
+			global::Shiny.Push.Common.Resource.Drawable.notification_bg = global::Samples.Droid.Resource.Drawable.notification_bg;
+			global::Shiny.Push.Common.Resource.Drawable.notification_bg_low = global::Samples.Droid.Resource.Drawable.notification_bg_low;
+			global::Shiny.Push.Common.Resource.Drawable.notification_bg_low_normal = global::Samples.Droid.Resource.Drawable.notification_bg_low_normal;
+			global::Shiny.Push.Common.Resource.Drawable.notification_bg_low_pressed = global::Samples.Droid.Resource.Drawable.notification_bg_low_pressed;
+			global::Shiny.Push.Common.Resource.Drawable.notification_bg_normal = global::Samples.Droid.Resource.Drawable.notification_bg_normal;
+			global::Shiny.Push.Common.Resource.Drawable.notification_bg_normal_pressed = global::Samples.Droid.Resource.Drawable.notification_bg_normal_pressed;
+			global::Shiny.Push.Common.Resource.Drawable.notification_icon_background = global::Samples.Droid.Resource.Drawable.notification_icon_background;
+			global::Shiny.Push.Common.Resource.Drawable.notification_template_icon_bg = global::Samples.Droid.Resource.Drawable.notification_template_icon_bg;
+			global::Shiny.Push.Common.Resource.Drawable.notification_template_icon_low_bg = global::Samples.Droid.Resource.Drawable.notification_template_icon_low_bg;
+			global::Shiny.Push.Common.Resource.Drawable.notification_tile_bg = global::Samples.Droid.Resource.Drawable.notification_tile_bg;
+			global::Shiny.Push.Common.Resource.Drawable.notify_panel_notification_icon_bg = global::Samples.Droid.Resource.Drawable.notify_panel_notification_icon_bg;
+			global::Shiny.Push.Common.Resource.Drawable.tooltip_frame_dark = global::Samples.Droid.Resource.Drawable.tooltip_frame_dark;
+			global::Shiny.Push.Common.Resource.Drawable.tooltip_frame_light = global::Samples.Droid.Resource.Drawable.tooltip_frame_light;
+			global::Shiny.Push.Common.Resource.Id.accessibility_action_clickable_span = global::Samples.Droid.Resource.Id.accessibility_action_clickable_span;
+			global::Shiny.Push.Common.Resource.Id.accessibility_custom_action_0 = global::Samples.Droid.Resource.Id.accessibility_custom_action_0;
+			global::Shiny.Push.Common.Resource.Id.accessibility_custom_action_1 = global::Samples.Droid.Resource.Id.accessibility_custom_action_1;
+			global::Shiny.Push.Common.Resource.Id.accessibility_custom_action_10 = global::Samples.Droid.Resource.Id.accessibility_custom_action_10;
+			global::Shiny.Push.Common.Resource.Id.accessibility_custom_action_11 = global::Samples.Droid.Resource.Id.accessibility_custom_action_11;
+			global::Shiny.Push.Common.Resource.Id.accessibility_custom_action_12 = global::Samples.Droid.Resource.Id.accessibility_custom_action_12;
+			global::Shiny.Push.Common.Resource.Id.accessibility_custom_action_13 = global::Samples.Droid.Resource.Id.accessibility_custom_action_13;
+			global::Shiny.Push.Common.Resource.Id.accessibility_custom_action_14 = global::Samples.Droid.Resource.Id.accessibility_custom_action_14;
+			global::Shiny.Push.Common.Resource.Id.accessibility_custom_action_15 = global::Samples.Droid.Resource.Id.accessibility_custom_action_15;
+			global::Shiny.Push.Common.Resource.Id.accessibility_custom_action_16 = global::Samples.Droid.Resource.Id.accessibility_custom_action_16;
+			global::Shiny.Push.Common.Resource.Id.accessibility_custom_action_17 = global::Samples.Droid.Resource.Id.accessibility_custom_action_17;
+			global::Shiny.Push.Common.Resource.Id.accessibility_custom_action_18 = global::Samples.Droid.Resource.Id.accessibility_custom_action_18;
+			global::Shiny.Push.Common.Resource.Id.accessibility_custom_action_19 = global::Samples.Droid.Resource.Id.accessibility_custom_action_19;
+			global::Shiny.Push.Common.Resource.Id.accessibility_custom_action_2 = global::Samples.Droid.Resource.Id.accessibility_custom_action_2;
+			global::Shiny.Push.Common.Resource.Id.accessibility_custom_action_20 = global::Samples.Droid.Resource.Id.accessibility_custom_action_20;
+			global::Shiny.Push.Common.Resource.Id.accessibility_custom_action_21 = global::Samples.Droid.Resource.Id.accessibility_custom_action_21;
+			global::Shiny.Push.Common.Resource.Id.accessibility_custom_action_22 = global::Samples.Droid.Resource.Id.accessibility_custom_action_22;
+			global::Shiny.Push.Common.Resource.Id.accessibility_custom_action_23 = global::Samples.Droid.Resource.Id.accessibility_custom_action_23;
+			global::Shiny.Push.Common.Resource.Id.accessibility_custom_action_24 = global::Samples.Droid.Resource.Id.accessibility_custom_action_24;
+			global::Shiny.Push.Common.Resource.Id.accessibility_custom_action_25 = global::Samples.Droid.Resource.Id.accessibility_custom_action_25;
+			global::Shiny.Push.Common.Resource.Id.accessibility_custom_action_26 = global::Samples.Droid.Resource.Id.accessibility_custom_action_26;
+			global::Shiny.Push.Common.Resource.Id.accessibility_custom_action_27 = global::Samples.Droid.Resource.Id.accessibility_custom_action_27;
+			global::Shiny.Push.Common.Resource.Id.accessibility_custom_action_28 = global::Samples.Droid.Resource.Id.accessibility_custom_action_28;
+			global::Shiny.Push.Common.Resource.Id.accessibility_custom_action_29 = global::Samples.Droid.Resource.Id.accessibility_custom_action_29;
+			global::Shiny.Push.Common.Resource.Id.accessibility_custom_action_3 = global::Samples.Droid.Resource.Id.accessibility_custom_action_3;
+			global::Shiny.Push.Common.Resource.Id.accessibility_custom_action_30 = global::Samples.Droid.Resource.Id.accessibility_custom_action_30;
+			global::Shiny.Push.Common.Resource.Id.accessibility_custom_action_31 = global::Samples.Droid.Resource.Id.accessibility_custom_action_31;
+			global::Shiny.Push.Common.Resource.Id.accessibility_custom_action_4 = global::Samples.Droid.Resource.Id.accessibility_custom_action_4;
+			global::Shiny.Push.Common.Resource.Id.accessibility_custom_action_5 = global::Samples.Droid.Resource.Id.accessibility_custom_action_5;
+			global::Shiny.Push.Common.Resource.Id.accessibility_custom_action_6 = global::Samples.Droid.Resource.Id.accessibility_custom_action_6;
+			global::Shiny.Push.Common.Resource.Id.accessibility_custom_action_7 = global::Samples.Droid.Resource.Id.accessibility_custom_action_7;
+			global::Shiny.Push.Common.Resource.Id.accessibility_custom_action_8 = global::Samples.Droid.Resource.Id.accessibility_custom_action_8;
+			global::Shiny.Push.Common.Resource.Id.accessibility_custom_action_9 = global::Samples.Droid.Resource.Id.accessibility_custom_action_9;
+			global::Shiny.Push.Common.Resource.Id.actions = global::Samples.Droid.Resource.Id.actions;
+			global::Shiny.Push.Common.Resource.Id.action_bar = global::Samples.Droid.Resource.Id.action_bar;
+			global::Shiny.Push.Common.Resource.Id.action_bar_activity_content = global::Samples.Droid.Resource.Id.action_bar_activity_content;
+			global::Shiny.Push.Common.Resource.Id.action_bar_container = global::Samples.Droid.Resource.Id.action_bar_container;
+			global::Shiny.Push.Common.Resource.Id.action_bar_root = global::Samples.Droid.Resource.Id.action_bar_root;
+			global::Shiny.Push.Common.Resource.Id.action_bar_spinner = global::Samples.Droid.Resource.Id.action_bar_spinner;
+			global::Shiny.Push.Common.Resource.Id.action_bar_subtitle = global::Samples.Droid.Resource.Id.action_bar_subtitle;
+			global::Shiny.Push.Common.Resource.Id.action_bar_title = global::Samples.Droid.Resource.Id.action_bar_title;
+			global::Shiny.Push.Common.Resource.Id.action_container = global::Samples.Droid.Resource.Id.action_container;
+			global::Shiny.Push.Common.Resource.Id.action_context_bar = global::Samples.Droid.Resource.Id.action_context_bar;
+			global::Shiny.Push.Common.Resource.Id.action_divider = global::Samples.Droid.Resource.Id.action_divider;
+			global::Shiny.Push.Common.Resource.Id.action_image = global::Samples.Droid.Resource.Id.action_image;
+			global::Shiny.Push.Common.Resource.Id.action_menu_divider = global::Samples.Droid.Resource.Id.action_menu_divider;
+			global::Shiny.Push.Common.Resource.Id.action_menu_presenter = global::Samples.Droid.Resource.Id.action_menu_presenter;
+			global::Shiny.Push.Common.Resource.Id.action_mode_bar = global::Samples.Droid.Resource.Id.action_mode_bar;
+			global::Shiny.Push.Common.Resource.Id.action_mode_bar_stub = global::Samples.Droid.Resource.Id.action_mode_bar_stub;
+			global::Shiny.Push.Common.Resource.Id.action_mode_close_button = global::Samples.Droid.Resource.Id.action_mode_close_button;
+			global::Shiny.Push.Common.Resource.Id.action_text = global::Samples.Droid.Resource.Id.action_text;
+			global::Shiny.Push.Common.Resource.Id.activity_chooser_view_content = global::Samples.Droid.Resource.Id.activity_chooser_view_content;
+			global::Shiny.Push.Common.Resource.Id.add = global::Samples.Droid.Resource.Id.add;
+			global::Shiny.Push.Common.Resource.Id.alertTitle = global::Samples.Droid.Resource.Id.alertTitle;
+			global::Shiny.Push.Common.Resource.Id.ALT = global::Samples.Droid.Resource.Id.ALT;
+			global::Shiny.Push.Common.Resource.Id.always = global::Samples.Droid.Resource.Id.always;
+			global::Shiny.Push.Common.Resource.Id.async = global::Samples.Droid.Resource.Id.async;
+			global::Shiny.Push.Common.Resource.Id.beginning = global::Samples.Droid.Resource.Id.beginning;
+			global::Shiny.Push.Common.Resource.Id.blocking = global::Samples.Droid.Resource.Id.blocking;
+			global::Shiny.Push.Common.Resource.Id.bottom = global::Samples.Droid.Resource.Id.bottom;
+			global::Shiny.Push.Common.Resource.Id.buttonPanel = global::Samples.Droid.Resource.Id.buttonPanel;
+			global::Shiny.Push.Common.Resource.Id.center_vertical = global::Samples.Droid.Resource.Id.center_vertical;
+			global::Shiny.Push.Common.Resource.Id.checkbox = global::Samples.Droid.Resource.Id.checkbox;
+			global::Shiny.Push.Common.Resource.Id.@checked = global::Samples.Droid.Resource.Id.@checked;
+			global::Shiny.Push.Common.Resource.Id.chronometer = global::Samples.Droid.Resource.Id.chronometer;
+			global::Shiny.Push.Common.Resource.Id.collapseActionView = global::Samples.Droid.Resource.Id.collapseActionView;
+			global::Shiny.Push.Common.Resource.Id.content = global::Samples.Droid.Resource.Id.content;
+			global::Shiny.Push.Common.Resource.Id.contentPanel = global::Samples.Droid.Resource.Id.contentPanel;
+			global::Shiny.Push.Common.Resource.Id.CTRL = global::Samples.Droid.Resource.Id.CTRL;
+			global::Shiny.Push.Common.Resource.Id.custom = global::Samples.Droid.Resource.Id.custom;
+			global::Shiny.Push.Common.Resource.Id.customPanel = global::Samples.Droid.Resource.Id.customPanel;
+			global::Shiny.Push.Common.Resource.Id.decor_content_parent = global::Samples.Droid.Resource.Id.decor_content_parent;
+			global::Shiny.Push.Common.Resource.Id.default_activity_button = global::Samples.Droid.Resource.Id.default_activity_button;
+			global::Shiny.Push.Common.Resource.Id.dialog_button = global::Samples.Droid.Resource.Id.dialog_button;
+			global::Shiny.Push.Common.Resource.Id.disableHome = global::Samples.Droid.Resource.Id.disableHome;
+			global::Shiny.Push.Common.Resource.Id.edit_query = global::Samples.Droid.Resource.Id.edit_query;
+			global::Shiny.Push.Common.Resource.Id.end = global::Samples.Droid.Resource.Id.end;
+			global::Shiny.Push.Common.Resource.Id.expanded_menu = global::Samples.Droid.Resource.Id.expanded_menu;
+			global::Shiny.Push.Common.Resource.Id.expand_activities_button = global::Samples.Droid.Resource.Id.expand_activities_button;
+			global::Shiny.Push.Common.Resource.Id.forever = global::Samples.Droid.Resource.Id.forever;
+			global::Shiny.Push.Common.Resource.Id.fragment_container_view_tag = global::Samples.Droid.Resource.Id.fragment_container_view_tag;
+			global::Shiny.Push.Common.Resource.Id.FUNCTION = global::Samples.Droid.Resource.Id.FUNCTION;
+			global::Shiny.Push.Common.Resource.Id.group_divider = global::Samples.Droid.Resource.Id.group_divider;
+			global::Shiny.Push.Common.Resource.Id.home = global::Samples.Droid.Resource.Id.home;
+			global::Shiny.Push.Common.Resource.Id.homeAsUp = global::Samples.Droid.Resource.Id.homeAsUp;
+			global::Shiny.Push.Common.Resource.Id.icon = global::Samples.Droid.Resource.Id.icon;
+			global::Shiny.Push.Common.Resource.Id.icon_group = global::Samples.Droid.Resource.Id.icon_group;
+			global::Shiny.Push.Common.Resource.Id.ifRoom = global::Samples.Droid.Resource.Id.ifRoom;
+			global::Shiny.Push.Common.Resource.Id.image = global::Samples.Droid.Resource.Id.image;
+			global::Shiny.Push.Common.Resource.Id.info = global::Samples.Droid.Resource.Id.info;
+			global::Shiny.Push.Common.Resource.Id.italic = global::Samples.Droid.Resource.Id.italic;
+			global::Shiny.Push.Common.Resource.Id.line1 = global::Samples.Droid.Resource.Id.line1;
+			global::Shiny.Push.Common.Resource.Id.line3 = global::Samples.Droid.Resource.Id.line3;
+			global::Shiny.Push.Common.Resource.Id.listMode = global::Samples.Droid.Resource.Id.listMode;
+			global::Shiny.Push.Common.Resource.Id.list_item = global::Samples.Droid.Resource.Id.list_item;
+			global::Shiny.Push.Common.Resource.Id.message = global::Samples.Droid.Resource.Id.message;
+			global::Shiny.Push.Common.Resource.Id.META = global::Samples.Droid.Resource.Id.META;
+			global::Shiny.Push.Common.Resource.Id.middle = global::Samples.Droid.Resource.Id.middle;
+			global::Shiny.Push.Common.Resource.Id.multiply = global::Samples.Droid.Resource.Id.multiply;
+			global::Shiny.Push.Common.Resource.Id.never = global::Samples.Droid.Resource.Id.never;
+			global::Shiny.Push.Common.Resource.Id.none = global::Samples.Droid.Resource.Id.none;
+			global::Shiny.Push.Common.Resource.Id.normal = global::Samples.Droid.Resource.Id.normal;
+			global::Shiny.Push.Common.Resource.Id.notification_background = global::Samples.Droid.Resource.Id.notification_background;
+			global::Shiny.Push.Common.Resource.Id.notification_main_column = global::Samples.Droid.Resource.Id.notification_main_column;
+			global::Shiny.Push.Common.Resource.Id.notification_main_column_container = global::Samples.Droid.Resource.Id.notification_main_column_container;
+			global::Shiny.Push.Common.Resource.Id.off = global::Samples.Droid.Resource.Id.off;
+			global::Shiny.Push.Common.Resource.Id.on = global::Samples.Droid.Resource.Id.on;
+			global::Shiny.Push.Common.Resource.Id.parentPanel = global::Samples.Droid.Resource.Id.parentPanel;
+			global::Shiny.Push.Common.Resource.Id.progress_circular = global::Samples.Droid.Resource.Id.progress_circular;
+			global::Shiny.Push.Common.Resource.Id.progress_horizontal = global::Samples.Droid.Resource.Id.progress_horizontal;
+			global::Shiny.Push.Common.Resource.Id.radio = global::Samples.Droid.Resource.Id.radio;
+			global::Shiny.Push.Common.Resource.Id.right_icon = global::Samples.Droid.Resource.Id.right_icon;
+			global::Shiny.Push.Common.Resource.Id.right_side = global::Samples.Droid.Resource.Id.right_side;
+			global::Shiny.Push.Common.Resource.Id.screen = global::Samples.Droid.Resource.Id.screen;
+			global::Shiny.Push.Common.Resource.Id.scrollIndicatorDown = global::Samples.Droid.Resource.Id.scrollIndicatorDown;
+			global::Shiny.Push.Common.Resource.Id.scrollIndicatorUp = global::Samples.Droid.Resource.Id.scrollIndicatorUp;
+			global::Shiny.Push.Common.Resource.Id.scrollView = global::Samples.Droid.Resource.Id.scrollView;
+			global::Shiny.Push.Common.Resource.Id.search_badge = global::Samples.Droid.Resource.Id.search_badge;
+			global::Shiny.Push.Common.Resource.Id.search_bar = global::Samples.Droid.Resource.Id.search_bar;
+			global::Shiny.Push.Common.Resource.Id.search_button = global::Samples.Droid.Resource.Id.search_button;
+			global::Shiny.Push.Common.Resource.Id.search_close_btn = global::Samples.Droid.Resource.Id.search_close_btn;
+			global::Shiny.Push.Common.Resource.Id.search_edit_frame = global::Samples.Droid.Resource.Id.search_edit_frame;
+			global::Shiny.Push.Common.Resource.Id.search_go_btn = global::Samples.Droid.Resource.Id.search_go_btn;
+			global::Shiny.Push.Common.Resource.Id.search_mag_icon = global::Samples.Droid.Resource.Id.search_mag_icon;
+			global::Shiny.Push.Common.Resource.Id.search_plate = global::Samples.Droid.Resource.Id.search_plate;
+			global::Shiny.Push.Common.Resource.Id.search_src_text = global::Samples.Droid.Resource.Id.search_src_text;
+			global::Shiny.Push.Common.Resource.Id.search_voice_btn = global::Samples.Droid.Resource.Id.search_voice_btn;
+			global::Shiny.Push.Common.Resource.Id.select_dialog_listview = global::Samples.Droid.Resource.Id.select_dialog_listview;
+			global::Shiny.Push.Common.Resource.Id.SHIFT = global::Samples.Droid.Resource.Id.SHIFT;
+			global::Shiny.Push.Common.Resource.Id.shortcut = global::Samples.Droid.Resource.Id.shortcut;
+			global::Shiny.Push.Common.Resource.Id.showCustom = global::Samples.Droid.Resource.Id.showCustom;
+			global::Shiny.Push.Common.Resource.Id.showHome = global::Samples.Droid.Resource.Id.showHome;
+			global::Shiny.Push.Common.Resource.Id.showTitle = global::Samples.Droid.Resource.Id.showTitle;
+			global::Shiny.Push.Common.Resource.Id.spacer = global::Samples.Droid.Resource.Id.spacer;
+			global::Shiny.Push.Common.Resource.Id.special_effects_controller_view_tag = global::Samples.Droid.Resource.Id.special_effects_controller_view_tag;
+			global::Shiny.Push.Common.Resource.Id.split_action_bar = global::Samples.Droid.Resource.Id.split_action_bar;
+			global::Shiny.Push.Common.Resource.Id.src_atop = global::Samples.Droid.Resource.Id.src_atop;
+			global::Shiny.Push.Common.Resource.Id.src_in = global::Samples.Droid.Resource.Id.src_in;
+			global::Shiny.Push.Common.Resource.Id.src_over = global::Samples.Droid.Resource.Id.src_over;
+			global::Shiny.Push.Common.Resource.Id.submenuarrow = global::Samples.Droid.Resource.Id.submenuarrow;
+			global::Shiny.Push.Common.Resource.Id.submit_area = global::Samples.Droid.Resource.Id.submit_area;
+			global::Shiny.Push.Common.Resource.Id.SYM = global::Samples.Droid.Resource.Id.SYM;
+			global::Shiny.Push.Common.Resource.Id.tabMode = global::Samples.Droid.Resource.Id.tabMode;
+			global::Shiny.Push.Common.Resource.Id.tag_accessibility_actions = global::Samples.Droid.Resource.Id.tag_accessibility_actions;
+			global::Shiny.Push.Common.Resource.Id.tag_accessibility_clickable_spans = global::Samples.Droid.Resource.Id.tag_accessibility_clickable_spans;
+			global::Shiny.Push.Common.Resource.Id.tag_accessibility_heading = global::Samples.Droid.Resource.Id.tag_accessibility_heading;
+			global::Shiny.Push.Common.Resource.Id.tag_accessibility_pane_title = global::Samples.Droid.Resource.Id.tag_accessibility_pane_title;
+			global::Shiny.Push.Common.Resource.Id.tag_on_apply_window_listener = global::Samples.Droid.Resource.Id.tag_on_apply_window_listener;
+			global::Shiny.Push.Common.Resource.Id.tag_on_receive_content_listener = global::Samples.Droid.Resource.Id.tag_on_receive_content_listener;
+			global::Shiny.Push.Common.Resource.Id.tag_on_receive_content_mime_types = global::Samples.Droid.Resource.Id.tag_on_receive_content_mime_types;
+			global::Shiny.Push.Common.Resource.Id.tag_screen_reader_focusable = global::Samples.Droid.Resource.Id.tag_screen_reader_focusable;
+			global::Shiny.Push.Common.Resource.Id.tag_state_description = global::Samples.Droid.Resource.Id.tag_state_description;
+			global::Shiny.Push.Common.Resource.Id.tag_transition_group = global::Samples.Droid.Resource.Id.tag_transition_group;
+			global::Shiny.Push.Common.Resource.Id.tag_unhandled_key_event_manager = global::Samples.Droid.Resource.Id.tag_unhandled_key_event_manager;
+			global::Shiny.Push.Common.Resource.Id.tag_unhandled_key_listeners = global::Samples.Droid.Resource.Id.tag_unhandled_key_listeners;
+			global::Shiny.Push.Common.Resource.Id.tag_window_insets_animation_callback = global::Samples.Droid.Resource.Id.tag_window_insets_animation_callback;
+			global::Shiny.Push.Common.Resource.Id.text = global::Samples.Droid.Resource.Id.text;
+			global::Shiny.Push.Common.Resource.Id.text2 = global::Samples.Droid.Resource.Id.text2;
+			global::Shiny.Push.Common.Resource.Id.textSpacerNoButtons = global::Samples.Droid.Resource.Id.textSpacerNoButtons;
+			global::Shiny.Push.Common.Resource.Id.textSpacerNoTitle = global::Samples.Droid.Resource.Id.textSpacerNoTitle;
+			global::Shiny.Push.Common.Resource.Id.time = global::Samples.Droid.Resource.Id.time;
+			global::Shiny.Push.Common.Resource.Id.title = global::Samples.Droid.Resource.Id.title;
+			global::Shiny.Push.Common.Resource.Id.titleDividerNoCustom = global::Samples.Droid.Resource.Id.titleDividerNoCustom;
+			global::Shiny.Push.Common.Resource.Id.title_template = global::Samples.Droid.Resource.Id.title_template;
+			global::Shiny.Push.Common.Resource.Id.top = global::Samples.Droid.Resource.Id.top;
+			global::Shiny.Push.Common.Resource.Id.topPanel = global::Samples.Droid.Resource.Id.topPanel;
+			global::Shiny.Push.Common.Resource.Id.@unchecked = global::Samples.Droid.Resource.Id.@unchecked;
+			global::Shiny.Push.Common.Resource.Id.uniform = global::Samples.Droid.Resource.Id.uniform;
+			global::Shiny.Push.Common.Resource.Id.up = global::Samples.Droid.Resource.Id.up;
+			global::Shiny.Push.Common.Resource.Id.useLogo = global::Samples.Droid.Resource.Id.useLogo;
+			global::Shiny.Push.Common.Resource.Id.view_tree_lifecycle_owner = global::Samples.Droid.Resource.Id.view_tree_lifecycle_owner;
+			global::Shiny.Push.Common.Resource.Id.view_tree_saved_state_registry_owner = global::Samples.Droid.Resource.Id.view_tree_saved_state_registry_owner;
+			global::Shiny.Push.Common.Resource.Id.view_tree_view_model_store_owner = global::Samples.Droid.Resource.Id.view_tree_view_model_store_owner;
+			global::Shiny.Push.Common.Resource.Id.visible_removing_fragment_view_tag = global::Samples.Droid.Resource.Id.visible_removing_fragment_view_tag;
+			global::Shiny.Push.Common.Resource.Id.withText = global::Samples.Droid.Resource.Id.withText;
+			global::Shiny.Push.Common.Resource.Id.wrap_content = global::Samples.Droid.Resource.Id.wrap_content;
+			global::Shiny.Push.Common.Resource.Integer.abc_config_activityDefaultDur = global::Samples.Droid.Resource.Integer.abc_config_activityDefaultDur;
+			global::Shiny.Push.Common.Resource.Integer.abc_config_activityShortDur = global::Samples.Droid.Resource.Integer.abc_config_activityShortDur;
+			global::Shiny.Push.Common.Resource.Integer.cancel_button_image_alpha = global::Samples.Droid.Resource.Integer.cancel_button_image_alpha;
+			global::Shiny.Push.Common.Resource.Integer.config_tooltipAnimTime = global::Samples.Droid.Resource.Integer.config_tooltipAnimTime;
+			global::Shiny.Push.Common.Resource.Integer.google_play_services_version = global::Samples.Droid.Resource.Integer.google_play_services_version;
+			global::Shiny.Push.Common.Resource.Integer.status_bar_notification_info_maxnum = global::Samples.Droid.Resource.Integer.status_bar_notification_info_maxnum;
+			global::Shiny.Push.Common.Resource.Interpolator.btn_checkbox_checked_mtrl_animation_interpolator_0 = global::Samples.Droid.Resource.Interpolator.btn_checkbox_checked_mtrl_animation_interpolator_0;
+			global::Shiny.Push.Common.Resource.Interpolator.btn_checkbox_checked_mtrl_animation_interpolator_1 = global::Samples.Droid.Resource.Interpolator.btn_checkbox_checked_mtrl_animation_interpolator_1;
+			global::Shiny.Push.Common.Resource.Interpolator.btn_checkbox_unchecked_mtrl_animation_interpolator_0 = global::Samples.Droid.Resource.Interpolator.btn_checkbox_unchecked_mtrl_animation_interpolator_0;
+			global::Shiny.Push.Common.Resource.Interpolator.btn_checkbox_unchecked_mtrl_animation_interpolator_1 = global::Samples.Droid.Resource.Interpolator.btn_checkbox_unchecked_mtrl_animation_interpolator_1;
+			global::Shiny.Push.Common.Resource.Interpolator.btn_radio_to_off_mtrl_animation_interpolator_0 = global::Samples.Droid.Resource.Interpolator.btn_radio_to_off_mtrl_animation_interpolator_0;
+			global::Shiny.Push.Common.Resource.Interpolator.btn_radio_to_on_mtrl_animation_interpolator_0 = global::Samples.Droid.Resource.Interpolator.btn_radio_to_on_mtrl_animation_interpolator_0;
+			global::Shiny.Push.Common.Resource.Interpolator.fast_out_slow_in = global::Samples.Droid.Resource.Interpolator.fast_out_slow_in;
+			global::Shiny.Push.Common.Resource.Layout.abc_action_bar_title_item = global::Samples.Droid.Resource.Layout.abc_action_bar_title_item;
+			global::Shiny.Push.Common.Resource.Layout.abc_action_bar_up_container = global::Samples.Droid.Resource.Layout.abc_action_bar_up_container;
+			global::Shiny.Push.Common.Resource.Layout.abc_action_menu_item_layout = global::Samples.Droid.Resource.Layout.abc_action_menu_item_layout;
+			global::Shiny.Push.Common.Resource.Layout.abc_action_menu_layout = global::Samples.Droid.Resource.Layout.abc_action_menu_layout;
+			global::Shiny.Push.Common.Resource.Layout.abc_action_mode_bar = global::Samples.Droid.Resource.Layout.abc_action_mode_bar;
+			global::Shiny.Push.Common.Resource.Layout.abc_action_mode_close_item_material = global::Samples.Droid.Resource.Layout.abc_action_mode_close_item_material;
+			global::Shiny.Push.Common.Resource.Layout.abc_activity_chooser_view = global::Samples.Droid.Resource.Layout.abc_activity_chooser_view;
+			global::Shiny.Push.Common.Resource.Layout.abc_activity_chooser_view_list_item = global::Samples.Droid.Resource.Layout.abc_activity_chooser_view_list_item;
+			global::Shiny.Push.Common.Resource.Layout.abc_alert_dialog_button_bar_material = global::Samples.Droid.Resource.Layout.abc_alert_dialog_button_bar_material;
+			global::Shiny.Push.Common.Resource.Layout.abc_alert_dialog_material = global::Samples.Droid.Resource.Layout.abc_alert_dialog_material;
+			global::Shiny.Push.Common.Resource.Layout.abc_alert_dialog_title_material = global::Samples.Droid.Resource.Layout.abc_alert_dialog_title_material;
+			global::Shiny.Push.Common.Resource.Layout.abc_cascading_menu_item_layout = global::Samples.Droid.Resource.Layout.abc_cascading_menu_item_layout;
+			global::Shiny.Push.Common.Resource.Layout.abc_dialog_title_material = global::Samples.Droid.Resource.Layout.abc_dialog_title_material;
+			global::Shiny.Push.Common.Resource.Layout.abc_expanded_menu_layout = global::Samples.Droid.Resource.Layout.abc_expanded_menu_layout;
+			global::Shiny.Push.Common.Resource.Layout.abc_list_menu_item_checkbox = global::Samples.Droid.Resource.Layout.abc_list_menu_item_checkbox;
+			global::Shiny.Push.Common.Resource.Layout.abc_list_menu_item_icon = global::Samples.Droid.Resource.Layout.abc_list_menu_item_icon;
+			global::Shiny.Push.Common.Resource.Layout.abc_list_menu_item_layout = global::Samples.Droid.Resource.Layout.abc_list_menu_item_layout;
+			global::Shiny.Push.Common.Resource.Layout.abc_list_menu_item_radio = global::Samples.Droid.Resource.Layout.abc_list_menu_item_radio;
+			global::Shiny.Push.Common.Resource.Layout.abc_popup_menu_header_item_layout = global::Samples.Droid.Resource.Layout.abc_popup_menu_header_item_layout;
+			global::Shiny.Push.Common.Resource.Layout.abc_popup_menu_item_layout = global::Samples.Droid.Resource.Layout.abc_popup_menu_item_layout;
+			global::Shiny.Push.Common.Resource.Layout.abc_screen_content_include = global::Samples.Droid.Resource.Layout.abc_screen_content_include;
+			global::Shiny.Push.Common.Resource.Layout.abc_screen_simple = global::Samples.Droid.Resource.Layout.abc_screen_simple;
+			global::Shiny.Push.Common.Resource.Layout.abc_screen_simple_overlay_action_mode = global::Samples.Droid.Resource.Layout.abc_screen_simple_overlay_action_mode;
+			global::Shiny.Push.Common.Resource.Layout.abc_screen_toolbar = global::Samples.Droid.Resource.Layout.abc_screen_toolbar;
+			global::Shiny.Push.Common.Resource.Layout.abc_search_dropdown_item_icons_2line = global::Samples.Droid.Resource.Layout.abc_search_dropdown_item_icons_2line;
+			global::Shiny.Push.Common.Resource.Layout.abc_search_view = global::Samples.Droid.Resource.Layout.abc_search_view;
+			global::Shiny.Push.Common.Resource.Layout.abc_select_dialog_material = global::Samples.Droid.Resource.Layout.abc_select_dialog_material;
+			global::Shiny.Push.Common.Resource.Layout.abc_tooltip = global::Samples.Droid.Resource.Layout.abc_tooltip;
+			global::Shiny.Push.Common.Resource.Layout.custom_dialog = global::Samples.Droid.Resource.Layout.custom_dialog;
+			global::Shiny.Push.Common.Resource.Layout.notification_action = global::Samples.Droid.Resource.Layout.notification_action;
+			global::Shiny.Push.Common.Resource.Layout.notification_action_tombstone = global::Samples.Droid.Resource.Layout.notification_action_tombstone;
+			global::Shiny.Push.Common.Resource.Layout.notification_template_custom_big = global::Samples.Droid.Resource.Layout.notification_template_custom_big;
+			global::Shiny.Push.Common.Resource.Layout.notification_template_icon_group = global::Samples.Droid.Resource.Layout.notification_template_icon_group;
+			global::Shiny.Push.Common.Resource.Layout.notification_template_part_chronometer = global::Samples.Droid.Resource.Layout.notification_template_part_chronometer;
+			global::Shiny.Push.Common.Resource.Layout.notification_template_part_time = global::Samples.Droid.Resource.Layout.notification_template_part_time;
+			global::Shiny.Push.Common.Resource.Layout.select_dialog_item_material = global::Samples.Droid.Resource.Layout.select_dialog_item_material;
+			global::Shiny.Push.Common.Resource.Layout.select_dialog_multichoice_material = global::Samples.Droid.Resource.Layout.select_dialog_multichoice_material;
+			global::Shiny.Push.Common.Resource.Layout.select_dialog_singlechoice_material = global::Samples.Droid.Resource.Layout.select_dialog_singlechoice_material;
+			global::Shiny.Push.Common.Resource.Layout.support_simple_spinner_dropdown_item = global::Samples.Droid.Resource.Layout.support_simple_spinner_dropdown_item;
+			global::Shiny.Push.Common.Resource.String.abc_action_bar_home_description = global::Samples.Droid.Resource.String.abc_action_bar_home_description;
+			global::Shiny.Push.Common.Resource.String.abc_action_bar_up_description = global::Samples.Droid.Resource.String.abc_action_bar_up_description;
+			global::Shiny.Push.Common.Resource.String.abc_action_menu_overflow_description = global::Samples.Droid.Resource.String.abc_action_menu_overflow_description;
+			global::Shiny.Push.Common.Resource.String.abc_action_mode_done = global::Samples.Droid.Resource.String.abc_action_mode_done;
+			global::Shiny.Push.Common.Resource.String.abc_activitychooserview_choose_application = global::Samples.Droid.Resource.String.abc_activitychooserview_choose_application;
+			global::Shiny.Push.Common.Resource.String.abc_activity_chooser_view_see_all = global::Samples.Droid.Resource.String.abc_activity_chooser_view_see_all;
+			global::Shiny.Push.Common.Resource.String.abc_capital_off = global::Samples.Droid.Resource.String.abc_capital_off;
+			global::Shiny.Push.Common.Resource.String.abc_capital_on = global::Samples.Droid.Resource.String.abc_capital_on;
+			global::Shiny.Push.Common.Resource.String.abc_menu_alt_shortcut_label = global::Samples.Droid.Resource.String.abc_menu_alt_shortcut_label;
+			global::Shiny.Push.Common.Resource.String.abc_menu_ctrl_shortcut_label = global::Samples.Droid.Resource.String.abc_menu_ctrl_shortcut_label;
+			global::Shiny.Push.Common.Resource.String.abc_menu_delete_shortcut_label = global::Samples.Droid.Resource.String.abc_menu_delete_shortcut_label;
+			global::Shiny.Push.Common.Resource.String.abc_menu_enter_shortcut_label = global::Samples.Droid.Resource.String.abc_menu_enter_shortcut_label;
+			global::Shiny.Push.Common.Resource.String.abc_menu_function_shortcut_label = global::Samples.Droid.Resource.String.abc_menu_function_shortcut_label;
+			global::Shiny.Push.Common.Resource.String.abc_menu_meta_shortcut_label = global::Samples.Droid.Resource.String.abc_menu_meta_shortcut_label;
+			global::Shiny.Push.Common.Resource.String.abc_menu_shift_shortcut_label = global::Samples.Droid.Resource.String.abc_menu_shift_shortcut_label;
+			global::Shiny.Push.Common.Resource.String.abc_menu_space_shortcut_label = global::Samples.Droid.Resource.String.abc_menu_space_shortcut_label;
+			global::Shiny.Push.Common.Resource.String.abc_menu_sym_shortcut_label = global::Samples.Droid.Resource.String.abc_menu_sym_shortcut_label;
+			global::Shiny.Push.Common.Resource.String.abc_prepend_shortcut_label = global::Samples.Droid.Resource.String.abc_prepend_shortcut_label;
+			global::Shiny.Push.Common.Resource.String.abc_searchview_description_clear = global::Samples.Droid.Resource.String.abc_searchview_description_clear;
+			global::Shiny.Push.Common.Resource.String.abc_searchview_description_query = global::Samples.Droid.Resource.String.abc_searchview_description_query;
+			global::Shiny.Push.Common.Resource.String.abc_searchview_description_search = global::Samples.Droid.Resource.String.abc_searchview_description_search;
+			global::Shiny.Push.Common.Resource.String.abc_searchview_description_submit = global::Samples.Droid.Resource.String.abc_searchview_description_submit;
+			global::Shiny.Push.Common.Resource.String.abc_searchview_description_voice = global::Samples.Droid.Resource.String.abc_searchview_description_voice;
+			global::Shiny.Push.Common.Resource.String.abc_search_hint = global::Samples.Droid.Resource.String.abc_search_hint;
+			global::Shiny.Push.Common.Resource.String.abc_shareactionprovider_share_with = global::Samples.Droid.Resource.String.abc_shareactionprovider_share_with;
+			global::Shiny.Push.Common.Resource.String.abc_shareactionprovider_share_with_application = global::Samples.Droid.Resource.String.abc_shareactionprovider_share_with_application;
+			global::Shiny.Push.Common.Resource.String.abc_toolbar_collapse_description = global::Samples.Droid.Resource.String.abc_toolbar_collapse_description;
+			global::Shiny.Push.Common.Resource.String.common_google_play_services_unknown_issue = global::Samples.Droid.Resource.String.common_google_play_services_unknown_issue;
+			global::Shiny.Push.Common.Resource.String.fcm_fallback_notification_channel_label = global::Samples.Droid.Resource.String.fcm_fallback_notification_channel_label;
+			global::Shiny.Push.Common.Resource.String.search_menu_title = global::Samples.Droid.Resource.String.search_menu_title;
+			global::Shiny.Push.Common.Resource.String.status_bar_notification_info_overflow = global::Samples.Droid.Resource.String.status_bar_notification_info_overflow;
+			global::Shiny.Push.Common.Resource.Style.AlertDialog_AppCompat = global::Samples.Droid.Resource.Style.AlertDialog_AppCompat;
+			global::Shiny.Push.Common.Resource.Style.AlertDialog_AppCompat_Light = global::Samples.Droid.Resource.Style.AlertDialog_AppCompat_Light;
+			global::Shiny.Push.Common.Resource.Style.Animation_AppCompat_Dialog = global::Samples.Droid.Resource.Style.Animation_AppCompat_Dialog;
+			global::Shiny.Push.Common.Resource.Style.Animation_AppCompat_DropDownUp = global::Samples.Droid.Resource.Style.Animation_AppCompat_DropDownUp;
+			global::Shiny.Push.Common.Resource.Style.Animation_AppCompat_Tooltip = global::Samples.Droid.Resource.Style.Animation_AppCompat_Tooltip;
+			global::Shiny.Push.Common.Resource.Style.Base_AlertDialog_AppCompat = global::Samples.Droid.Resource.Style.Base_AlertDialog_AppCompat;
+			global::Shiny.Push.Common.Resource.Style.Base_AlertDialog_AppCompat_Light = global::Samples.Droid.Resource.Style.Base_AlertDialog_AppCompat_Light;
+			global::Shiny.Push.Common.Resource.Style.Base_Animation_AppCompat_Dialog = global::Samples.Droid.Resource.Style.Base_Animation_AppCompat_Dialog;
+			global::Shiny.Push.Common.Resource.Style.Base_Animation_AppCompat_DropDownUp = global::Samples.Droid.Resource.Style.Base_Animation_AppCompat_DropDownUp;
+			global::Shiny.Push.Common.Resource.Style.Base_Animation_AppCompat_Tooltip = global::Samples.Droid.Resource.Style.Base_Animation_AppCompat_Tooltip;
+			global::Shiny.Push.Common.Resource.Style.Base_DialogWindowTitleBackground_AppCompat = global::Samples.Droid.Resource.Style.Base_DialogWindowTitleBackground_AppCompat;
+			global::Shiny.Push.Common.Resource.Style.Base_DialogWindowTitle_AppCompat = global::Samples.Droid.Resource.Style.Base_DialogWindowTitle_AppCompat;
+			global::Shiny.Push.Common.Resource.Style.Base_TextAppearance_AppCompat = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat;
+			global::Shiny.Push.Common.Resource.Style.Base_TextAppearance_AppCompat_Body1 = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Body1;
+			global::Shiny.Push.Common.Resource.Style.Base_TextAppearance_AppCompat_Body2 = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Body2;
+			global::Shiny.Push.Common.Resource.Style.Base_TextAppearance_AppCompat_Button = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Button;
+			global::Shiny.Push.Common.Resource.Style.Base_TextAppearance_AppCompat_Caption = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Caption;
+			global::Shiny.Push.Common.Resource.Style.Base_TextAppearance_AppCompat_Display1 = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Display1;
+			global::Shiny.Push.Common.Resource.Style.Base_TextAppearance_AppCompat_Display2 = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Display2;
+			global::Shiny.Push.Common.Resource.Style.Base_TextAppearance_AppCompat_Display3 = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Display3;
+			global::Shiny.Push.Common.Resource.Style.Base_TextAppearance_AppCompat_Display4 = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Display4;
+			global::Shiny.Push.Common.Resource.Style.Base_TextAppearance_AppCompat_Headline = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Headline;
+			global::Shiny.Push.Common.Resource.Style.Base_TextAppearance_AppCompat_Inverse = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Inverse;
+			global::Shiny.Push.Common.Resource.Style.Base_TextAppearance_AppCompat_Large = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Large;
+			global::Shiny.Push.Common.Resource.Style.Base_TextAppearance_AppCompat_Large_Inverse = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Large_Inverse;
+			global::Shiny.Push.Common.Resource.Style.Base_TextAppearance_AppCompat_Light_Widget_PopupMenu_Large = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Light_Widget_PopupMenu_Large;
+			global::Shiny.Push.Common.Resource.Style.Base_TextAppearance_AppCompat_Light_Widget_PopupMenu_Small = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Light_Widget_PopupMenu_Small;
+			global::Shiny.Push.Common.Resource.Style.Base_TextAppearance_AppCompat_Medium = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Medium;
+			global::Shiny.Push.Common.Resource.Style.Base_TextAppearance_AppCompat_Medium_Inverse = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Medium_Inverse;
+			global::Shiny.Push.Common.Resource.Style.Base_TextAppearance_AppCompat_Menu = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Menu;
+			global::Shiny.Push.Common.Resource.Style.Base_TextAppearance_AppCompat_SearchResult = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_SearchResult;
+			global::Shiny.Push.Common.Resource.Style.Base_TextAppearance_AppCompat_SearchResult_Subtitle = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_SearchResult_Subtitle;
+			global::Shiny.Push.Common.Resource.Style.Base_TextAppearance_AppCompat_SearchResult_Title = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_SearchResult_Title;
+			global::Shiny.Push.Common.Resource.Style.Base_TextAppearance_AppCompat_Small = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Small;
+			global::Shiny.Push.Common.Resource.Style.Base_TextAppearance_AppCompat_Small_Inverse = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Small_Inverse;
+			global::Shiny.Push.Common.Resource.Style.Base_TextAppearance_AppCompat_Subhead = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Subhead;
+			global::Shiny.Push.Common.Resource.Style.Base_TextAppearance_AppCompat_Subhead_Inverse = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Subhead_Inverse;
+			global::Shiny.Push.Common.Resource.Style.Base_TextAppearance_AppCompat_Title = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Title;
+			global::Shiny.Push.Common.Resource.Style.Base_TextAppearance_AppCompat_Title_Inverse = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Title_Inverse;
+			global::Shiny.Push.Common.Resource.Style.Base_TextAppearance_AppCompat_Tooltip = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Tooltip;
+			global::Shiny.Push.Common.Resource.Style.Base_TextAppearance_AppCompat_Widget_ActionBar_Menu = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Widget_ActionBar_Menu;
+			global::Shiny.Push.Common.Resource.Style.Base_TextAppearance_AppCompat_Widget_ActionBar_Subtitle = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Widget_ActionBar_Subtitle;
+			global::Shiny.Push.Common.Resource.Style.Base_TextAppearance_AppCompat_Widget_ActionBar_Subtitle_Inverse = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Widget_ActionBar_Subtitle_Inverse;
+			global::Shiny.Push.Common.Resource.Style.Base_TextAppearance_AppCompat_Widget_ActionBar_Title = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Widget_ActionBar_Title;
+			global::Shiny.Push.Common.Resource.Style.Base_TextAppearance_AppCompat_Widget_ActionBar_Title_Inverse = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Widget_ActionBar_Title_Inverse;
+			global::Shiny.Push.Common.Resource.Style.Base_TextAppearance_AppCompat_Widget_ActionMode_Subtitle = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Widget_ActionMode_Subtitle;
+			global::Shiny.Push.Common.Resource.Style.Base_TextAppearance_AppCompat_Widget_ActionMode_Title = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Widget_ActionMode_Title;
+			global::Shiny.Push.Common.Resource.Style.Base_TextAppearance_AppCompat_Widget_Button = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Widget_Button;
+			global::Shiny.Push.Common.Resource.Style.Base_TextAppearance_AppCompat_Widget_Button_Borderless_Colored = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Widget_Button_Borderless_Colored;
+			global::Shiny.Push.Common.Resource.Style.Base_TextAppearance_AppCompat_Widget_Button_Colored = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Widget_Button_Colored;
+			global::Shiny.Push.Common.Resource.Style.Base_TextAppearance_AppCompat_Widget_Button_Inverse = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Widget_Button_Inverse;
+			global::Shiny.Push.Common.Resource.Style.Base_TextAppearance_AppCompat_Widget_DropDownItem = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Widget_DropDownItem;
+			global::Shiny.Push.Common.Resource.Style.Base_TextAppearance_AppCompat_Widget_PopupMenu_Header = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Widget_PopupMenu_Header;
+			global::Shiny.Push.Common.Resource.Style.Base_TextAppearance_AppCompat_Widget_PopupMenu_Large = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Widget_PopupMenu_Large;
+			global::Shiny.Push.Common.Resource.Style.Base_TextAppearance_AppCompat_Widget_PopupMenu_Small = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Widget_PopupMenu_Small;
+			global::Shiny.Push.Common.Resource.Style.Base_TextAppearance_AppCompat_Widget_Switch = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Widget_Switch;
+			global::Shiny.Push.Common.Resource.Style.Base_TextAppearance_AppCompat_Widget_TextView_SpinnerItem = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Widget_TextView_SpinnerItem;
+			global::Shiny.Push.Common.Resource.Style.Base_TextAppearance_Widget_AppCompat_ExpandedMenu_Item = global::Samples.Droid.Resource.Style.Base_TextAppearance_Widget_AppCompat_ExpandedMenu_Item;
+			global::Shiny.Push.Common.Resource.Style.Base_TextAppearance_Widget_AppCompat_Toolbar_Subtitle = global::Samples.Droid.Resource.Style.Base_TextAppearance_Widget_AppCompat_Toolbar_Subtitle;
+			global::Shiny.Push.Common.Resource.Style.Base_TextAppearance_Widget_AppCompat_Toolbar_Title = global::Samples.Droid.Resource.Style.Base_TextAppearance_Widget_AppCompat_Toolbar_Title;
+			global::Shiny.Push.Common.Resource.Style.Base_ThemeOverlay_AppCompat = global::Samples.Droid.Resource.Style.Base_ThemeOverlay_AppCompat;
+			global::Shiny.Push.Common.Resource.Style.Base_ThemeOverlay_AppCompat_ActionBar = global::Samples.Droid.Resource.Style.Base_ThemeOverlay_AppCompat_ActionBar;
+			global::Shiny.Push.Common.Resource.Style.Base_ThemeOverlay_AppCompat_Dark = global::Samples.Droid.Resource.Style.Base_ThemeOverlay_AppCompat_Dark;
+			global::Shiny.Push.Common.Resource.Style.Base_ThemeOverlay_AppCompat_Dark_ActionBar = global::Samples.Droid.Resource.Style.Base_ThemeOverlay_AppCompat_Dark_ActionBar;
+			global::Shiny.Push.Common.Resource.Style.Base_ThemeOverlay_AppCompat_Dialog = global::Samples.Droid.Resource.Style.Base_ThemeOverlay_AppCompat_Dialog;
+			global::Shiny.Push.Common.Resource.Style.Base_ThemeOverlay_AppCompat_Dialog_Alert = global::Samples.Droid.Resource.Style.Base_ThemeOverlay_AppCompat_Dialog_Alert;
+			global::Shiny.Push.Common.Resource.Style.Base_ThemeOverlay_AppCompat_Light = global::Samples.Droid.Resource.Style.Base_ThemeOverlay_AppCompat_Light;
+			global::Shiny.Push.Common.Resource.Style.Base_Theme_AppCompat = global::Samples.Droid.Resource.Style.Base_Theme_AppCompat;
+			global::Shiny.Push.Common.Resource.Style.Base_Theme_AppCompat_CompactMenu = global::Samples.Droid.Resource.Style.Base_Theme_AppCompat_CompactMenu;
+			global::Shiny.Push.Common.Resource.Style.Base_Theme_AppCompat_Dialog = global::Samples.Droid.Resource.Style.Base_Theme_AppCompat_Dialog;
+			global::Shiny.Push.Common.Resource.Style.Base_Theme_AppCompat_DialogWhenLarge = global::Samples.Droid.Resource.Style.Base_Theme_AppCompat_DialogWhenLarge;
+			global::Shiny.Push.Common.Resource.Style.Base_Theme_AppCompat_Dialog_Alert = global::Samples.Droid.Resource.Style.Base_Theme_AppCompat_Dialog_Alert;
+			global::Shiny.Push.Common.Resource.Style.Base_Theme_AppCompat_Dialog_FixedSize = global::Samples.Droid.Resource.Style.Base_Theme_AppCompat_Dialog_FixedSize;
+			global::Shiny.Push.Common.Resource.Style.Base_Theme_AppCompat_Dialog_MinWidth = global::Samples.Droid.Resource.Style.Base_Theme_AppCompat_Dialog_MinWidth;
+			global::Shiny.Push.Common.Resource.Style.Base_Theme_AppCompat_Light = global::Samples.Droid.Resource.Style.Base_Theme_AppCompat_Light;
+			global::Shiny.Push.Common.Resource.Style.Base_Theme_AppCompat_Light_DarkActionBar = global::Samples.Droid.Resource.Style.Base_Theme_AppCompat_Light_DarkActionBar;
+			global::Shiny.Push.Common.Resource.Style.Base_Theme_AppCompat_Light_Dialog = global::Samples.Droid.Resource.Style.Base_Theme_AppCompat_Light_Dialog;
+			global::Shiny.Push.Common.Resource.Style.Base_Theme_AppCompat_Light_DialogWhenLarge = global::Samples.Droid.Resource.Style.Base_Theme_AppCompat_Light_DialogWhenLarge;
+			global::Shiny.Push.Common.Resource.Style.Base_Theme_AppCompat_Light_Dialog_Alert = global::Samples.Droid.Resource.Style.Base_Theme_AppCompat_Light_Dialog_Alert;
+			global::Shiny.Push.Common.Resource.Style.Base_Theme_AppCompat_Light_Dialog_FixedSize = global::Samples.Droid.Resource.Style.Base_Theme_AppCompat_Light_Dialog_FixedSize;
+			global::Shiny.Push.Common.Resource.Style.Base_Theme_AppCompat_Light_Dialog_MinWidth = global::Samples.Droid.Resource.Style.Base_Theme_AppCompat_Light_Dialog_MinWidth;
+			global::Shiny.Push.Common.Resource.Style.Base_V21_ThemeOverlay_AppCompat_Dialog = global::Samples.Droid.Resource.Style.Base_V21_ThemeOverlay_AppCompat_Dialog;
+			global::Shiny.Push.Common.Resource.Style.Base_V21_Theme_AppCompat = global::Samples.Droid.Resource.Style.Base_V21_Theme_AppCompat;
+			global::Shiny.Push.Common.Resource.Style.Base_V21_Theme_AppCompat_Dialog = global::Samples.Droid.Resource.Style.Base_V21_Theme_AppCompat_Dialog;
+			global::Shiny.Push.Common.Resource.Style.Base_V21_Theme_AppCompat_Light = global::Samples.Droid.Resource.Style.Base_V21_Theme_AppCompat_Light;
+			global::Shiny.Push.Common.Resource.Style.Base_V21_Theme_AppCompat_Light_Dialog = global::Samples.Droid.Resource.Style.Base_V21_Theme_AppCompat_Light_Dialog;
+			global::Shiny.Push.Common.Resource.Style.Base_V22_Theme_AppCompat = global::Samples.Droid.Resource.Style.Base_V22_Theme_AppCompat;
+			global::Shiny.Push.Common.Resource.Style.Base_V22_Theme_AppCompat_Light = global::Samples.Droid.Resource.Style.Base_V22_Theme_AppCompat_Light;
+			global::Shiny.Push.Common.Resource.Style.Base_V23_Theme_AppCompat = global::Samples.Droid.Resource.Style.Base_V23_Theme_AppCompat;
+			global::Shiny.Push.Common.Resource.Style.Base_V23_Theme_AppCompat_Light = global::Samples.Droid.Resource.Style.Base_V23_Theme_AppCompat_Light;
+			global::Shiny.Push.Common.Resource.Style.Base_V26_Theme_AppCompat = global::Samples.Droid.Resource.Style.Base_V26_Theme_AppCompat;
+			global::Shiny.Push.Common.Resource.Style.Base_V26_Theme_AppCompat_Light = global::Samples.Droid.Resource.Style.Base_V26_Theme_AppCompat_Light;
+			global::Shiny.Push.Common.Resource.Style.Base_V26_Widget_AppCompat_Toolbar = global::Samples.Droid.Resource.Style.Base_V26_Widget_AppCompat_Toolbar;
+			global::Shiny.Push.Common.Resource.Style.Base_V28_Theme_AppCompat = global::Samples.Droid.Resource.Style.Base_V28_Theme_AppCompat;
+			global::Shiny.Push.Common.Resource.Style.Base_V28_Theme_AppCompat_Light = global::Samples.Droid.Resource.Style.Base_V28_Theme_AppCompat_Light;
+			global::Shiny.Push.Common.Resource.Style.Base_V7_ThemeOverlay_AppCompat_Dialog = global::Samples.Droid.Resource.Style.Base_V7_ThemeOverlay_AppCompat_Dialog;
+			global::Shiny.Push.Common.Resource.Style.Base_V7_Theme_AppCompat = global::Samples.Droid.Resource.Style.Base_V7_Theme_AppCompat;
+			global::Shiny.Push.Common.Resource.Style.Base_V7_Theme_AppCompat_Dialog = global::Samples.Droid.Resource.Style.Base_V7_Theme_AppCompat_Dialog;
+			global::Shiny.Push.Common.Resource.Style.Base_V7_Theme_AppCompat_Light = global::Samples.Droid.Resource.Style.Base_V7_Theme_AppCompat_Light;
+			global::Shiny.Push.Common.Resource.Style.Base_V7_Theme_AppCompat_Light_Dialog = global::Samples.Droid.Resource.Style.Base_V7_Theme_AppCompat_Light_Dialog;
+			global::Shiny.Push.Common.Resource.Style.Base_V7_Widget_AppCompat_AutoCompleteTextView = global::Samples.Droid.Resource.Style.Base_V7_Widget_AppCompat_AutoCompleteTextView;
+			global::Shiny.Push.Common.Resource.Style.Base_V7_Widget_AppCompat_EditText = global::Samples.Droid.Resource.Style.Base_V7_Widget_AppCompat_EditText;
+			global::Shiny.Push.Common.Resource.Style.Base_V7_Widget_AppCompat_Toolbar = global::Samples.Droid.Resource.Style.Base_V7_Widget_AppCompat_Toolbar;
+			global::Shiny.Push.Common.Resource.Style.Base_Widget_AppCompat_ActionBar = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_ActionBar;
+			global::Shiny.Push.Common.Resource.Style.Base_Widget_AppCompat_ActionBar_Solid = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_ActionBar_Solid;
+			global::Shiny.Push.Common.Resource.Style.Base_Widget_AppCompat_ActionBar_TabBar = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_ActionBar_TabBar;
+			global::Shiny.Push.Common.Resource.Style.Base_Widget_AppCompat_ActionBar_TabText = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_ActionBar_TabText;
+			global::Shiny.Push.Common.Resource.Style.Base_Widget_AppCompat_ActionBar_TabView = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_ActionBar_TabView;
+			global::Shiny.Push.Common.Resource.Style.Base_Widget_AppCompat_ActionButton = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_ActionButton;
+			global::Shiny.Push.Common.Resource.Style.Base_Widget_AppCompat_ActionButton_CloseMode = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_ActionButton_CloseMode;
+			global::Shiny.Push.Common.Resource.Style.Base_Widget_AppCompat_ActionButton_Overflow = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_ActionButton_Overflow;
+			global::Shiny.Push.Common.Resource.Style.Base_Widget_AppCompat_ActionMode = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_ActionMode;
+			global::Shiny.Push.Common.Resource.Style.Base_Widget_AppCompat_ActivityChooserView = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_ActivityChooserView;
+			global::Shiny.Push.Common.Resource.Style.Base_Widget_AppCompat_AutoCompleteTextView = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_AutoCompleteTextView;
+			global::Shiny.Push.Common.Resource.Style.Base_Widget_AppCompat_Button = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_Button;
+			global::Shiny.Push.Common.Resource.Style.Base_Widget_AppCompat_ButtonBar = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_ButtonBar;
+			global::Shiny.Push.Common.Resource.Style.Base_Widget_AppCompat_ButtonBar_AlertDialog = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_ButtonBar_AlertDialog;
+			global::Shiny.Push.Common.Resource.Style.Base_Widget_AppCompat_Button_Borderless = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_Button_Borderless;
+			global::Shiny.Push.Common.Resource.Style.Base_Widget_AppCompat_Button_Borderless_Colored = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_Button_Borderless_Colored;
+			global::Shiny.Push.Common.Resource.Style.Base_Widget_AppCompat_Button_ButtonBar_AlertDialog = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_Button_ButtonBar_AlertDialog;
+			global::Shiny.Push.Common.Resource.Style.Base_Widget_AppCompat_Button_Colored = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_Button_Colored;
+			global::Shiny.Push.Common.Resource.Style.Base_Widget_AppCompat_Button_Small = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_Button_Small;
+			global::Shiny.Push.Common.Resource.Style.Base_Widget_AppCompat_CompoundButton_CheckBox = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_CompoundButton_CheckBox;
+			global::Shiny.Push.Common.Resource.Style.Base_Widget_AppCompat_CompoundButton_RadioButton = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_CompoundButton_RadioButton;
+			global::Shiny.Push.Common.Resource.Style.Base_Widget_AppCompat_CompoundButton_Switch = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_CompoundButton_Switch;
+			global::Shiny.Push.Common.Resource.Style.Base_Widget_AppCompat_DrawerArrowToggle = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_DrawerArrowToggle;
+			global::Shiny.Push.Common.Resource.Style.Base_Widget_AppCompat_DrawerArrowToggle_Common = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_DrawerArrowToggle_Common;
+			global::Shiny.Push.Common.Resource.Style.Base_Widget_AppCompat_DropDownItem_Spinner = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_DropDownItem_Spinner;
+			global::Shiny.Push.Common.Resource.Style.Base_Widget_AppCompat_EditText = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_EditText;
+			global::Shiny.Push.Common.Resource.Style.Base_Widget_AppCompat_ImageButton = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_ImageButton;
+			global::Shiny.Push.Common.Resource.Style.Base_Widget_AppCompat_Light_ActionBar = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_Light_ActionBar;
+			global::Shiny.Push.Common.Resource.Style.Base_Widget_AppCompat_Light_ActionBar_Solid = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_Light_ActionBar_Solid;
+			global::Shiny.Push.Common.Resource.Style.Base_Widget_AppCompat_Light_ActionBar_TabBar = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_Light_ActionBar_TabBar;
+			global::Shiny.Push.Common.Resource.Style.Base_Widget_AppCompat_Light_ActionBar_TabText = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_Light_ActionBar_TabText;
+			global::Shiny.Push.Common.Resource.Style.Base_Widget_AppCompat_Light_ActionBar_TabText_Inverse = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_Light_ActionBar_TabText_Inverse;
+			global::Shiny.Push.Common.Resource.Style.Base_Widget_AppCompat_Light_ActionBar_TabView = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_Light_ActionBar_TabView;
+			global::Shiny.Push.Common.Resource.Style.Base_Widget_AppCompat_Light_PopupMenu = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_Light_PopupMenu;
+			global::Shiny.Push.Common.Resource.Style.Base_Widget_AppCompat_Light_PopupMenu_Overflow = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_Light_PopupMenu_Overflow;
+			global::Shiny.Push.Common.Resource.Style.Base_Widget_AppCompat_ListMenuView = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_ListMenuView;
+			global::Shiny.Push.Common.Resource.Style.Base_Widget_AppCompat_ListPopupWindow = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_ListPopupWindow;
+			global::Shiny.Push.Common.Resource.Style.Base_Widget_AppCompat_ListView = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_ListView;
+			global::Shiny.Push.Common.Resource.Style.Base_Widget_AppCompat_ListView_DropDown = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_ListView_DropDown;
+			global::Shiny.Push.Common.Resource.Style.Base_Widget_AppCompat_ListView_Menu = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_ListView_Menu;
+			global::Shiny.Push.Common.Resource.Style.Base_Widget_AppCompat_PopupMenu = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_PopupMenu;
+			global::Shiny.Push.Common.Resource.Style.Base_Widget_AppCompat_PopupMenu_Overflow = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_PopupMenu_Overflow;
+			global::Shiny.Push.Common.Resource.Style.Base_Widget_AppCompat_PopupWindow = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_PopupWindow;
+			global::Shiny.Push.Common.Resource.Style.Base_Widget_AppCompat_ProgressBar = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_ProgressBar;
+			global::Shiny.Push.Common.Resource.Style.Base_Widget_AppCompat_ProgressBar_Horizontal = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_ProgressBar_Horizontal;
+			global::Shiny.Push.Common.Resource.Style.Base_Widget_AppCompat_RatingBar = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_RatingBar;
+			global::Shiny.Push.Common.Resource.Style.Base_Widget_AppCompat_RatingBar_Indicator = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_RatingBar_Indicator;
+			global::Shiny.Push.Common.Resource.Style.Base_Widget_AppCompat_RatingBar_Small = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_RatingBar_Small;
+			global::Shiny.Push.Common.Resource.Style.Base_Widget_AppCompat_SearchView = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_SearchView;
+			global::Shiny.Push.Common.Resource.Style.Base_Widget_AppCompat_SearchView_ActionBar = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_SearchView_ActionBar;
+			global::Shiny.Push.Common.Resource.Style.Base_Widget_AppCompat_SeekBar = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_SeekBar;
+			global::Shiny.Push.Common.Resource.Style.Base_Widget_AppCompat_SeekBar_Discrete = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_SeekBar_Discrete;
+			global::Shiny.Push.Common.Resource.Style.Base_Widget_AppCompat_Spinner = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_Spinner;
+			global::Shiny.Push.Common.Resource.Style.Base_Widget_AppCompat_Spinner_Underlined = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_Spinner_Underlined;
+			global::Shiny.Push.Common.Resource.Style.Base_Widget_AppCompat_TextView = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_TextView;
+			global::Shiny.Push.Common.Resource.Style.Base_Widget_AppCompat_TextView_SpinnerItem = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_TextView_SpinnerItem;
+			global::Shiny.Push.Common.Resource.Style.Base_Widget_AppCompat_Toolbar = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_Toolbar;
+			global::Shiny.Push.Common.Resource.Style.Base_Widget_AppCompat_Toolbar_Button_Navigation = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_Toolbar_Button_Navigation;
+			global::Shiny.Push.Common.Resource.Style.Platform_AppCompat = global::Samples.Droid.Resource.Style.Platform_AppCompat;
+			global::Shiny.Push.Common.Resource.Style.Platform_AppCompat_Light = global::Samples.Droid.Resource.Style.Platform_AppCompat_Light;
+			global::Shiny.Push.Common.Resource.Style.Platform_ThemeOverlay_AppCompat = global::Samples.Droid.Resource.Style.Platform_ThemeOverlay_AppCompat;
+			global::Shiny.Push.Common.Resource.Style.Platform_ThemeOverlay_AppCompat_Dark = global::Samples.Droid.Resource.Style.Platform_ThemeOverlay_AppCompat_Dark;
+			global::Shiny.Push.Common.Resource.Style.Platform_ThemeOverlay_AppCompat_Light = global::Samples.Droid.Resource.Style.Platform_ThemeOverlay_AppCompat_Light;
+			global::Shiny.Push.Common.Resource.Style.Platform_V21_AppCompat = global::Samples.Droid.Resource.Style.Platform_V21_AppCompat;
+			global::Shiny.Push.Common.Resource.Style.Platform_V21_AppCompat_Light = global::Samples.Droid.Resource.Style.Platform_V21_AppCompat_Light;
+			global::Shiny.Push.Common.Resource.Style.Platform_V25_AppCompat = global::Samples.Droid.Resource.Style.Platform_V25_AppCompat;
+			global::Shiny.Push.Common.Resource.Style.Platform_V25_AppCompat_Light = global::Samples.Droid.Resource.Style.Platform_V25_AppCompat_Light;
+			global::Shiny.Push.Common.Resource.Style.Platform_Widget_AppCompat_Spinner = global::Samples.Droid.Resource.Style.Platform_Widget_AppCompat_Spinner;
+			global::Shiny.Push.Common.Resource.Style.RtlOverlay_DialogWindowTitle_AppCompat = global::Samples.Droid.Resource.Style.RtlOverlay_DialogWindowTitle_AppCompat;
+			global::Shiny.Push.Common.Resource.Style.RtlOverlay_Widget_AppCompat_ActionBar_TitleItem = global::Samples.Droid.Resource.Style.RtlOverlay_Widget_AppCompat_ActionBar_TitleItem;
+			global::Shiny.Push.Common.Resource.Style.RtlOverlay_Widget_AppCompat_DialogTitle_Icon = global::Samples.Droid.Resource.Style.RtlOverlay_Widget_AppCompat_DialogTitle_Icon;
+			global::Shiny.Push.Common.Resource.Style.RtlOverlay_Widget_AppCompat_PopupMenuItem = global::Samples.Droid.Resource.Style.RtlOverlay_Widget_AppCompat_PopupMenuItem;
+			global::Shiny.Push.Common.Resource.Style.RtlOverlay_Widget_AppCompat_PopupMenuItem_InternalGroup = global::Samples.Droid.Resource.Style.RtlOverlay_Widget_AppCompat_PopupMenuItem_InternalGroup;
+			global::Shiny.Push.Common.Resource.Style.RtlOverlay_Widget_AppCompat_PopupMenuItem_Shortcut = global::Samples.Droid.Resource.Style.RtlOverlay_Widget_AppCompat_PopupMenuItem_Shortcut;
+			global::Shiny.Push.Common.Resource.Style.RtlOverlay_Widget_AppCompat_PopupMenuItem_SubmenuArrow = global::Samples.Droid.Resource.Style.RtlOverlay_Widget_AppCompat_PopupMenuItem_SubmenuArrow;
+			global::Shiny.Push.Common.Resource.Style.RtlOverlay_Widget_AppCompat_PopupMenuItem_Text = global::Samples.Droid.Resource.Style.RtlOverlay_Widget_AppCompat_PopupMenuItem_Text;
+			global::Shiny.Push.Common.Resource.Style.RtlOverlay_Widget_AppCompat_PopupMenuItem_Title = global::Samples.Droid.Resource.Style.RtlOverlay_Widget_AppCompat_PopupMenuItem_Title;
+			global::Shiny.Push.Common.Resource.Style.RtlOverlay_Widget_AppCompat_SearchView_MagIcon = global::Samples.Droid.Resource.Style.RtlOverlay_Widget_AppCompat_SearchView_MagIcon;
+			global::Shiny.Push.Common.Resource.Style.RtlOverlay_Widget_AppCompat_Search_DropDown = global::Samples.Droid.Resource.Style.RtlOverlay_Widget_AppCompat_Search_DropDown;
+			global::Shiny.Push.Common.Resource.Style.RtlOverlay_Widget_AppCompat_Search_DropDown_Icon1 = global::Samples.Droid.Resource.Style.RtlOverlay_Widget_AppCompat_Search_DropDown_Icon1;
+			global::Shiny.Push.Common.Resource.Style.RtlOverlay_Widget_AppCompat_Search_DropDown_Icon2 = global::Samples.Droid.Resource.Style.RtlOverlay_Widget_AppCompat_Search_DropDown_Icon2;
+			global::Shiny.Push.Common.Resource.Style.RtlOverlay_Widget_AppCompat_Search_DropDown_Query = global::Samples.Droid.Resource.Style.RtlOverlay_Widget_AppCompat_Search_DropDown_Query;
+			global::Shiny.Push.Common.Resource.Style.RtlOverlay_Widget_AppCompat_Search_DropDown_Text = global::Samples.Droid.Resource.Style.RtlOverlay_Widget_AppCompat_Search_DropDown_Text;
+			global::Shiny.Push.Common.Resource.Style.RtlUnderlay_Widget_AppCompat_ActionButton = global::Samples.Droid.Resource.Style.RtlUnderlay_Widget_AppCompat_ActionButton;
+			global::Shiny.Push.Common.Resource.Style.RtlUnderlay_Widget_AppCompat_ActionButton_Overflow = global::Samples.Droid.Resource.Style.RtlUnderlay_Widget_AppCompat_ActionButton_Overflow;
+			global::Shiny.Push.Common.Resource.Style.TextAppearance_AppCompat = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat;
+			global::Shiny.Push.Common.Resource.Style.TextAppearance_AppCompat_Body1 = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Body1;
+			global::Shiny.Push.Common.Resource.Style.TextAppearance_AppCompat_Body2 = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Body2;
+			global::Shiny.Push.Common.Resource.Style.TextAppearance_AppCompat_Button = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Button;
+			global::Shiny.Push.Common.Resource.Style.TextAppearance_AppCompat_Caption = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Caption;
+			global::Shiny.Push.Common.Resource.Style.TextAppearance_AppCompat_Display1 = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Display1;
+			global::Shiny.Push.Common.Resource.Style.TextAppearance_AppCompat_Display2 = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Display2;
+			global::Shiny.Push.Common.Resource.Style.TextAppearance_AppCompat_Display3 = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Display3;
+			global::Shiny.Push.Common.Resource.Style.TextAppearance_AppCompat_Display4 = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Display4;
+			global::Shiny.Push.Common.Resource.Style.TextAppearance_AppCompat_Headline = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Headline;
+			global::Shiny.Push.Common.Resource.Style.TextAppearance_AppCompat_Inverse = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Inverse;
+			global::Shiny.Push.Common.Resource.Style.TextAppearance_AppCompat_Large = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Large;
+			global::Shiny.Push.Common.Resource.Style.TextAppearance_AppCompat_Large_Inverse = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Large_Inverse;
+			global::Shiny.Push.Common.Resource.Style.TextAppearance_AppCompat_Light_SearchResult_Subtitle = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Light_SearchResult_Subtitle;
+			global::Shiny.Push.Common.Resource.Style.TextAppearance_AppCompat_Light_SearchResult_Title = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Light_SearchResult_Title;
+			global::Shiny.Push.Common.Resource.Style.TextAppearance_AppCompat_Light_Widget_PopupMenu_Large = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Light_Widget_PopupMenu_Large;
+			global::Shiny.Push.Common.Resource.Style.TextAppearance_AppCompat_Light_Widget_PopupMenu_Small = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Light_Widget_PopupMenu_Small;
+			global::Shiny.Push.Common.Resource.Style.TextAppearance_AppCompat_Medium = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Medium;
+			global::Shiny.Push.Common.Resource.Style.TextAppearance_AppCompat_Medium_Inverse = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Medium_Inverse;
+			global::Shiny.Push.Common.Resource.Style.TextAppearance_AppCompat_Menu = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Menu;
+			global::Shiny.Push.Common.Resource.Style.TextAppearance_AppCompat_SearchResult_Subtitle = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_SearchResult_Subtitle;
+			global::Shiny.Push.Common.Resource.Style.TextAppearance_AppCompat_SearchResult_Title = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_SearchResult_Title;
+			global::Shiny.Push.Common.Resource.Style.TextAppearance_AppCompat_Small = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Small;
+			global::Shiny.Push.Common.Resource.Style.TextAppearance_AppCompat_Small_Inverse = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Small_Inverse;
+			global::Shiny.Push.Common.Resource.Style.TextAppearance_AppCompat_Subhead = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Subhead;
+			global::Shiny.Push.Common.Resource.Style.TextAppearance_AppCompat_Subhead_Inverse = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Subhead_Inverse;
+			global::Shiny.Push.Common.Resource.Style.TextAppearance_AppCompat_Title = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Title;
+			global::Shiny.Push.Common.Resource.Style.TextAppearance_AppCompat_Title_Inverse = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Title_Inverse;
+			global::Shiny.Push.Common.Resource.Style.TextAppearance_AppCompat_Tooltip = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Tooltip;
+			global::Shiny.Push.Common.Resource.Style.TextAppearance_AppCompat_Widget_ActionBar_Menu = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Widget_ActionBar_Menu;
+			global::Shiny.Push.Common.Resource.Style.TextAppearance_AppCompat_Widget_ActionBar_Subtitle = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Widget_ActionBar_Subtitle;
+			global::Shiny.Push.Common.Resource.Style.TextAppearance_AppCompat_Widget_ActionBar_Subtitle_Inverse = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Widget_ActionBar_Subtitle_Inverse;
+			global::Shiny.Push.Common.Resource.Style.TextAppearance_AppCompat_Widget_ActionBar_Title = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Widget_ActionBar_Title;
+			global::Shiny.Push.Common.Resource.Style.TextAppearance_AppCompat_Widget_ActionBar_Title_Inverse = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Widget_ActionBar_Title_Inverse;
+			global::Shiny.Push.Common.Resource.Style.TextAppearance_AppCompat_Widget_ActionMode_Subtitle = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Widget_ActionMode_Subtitle;
+			global::Shiny.Push.Common.Resource.Style.TextAppearance_AppCompat_Widget_ActionMode_Subtitle_Inverse = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Widget_ActionMode_Subtitle_Inverse;
+			global::Shiny.Push.Common.Resource.Style.TextAppearance_AppCompat_Widget_ActionMode_Title = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Widget_ActionMode_Title;
+			global::Shiny.Push.Common.Resource.Style.TextAppearance_AppCompat_Widget_ActionMode_Title_Inverse = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Widget_ActionMode_Title_Inverse;
+			global::Shiny.Push.Common.Resource.Style.TextAppearance_AppCompat_Widget_Button = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Widget_Button;
+			global::Shiny.Push.Common.Resource.Style.TextAppearance_AppCompat_Widget_Button_Borderless_Colored = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Widget_Button_Borderless_Colored;
+			global::Shiny.Push.Common.Resource.Style.TextAppearance_AppCompat_Widget_Button_Colored = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Widget_Button_Colored;
+			global::Shiny.Push.Common.Resource.Style.TextAppearance_AppCompat_Widget_Button_Inverse = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Widget_Button_Inverse;
+			global::Shiny.Push.Common.Resource.Style.TextAppearance_AppCompat_Widget_DropDownItem = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Widget_DropDownItem;
+			global::Shiny.Push.Common.Resource.Style.TextAppearance_AppCompat_Widget_PopupMenu_Header = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Widget_PopupMenu_Header;
+			global::Shiny.Push.Common.Resource.Style.TextAppearance_AppCompat_Widget_PopupMenu_Large = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Widget_PopupMenu_Large;
+			global::Shiny.Push.Common.Resource.Style.TextAppearance_AppCompat_Widget_PopupMenu_Small = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Widget_PopupMenu_Small;
+			global::Shiny.Push.Common.Resource.Style.TextAppearance_AppCompat_Widget_Switch = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Widget_Switch;
+			global::Shiny.Push.Common.Resource.Style.TextAppearance_AppCompat_Widget_TextView_SpinnerItem = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Widget_TextView_SpinnerItem;
+			global::Shiny.Push.Common.Resource.Style.TextAppearance_Compat_Notification = global::Samples.Droid.Resource.Style.TextAppearance_Compat_Notification;
+			global::Shiny.Push.Common.Resource.Style.TextAppearance_Compat_Notification_Info = global::Samples.Droid.Resource.Style.TextAppearance_Compat_Notification_Info;
+			global::Shiny.Push.Common.Resource.Style.TextAppearance_Compat_Notification_Line2 = global::Samples.Droid.Resource.Style.TextAppearance_Compat_Notification_Line2;
+			global::Shiny.Push.Common.Resource.Style.TextAppearance_Compat_Notification_Time = global::Samples.Droid.Resource.Style.TextAppearance_Compat_Notification_Time;
+			global::Shiny.Push.Common.Resource.Style.TextAppearance_Compat_Notification_Title = global::Samples.Droid.Resource.Style.TextAppearance_Compat_Notification_Title;
+			global::Shiny.Push.Common.Resource.Style.TextAppearance_Widget_AppCompat_ExpandedMenu_Item = global::Samples.Droid.Resource.Style.TextAppearance_Widget_AppCompat_ExpandedMenu_Item;
+			global::Shiny.Push.Common.Resource.Style.TextAppearance_Widget_AppCompat_Toolbar_Subtitle = global::Samples.Droid.Resource.Style.TextAppearance_Widget_AppCompat_Toolbar_Subtitle;
+			global::Shiny.Push.Common.Resource.Style.TextAppearance_Widget_AppCompat_Toolbar_Title = global::Samples.Droid.Resource.Style.TextAppearance_Widget_AppCompat_Toolbar_Title;
+			global::Shiny.Push.Common.Resource.Style.ThemeOverlay_AppCompat = global::Samples.Droid.Resource.Style.ThemeOverlay_AppCompat;
+			global::Shiny.Push.Common.Resource.Style.ThemeOverlay_AppCompat_ActionBar = global::Samples.Droid.Resource.Style.ThemeOverlay_AppCompat_ActionBar;
+			global::Shiny.Push.Common.Resource.Style.ThemeOverlay_AppCompat_Dark = global::Samples.Droid.Resource.Style.ThemeOverlay_AppCompat_Dark;
+			global::Shiny.Push.Common.Resource.Style.ThemeOverlay_AppCompat_Dark_ActionBar = global::Samples.Droid.Resource.Style.ThemeOverlay_AppCompat_Dark_ActionBar;
+			global::Shiny.Push.Common.Resource.Style.ThemeOverlay_AppCompat_DayNight = global::Samples.Droid.Resource.Style.ThemeOverlay_AppCompat_DayNight;
+			global::Shiny.Push.Common.Resource.Style.ThemeOverlay_AppCompat_DayNight_ActionBar = global::Samples.Droid.Resource.Style.ThemeOverlay_AppCompat_DayNight_ActionBar;
+			global::Shiny.Push.Common.Resource.Style.ThemeOverlay_AppCompat_Dialog = global::Samples.Droid.Resource.Style.ThemeOverlay_AppCompat_Dialog;
+			global::Shiny.Push.Common.Resource.Style.ThemeOverlay_AppCompat_Dialog_Alert = global::Samples.Droid.Resource.Style.ThemeOverlay_AppCompat_Dialog_Alert;
+			global::Shiny.Push.Common.Resource.Style.ThemeOverlay_AppCompat_Light = global::Samples.Droid.Resource.Style.ThemeOverlay_AppCompat_Light;
+			global::Shiny.Push.Common.Resource.Style.Theme_AppCompat = global::Samples.Droid.Resource.Style.Theme_AppCompat;
+			global::Shiny.Push.Common.Resource.Style.Theme_AppCompat_CompactMenu = global::Samples.Droid.Resource.Style.Theme_AppCompat_CompactMenu;
+			global::Shiny.Push.Common.Resource.Style.Theme_AppCompat_DayNight = global::Samples.Droid.Resource.Style.Theme_AppCompat_DayNight;
+			global::Shiny.Push.Common.Resource.Style.Theme_AppCompat_DayNight_DarkActionBar = global::Samples.Droid.Resource.Style.Theme_AppCompat_DayNight_DarkActionBar;
+			global::Shiny.Push.Common.Resource.Style.Theme_AppCompat_DayNight_Dialog = global::Samples.Droid.Resource.Style.Theme_AppCompat_DayNight_Dialog;
+			global::Shiny.Push.Common.Resource.Style.Theme_AppCompat_DayNight_DialogWhenLarge = global::Samples.Droid.Resource.Style.Theme_AppCompat_DayNight_DialogWhenLarge;
+			global::Shiny.Push.Common.Resource.Style.Theme_AppCompat_DayNight_Dialog_Alert = global::Samples.Droid.Resource.Style.Theme_AppCompat_DayNight_Dialog_Alert;
+			global::Shiny.Push.Common.Resource.Style.Theme_AppCompat_DayNight_Dialog_MinWidth = global::Samples.Droid.Resource.Style.Theme_AppCompat_DayNight_Dialog_MinWidth;
+			global::Shiny.Push.Common.Resource.Style.Theme_AppCompat_DayNight_NoActionBar = global::Samples.Droid.Resource.Style.Theme_AppCompat_DayNight_NoActionBar;
+			global::Shiny.Push.Common.Resource.Style.Theme_AppCompat_Dialog = global::Samples.Droid.Resource.Style.Theme_AppCompat_Dialog;
+			global::Shiny.Push.Common.Resource.Style.Theme_AppCompat_DialogWhenLarge = global::Samples.Droid.Resource.Style.Theme_AppCompat_DialogWhenLarge;
+			global::Shiny.Push.Common.Resource.Style.Theme_AppCompat_Dialog_Alert = global::Samples.Droid.Resource.Style.Theme_AppCompat_Dialog_Alert;
+			global::Shiny.Push.Common.Resource.Style.Theme_AppCompat_Dialog_MinWidth = global::Samples.Droid.Resource.Style.Theme_AppCompat_Dialog_MinWidth;
+			global::Shiny.Push.Common.Resource.Style.Theme_AppCompat_Empty = global::Samples.Droid.Resource.Style.Theme_AppCompat_Empty;
+			global::Shiny.Push.Common.Resource.Style.Theme_AppCompat_Light = global::Samples.Droid.Resource.Style.Theme_AppCompat_Light;
+			global::Shiny.Push.Common.Resource.Style.Theme_AppCompat_Light_DarkActionBar = global::Samples.Droid.Resource.Style.Theme_AppCompat_Light_DarkActionBar;
+			global::Shiny.Push.Common.Resource.Style.Theme_AppCompat_Light_Dialog = global::Samples.Droid.Resource.Style.Theme_AppCompat_Light_Dialog;
+			global::Shiny.Push.Common.Resource.Style.Theme_AppCompat_Light_DialogWhenLarge = global::Samples.Droid.Resource.Style.Theme_AppCompat_Light_DialogWhenLarge;
+			global::Shiny.Push.Common.Resource.Style.Theme_AppCompat_Light_Dialog_Alert = global::Samples.Droid.Resource.Style.Theme_AppCompat_Light_Dialog_Alert;
+			global::Shiny.Push.Common.Resource.Style.Theme_AppCompat_Light_Dialog_MinWidth = global::Samples.Droid.Resource.Style.Theme_AppCompat_Light_Dialog_MinWidth;
+			global::Shiny.Push.Common.Resource.Style.Theme_AppCompat_Light_NoActionBar = global::Samples.Droid.Resource.Style.Theme_AppCompat_Light_NoActionBar;
+			global::Shiny.Push.Common.Resource.Style.Theme_AppCompat_NoActionBar = global::Samples.Droid.Resource.Style.Theme_AppCompat_NoActionBar;
+			global::Shiny.Push.Common.Resource.Style.Widget_AppCompat_ActionBar = global::Samples.Droid.Resource.Style.Widget_AppCompat_ActionBar;
+			global::Shiny.Push.Common.Resource.Style.Widget_AppCompat_ActionBar_Solid = global::Samples.Droid.Resource.Style.Widget_AppCompat_ActionBar_Solid;
+			global::Shiny.Push.Common.Resource.Style.Widget_AppCompat_ActionBar_TabBar = global::Samples.Droid.Resource.Style.Widget_AppCompat_ActionBar_TabBar;
+			global::Shiny.Push.Common.Resource.Style.Widget_AppCompat_ActionBar_TabText = global::Samples.Droid.Resource.Style.Widget_AppCompat_ActionBar_TabText;
+			global::Shiny.Push.Common.Resource.Style.Widget_AppCompat_ActionBar_TabView = global::Samples.Droid.Resource.Style.Widget_AppCompat_ActionBar_TabView;
+			global::Shiny.Push.Common.Resource.Style.Widget_AppCompat_ActionButton = global::Samples.Droid.Resource.Style.Widget_AppCompat_ActionButton;
+			global::Shiny.Push.Common.Resource.Style.Widget_AppCompat_ActionButton_CloseMode = global::Samples.Droid.Resource.Style.Widget_AppCompat_ActionButton_CloseMode;
+			global::Shiny.Push.Common.Resource.Style.Widget_AppCompat_ActionButton_Overflow = global::Samples.Droid.Resource.Style.Widget_AppCompat_ActionButton_Overflow;
+			global::Shiny.Push.Common.Resource.Style.Widget_AppCompat_ActionMode = global::Samples.Droid.Resource.Style.Widget_AppCompat_ActionMode;
+			global::Shiny.Push.Common.Resource.Style.Widget_AppCompat_ActivityChooserView = global::Samples.Droid.Resource.Style.Widget_AppCompat_ActivityChooserView;
+			global::Shiny.Push.Common.Resource.Style.Widget_AppCompat_AutoCompleteTextView = global::Samples.Droid.Resource.Style.Widget_AppCompat_AutoCompleteTextView;
+			global::Shiny.Push.Common.Resource.Style.Widget_AppCompat_Button = global::Samples.Droid.Resource.Style.Widget_AppCompat_Button;
+			global::Shiny.Push.Common.Resource.Style.Widget_AppCompat_ButtonBar = global::Samples.Droid.Resource.Style.Widget_AppCompat_ButtonBar;
+			global::Shiny.Push.Common.Resource.Style.Widget_AppCompat_ButtonBar_AlertDialog = global::Samples.Droid.Resource.Style.Widget_AppCompat_ButtonBar_AlertDialog;
+			global::Shiny.Push.Common.Resource.Style.Widget_AppCompat_Button_Borderless = global::Samples.Droid.Resource.Style.Widget_AppCompat_Button_Borderless;
+			global::Shiny.Push.Common.Resource.Style.Widget_AppCompat_Button_Borderless_Colored = global::Samples.Droid.Resource.Style.Widget_AppCompat_Button_Borderless_Colored;
+			global::Shiny.Push.Common.Resource.Style.Widget_AppCompat_Button_ButtonBar_AlertDialog = global::Samples.Droid.Resource.Style.Widget_AppCompat_Button_ButtonBar_AlertDialog;
+			global::Shiny.Push.Common.Resource.Style.Widget_AppCompat_Button_Colored = global::Samples.Droid.Resource.Style.Widget_AppCompat_Button_Colored;
+			global::Shiny.Push.Common.Resource.Style.Widget_AppCompat_Button_Small = global::Samples.Droid.Resource.Style.Widget_AppCompat_Button_Small;
+			global::Shiny.Push.Common.Resource.Style.Widget_AppCompat_CompoundButton_CheckBox = global::Samples.Droid.Resource.Style.Widget_AppCompat_CompoundButton_CheckBox;
+			global::Shiny.Push.Common.Resource.Style.Widget_AppCompat_CompoundButton_RadioButton = global::Samples.Droid.Resource.Style.Widget_AppCompat_CompoundButton_RadioButton;
+			global::Shiny.Push.Common.Resource.Style.Widget_AppCompat_CompoundButton_Switch = global::Samples.Droid.Resource.Style.Widget_AppCompat_CompoundButton_Switch;
+			global::Shiny.Push.Common.Resource.Style.Widget_AppCompat_DrawerArrowToggle = global::Samples.Droid.Resource.Style.Widget_AppCompat_DrawerArrowToggle;
+			global::Shiny.Push.Common.Resource.Style.Widget_AppCompat_DropDownItem_Spinner = global::Samples.Droid.Resource.Style.Widget_AppCompat_DropDownItem_Spinner;
+			global::Shiny.Push.Common.Resource.Style.Widget_AppCompat_EditText = global::Samples.Droid.Resource.Style.Widget_AppCompat_EditText;
+			global::Shiny.Push.Common.Resource.Style.Widget_AppCompat_ImageButton = global::Samples.Droid.Resource.Style.Widget_AppCompat_ImageButton;
+			global::Shiny.Push.Common.Resource.Style.Widget_AppCompat_Light_ActionBar = global::Samples.Droid.Resource.Style.Widget_AppCompat_Light_ActionBar;
+			global::Shiny.Push.Common.Resource.Style.Widget_AppCompat_Light_ActionBar_Solid = global::Samples.Droid.Resource.Style.Widget_AppCompat_Light_ActionBar_Solid;
+			global::Shiny.Push.Common.Resource.Style.Widget_AppCompat_Light_ActionBar_Solid_Inverse = global::Samples.Droid.Resource.Style.Widget_AppCompat_Light_ActionBar_Solid_Inverse;
+			global::Shiny.Push.Common.Resource.Style.Widget_AppCompat_Light_ActionBar_TabBar = global::Samples.Droid.Resource.Style.Widget_AppCompat_Light_ActionBar_TabBar;
+			global::Shiny.Push.Common.Resource.Style.Widget_AppCompat_Light_ActionBar_TabBar_Inverse = global::Samples.Droid.Resource.Style.Widget_AppCompat_Light_ActionBar_TabBar_Inverse;
+			global::Shiny.Push.Common.Resource.Style.Widget_AppCompat_Light_ActionBar_TabText = global::Samples.Droid.Resource.Style.Widget_AppCompat_Light_ActionBar_TabText;
+			global::Shiny.Push.Common.Resource.Style.Widget_AppCompat_Light_ActionBar_TabText_Inverse = global::Samples.Droid.Resource.Style.Widget_AppCompat_Light_ActionBar_TabText_Inverse;
+			global::Shiny.Push.Common.Resource.Style.Widget_AppCompat_Light_ActionBar_TabView = global::Samples.Droid.Resource.Style.Widget_AppCompat_Light_ActionBar_TabView;
+			global::Shiny.Push.Common.Resource.Style.Widget_AppCompat_Light_ActionBar_TabView_Inverse = global::Samples.Droid.Resource.Style.Widget_AppCompat_Light_ActionBar_TabView_Inverse;
+			global::Shiny.Push.Common.Resource.Style.Widget_AppCompat_Light_ActionButton = global::Samples.Droid.Resource.Style.Widget_AppCompat_Light_ActionButton;
+			global::Shiny.Push.Common.Resource.Style.Widget_AppCompat_Light_ActionButton_CloseMode = global::Samples.Droid.Resource.Style.Widget_AppCompat_Light_ActionButton_CloseMode;
+			global::Shiny.Push.Common.Resource.Style.Widget_AppCompat_Light_ActionButton_Overflow = global::Samples.Droid.Resource.Style.Widget_AppCompat_Light_ActionButton_Overflow;
+			global::Shiny.Push.Common.Resource.Style.Widget_AppCompat_Light_ActionMode_Inverse = global::Samples.Droid.Resource.Style.Widget_AppCompat_Light_ActionMode_Inverse;
+			global::Shiny.Push.Common.Resource.Style.Widget_AppCompat_Light_ActivityChooserView = global::Samples.Droid.Resource.Style.Widget_AppCompat_Light_ActivityChooserView;
+			global::Shiny.Push.Common.Resource.Style.Widget_AppCompat_Light_AutoCompleteTextView = global::Samples.Droid.Resource.Style.Widget_AppCompat_Light_AutoCompleteTextView;
+			global::Shiny.Push.Common.Resource.Style.Widget_AppCompat_Light_DropDownItem_Spinner = global::Samples.Droid.Resource.Style.Widget_AppCompat_Light_DropDownItem_Spinner;
+			global::Shiny.Push.Common.Resource.Style.Widget_AppCompat_Light_ListPopupWindow = global::Samples.Droid.Resource.Style.Widget_AppCompat_Light_ListPopupWindow;
+			global::Shiny.Push.Common.Resource.Style.Widget_AppCompat_Light_ListView_DropDown = global::Samples.Droid.Resource.Style.Widget_AppCompat_Light_ListView_DropDown;
+			global::Shiny.Push.Common.Resource.Style.Widget_AppCompat_Light_PopupMenu = global::Samples.Droid.Resource.Style.Widget_AppCompat_Light_PopupMenu;
+			global::Shiny.Push.Common.Resource.Style.Widget_AppCompat_Light_PopupMenu_Overflow = global::Samples.Droid.Resource.Style.Widget_AppCompat_Light_PopupMenu_Overflow;
+			global::Shiny.Push.Common.Resource.Style.Widget_AppCompat_Light_SearchView = global::Samples.Droid.Resource.Style.Widget_AppCompat_Light_SearchView;
+			global::Shiny.Push.Common.Resource.Style.Widget_AppCompat_Light_Spinner_DropDown_ActionBar = global::Samples.Droid.Resource.Style.Widget_AppCompat_Light_Spinner_DropDown_ActionBar;
+			global::Shiny.Push.Common.Resource.Style.Widget_AppCompat_ListMenuView = global::Samples.Droid.Resource.Style.Widget_AppCompat_ListMenuView;
+			global::Shiny.Push.Common.Resource.Style.Widget_AppCompat_ListPopupWindow = global::Samples.Droid.Resource.Style.Widget_AppCompat_ListPopupWindow;
+			global::Shiny.Push.Common.Resource.Style.Widget_AppCompat_ListView = global::Samples.Droid.Resource.Style.Widget_AppCompat_ListView;
+			global::Shiny.Push.Common.Resource.Style.Widget_AppCompat_ListView_DropDown = global::Samples.Droid.Resource.Style.Widget_AppCompat_ListView_DropDown;
+			global::Shiny.Push.Common.Resource.Style.Widget_AppCompat_ListView_Menu = global::Samples.Droid.Resource.Style.Widget_AppCompat_ListView_Menu;
+			global::Shiny.Push.Common.Resource.Style.Widget_AppCompat_PopupMenu = global::Samples.Droid.Resource.Style.Widget_AppCompat_PopupMenu;
+			global::Shiny.Push.Common.Resource.Style.Widget_AppCompat_PopupMenu_Overflow = global::Samples.Droid.Resource.Style.Widget_AppCompat_PopupMenu_Overflow;
+			global::Shiny.Push.Common.Resource.Style.Widget_AppCompat_PopupWindow = global::Samples.Droid.Resource.Style.Widget_AppCompat_PopupWindow;
+			global::Shiny.Push.Common.Resource.Style.Widget_AppCompat_ProgressBar = global::Samples.Droid.Resource.Style.Widget_AppCompat_ProgressBar;
+			global::Shiny.Push.Common.Resource.Style.Widget_AppCompat_ProgressBar_Horizontal = global::Samples.Droid.Resource.Style.Widget_AppCompat_ProgressBar_Horizontal;
+			global::Shiny.Push.Common.Resource.Style.Widget_AppCompat_RatingBar = global::Samples.Droid.Resource.Style.Widget_AppCompat_RatingBar;
+			global::Shiny.Push.Common.Resource.Style.Widget_AppCompat_RatingBar_Indicator = global::Samples.Droid.Resource.Style.Widget_AppCompat_RatingBar_Indicator;
+			global::Shiny.Push.Common.Resource.Style.Widget_AppCompat_RatingBar_Small = global::Samples.Droid.Resource.Style.Widget_AppCompat_RatingBar_Small;
+			global::Shiny.Push.Common.Resource.Style.Widget_AppCompat_SearchView = global::Samples.Droid.Resource.Style.Widget_AppCompat_SearchView;
+			global::Shiny.Push.Common.Resource.Style.Widget_AppCompat_SearchView_ActionBar = global::Samples.Droid.Resource.Style.Widget_AppCompat_SearchView_ActionBar;
+			global::Shiny.Push.Common.Resource.Style.Widget_AppCompat_SeekBar = global::Samples.Droid.Resource.Style.Widget_AppCompat_SeekBar;
+			global::Shiny.Push.Common.Resource.Style.Widget_AppCompat_SeekBar_Discrete = global::Samples.Droid.Resource.Style.Widget_AppCompat_SeekBar_Discrete;
+			global::Shiny.Push.Common.Resource.Style.Widget_AppCompat_Spinner = global::Samples.Droid.Resource.Style.Widget_AppCompat_Spinner;
+			global::Shiny.Push.Common.Resource.Style.Widget_AppCompat_Spinner_DropDown = global::Samples.Droid.Resource.Style.Widget_AppCompat_Spinner_DropDown;
+			global::Shiny.Push.Common.Resource.Style.Widget_AppCompat_Spinner_DropDown_ActionBar = global::Samples.Droid.Resource.Style.Widget_AppCompat_Spinner_DropDown_ActionBar;
+			global::Shiny.Push.Common.Resource.Style.Widget_AppCompat_Spinner_Underlined = global::Samples.Droid.Resource.Style.Widget_AppCompat_Spinner_Underlined;
+			global::Shiny.Push.Common.Resource.Style.Widget_AppCompat_TextView = global::Samples.Droid.Resource.Style.Widget_AppCompat_TextView;
+			global::Shiny.Push.Common.Resource.Style.Widget_AppCompat_TextView_SpinnerItem = global::Samples.Droid.Resource.Style.Widget_AppCompat_TextView_SpinnerItem;
+			global::Shiny.Push.Common.Resource.Style.Widget_AppCompat_Toolbar = global::Samples.Droid.Resource.Style.Widget_AppCompat_Toolbar;
+			global::Shiny.Push.Common.Resource.Style.Widget_AppCompat_Toolbar_Button_Navigation = global::Samples.Droid.Resource.Style.Widget_AppCompat_Toolbar_Button_Navigation;
+			global::Shiny.Push.Common.Resource.Style.Widget_Compat_NotificationActionContainer = global::Samples.Droid.Resource.Style.Widget_Compat_NotificationActionContainer;
+			global::Shiny.Push.Common.Resource.Style.Widget_Compat_NotificationActionText = global::Samples.Droid.Resource.Style.Widget_Compat_NotificationActionText;
+			global::Shiny.Push.Common.Resource.Styleable.ActionBar = global::Samples.Droid.Resource.Styleable.ActionBar;
+			global::Shiny.Push.Common.Resource.Styleable.ActionBarLayout = global::Samples.Droid.Resource.Styleable.ActionBarLayout;
+			global::Shiny.Push.Common.Resource.Styleable.ActionBarLayout_android_layout_gravity = global::Samples.Droid.Resource.Styleable.ActionBarLayout_android_layout_gravity;
+			global::Shiny.Push.Common.Resource.Styleable.ActionBar_background = global::Samples.Droid.Resource.Styleable.ActionBar_background;
+			global::Shiny.Push.Common.Resource.Styleable.ActionBar_backgroundSplit = global::Samples.Droid.Resource.Styleable.ActionBar_backgroundSplit;
+			global::Shiny.Push.Common.Resource.Styleable.ActionBar_backgroundStacked = global::Samples.Droid.Resource.Styleable.ActionBar_backgroundStacked;
+			global::Shiny.Push.Common.Resource.Styleable.ActionBar_contentInsetEnd = global::Samples.Droid.Resource.Styleable.ActionBar_contentInsetEnd;
+			global::Shiny.Push.Common.Resource.Styleable.ActionBar_contentInsetEndWithActions = global::Samples.Droid.Resource.Styleable.ActionBar_contentInsetEndWithActions;
+			global::Shiny.Push.Common.Resource.Styleable.ActionBar_contentInsetLeft = global::Samples.Droid.Resource.Styleable.ActionBar_contentInsetLeft;
+			global::Shiny.Push.Common.Resource.Styleable.ActionBar_contentInsetRight = global::Samples.Droid.Resource.Styleable.ActionBar_contentInsetRight;
+			global::Shiny.Push.Common.Resource.Styleable.ActionBar_contentInsetStart = global::Samples.Droid.Resource.Styleable.ActionBar_contentInsetStart;
+			global::Shiny.Push.Common.Resource.Styleable.ActionBar_contentInsetStartWithNavigation = global::Samples.Droid.Resource.Styleable.ActionBar_contentInsetStartWithNavigation;
+			global::Shiny.Push.Common.Resource.Styleable.ActionBar_customNavigationLayout = global::Samples.Droid.Resource.Styleable.ActionBar_customNavigationLayout;
+			global::Shiny.Push.Common.Resource.Styleable.ActionBar_displayOptions = global::Samples.Droid.Resource.Styleable.ActionBar_displayOptions;
+			global::Shiny.Push.Common.Resource.Styleable.ActionBar_divider = global::Samples.Droid.Resource.Styleable.ActionBar_divider;
+			global::Shiny.Push.Common.Resource.Styleable.ActionBar_elevation = global::Samples.Droid.Resource.Styleable.ActionBar_elevation;
+			global::Shiny.Push.Common.Resource.Styleable.ActionBar_height = global::Samples.Droid.Resource.Styleable.ActionBar_height;
+			global::Shiny.Push.Common.Resource.Styleable.ActionBar_hideOnContentScroll = global::Samples.Droid.Resource.Styleable.ActionBar_hideOnContentScroll;
+			global::Shiny.Push.Common.Resource.Styleable.ActionBar_homeAsUpIndicator = global::Samples.Droid.Resource.Styleable.ActionBar_homeAsUpIndicator;
+			global::Shiny.Push.Common.Resource.Styleable.ActionBar_homeLayout = global::Samples.Droid.Resource.Styleable.ActionBar_homeLayout;
+			global::Shiny.Push.Common.Resource.Styleable.ActionBar_icon = global::Samples.Droid.Resource.Styleable.ActionBar_icon;
+			global::Shiny.Push.Common.Resource.Styleable.ActionBar_indeterminateProgressStyle = global::Samples.Droid.Resource.Styleable.ActionBar_indeterminateProgressStyle;
+			global::Shiny.Push.Common.Resource.Styleable.ActionBar_itemPadding = global::Samples.Droid.Resource.Styleable.ActionBar_itemPadding;
+			global::Shiny.Push.Common.Resource.Styleable.ActionBar_logo = global::Samples.Droid.Resource.Styleable.ActionBar_logo;
+			global::Shiny.Push.Common.Resource.Styleable.ActionBar_navigationMode = global::Samples.Droid.Resource.Styleable.ActionBar_navigationMode;
+			global::Shiny.Push.Common.Resource.Styleable.ActionBar_popupTheme = global::Samples.Droid.Resource.Styleable.ActionBar_popupTheme;
+			global::Shiny.Push.Common.Resource.Styleable.ActionBar_progressBarPadding = global::Samples.Droid.Resource.Styleable.ActionBar_progressBarPadding;
+			global::Shiny.Push.Common.Resource.Styleable.ActionBar_progressBarStyle = global::Samples.Droid.Resource.Styleable.ActionBar_progressBarStyle;
+			global::Shiny.Push.Common.Resource.Styleable.ActionBar_subtitle = global::Samples.Droid.Resource.Styleable.ActionBar_subtitle;
+			global::Shiny.Push.Common.Resource.Styleable.ActionBar_subtitleTextStyle = global::Samples.Droid.Resource.Styleable.ActionBar_subtitleTextStyle;
+			global::Shiny.Push.Common.Resource.Styleable.ActionBar_title = global::Samples.Droid.Resource.Styleable.ActionBar_title;
+			global::Shiny.Push.Common.Resource.Styleable.ActionBar_titleTextStyle = global::Samples.Droid.Resource.Styleable.ActionBar_titleTextStyle;
+			global::Shiny.Push.Common.Resource.Styleable.ActionMenuItemView = global::Samples.Droid.Resource.Styleable.ActionMenuItemView;
+			global::Shiny.Push.Common.Resource.Styleable.ActionMenuItemView_android_minWidth = global::Samples.Droid.Resource.Styleable.ActionMenuItemView_android_minWidth;
+			global::Shiny.Push.Common.Resource.Styleable.ActionMenuView = global::Samples.Droid.Resource.Styleable.ActionMenuView;
+			global::Shiny.Push.Common.Resource.Styleable.ActionMode = global::Samples.Droid.Resource.Styleable.ActionMode;
+			global::Shiny.Push.Common.Resource.Styleable.ActionMode_background = global::Samples.Droid.Resource.Styleable.ActionMode_background;
+			global::Shiny.Push.Common.Resource.Styleable.ActionMode_backgroundSplit = global::Samples.Droid.Resource.Styleable.ActionMode_backgroundSplit;
+			global::Shiny.Push.Common.Resource.Styleable.ActionMode_closeItemLayout = global::Samples.Droid.Resource.Styleable.ActionMode_closeItemLayout;
+			global::Shiny.Push.Common.Resource.Styleable.ActionMode_height = global::Samples.Droid.Resource.Styleable.ActionMode_height;
+			global::Shiny.Push.Common.Resource.Styleable.ActionMode_subtitleTextStyle = global::Samples.Droid.Resource.Styleable.ActionMode_subtitleTextStyle;
+			global::Shiny.Push.Common.Resource.Styleable.ActionMode_titleTextStyle = global::Samples.Droid.Resource.Styleable.ActionMode_titleTextStyle;
+			global::Shiny.Push.Common.Resource.Styleable.ActivityChooserView = global::Samples.Droid.Resource.Styleable.ActivityChooserView;
+			global::Shiny.Push.Common.Resource.Styleable.ActivityChooserView_expandActivityOverflowButtonDrawable = global::Samples.Droid.Resource.Styleable.ActivityChooserView_expandActivityOverflowButtonDrawable;
+			global::Shiny.Push.Common.Resource.Styleable.ActivityChooserView_initialActivityCount = global::Samples.Droid.Resource.Styleable.ActivityChooserView_initialActivityCount;
+			global::Shiny.Push.Common.Resource.Styleable.AlertDialog = global::Samples.Droid.Resource.Styleable.AlertDialog;
+			global::Shiny.Push.Common.Resource.Styleable.AlertDialog_android_layout = global::Samples.Droid.Resource.Styleable.AlertDialog_android_layout;
+			global::Shiny.Push.Common.Resource.Styleable.AlertDialog_buttonIconDimen = global::Samples.Droid.Resource.Styleable.AlertDialog_buttonIconDimen;
+			global::Shiny.Push.Common.Resource.Styleable.AlertDialog_buttonPanelSideLayout = global::Samples.Droid.Resource.Styleable.AlertDialog_buttonPanelSideLayout;
+			global::Shiny.Push.Common.Resource.Styleable.AlertDialog_listItemLayout = global::Samples.Droid.Resource.Styleable.AlertDialog_listItemLayout;
+			global::Shiny.Push.Common.Resource.Styleable.AlertDialog_listLayout = global::Samples.Droid.Resource.Styleable.AlertDialog_listLayout;
+			global::Shiny.Push.Common.Resource.Styleable.AlertDialog_multiChoiceItemLayout = global::Samples.Droid.Resource.Styleable.AlertDialog_multiChoiceItemLayout;
+			global::Shiny.Push.Common.Resource.Styleable.AlertDialog_showTitle = global::Samples.Droid.Resource.Styleable.AlertDialog_showTitle;
+			global::Shiny.Push.Common.Resource.Styleable.AlertDialog_singleChoiceItemLayout = global::Samples.Droid.Resource.Styleable.AlertDialog_singleChoiceItemLayout;
+			global::Shiny.Push.Common.Resource.Styleable.AnimatedStateListDrawableCompat = global::Samples.Droid.Resource.Styleable.AnimatedStateListDrawableCompat;
+			global::Shiny.Push.Common.Resource.Styleable.AnimatedStateListDrawableCompat_android_constantSize = global::Samples.Droid.Resource.Styleable.AnimatedStateListDrawableCompat_android_constantSize;
+			global::Shiny.Push.Common.Resource.Styleable.AnimatedStateListDrawableCompat_android_dither = global::Samples.Droid.Resource.Styleable.AnimatedStateListDrawableCompat_android_dither;
+			global::Shiny.Push.Common.Resource.Styleable.AnimatedStateListDrawableCompat_android_enterFadeDuration = global::Samples.Droid.Resource.Styleable.AnimatedStateListDrawableCompat_android_enterFadeDuration;
+			global::Shiny.Push.Common.Resource.Styleable.AnimatedStateListDrawableCompat_android_exitFadeDuration = global::Samples.Droid.Resource.Styleable.AnimatedStateListDrawableCompat_android_exitFadeDuration;
+			global::Shiny.Push.Common.Resource.Styleable.AnimatedStateListDrawableCompat_android_variablePadding = global::Samples.Droid.Resource.Styleable.AnimatedStateListDrawableCompat_android_variablePadding;
+			global::Shiny.Push.Common.Resource.Styleable.AnimatedStateListDrawableCompat_android_visible = global::Samples.Droid.Resource.Styleable.AnimatedStateListDrawableCompat_android_visible;
+			global::Shiny.Push.Common.Resource.Styleable.AnimatedStateListDrawableItem = global::Samples.Droid.Resource.Styleable.AnimatedStateListDrawableItem;
+			global::Shiny.Push.Common.Resource.Styleable.AnimatedStateListDrawableItem_android_drawable = global::Samples.Droid.Resource.Styleable.AnimatedStateListDrawableItem_android_drawable;
+			global::Shiny.Push.Common.Resource.Styleable.AnimatedStateListDrawableItem_android_id = global::Samples.Droid.Resource.Styleable.AnimatedStateListDrawableItem_android_id;
+			global::Shiny.Push.Common.Resource.Styleable.AnimatedStateListDrawableTransition = global::Samples.Droid.Resource.Styleable.AnimatedStateListDrawableTransition;
+			global::Shiny.Push.Common.Resource.Styleable.AnimatedStateListDrawableTransition_android_drawable = global::Samples.Droid.Resource.Styleable.AnimatedStateListDrawableTransition_android_drawable;
+			global::Shiny.Push.Common.Resource.Styleable.AnimatedStateListDrawableTransition_android_fromId = global::Samples.Droid.Resource.Styleable.AnimatedStateListDrawableTransition_android_fromId;
+			global::Shiny.Push.Common.Resource.Styleable.AnimatedStateListDrawableTransition_android_reversible = global::Samples.Droid.Resource.Styleable.AnimatedStateListDrawableTransition_android_reversible;
+			global::Shiny.Push.Common.Resource.Styleable.AnimatedStateListDrawableTransition_android_toId = global::Samples.Droid.Resource.Styleable.AnimatedStateListDrawableTransition_android_toId;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatImageView = global::Samples.Droid.Resource.Styleable.AppCompatImageView;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatImageView_android_src = global::Samples.Droid.Resource.Styleable.AppCompatImageView_android_src;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatImageView_srcCompat = global::Samples.Droid.Resource.Styleable.AppCompatImageView_srcCompat;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatImageView_tint = global::Samples.Droid.Resource.Styleable.AppCompatImageView_tint;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatImageView_tintMode = global::Samples.Droid.Resource.Styleable.AppCompatImageView_tintMode;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatSeekBar = global::Samples.Droid.Resource.Styleable.AppCompatSeekBar;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatSeekBar_android_thumb = global::Samples.Droid.Resource.Styleable.AppCompatSeekBar_android_thumb;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatSeekBar_tickMark = global::Samples.Droid.Resource.Styleable.AppCompatSeekBar_tickMark;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatSeekBar_tickMarkTint = global::Samples.Droid.Resource.Styleable.AppCompatSeekBar_tickMarkTint;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatSeekBar_tickMarkTintMode = global::Samples.Droid.Resource.Styleable.AppCompatSeekBar_tickMarkTintMode;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTextHelper = global::Samples.Droid.Resource.Styleable.AppCompatTextHelper;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTextHelper_android_drawableBottom = global::Samples.Droid.Resource.Styleable.AppCompatTextHelper_android_drawableBottom;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTextHelper_android_drawableEnd = global::Samples.Droid.Resource.Styleable.AppCompatTextHelper_android_drawableEnd;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTextHelper_android_drawableLeft = global::Samples.Droid.Resource.Styleable.AppCompatTextHelper_android_drawableLeft;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTextHelper_android_drawableRight = global::Samples.Droid.Resource.Styleable.AppCompatTextHelper_android_drawableRight;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTextHelper_android_drawableStart = global::Samples.Droid.Resource.Styleable.AppCompatTextHelper_android_drawableStart;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTextHelper_android_drawableTop = global::Samples.Droid.Resource.Styleable.AppCompatTextHelper_android_drawableTop;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTextHelper_android_textAppearance = global::Samples.Droid.Resource.Styleable.AppCompatTextHelper_android_textAppearance;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTextView = global::Samples.Droid.Resource.Styleable.AppCompatTextView;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTextView_android_textAppearance = global::Samples.Droid.Resource.Styleable.AppCompatTextView_android_textAppearance;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTextView_autoSizeMaxTextSize = global::Samples.Droid.Resource.Styleable.AppCompatTextView_autoSizeMaxTextSize;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTextView_autoSizeMinTextSize = global::Samples.Droid.Resource.Styleable.AppCompatTextView_autoSizeMinTextSize;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTextView_autoSizePresetSizes = global::Samples.Droid.Resource.Styleable.AppCompatTextView_autoSizePresetSizes;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTextView_autoSizeStepGranularity = global::Samples.Droid.Resource.Styleable.AppCompatTextView_autoSizeStepGranularity;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTextView_autoSizeTextType = global::Samples.Droid.Resource.Styleable.AppCompatTextView_autoSizeTextType;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTextView_drawableBottomCompat = global::Samples.Droid.Resource.Styleable.AppCompatTextView_drawableBottomCompat;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTextView_drawableEndCompat = global::Samples.Droid.Resource.Styleable.AppCompatTextView_drawableEndCompat;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTextView_drawableLeftCompat = global::Samples.Droid.Resource.Styleable.AppCompatTextView_drawableLeftCompat;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTextView_drawableRightCompat = global::Samples.Droid.Resource.Styleable.AppCompatTextView_drawableRightCompat;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTextView_drawableStartCompat = global::Samples.Droid.Resource.Styleable.AppCompatTextView_drawableStartCompat;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTextView_drawableTint = global::Samples.Droid.Resource.Styleable.AppCompatTextView_drawableTint;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTextView_drawableTintMode = global::Samples.Droid.Resource.Styleable.AppCompatTextView_drawableTintMode;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTextView_drawableTopCompat = global::Samples.Droid.Resource.Styleable.AppCompatTextView_drawableTopCompat;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTextView_firstBaselineToTopHeight = global::Samples.Droid.Resource.Styleable.AppCompatTextView_firstBaselineToTopHeight;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTextView_fontFamily = global::Samples.Droid.Resource.Styleable.AppCompatTextView_fontFamily;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTextView_fontVariationSettings = global::Samples.Droid.Resource.Styleable.AppCompatTextView_fontVariationSettings;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTextView_lastBaselineToBottomHeight = global::Samples.Droid.Resource.Styleable.AppCompatTextView_lastBaselineToBottomHeight;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTextView_lineHeight = global::Samples.Droid.Resource.Styleable.AppCompatTextView_lineHeight;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTextView_textAllCaps = global::Samples.Droid.Resource.Styleable.AppCompatTextView_textAllCaps;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTextView_textLocale = global::Samples.Droid.Resource.Styleable.AppCompatTextView_textLocale;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme = global::Samples.Droid.Resource.Styleable.AppCompatTheme;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_actionBarDivider = global::Samples.Droid.Resource.Styleable.AppCompatTheme_actionBarDivider;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_actionBarItemBackground = global::Samples.Droid.Resource.Styleable.AppCompatTheme_actionBarItemBackground;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_actionBarPopupTheme = global::Samples.Droid.Resource.Styleable.AppCompatTheme_actionBarPopupTheme;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_actionBarSize = global::Samples.Droid.Resource.Styleable.AppCompatTheme_actionBarSize;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_actionBarSplitStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_actionBarSplitStyle;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_actionBarStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_actionBarStyle;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_actionBarTabBarStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_actionBarTabBarStyle;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_actionBarTabStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_actionBarTabStyle;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_actionBarTabTextStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_actionBarTabTextStyle;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_actionBarTheme = global::Samples.Droid.Resource.Styleable.AppCompatTheme_actionBarTheme;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_actionBarWidgetTheme = global::Samples.Droid.Resource.Styleable.AppCompatTheme_actionBarWidgetTheme;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_actionButtonStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_actionButtonStyle;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_actionDropDownStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_actionDropDownStyle;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_actionMenuTextAppearance = global::Samples.Droid.Resource.Styleable.AppCompatTheme_actionMenuTextAppearance;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_actionMenuTextColor = global::Samples.Droid.Resource.Styleable.AppCompatTheme_actionMenuTextColor;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_actionModeBackground = global::Samples.Droid.Resource.Styleable.AppCompatTheme_actionModeBackground;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_actionModeCloseButtonStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_actionModeCloseButtonStyle;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_actionModeCloseContentDescription = global::Samples.Droid.Resource.Styleable.AppCompatTheme_actionModeCloseContentDescription;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_actionModeCloseDrawable = global::Samples.Droid.Resource.Styleable.AppCompatTheme_actionModeCloseDrawable;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_actionModeCopyDrawable = global::Samples.Droid.Resource.Styleable.AppCompatTheme_actionModeCopyDrawable;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_actionModeCutDrawable = global::Samples.Droid.Resource.Styleable.AppCompatTheme_actionModeCutDrawable;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_actionModeFindDrawable = global::Samples.Droid.Resource.Styleable.AppCompatTheme_actionModeFindDrawable;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_actionModePasteDrawable = global::Samples.Droid.Resource.Styleable.AppCompatTheme_actionModePasteDrawable;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_actionModePopupWindowStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_actionModePopupWindowStyle;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_actionModeSelectAllDrawable = global::Samples.Droid.Resource.Styleable.AppCompatTheme_actionModeSelectAllDrawable;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_actionModeShareDrawable = global::Samples.Droid.Resource.Styleable.AppCompatTheme_actionModeShareDrawable;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_actionModeSplitBackground = global::Samples.Droid.Resource.Styleable.AppCompatTheme_actionModeSplitBackground;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_actionModeStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_actionModeStyle;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_actionModeTheme = global::Samples.Droid.Resource.Styleable.AppCompatTheme_actionModeTheme;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_actionModeWebSearchDrawable = global::Samples.Droid.Resource.Styleable.AppCompatTheme_actionModeWebSearchDrawable;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_actionOverflowButtonStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_actionOverflowButtonStyle;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_actionOverflowMenuStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_actionOverflowMenuStyle;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_activityChooserViewStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_activityChooserViewStyle;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_alertDialogButtonGroupStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_alertDialogButtonGroupStyle;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_alertDialogCenterButtons = global::Samples.Droid.Resource.Styleable.AppCompatTheme_alertDialogCenterButtons;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_alertDialogStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_alertDialogStyle;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_alertDialogTheme = global::Samples.Droid.Resource.Styleable.AppCompatTheme_alertDialogTheme;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_android_windowAnimationStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_android_windowAnimationStyle;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_android_windowIsFloating = global::Samples.Droid.Resource.Styleable.AppCompatTheme_android_windowIsFloating;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_autoCompleteTextViewStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_autoCompleteTextViewStyle;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_borderlessButtonStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_borderlessButtonStyle;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_buttonBarButtonStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_buttonBarButtonStyle;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_buttonBarNegativeButtonStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_buttonBarNegativeButtonStyle;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_buttonBarNeutralButtonStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_buttonBarNeutralButtonStyle;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_buttonBarPositiveButtonStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_buttonBarPositiveButtonStyle;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_buttonBarStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_buttonBarStyle;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_buttonStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_buttonStyle;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_buttonStyleSmall = global::Samples.Droid.Resource.Styleable.AppCompatTheme_buttonStyleSmall;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_checkboxStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_checkboxStyle;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_checkedTextViewStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_checkedTextViewStyle;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_colorAccent = global::Samples.Droid.Resource.Styleable.AppCompatTheme_colorAccent;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_colorBackgroundFloating = global::Samples.Droid.Resource.Styleable.AppCompatTheme_colorBackgroundFloating;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_colorButtonNormal = global::Samples.Droid.Resource.Styleable.AppCompatTheme_colorButtonNormal;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_colorControlActivated = global::Samples.Droid.Resource.Styleable.AppCompatTheme_colorControlActivated;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_colorControlHighlight = global::Samples.Droid.Resource.Styleable.AppCompatTheme_colorControlHighlight;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_colorControlNormal = global::Samples.Droid.Resource.Styleable.AppCompatTheme_colorControlNormal;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_colorError = global::Samples.Droid.Resource.Styleable.AppCompatTheme_colorError;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_colorPrimary = global::Samples.Droid.Resource.Styleable.AppCompatTheme_colorPrimary;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_colorPrimaryDark = global::Samples.Droid.Resource.Styleable.AppCompatTheme_colorPrimaryDark;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_colorSwitchThumbNormal = global::Samples.Droid.Resource.Styleable.AppCompatTheme_colorSwitchThumbNormal;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_controlBackground = global::Samples.Droid.Resource.Styleable.AppCompatTheme_controlBackground;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_dialogCornerRadius = global::Samples.Droid.Resource.Styleable.AppCompatTheme_dialogCornerRadius;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_dialogPreferredPadding = global::Samples.Droid.Resource.Styleable.AppCompatTheme_dialogPreferredPadding;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_dialogTheme = global::Samples.Droid.Resource.Styleable.AppCompatTheme_dialogTheme;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_dividerHorizontal = global::Samples.Droid.Resource.Styleable.AppCompatTheme_dividerHorizontal;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_dividerVertical = global::Samples.Droid.Resource.Styleable.AppCompatTheme_dividerVertical;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_dropdownListPreferredItemHeight = global::Samples.Droid.Resource.Styleable.AppCompatTheme_dropdownListPreferredItemHeight;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_dropDownListViewStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_dropDownListViewStyle;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_editTextBackground = global::Samples.Droid.Resource.Styleable.AppCompatTheme_editTextBackground;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_editTextColor = global::Samples.Droid.Resource.Styleable.AppCompatTheme_editTextColor;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_editTextStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_editTextStyle;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_homeAsUpIndicator = global::Samples.Droid.Resource.Styleable.AppCompatTheme_homeAsUpIndicator;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_imageButtonStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_imageButtonStyle;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_listChoiceBackgroundIndicator = global::Samples.Droid.Resource.Styleable.AppCompatTheme_listChoiceBackgroundIndicator;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_listChoiceIndicatorMultipleAnimated = global::Samples.Droid.Resource.Styleable.AppCompatTheme_listChoiceIndicatorMultipleAnimated;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_listChoiceIndicatorSingleAnimated = global::Samples.Droid.Resource.Styleable.AppCompatTheme_listChoiceIndicatorSingleAnimated;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_listDividerAlertDialog = global::Samples.Droid.Resource.Styleable.AppCompatTheme_listDividerAlertDialog;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_listMenuViewStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_listMenuViewStyle;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_listPopupWindowStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_listPopupWindowStyle;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_listPreferredItemHeight = global::Samples.Droid.Resource.Styleable.AppCompatTheme_listPreferredItemHeight;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_listPreferredItemHeightLarge = global::Samples.Droid.Resource.Styleable.AppCompatTheme_listPreferredItemHeightLarge;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_listPreferredItemHeightSmall = global::Samples.Droid.Resource.Styleable.AppCompatTheme_listPreferredItemHeightSmall;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_listPreferredItemPaddingEnd = global::Samples.Droid.Resource.Styleable.AppCompatTheme_listPreferredItemPaddingEnd;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_listPreferredItemPaddingLeft = global::Samples.Droid.Resource.Styleable.AppCompatTheme_listPreferredItemPaddingLeft;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_listPreferredItemPaddingRight = global::Samples.Droid.Resource.Styleable.AppCompatTheme_listPreferredItemPaddingRight;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_listPreferredItemPaddingStart = global::Samples.Droid.Resource.Styleable.AppCompatTheme_listPreferredItemPaddingStart;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_panelBackground = global::Samples.Droid.Resource.Styleable.AppCompatTheme_panelBackground;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_panelMenuListTheme = global::Samples.Droid.Resource.Styleable.AppCompatTheme_panelMenuListTheme;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_panelMenuListWidth = global::Samples.Droid.Resource.Styleable.AppCompatTheme_panelMenuListWidth;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_popupMenuStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_popupMenuStyle;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_popupWindowStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_popupWindowStyle;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_radioButtonStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_radioButtonStyle;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_ratingBarStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_ratingBarStyle;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_ratingBarStyleIndicator = global::Samples.Droid.Resource.Styleable.AppCompatTheme_ratingBarStyleIndicator;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_ratingBarStyleSmall = global::Samples.Droid.Resource.Styleable.AppCompatTheme_ratingBarStyleSmall;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_searchViewStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_searchViewStyle;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_seekBarStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_seekBarStyle;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_selectableItemBackground = global::Samples.Droid.Resource.Styleable.AppCompatTheme_selectableItemBackground;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_selectableItemBackgroundBorderless = global::Samples.Droid.Resource.Styleable.AppCompatTheme_selectableItemBackgroundBorderless;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_spinnerDropDownItemStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_spinnerDropDownItemStyle;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_spinnerStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_spinnerStyle;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_switchStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_switchStyle;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_textAppearanceLargePopupMenu = global::Samples.Droid.Resource.Styleable.AppCompatTheme_textAppearanceLargePopupMenu;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_textAppearanceListItem = global::Samples.Droid.Resource.Styleable.AppCompatTheme_textAppearanceListItem;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_textAppearanceListItemSecondary = global::Samples.Droid.Resource.Styleable.AppCompatTheme_textAppearanceListItemSecondary;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_textAppearanceListItemSmall = global::Samples.Droid.Resource.Styleable.AppCompatTheme_textAppearanceListItemSmall;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_textAppearancePopupMenuHeader = global::Samples.Droid.Resource.Styleable.AppCompatTheme_textAppearancePopupMenuHeader;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_textAppearanceSearchResultSubtitle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_textAppearanceSearchResultSubtitle;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_textAppearanceSearchResultTitle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_textAppearanceSearchResultTitle;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_textAppearanceSmallPopupMenu = global::Samples.Droid.Resource.Styleable.AppCompatTheme_textAppearanceSmallPopupMenu;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_textColorAlertDialogListItem = global::Samples.Droid.Resource.Styleable.AppCompatTheme_textColorAlertDialogListItem;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_textColorSearchUrl = global::Samples.Droid.Resource.Styleable.AppCompatTheme_textColorSearchUrl;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_toolbarNavigationButtonStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_toolbarNavigationButtonStyle;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_toolbarStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_toolbarStyle;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_tooltipForegroundColor = global::Samples.Droid.Resource.Styleable.AppCompatTheme_tooltipForegroundColor;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_tooltipFrameBackground = global::Samples.Droid.Resource.Styleable.AppCompatTheme_tooltipFrameBackground;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_viewInflaterClass = global::Samples.Droid.Resource.Styleable.AppCompatTheme_viewInflaterClass;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_windowActionBar = global::Samples.Droid.Resource.Styleable.AppCompatTheme_windowActionBar;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_windowActionBarOverlay = global::Samples.Droid.Resource.Styleable.AppCompatTheme_windowActionBarOverlay;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_windowActionModeOverlay = global::Samples.Droid.Resource.Styleable.AppCompatTheme_windowActionModeOverlay;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_windowFixedHeightMajor = global::Samples.Droid.Resource.Styleable.AppCompatTheme_windowFixedHeightMajor;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_windowFixedHeightMinor = global::Samples.Droid.Resource.Styleable.AppCompatTheme_windowFixedHeightMinor;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_windowFixedWidthMajor = global::Samples.Droid.Resource.Styleable.AppCompatTheme_windowFixedWidthMajor;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_windowFixedWidthMinor = global::Samples.Droid.Resource.Styleable.AppCompatTheme_windowFixedWidthMinor;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_windowMinWidthMajor = global::Samples.Droid.Resource.Styleable.AppCompatTheme_windowMinWidthMajor;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_windowMinWidthMinor = global::Samples.Droid.Resource.Styleable.AppCompatTheme_windowMinWidthMinor;
+			global::Shiny.Push.Common.Resource.Styleable.AppCompatTheme_windowNoTitle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_windowNoTitle;
+			global::Shiny.Push.Common.Resource.Styleable.ButtonBarLayout = global::Samples.Droid.Resource.Styleable.ButtonBarLayout;
+			global::Shiny.Push.Common.Resource.Styleable.ButtonBarLayout_allowStacking = global::Samples.Droid.Resource.Styleable.ButtonBarLayout_allowStacking;
+			global::Shiny.Push.Common.Resource.Styleable.Capability = global::Samples.Droid.Resource.Styleable.Capability;
+			global::Shiny.Push.Common.Resource.Styleable.Capability_queryPatterns = global::Samples.Droid.Resource.Styleable.Capability_queryPatterns;
+			global::Shiny.Push.Common.Resource.Styleable.Capability_shortcutMatchRequired = global::Samples.Droid.Resource.Styleable.Capability_shortcutMatchRequired;
+			global::Shiny.Push.Common.Resource.Styleable.ColorStateListItem = global::Samples.Droid.Resource.Styleable.ColorStateListItem;
+			global::Shiny.Push.Common.Resource.Styleable.ColorStateListItem_alpha = global::Samples.Droid.Resource.Styleable.ColorStateListItem_alpha;
+			global::Shiny.Push.Common.Resource.Styleable.ColorStateListItem_android_alpha = global::Samples.Droid.Resource.Styleable.ColorStateListItem_android_alpha;
+			global::Shiny.Push.Common.Resource.Styleable.ColorStateListItem_android_color = global::Samples.Droid.Resource.Styleable.ColorStateListItem_android_color;
+			global::Shiny.Push.Common.Resource.Styleable.CompoundButton = global::Samples.Droid.Resource.Styleable.CompoundButton;
+			global::Shiny.Push.Common.Resource.Styleable.CompoundButton_android_button = global::Samples.Droid.Resource.Styleable.CompoundButton_android_button;
+			global::Shiny.Push.Common.Resource.Styleable.CompoundButton_buttonCompat = global::Samples.Droid.Resource.Styleable.CompoundButton_buttonCompat;
+			global::Shiny.Push.Common.Resource.Styleable.CompoundButton_buttonTint = global::Samples.Droid.Resource.Styleable.CompoundButton_buttonTint;
+			global::Shiny.Push.Common.Resource.Styleable.CompoundButton_buttonTintMode = global::Samples.Droid.Resource.Styleable.CompoundButton_buttonTintMode;
+			global::Shiny.Push.Common.Resource.Styleable.DrawerArrowToggle = global::Samples.Droid.Resource.Styleable.DrawerArrowToggle;
+			global::Shiny.Push.Common.Resource.Styleable.DrawerArrowToggle_arrowHeadLength = global::Samples.Droid.Resource.Styleable.DrawerArrowToggle_arrowHeadLength;
+			global::Shiny.Push.Common.Resource.Styleable.DrawerArrowToggle_arrowShaftLength = global::Samples.Droid.Resource.Styleable.DrawerArrowToggle_arrowShaftLength;
+			global::Shiny.Push.Common.Resource.Styleable.DrawerArrowToggle_barLength = global::Samples.Droid.Resource.Styleable.DrawerArrowToggle_barLength;
+			global::Shiny.Push.Common.Resource.Styleable.DrawerArrowToggle_color = global::Samples.Droid.Resource.Styleable.DrawerArrowToggle_color;
+			global::Shiny.Push.Common.Resource.Styleable.DrawerArrowToggle_drawableSize = global::Samples.Droid.Resource.Styleable.DrawerArrowToggle_drawableSize;
+			global::Shiny.Push.Common.Resource.Styleable.DrawerArrowToggle_gapBetweenBars = global::Samples.Droid.Resource.Styleable.DrawerArrowToggle_gapBetweenBars;
+			global::Shiny.Push.Common.Resource.Styleable.DrawerArrowToggle_spinBars = global::Samples.Droid.Resource.Styleable.DrawerArrowToggle_spinBars;
+			global::Shiny.Push.Common.Resource.Styleable.DrawerArrowToggle_thickness = global::Samples.Droid.Resource.Styleable.DrawerArrowToggle_thickness;
+			global::Shiny.Push.Common.Resource.Styleable.DrawerLayout = global::Samples.Droid.Resource.Styleable.DrawerLayout;
+			global::Shiny.Push.Common.Resource.Styleable.DrawerLayout_elevation = global::Samples.Droid.Resource.Styleable.DrawerLayout_elevation;
+			global::Shiny.Push.Common.Resource.Styleable.FontFamily = global::Samples.Droid.Resource.Styleable.FontFamily;
+			global::Shiny.Push.Common.Resource.Styleable.FontFamilyFont = global::Samples.Droid.Resource.Styleable.FontFamilyFont;
+			global::Shiny.Push.Common.Resource.Styleable.FontFamilyFont_android_font = global::Samples.Droid.Resource.Styleable.FontFamilyFont_android_font;
+			global::Shiny.Push.Common.Resource.Styleable.FontFamilyFont_android_fontStyle = global::Samples.Droid.Resource.Styleable.FontFamilyFont_android_fontStyle;
+			global::Shiny.Push.Common.Resource.Styleable.FontFamilyFont_android_fontVariationSettings = global::Samples.Droid.Resource.Styleable.FontFamilyFont_android_fontVariationSettings;
+			global::Shiny.Push.Common.Resource.Styleable.FontFamilyFont_android_fontWeight = global::Samples.Droid.Resource.Styleable.FontFamilyFont_android_fontWeight;
+			global::Shiny.Push.Common.Resource.Styleable.FontFamilyFont_android_ttcIndex = global::Samples.Droid.Resource.Styleable.FontFamilyFont_android_ttcIndex;
+			global::Shiny.Push.Common.Resource.Styleable.FontFamilyFont_font = global::Samples.Droid.Resource.Styleable.FontFamilyFont_font;
+			global::Shiny.Push.Common.Resource.Styleable.FontFamilyFont_fontStyle = global::Samples.Droid.Resource.Styleable.FontFamilyFont_fontStyle;
+			global::Shiny.Push.Common.Resource.Styleable.FontFamilyFont_fontVariationSettings = global::Samples.Droid.Resource.Styleable.FontFamilyFont_fontVariationSettings;
+			global::Shiny.Push.Common.Resource.Styleable.FontFamilyFont_fontWeight = global::Samples.Droid.Resource.Styleable.FontFamilyFont_fontWeight;
+			global::Shiny.Push.Common.Resource.Styleable.FontFamilyFont_ttcIndex = global::Samples.Droid.Resource.Styleable.FontFamilyFont_ttcIndex;
+			global::Shiny.Push.Common.Resource.Styleable.FontFamily_fontProviderAuthority = global::Samples.Droid.Resource.Styleable.FontFamily_fontProviderAuthority;
+			global::Shiny.Push.Common.Resource.Styleable.FontFamily_fontProviderCerts = global::Samples.Droid.Resource.Styleable.FontFamily_fontProviderCerts;
+			global::Shiny.Push.Common.Resource.Styleable.FontFamily_fontProviderFetchStrategy = global::Samples.Droid.Resource.Styleable.FontFamily_fontProviderFetchStrategy;
+			global::Shiny.Push.Common.Resource.Styleable.FontFamily_fontProviderFetchTimeout = global::Samples.Droid.Resource.Styleable.FontFamily_fontProviderFetchTimeout;
+			global::Shiny.Push.Common.Resource.Styleable.FontFamily_fontProviderPackage = global::Samples.Droid.Resource.Styleable.FontFamily_fontProviderPackage;
+			global::Shiny.Push.Common.Resource.Styleable.FontFamily_fontProviderQuery = global::Samples.Droid.Resource.Styleable.FontFamily_fontProviderQuery;
+			global::Shiny.Push.Common.Resource.Styleable.FontFamily_fontProviderSystemFontFamily = global::Samples.Droid.Resource.Styleable.FontFamily_fontProviderSystemFontFamily;
+			global::Shiny.Push.Common.Resource.Styleable.Fragment = global::Samples.Droid.Resource.Styleable.Fragment;
+			global::Shiny.Push.Common.Resource.Styleable.FragmentContainerView = global::Samples.Droid.Resource.Styleable.FragmentContainerView;
+			global::Shiny.Push.Common.Resource.Styleable.FragmentContainerView_android_name = global::Samples.Droid.Resource.Styleable.FragmentContainerView_android_name;
+			global::Shiny.Push.Common.Resource.Styleable.FragmentContainerView_android_tag = global::Samples.Droid.Resource.Styleable.FragmentContainerView_android_tag;
+			global::Shiny.Push.Common.Resource.Styleable.Fragment_android_id = global::Samples.Droid.Resource.Styleable.Fragment_android_id;
+			global::Shiny.Push.Common.Resource.Styleable.Fragment_android_name = global::Samples.Droid.Resource.Styleable.Fragment_android_name;
+			global::Shiny.Push.Common.Resource.Styleable.Fragment_android_tag = global::Samples.Droid.Resource.Styleable.Fragment_android_tag;
+			global::Shiny.Push.Common.Resource.Styleable.GradientColor = global::Samples.Droid.Resource.Styleable.GradientColor;
+			global::Shiny.Push.Common.Resource.Styleable.GradientColorItem = global::Samples.Droid.Resource.Styleable.GradientColorItem;
+			global::Shiny.Push.Common.Resource.Styleable.GradientColorItem_android_color = global::Samples.Droid.Resource.Styleable.GradientColorItem_android_color;
+			global::Shiny.Push.Common.Resource.Styleable.GradientColorItem_android_offset = global::Samples.Droid.Resource.Styleable.GradientColorItem_android_offset;
+			global::Shiny.Push.Common.Resource.Styleable.GradientColor_android_centerColor = global::Samples.Droid.Resource.Styleable.GradientColor_android_centerColor;
+			global::Shiny.Push.Common.Resource.Styleable.GradientColor_android_centerX = global::Samples.Droid.Resource.Styleable.GradientColor_android_centerX;
+			global::Shiny.Push.Common.Resource.Styleable.GradientColor_android_centerY = global::Samples.Droid.Resource.Styleable.GradientColor_android_centerY;
+			global::Shiny.Push.Common.Resource.Styleable.GradientColor_android_endColor = global::Samples.Droid.Resource.Styleable.GradientColor_android_endColor;
+			global::Shiny.Push.Common.Resource.Styleable.GradientColor_android_endX = global::Samples.Droid.Resource.Styleable.GradientColor_android_endX;
+			global::Shiny.Push.Common.Resource.Styleable.GradientColor_android_endY = global::Samples.Droid.Resource.Styleable.GradientColor_android_endY;
+			global::Shiny.Push.Common.Resource.Styleable.GradientColor_android_gradientRadius = global::Samples.Droid.Resource.Styleable.GradientColor_android_gradientRadius;
+			global::Shiny.Push.Common.Resource.Styleable.GradientColor_android_startColor = global::Samples.Droid.Resource.Styleable.GradientColor_android_startColor;
+			global::Shiny.Push.Common.Resource.Styleable.GradientColor_android_startX = global::Samples.Droid.Resource.Styleable.GradientColor_android_startX;
+			global::Shiny.Push.Common.Resource.Styleable.GradientColor_android_startY = global::Samples.Droid.Resource.Styleable.GradientColor_android_startY;
+			global::Shiny.Push.Common.Resource.Styleable.GradientColor_android_tileMode = global::Samples.Droid.Resource.Styleable.GradientColor_android_tileMode;
+			global::Shiny.Push.Common.Resource.Styleable.GradientColor_android_type = global::Samples.Droid.Resource.Styleable.GradientColor_android_type;
+			global::Shiny.Push.Common.Resource.Styleable.LinearLayoutCompat = global::Samples.Droid.Resource.Styleable.LinearLayoutCompat;
+			global::Shiny.Push.Common.Resource.Styleable.LinearLayoutCompat_android_baselineAligned = global::Samples.Droid.Resource.Styleable.LinearLayoutCompat_android_baselineAligned;
+			global::Shiny.Push.Common.Resource.Styleable.LinearLayoutCompat_android_baselineAlignedChildIndex = global::Samples.Droid.Resource.Styleable.LinearLayoutCompat_android_baselineAlignedChildIndex;
+			global::Shiny.Push.Common.Resource.Styleable.LinearLayoutCompat_android_gravity = global::Samples.Droid.Resource.Styleable.LinearLayoutCompat_android_gravity;
+			global::Shiny.Push.Common.Resource.Styleable.LinearLayoutCompat_android_orientation = global::Samples.Droid.Resource.Styleable.LinearLayoutCompat_android_orientation;
+			global::Shiny.Push.Common.Resource.Styleable.LinearLayoutCompat_android_weightSum = global::Samples.Droid.Resource.Styleable.LinearLayoutCompat_android_weightSum;
+			global::Shiny.Push.Common.Resource.Styleable.LinearLayoutCompat_divider = global::Samples.Droid.Resource.Styleable.LinearLayoutCompat_divider;
+			global::Shiny.Push.Common.Resource.Styleable.LinearLayoutCompat_dividerPadding = global::Samples.Droid.Resource.Styleable.LinearLayoutCompat_dividerPadding;
+			global::Shiny.Push.Common.Resource.Styleable.LinearLayoutCompat_Layout = global::Samples.Droid.Resource.Styleable.LinearLayoutCompat_Layout;
+			global::Shiny.Push.Common.Resource.Styleable.LinearLayoutCompat_Layout_android_layout_gravity = global::Samples.Droid.Resource.Styleable.LinearLayoutCompat_Layout_android_layout_gravity;
+			global::Shiny.Push.Common.Resource.Styleable.LinearLayoutCompat_Layout_android_layout_height = global::Samples.Droid.Resource.Styleable.LinearLayoutCompat_Layout_android_layout_height;
+			global::Shiny.Push.Common.Resource.Styleable.LinearLayoutCompat_Layout_android_layout_weight = global::Samples.Droid.Resource.Styleable.LinearLayoutCompat_Layout_android_layout_weight;
+			global::Shiny.Push.Common.Resource.Styleable.LinearLayoutCompat_Layout_android_layout_width = global::Samples.Droid.Resource.Styleable.LinearLayoutCompat_Layout_android_layout_width;
+			global::Shiny.Push.Common.Resource.Styleable.LinearLayoutCompat_measureWithLargestChild = global::Samples.Droid.Resource.Styleable.LinearLayoutCompat_measureWithLargestChild;
+			global::Shiny.Push.Common.Resource.Styleable.LinearLayoutCompat_showDividers = global::Samples.Droid.Resource.Styleable.LinearLayoutCompat_showDividers;
+			global::Shiny.Push.Common.Resource.Styleable.ListPopupWindow = global::Samples.Droid.Resource.Styleable.ListPopupWindow;
+			global::Shiny.Push.Common.Resource.Styleable.ListPopupWindow_android_dropDownHorizontalOffset = global::Samples.Droid.Resource.Styleable.ListPopupWindow_android_dropDownHorizontalOffset;
+			global::Shiny.Push.Common.Resource.Styleable.ListPopupWindow_android_dropDownVerticalOffset = global::Samples.Droid.Resource.Styleable.ListPopupWindow_android_dropDownVerticalOffset;
+			global::Shiny.Push.Common.Resource.Styleable.MenuGroup = global::Samples.Droid.Resource.Styleable.MenuGroup;
+			global::Shiny.Push.Common.Resource.Styleable.MenuGroup_android_checkableBehavior = global::Samples.Droid.Resource.Styleable.MenuGroup_android_checkableBehavior;
+			global::Shiny.Push.Common.Resource.Styleable.MenuGroup_android_enabled = global::Samples.Droid.Resource.Styleable.MenuGroup_android_enabled;
+			global::Shiny.Push.Common.Resource.Styleable.MenuGroup_android_id = global::Samples.Droid.Resource.Styleable.MenuGroup_android_id;
+			global::Shiny.Push.Common.Resource.Styleable.MenuGroup_android_menuCategory = global::Samples.Droid.Resource.Styleable.MenuGroup_android_menuCategory;
+			global::Shiny.Push.Common.Resource.Styleable.MenuGroup_android_orderInCategory = global::Samples.Droid.Resource.Styleable.MenuGroup_android_orderInCategory;
+			global::Shiny.Push.Common.Resource.Styleable.MenuGroup_android_visible = global::Samples.Droid.Resource.Styleable.MenuGroup_android_visible;
+			global::Shiny.Push.Common.Resource.Styleable.MenuItem = global::Samples.Droid.Resource.Styleable.MenuItem;
+			global::Shiny.Push.Common.Resource.Styleable.MenuItem_actionLayout = global::Samples.Droid.Resource.Styleable.MenuItem_actionLayout;
+			global::Shiny.Push.Common.Resource.Styleable.MenuItem_actionProviderClass = global::Samples.Droid.Resource.Styleable.MenuItem_actionProviderClass;
+			global::Shiny.Push.Common.Resource.Styleable.MenuItem_actionViewClass = global::Samples.Droid.Resource.Styleable.MenuItem_actionViewClass;
+			global::Shiny.Push.Common.Resource.Styleable.MenuItem_alphabeticModifiers = global::Samples.Droid.Resource.Styleable.MenuItem_alphabeticModifiers;
+			global::Shiny.Push.Common.Resource.Styleable.MenuItem_android_alphabeticShortcut = global::Samples.Droid.Resource.Styleable.MenuItem_android_alphabeticShortcut;
+			global::Shiny.Push.Common.Resource.Styleable.MenuItem_android_checkable = global::Samples.Droid.Resource.Styleable.MenuItem_android_checkable;
+			global::Shiny.Push.Common.Resource.Styleable.MenuItem_android_checked = global::Samples.Droid.Resource.Styleable.MenuItem_android_checked;
+			global::Shiny.Push.Common.Resource.Styleable.MenuItem_android_enabled = global::Samples.Droid.Resource.Styleable.MenuItem_android_enabled;
+			global::Shiny.Push.Common.Resource.Styleable.MenuItem_android_icon = global::Samples.Droid.Resource.Styleable.MenuItem_android_icon;
+			global::Shiny.Push.Common.Resource.Styleable.MenuItem_android_id = global::Samples.Droid.Resource.Styleable.MenuItem_android_id;
+			global::Shiny.Push.Common.Resource.Styleable.MenuItem_android_menuCategory = global::Samples.Droid.Resource.Styleable.MenuItem_android_menuCategory;
+			global::Shiny.Push.Common.Resource.Styleable.MenuItem_android_numericShortcut = global::Samples.Droid.Resource.Styleable.MenuItem_android_numericShortcut;
+			global::Shiny.Push.Common.Resource.Styleable.MenuItem_android_onClick = global::Samples.Droid.Resource.Styleable.MenuItem_android_onClick;
+			global::Shiny.Push.Common.Resource.Styleable.MenuItem_android_orderInCategory = global::Samples.Droid.Resource.Styleable.MenuItem_android_orderInCategory;
+			global::Shiny.Push.Common.Resource.Styleable.MenuItem_android_title = global::Samples.Droid.Resource.Styleable.MenuItem_android_title;
+			global::Shiny.Push.Common.Resource.Styleable.MenuItem_android_titleCondensed = global::Samples.Droid.Resource.Styleable.MenuItem_android_titleCondensed;
+			global::Shiny.Push.Common.Resource.Styleable.MenuItem_android_visible = global::Samples.Droid.Resource.Styleable.MenuItem_android_visible;
+			global::Shiny.Push.Common.Resource.Styleable.MenuItem_contentDescription = global::Samples.Droid.Resource.Styleable.MenuItem_contentDescription;
+			global::Shiny.Push.Common.Resource.Styleable.MenuItem_iconTint = global::Samples.Droid.Resource.Styleable.MenuItem_iconTint;
+			global::Shiny.Push.Common.Resource.Styleable.MenuItem_iconTintMode = global::Samples.Droid.Resource.Styleable.MenuItem_iconTintMode;
+			global::Shiny.Push.Common.Resource.Styleable.MenuItem_numericModifiers = global::Samples.Droid.Resource.Styleable.MenuItem_numericModifiers;
+			global::Shiny.Push.Common.Resource.Styleable.MenuItem_showAsAction = global::Samples.Droid.Resource.Styleable.MenuItem_showAsAction;
+			global::Shiny.Push.Common.Resource.Styleable.MenuItem_tooltipText = global::Samples.Droid.Resource.Styleable.MenuItem_tooltipText;
+			global::Shiny.Push.Common.Resource.Styleable.MenuView = global::Samples.Droid.Resource.Styleable.MenuView;
+			global::Shiny.Push.Common.Resource.Styleable.MenuView_android_headerBackground = global::Samples.Droid.Resource.Styleable.MenuView_android_headerBackground;
+			global::Shiny.Push.Common.Resource.Styleable.MenuView_android_horizontalDivider = global::Samples.Droid.Resource.Styleable.MenuView_android_horizontalDivider;
+			global::Shiny.Push.Common.Resource.Styleable.MenuView_android_itemBackground = global::Samples.Droid.Resource.Styleable.MenuView_android_itemBackground;
+			global::Shiny.Push.Common.Resource.Styleable.MenuView_android_itemIconDisabledAlpha = global::Samples.Droid.Resource.Styleable.MenuView_android_itemIconDisabledAlpha;
+			global::Shiny.Push.Common.Resource.Styleable.MenuView_android_itemTextAppearance = global::Samples.Droid.Resource.Styleable.MenuView_android_itemTextAppearance;
+			global::Shiny.Push.Common.Resource.Styleable.MenuView_android_verticalDivider = global::Samples.Droid.Resource.Styleable.MenuView_android_verticalDivider;
+			global::Shiny.Push.Common.Resource.Styleable.MenuView_android_windowAnimationStyle = global::Samples.Droid.Resource.Styleable.MenuView_android_windowAnimationStyle;
+			global::Shiny.Push.Common.Resource.Styleable.MenuView_preserveIconSpacing = global::Samples.Droid.Resource.Styleable.MenuView_preserveIconSpacing;
+			global::Shiny.Push.Common.Resource.Styleable.MenuView_subMenuArrow = global::Samples.Droid.Resource.Styleable.MenuView_subMenuArrow;
+			global::Shiny.Push.Common.Resource.Styleable.PopupWindow = global::Samples.Droid.Resource.Styleable.PopupWindow;
+			global::Shiny.Push.Common.Resource.Styleable.PopupWindowBackgroundState = global::Samples.Droid.Resource.Styleable.PopupWindowBackgroundState;
+			global::Shiny.Push.Common.Resource.Styleable.PopupWindowBackgroundState_state_above_anchor = global::Samples.Droid.Resource.Styleable.PopupWindowBackgroundState_state_above_anchor;
+			global::Shiny.Push.Common.Resource.Styleable.PopupWindow_android_popupAnimationStyle = global::Samples.Droid.Resource.Styleable.PopupWindow_android_popupAnimationStyle;
+			global::Shiny.Push.Common.Resource.Styleable.PopupWindow_android_popupBackground = global::Samples.Droid.Resource.Styleable.PopupWindow_android_popupBackground;
+			global::Shiny.Push.Common.Resource.Styleable.PopupWindow_overlapAnchor = global::Samples.Droid.Resource.Styleable.PopupWindow_overlapAnchor;
+			global::Shiny.Push.Common.Resource.Styleable.RecycleListView = global::Samples.Droid.Resource.Styleable.RecycleListView;
+			global::Shiny.Push.Common.Resource.Styleable.RecycleListView_paddingBottomNoButtons = global::Samples.Droid.Resource.Styleable.RecycleListView_paddingBottomNoButtons;
+			global::Shiny.Push.Common.Resource.Styleable.RecycleListView_paddingTopNoTitle = global::Samples.Droid.Resource.Styleable.RecycleListView_paddingTopNoTitle;
+			global::Shiny.Push.Common.Resource.Styleable.SearchView = global::Samples.Droid.Resource.Styleable.SearchView;
+			global::Shiny.Push.Common.Resource.Styleable.SearchView_android_focusable = global::Samples.Droid.Resource.Styleable.SearchView_android_focusable;
+			global::Shiny.Push.Common.Resource.Styleable.SearchView_android_imeOptions = global::Samples.Droid.Resource.Styleable.SearchView_android_imeOptions;
+			global::Shiny.Push.Common.Resource.Styleable.SearchView_android_inputType = global::Samples.Droid.Resource.Styleable.SearchView_android_inputType;
+			global::Shiny.Push.Common.Resource.Styleable.SearchView_android_maxWidth = global::Samples.Droid.Resource.Styleable.SearchView_android_maxWidth;
+			global::Shiny.Push.Common.Resource.Styleable.SearchView_closeIcon = global::Samples.Droid.Resource.Styleable.SearchView_closeIcon;
+			global::Shiny.Push.Common.Resource.Styleable.SearchView_commitIcon = global::Samples.Droid.Resource.Styleable.SearchView_commitIcon;
+			global::Shiny.Push.Common.Resource.Styleable.SearchView_defaultQueryHint = global::Samples.Droid.Resource.Styleable.SearchView_defaultQueryHint;
+			global::Shiny.Push.Common.Resource.Styleable.SearchView_goIcon = global::Samples.Droid.Resource.Styleable.SearchView_goIcon;
+			global::Shiny.Push.Common.Resource.Styleable.SearchView_iconifiedByDefault = global::Samples.Droid.Resource.Styleable.SearchView_iconifiedByDefault;
+			global::Shiny.Push.Common.Resource.Styleable.SearchView_layout = global::Samples.Droid.Resource.Styleable.SearchView_layout;
+			global::Shiny.Push.Common.Resource.Styleable.SearchView_queryBackground = global::Samples.Droid.Resource.Styleable.SearchView_queryBackground;
+			global::Shiny.Push.Common.Resource.Styleable.SearchView_queryHint = global::Samples.Droid.Resource.Styleable.SearchView_queryHint;
+			global::Shiny.Push.Common.Resource.Styleable.SearchView_searchHintIcon = global::Samples.Droid.Resource.Styleable.SearchView_searchHintIcon;
+			global::Shiny.Push.Common.Resource.Styleable.SearchView_searchIcon = global::Samples.Droid.Resource.Styleable.SearchView_searchIcon;
+			global::Shiny.Push.Common.Resource.Styleable.SearchView_submitBackground = global::Samples.Droid.Resource.Styleable.SearchView_submitBackground;
+			global::Shiny.Push.Common.Resource.Styleable.SearchView_suggestionRowLayout = global::Samples.Droid.Resource.Styleable.SearchView_suggestionRowLayout;
+			global::Shiny.Push.Common.Resource.Styleable.SearchView_voiceIcon = global::Samples.Droid.Resource.Styleable.SearchView_voiceIcon;
+			global::Shiny.Push.Common.Resource.Styleable.Spinner = global::Samples.Droid.Resource.Styleable.Spinner;
+			global::Shiny.Push.Common.Resource.Styleable.Spinner_android_dropDownWidth = global::Samples.Droid.Resource.Styleable.Spinner_android_dropDownWidth;
+			global::Shiny.Push.Common.Resource.Styleable.Spinner_android_entries = global::Samples.Droid.Resource.Styleable.Spinner_android_entries;
+			global::Shiny.Push.Common.Resource.Styleable.Spinner_android_popupBackground = global::Samples.Droid.Resource.Styleable.Spinner_android_popupBackground;
+			global::Shiny.Push.Common.Resource.Styleable.Spinner_android_prompt = global::Samples.Droid.Resource.Styleable.Spinner_android_prompt;
+			global::Shiny.Push.Common.Resource.Styleable.Spinner_popupTheme = global::Samples.Droid.Resource.Styleable.Spinner_popupTheme;
+			global::Shiny.Push.Common.Resource.Styleable.StateListDrawable = global::Samples.Droid.Resource.Styleable.StateListDrawable;
+			global::Shiny.Push.Common.Resource.Styleable.StateListDrawableItem = global::Samples.Droid.Resource.Styleable.StateListDrawableItem;
+			global::Shiny.Push.Common.Resource.Styleable.StateListDrawableItem_android_drawable = global::Samples.Droid.Resource.Styleable.StateListDrawableItem_android_drawable;
+			global::Shiny.Push.Common.Resource.Styleable.StateListDrawable_android_constantSize = global::Samples.Droid.Resource.Styleable.StateListDrawable_android_constantSize;
+			global::Shiny.Push.Common.Resource.Styleable.StateListDrawable_android_dither = global::Samples.Droid.Resource.Styleable.StateListDrawable_android_dither;
+			global::Shiny.Push.Common.Resource.Styleable.StateListDrawable_android_enterFadeDuration = global::Samples.Droid.Resource.Styleable.StateListDrawable_android_enterFadeDuration;
+			global::Shiny.Push.Common.Resource.Styleable.StateListDrawable_android_exitFadeDuration = global::Samples.Droid.Resource.Styleable.StateListDrawable_android_exitFadeDuration;
+			global::Shiny.Push.Common.Resource.Styleable.StateListDrawable_android_variablePadding = global::Samples.Droid.Resource.Styleable.StateListDrawable_android_variablePadding;
+			global::Shiny.Push.Common.Resource.Styleable.StateListDrawable_android_visible = global::Samples.Droid.Resource.Styleable.StateListDrawable_android_visible;
+			global::Shiny.Push.Common.Resource.Styleable.SwitchCompat = global::Samples.Droid.Resource.Styleable.SwitchCompat;
+			global::Shiny.Push.Common.Resource.Styleable.SwitchCompat_android_textOff = global::Samples.Droid.Resource.Styleable.SwitchCompat_android_textOff;
+			global::Shiny.Push.Common.Resource.Styleable.SwitchCompat_android_textOn = global::Samples.Droid.Resource.Styleable.SwitchCompat_android_textOn;
+			global::Shiny.Push.Common.Resource.Styleable.SwitchCompat_android_thumb = global::Samples.Droid.Resource.Styleable.SwitchCompat_android_thumb;
+			global::Shiny.Push.Common.Resource.Styleable.SwitchCompat_showText = global::Samples.Droid.Resource.Styleable.SwitchCompat_showText;
+			global::Shiny.Push.Common.Resource.Styleable.SwitchCompat_splitTrack = global::Samples.Droid.Resource.Styleable.SwitchCompat_splitTrack;
+			global::Shiny.Push.Common.Resource.Styleable.SwitchCompat_switchMinWidth = global::Samples.Droid.Resource.Styleable.SwitchCompat_switchMinWidth;
+			global::Shiny.Push.Common.Resource.Styleable.SwitchCompat_switchPadding = global::Samples.Droid.Resource.Styleable.SwitchCompat_switchPadding;
+			global::Shiny.Push.Common.Resource.Styleable.SwitchCompat_switchTextAppearance = global::Samples.Droid.Resource.Styleable.SwitchCompat_switchTextAppearance;
+			global::Shiny.Push.Common.Resource.Styleable.SwitchCompat_thumbTextPadding = global::Samples.Droid.Resource.Styleable.SwitchCompat_thumbTextPadding;
+			global::Shiny.Push.Common.Resource.Styleable.SwitchCompat_thumbTint = global::Samples.Droid.Resource.Styleable.SwitchCompat_thumbTint;
+			global::Shiny.Push.Common.Resource.Styleable.SwitchCompat_thumbTintMode = global::Samples.Droid.Resource.Styleable.SwitchCompat_thumbTintMode;
+			global::Shiny.Push.Common.Resource.Styleable.SwitchCompat_track = global::Samples.Droid.Resource.Styleable.SwitchCompat_track;
+			global::Shiny.Push.Common.Resource.Styleable.SwitchCompat_trackTint = global::Samples.Droid.Resource.Styleable.SwitchCompat_trackTint;
+			global::Shiny.Push.Common.Resource.Styleable.SwitchCompat_trackTintMode = global::Samples.Droid.Resource.Styleable.SwitchCompat_trackTintMode;
+			global::Shiny.Push.Common.Resource.Styleable.TextAppearance = global::Samples.Droid.Resource.Styleable.TextAppearance;
+			global::Shiny.Push.Common.Resource.Styleable.TextAppearance_android_fontFamily = global::Samples.Droid.Resource.Styleable.TextAppearance_android_fontFamily;
+			global::Shiny.Push.Common.Resource.Styleable.TextAppearance_android_shadowColor = global::Samples.Droid.Resource.Styleable.TextAppearance_android_shadowColor;
+			global::Shiny.Push.Common.Resource.Styleable.TextAppearance_android_shadowDx = global::Samples.Droid.Resource.Styleable.TextAppearance_android_shadowDx;
+			global::Shiny.Push.Common.Resource.Styleable.TextAppearance_android_shadowDy = global::Samples.Droid.Resource.Styleable.TextAppearance_android_shadowDy;
+			global::Shiny.Push.Common.Resource.Styleable.TextAppearance_android_shadowRadius = global::Samples.Droid.Resource.Styleable.TextAppearance_android_shadowRadius;
+			global::Shiny.Push.Common.Resource.Styleable.TextAppearance_android_textColor = global::Samples.Droid.Resource.Styleable.TextAppearance_android_textColor;
+			global::Shiny.Push.Common.Resource.Styleable.TextAppearance_android_textColorHint = global::Samples.Droid.Resource.Styleable.TextAppearance_android_textColorHint;
+			global::Shiny.Push.Common.Resource.Styleable.TextAppearance_android_textColorLink = global::Samples.Droid.Resource.Styleable.TextAppearance_android_textColorLink;
+			global::Shiny.Push.Common.Resource.Styleable.TextAppearance_android_textFontWeight = global::Samples.Droid.Resource.Styleable.TextAppearance_android_textFontWeight;
+			global::Shiny.Push.Common.Resource.Styleable.TextAppearance_android_textSize = global::Samples.Droid.Resource.Styleable.TextAppearance_android_textSize;
+			global::Shiny.Push.Common.Resource.Styleable.TextAppearance_android_textStyle = global::Samples.Droid.Resource.Styleable.TextAppearance_android_textStyle;
+			global::Shiny.Push.Common.Resource.Styleable.TextAppearance_android_typeface = global::Samples.Droid.Resource.Styleable.TextAppearance_android_typeface;
+			global::Shiny.Push.Common.Resource.Styleable.TextAppearance_fontFamily = global::Samples.Droid.Resource.Styleable.TextAppearance_fontFamily;
+			global::Shiny.Push.Common.Resource.Styleable.TextAppearance_fontVariationSettings = global::Samples.Droid.Resource.Styleable.TextAppearance_fontVariationSettings;
+			global::Shiny.Push.Common.Resource.Styleable.TextAppearance_textAllCaps = global::Samples.Droid.Resource.Styleable.TextAppearance_textAllCaps;
+			global::Shiny.Push.Common.Resource.Styleable.TextAppearance_textLocale = global::Samples.Droid.Resource.Styleable.TextAppearance_textLocale;
+			global::Shiny.Push.Common.Resource.Styleable.Toolbar = global::Samples.Droid.Resource.Styleable.Toolbar;
+			global::Shiny.Push.Common.Resource.Styleable.Toolbar_android_gravity = global::Samples.Droid.Resource.Styleable.Toolbar_android_gravity;
+			global::Shiny.Push.Common.Resource.Styleable.Toolbar_android_minHeight = global::Samples.Droid.Resource.Styleable.Toolbar_android_minHeight;
+			global::Shiny.Push.Common.Resource.Styleable.Toolbar_buttonGravity = global::Samples.Droid.Resource.Styleable.Toolbar_buttonGravity;
+			global::Shiny.Push.Common.Resource.Styleable.Toolbar_collapseContentDescription = global::Samples.Droid.Resource.Styleable.Toolbar_collapseContentDescription;
+			global::Shiny.Push.Common.Resource.Styleable.Toolbar_collapseIcon = global::Samples.Droid.Resource.Styleable.Toolbar_collapseIcon;
+			global::Shiny.Push.Common.Resource.Styleable.Toolbar_contentInsetEnd = global::Samples.Droid.Resource.Styleable.Toolbar_contentInsetEnd;
+			global::Shiny.Push.Common.Resource.Styleable.Toolbar_contentInsetEndWithActions = global::Samples.Droid.Resource.Styleable.Toolbar_contentInsetEndWithActions;
+			global::Shiny.Push.Common.Resource.Styleable.Toolbar_contentInsetLeft = global::Samples.Droid.Resource.Styleable.Toolbar_contentInsetLeft;
+			global::Shiny.Push.Common.Resource.Styleable.Toolbar_contentInsetRight = global::Samples.Droid.Resource.Styleable.Toolbar_contentInsetRight;
+			global::Shiny.Push.Common.Resource.Styleable.Toolbar_contentInsetStart = global::Samples.Droid.Resource.Styleable.Toolbar_contentInsetStart;
+			global::Shiny.Push.Common.Resource.Styleable.Toolbar_contentInsetStartWithNavigation = global::Samples.Droid.Resource.Styleable.Toolbar_contentInsetStartWithNavigation;
+			global::Shiny.Push.Common.Resource.Styleable.Toolbar_logo = global::Samples.Droid.Resource.Styleable.Toolbar_logo;
+			global::Shiny.Push.Common.Resource.Styleable.Toolbar_logoDescription = global::Samples.Droid.Resource.Styleable.Toolbar_logoDescription;
+			global::Shiny.Push.Common.Resource.Styleable.Toolbar_maxButtonHeight = global::Samples.Droid.Resource.Styleable.Toolbar_maxButtonHeight;
+			global::Shiny.Push.Common.Resource.Styleable.Toolbar_menu = global::Samples.Droid.Resource.Styleable.Toolbar_menu;
+			global::Shiny.Push.Common.Resource.Styleable.Toolbar_navigationContentDescription = global::Samples.Droid.Resource.Styleable.Toolbar_navigationContentDescription;
+			global::Shiny.Push.Common.Resource.Styleable.Toolbar_navigationIcon = global::Samples.Droid.Resource.Styleable.Toolbar_navigationIcon;
+			global::Shiny.Push.Common.Resource.Styleable.Toolbar_popupTheme = global::Samples.Droid.Resource.Styleable.Toolbar_popupTheme;
+			global::Shiny.Push.Common.Resource.Styleable.Toolbar_subtitle = global::Samples.Droid.Resource.Styleable.Toolbar_subtitle;
+			global::Shiny.Push.Common.Resource.Styleable.Toolbar_subtitleTextAppearance = global::Samples.Droid.Resource.Styleable.Toolbar_subtitleTextAppearance;
+			global::Shiny.Push.Common.Resource.Styleable.Toolbar_subtitleTextColor = global::Samples.Droid.Resource.Styleable.Toolbar_subtitleTextColor;
+			global::Shiny.Push.Common.Resource.Styleable.Toolbar_title = global::Samples.Droid.Resource.Styleable.Toolbar_title;
+			global::Shiny.Push.Common.Resource.Styleable.Toolbar_titleMargin = global::Samples.Droid.Resource.Styleable.Toolbar_titleMargin;
+			global::Shiny.Push.Common.Resource.Styleable.Toolbar_titleMarginBottom = global::Samples.Droid.Resource.Styleable.Toolbar_titleMarginBottom;
+			global::Shiny.Push.Common.Resource.Styleable.Toolbar_titleMarginEnd = global::Samples.Droid.Resource.Styleable.Toolbar_titleMarginEnd;
+			global::Shiny.Push.Common.Resource.Styleable.Toolbar_titleMargins = global::Samples.Droid.Resource.Styleable.Toolbar_titleMargins;
+			global::Shiny.Push.Common.Resource.Styleable.Toolbar_titleMarginStart = global::Samples.Droid.Resource.Styleable.Toolbar_titleMarginStart;
+			global::Shiny.Push.Common.Resource.Styleable.Toolbar_titleMarginTop = global::Samples.Droid.Resource.Styleable.Toolbar_titleMarginTop;
+			global::Shiny.Push.Common.Resource.Styleable.Toolbar_titleTextAppearance = global::Samples.Droid.Resource.Styleable.Toolbar_titleTextAppearance;
+			global::Shiny.Push.Common.Resource.Styleable.Toolbar_titleTextColor = global::Samples.Droid.Resource.Styleable.Toolbar_titleTextColor;
+			global::Shiny.Push.Common.Resource.Styleable.View = global::Samples.Droid.Resource.Styleable.View;
+			global::Shiny.Push.Common.Resource.Styleable.ViewBackgroundHelper = global::Samples.Droid.Resource.Styleable.ViewBackgroundHelper;
+			global::Shiny.Push.Common.Resource.Styleable.ViewBackgroundHelper_android_background = global::Samples.Droid.Resource.Styleable.ViewBackgroundHelper_android_background;
+			global::Shiny.Push.Common.Resource.Styleable.ViewBackgroundHelper_backgroundTint = global::Samples.Droid.Resource.Styleable.ViewBackgroundHelper_backgroundTint;
+			global::Shiny.Push.Common.Resource.Styleable.ViewBackgroundHelper_backgroundTintMode = global::Samples.Droid.Resource.Styleable.ViewBackgroundHelper_backgroundTintMode;
+			global::Shiny.Push.Common.Resource.Styleable.ViewStubCompat = global::Samples.Droid.Resource.Styleable.ViewStubCompat;
+			global::Shiny.Push.Common.Resource.Styleable.ViewStubCompat_android_id = global::Samples.Droid.Resource.Styleable.ViewStubCompat_android_id;
+			global::Shiny.Push.Common.Resource.Styleable.ViewStubCompat_android_inflatedId = global::Samples.Droid.Resource.Styleable.ViewStubCompat_android_inflatedId;
+			global::Shiny.Push.Common.Resource.Styleable.ViewStubCompat_android_layout = global::Samples.Droid.Resource.Styleable.ViewStubCompat_android_layout;
+			global::Shiny.Push.Common.Resource.Styleable.View_android_focusable = global::Samples.Droid.Resource.Styleable.View_android_focusable;
+			global::Shiny.Push.Common.Resource.Styleable.View_android_theme = global::Samples.Droid.Resource.Styleable.View_android_theme;
+			global::Shiny.Push.Common.Resource.Styleable.View_paddingEnd = global::Samples.Droid.Resource.Styleable.View_paddingEnd;
+			global::Shiny.Push.Common.Resource.Styleable.View_paddingStart = global::Samples.Droid.Resource.Styleable.View_paddingStart;
+			global::Shiny.Push.Common.Resource.Styleable.View_theme = global::Samples.Droid.Resource.Styleable.View_theme;
 			global::Shiny.Push.Resource.Animation.abc_fade_in = global::Samples.Droid.Resource.Animation.abc_fade_in;
 			global::Shiny.Push.Resource.Animation.abc_fade_out = global::Samples.Droid.Resource.Animation.abc_fade_out;
 			global::Shiny.Push.Resource.Animation.abc_grow_fade_in_from_bottom = global::Samples.Droid.Resource.Animation.abc_grow_fade_in_from_bottom;
@@ -19063,1724 +20781,6 @@ namespace Samples.Droid
 			global::Shiny.Push.Resource.Styleable.View_paddingEnd = global::Samples.Droid.Resource.Styleable.View_paddingEnd;
 			global::Shiny.Push.Resource.Styleable.View_paddingStart = global::Samples.Droid.Resource.Styleable.View_paddingStart;
 			global::Shiny.Push.Resource.Styleable.View_theme = global::Samples.Droid.Resource.Styleable.View_theme;
-			global::Shiny.Push.FirebaseMessaging.Resource.Animation.abc_fade_in = global::Samples.Droid.Resource.Animation.abc_fade_in;
-			global::Shiny.Push.FirebaseMessaging.Resource.Animation.abc_fade_out = global::Samples.Droid.Resource.Animation.abc_fade_out;
-			global::Shiny.Push.FirebaseMessaging.Resource.Animation.abc_grow_fade_in_from_bottom = global::Samples.Droid.Resource.Animation.abc_grow_fade_in_from_bottom;
-			global::Shiny.Push.FirebaseMessaging.Resource.Animation.abc_popup_enter = global::Samples.Droid.Resource.Animation.abc_popup_enter;
-			global::Shiny.Push.FirebaseMessaging.Resource.Animation.abc_popup_exit = global::Samples.Droid.Resource.Animation.abc_popup_exit;
-			global::Shiny.Push.FirebaseMessaging.Resource.Animation.abc_shrink_fade_out_from_bottom = global::Samples.Droid.Resource.Animation.abc_shrink_fade_out_from_bottom;
-			global::Shiny.Push.FirebaseMessaging.Resource.Animation.abc_slide_in_bottom = global::Samples.Droid.Resource.Animation.abc_slide_in_bottom;
-			global::Shiny.Push.FirebaseMessaging.Resource.Animation.abc_slide_in_top = global::Samples.Droid.Resource.Animation.abc_slide_in_top;
-			global::Shiny.Push.FirebaseMessaging.Resource.Animation.abc_slide_out_bottom = global::Samples.Droid.Resource.Animation.abc_slide_out_bottom;
-			global::Shiny.Push.FirebaseMessaging.Resource.Animation.abc_slide_out_top = global::Samples.Droid.Resource.Animation.abc_slide_out_top;
-			global::Shiny.Push.FirebaseMessaging.Resource.Animation.abc_tooltip_enter = global::Samples.Droid.Resource.Animation.abc_tooltip_enter;
-			global::Shiny.Push.FirebaseMessaging.Resource.Animation.abc_tooltip_exit = global::Samples.Droid.Resource.Animation.abc_tooltip_exit;
-			global::Shiny.Push.FirebaseMessaging.Resource.Animation.btn_checkbox_to_checked_box_inner_merged_animation = global::Samples.Droid.Resource.Animation.btn_checkbox_to_checked_box_inner_merged_animation;
-			global::Shiny.Push.FirebaseMessaging.Resource.Animation.btn_checkbox_to_checked_box_outer_merged_animation = global::Samples.Droid.Resource.Animation.btn_checkbox_to_checked_box_outer_merged_animation;
-			global::Shiny.Push.FirebaseMessaging.Resource.Animation.btn_checkbox_to_checked_icon_null_animation = global::Samples.Droid.Resource.Animation.btn_checkbox_to_checked_icon_null_animation;
-			global::Shiny.Push.FirebaseMessaging.Resource.Animation.btn_checkbox_to_unchecked_box_inner_merged_animation = global::Samples.Droid.Resource.Animation.btn_checkbox_to_unchecked_box_inner_merged_animation;
-			global::Shiny.Push.FirebaseMessaging.Resource.Animation.btn_checkbox_to_unchecked_check_path_merged_animation = global::Samples.Droid.Resource.Animation.btn_checkbox_to_unchecked_check_path_merged_animation;
-			global::Shiny.Push.FirebaseMessaging.Resource.Animation.btn_checkbox_to_unchecked_icon_null_animation = global::Samples.Droid.Resource.Animation.btn_checkbox_to_unchecked_icon_null_animation;
-			global::Shiny.Push.FirebaseMessaging.Resource.Animation.btn_radio_to_off_mtrl_dot_group_animation = global::Samples.Droid.Resource.Animation.btn_radio_to_off_mtrl_dot_group_animation;
-			global::Shiny.Push.FirebaseMessaging.Resource.Animation.btn_radio_to_off_mtrl_ring_outer_animation = global::Samples.Droid.Resource.Animation.btn_radio_to_off_mtrl_ring_outer_animation;
-			global::Shiny.Push.FirebaseMessaging.Resource.Animation.btn_radio_to_off_mtrl_ring_outer_path_animation = global::Samples.Droid.Resource.Animation.btn_radio_to_off_mtrl_ring_outer_path_animation;
-			global::Shiny.Push.FirebaseMessaging.Resource.Animation.btn_radio_to_on_mtrl_dot_group_animation = global::Samples.Droid.Resource.Animation.btn_radio_to_on_mtrl_dot_group_animation;
-			global::Shiny.Push.FirebaseMessaging.Resource.Animation.btn_radio_to_on_mtrl_ring_outer_animation = global::Samples.Droid.Resource.Animation.btn_radio_to_on_mtrl_ring_outer_animation;
-			global::Shiny.Push.FirebaseMessaging.Resource.Animation.btn_radio_to_on_mtrl_ring_outer_path_animation = global::Samples.Droid.Resource.Animation.btn_radio_to_on_mtrl_ring_outer_path_animation;
-			global::Shiny.Push.FirebaseMessaging.Resource.Animation.fragment_fast_out_extra_slow_in = global::Samples.Droid.Resource.Animation.fragment_fast_out_extra_slow_in;
-			global::Shiny.Push.FirebaseMessaging.Resource.Animator.fragment_close_enter = global::Samples.Droid.Resource.Animator.fragment_close_enter;
-			global::Shiny.Push.FirebaseMessaging.Resource.Animator.fragment_close_exit = global::Samples.Droid.Resource.Animator.fragment_close_exit;
-			global::Shiny.Push.FirebaseMessaging.Resource.Animator.fragment_fade_enter = global::Samples.Droid.Resource.Animator.fragment_fade_enter;
-			global::Shiny.Push.FirebaseMessaging.Resource.Animator.fragment_fade_exit = global::Samples.Droid.Resource.Animator.fragment_fade_exit;
-			global::Shiny.Push.FirebaseMessaging.Resource.Animator.fragment_open_enter = global::Samples.Droid.Resource.Animator.fragment_open_enter;
-			global::Shiny.Push.FirebaseMessaging.Resource.Animator.fragment_open_exit = global::Samples.Droid.Resource.Animator.fragment_open_exit;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.actionBarDivider = global::Samples.Droid.Resource.Attribute.actionBarDivider;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.actionBarItemBackground = global::Samples.Droid.Resource.Attribute.actionBarItemBackground;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.actionBarPopupTheme = global::Samples.Droid.Resource.Attribute.actionBarPopupTheme;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.actionBarSize = global::Samples.Droid.Resource.Attribute.actionBarSize;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.actionBarSplitStyle = global::Samples.Droid.Resource.Attribute.actionBarSplitStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.actionBarStyle = global::Samples.Droid.Resource.Attribute.actionBarStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.actionBarTabBarStyle = global::Samples.Droid.Resource.Attribute.actionBarTabBarStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.actionBarTabStyle = global::Samples.Droid.Resource.Attribute.actionBarTabStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.actionBarTabTextStyle = global::Samples.Droid.Resource.Attribute.actionBarTabTextStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.actionBarTheme = global::Samples.Droid.Resource.Attribute.actionBarTheme;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.actionBarWidgetTheme = global::Samples.Droid.Resource.Attribute.actionBarWidgetTheme;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.actionButtonStyle = global::Samples.Droid.Resource.Attribute.actionButtonStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.actionDropDownStyle = global::Samples.Droid.Resource.Attribute.actionDropDownStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.actionLayout = global::Samples.Droid.Resource.Attribute.actionLayout;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.actionMenuTextAppearance = global::Samples.Droid.Resource.Attribute.actionMenuTextAppearance;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.actionMenuTextColor = global::Samples.Droid.Resource.Attribute.actionMenuTextColor;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.actionModeBackground = global::Samples.Droid.Resource.Attribute.actionModeBackground;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.actionModeCloseButtonStyle = global::Samples.Droid.Resource.Attribute.actionModeCloseButtonStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.actionModeCloseContentDescription = global::Samples.Droid.Resource.Attribute.actionModeCloseContentDescription;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.actionModeCloseDrawable = global::Samples.Droid.Resource.Attribute.actionModeCloseDrawable;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.actionModeCopyDrawable = global::Samples.Droid.Resource.Attribute.actionModeCopyDrawable;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.actionModeCutDrawable = global::Samples.Droid.Resource.Attribute.actionModeCutDrawable;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.actionModeFindDrawable = global::Samples.Droid.Resource.Attribute.actionModeFindDrawable;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.actionModePasteDrawable = global::Samples.Droid.Resource.Attribute.actionModePasteDrawable;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.actionModePopupWindowStyle = global::Samples.Droid.Resource.Attribute.actionModePopupWindowStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.actionModeSelectAllDrawable = global::Samples.Droid.Resource.Attribute.actionModeSelectAllDrawable;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.actionModeShareDrawable = global::Samples.Droid.Resource.Attribute.actionModeShareDrawable;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.actionModeSplitBackground = global::Samples.Droid.Resource.Attribute.actionModeSplitBackground;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.actionModeStyle = global::Samples.Droid.Resource.Attribute.actionModeStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.actionModeTheme = global::Samples.Droid.Resource.Attribute.actionModeTheme;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.actionModeWebSearchDrawable = global::Samples.Droid.Resource.Attribute.actionModeWebSearchDrawable;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.actionOverflowButtonStyle = global::Samples.Droid.Resource.Attribute.actionOverflowButtonStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.actionOverflowMenuStyle = global::Samples.Droid.Resource.Attribute.actionOverflowMenuStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.actionProviderClass = global::Samples.Droid.Resource.Attribute.actionProviderClass;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.actionViewClass = global::Samples.Droid.Resource.Attribute.actionViewClass;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.activityChooserViewStyle = global::Samples.Droid.Resource.Attribute.activityChooserViewStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.alertDialogButtonGroupStyle = global::Samples.Droid.Resource.Attribute.alertDialogButtonGroupStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.alertDialogCenterButtons = global::Samples.Droid.Resource.Attribute.alertDialogCenterButtons;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.alertDialogStyle = global::Samples.Droid.Resource.Attribute.alertDialogStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.alertDialogTheme = global::Samples.Droid.Resource.Attribute.alertDialogTheme;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.allowStacking = global::Samples.Droid.Resource.Attribute.allowStacking;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.alpha = global::Samples.Droid.Resource.Attribute.alpha;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.alphabeticModifiers = global::Samples.Droid.Resource.Attribute.alphabeticModifiers;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.arrowHeadLength = global::Samples.Droid.Resource.Attribute.arrowHeadLength;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.arrowShaftLength = global::Samples.Droid.Resource.Attribute.arrowShaftLength;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.autoCompleteTextViewStyle = global::Samples.Droid.Resource.Attribute.autoCompleteTextViewStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.autoSizeMaxTextSize = global::Samples.Droid.Resource.Attribute.autoSizeMaxTextSize;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.autoSizeMinTextSize = global::Samples.Droid.Resource.Attribute.autoSizeMinTextSize;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.autoSizePresetSizes = global::Samples.Droid.Resource.Attribute.autoSizePresetSizes;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.autoSizeStepGranularity = global::Samples.Droid.Resource.Attribute.autoSizeStepGranularity;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.autoSizeTextType = global::Samples.Droid.Resource.Attribute.autoSizeTextType;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.background = global::Samples.Droid.Resource.Attribute.background;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.backgroundSplit = global::Samples.Droid.Resource.Attribute.backgroundSplit;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.backgroundStacked = global::Samples.Droid.Resource.Attribute.backgroundStacked;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.backgroundTint = global::Samples.Droid.Resource.Attribute.backgroundTint;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.backgroundTintMode = global::Samples.Droid.Resource.Attribute.backgroundTintMode;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.barLength = global::Samples.Droid.Resource.Attribute.barLength;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.borderlessButtonStyle = global::Samples.Droid.Resource.Attribute.borderlessButtonStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.buttonBarButtonStyle = global::Samples.Droid.Resource.Attribute.buttonBarButtonStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.buttonBarNegativeButtonStyle = global::Samples.Droid.Resource.Attribute.buttonBarNegativeButtonStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.buttonBarNeutralButtonStyle = global::Samples.Droid.Resource.Attribute.buttonBarNeutralButtonStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.buttonBarPositiveButtonStyle = global::Samples.Droid.Resource.Attribute.buttonBarPositiveButtonStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.buttonBarStyle = global::Samples.Droid.Resource.Attribute.buttonBarStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.buttonCompat = global::Samples.Droid.Resource.Attribute.buttonCompat;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.buttonGravity = global::Samples.Droid.Resource.Attribute.buttonGravity;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.buttonIconDimen = global::Samples.Droid.Resource.Attribute.buttonIconDimen;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.buttonPanelSideLayout = global::Samples.Droid.Resource.Attribute.buttonPanelSideLayout;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.buttonStyle = global::Samples.Droid.Resource.Attribute.buttonStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.buttonStyleSmall = global::Samples.Droid.Resource.Attribute.buttonStyleSmall;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.buttonTint = global::Samples.Droid.Resource.Attribute.buttonTint;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.buttonTintMode = global::Samples.Droid.Resource.Attribute.buttonTintMode;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.checkboxStyle = global::Samples.Droid.Resource.Attribute.checkboxStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.checkedTextViewStyle = global::Samples.Droid.Resource.Attribute.checkedTextViewStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.closeIcon = global::Samples.Droid.Resource.Attribute.closeIcon;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.closeItemLayout = global::Samples.Droid.Resource.Attribute.closeItemLayout;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.collapseContentDescription = global::Samples.Droid.Resource.Attribute.collapseContentDescription;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.collapseIcon = global::Samples.Droid.Resource.Attribute.collapseIcon;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.color = global::Samples.Droid.Resource.Attribute.color;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.colorAccent = global::Samples.Droid.Resource.Attribute.colorAccent;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.colorBackgroundFloating = global::Samples.Droid.Resource.Attribute.colorBackgroundFloating;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.colorButtonNormal = global::Samples.Droid.Resource.Attribute.colorButtonNormal;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.colorControlActivated = global::Samples.Droid.Resource.Attribute.colorControlActivated;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.colorControlHighlight = global::Samples.Droid.Resource.Attribute.colorControlHighlight;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.colorControlNormal = global::Samples.Droid.Resource.Attribute.colorControlNormal;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.colorError = global::Samples.Droid.Resource.Attribute.colorError;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.colorPrimary = global::Samples.Droid.Resource.Attribute.colorPrimary;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.colorPrimaryDark = global::Samples.Droid.Resource.Attribute.colorPrimaryDark;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.colorSwitchThumbNormal = global::Samples.Droid.Resource.Attribute.colorSwitchThumbNormal;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.commitIcon = global::Samples.Droid.Resource.Attribute.commitIcon;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.contentDescription = global::Samples.Droid.Resource.Attribute.contentDescription;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.contentInsetEnd = global::Samples.Droid.Resource.Attribute.contentInsetEnd;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.contentInsetEndWithActions = global::Samples.Droid.Resource.Attribute.contentInsetEndWithActions;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.contentInsetLeft = global::Samples.Droid.Resource.Attribute.contentInsetLeft;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.contentInsetRight = global::Samples.Droid.Resource.Attribute.contentInsetRight;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.contentInsetStart = global::Samples.Droid.Resource.Attribute.contentInsetStart;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.contentInsetStartWithNavigation = global::Samples.Droid.Resource.Attribute.contentInsetStartWithNavigation;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.controlBackground = global::Samples.Droid.Resource.Attribute.controlBackground;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.customNavigationLayout = global::Samples.Droid.Resource.Attribute.customNavigationLayout;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.defaultQueryHint = global::Samples.Droid.Resource.Attribute.defaultQueryHint;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.dialogCornerRadius = global::Samples.Droid.Resource.Attribute.dialogCornerRadius;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.dialogPreferredPadding = global::Samples.Droid.Resource.Attribute.dialogPreferredPadding;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.dialogTheme = global::Samples.Droid.Resource.Attribute.dialogTheme;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.displayOptions = global::Samples.Droid.Resource.Attribute.displayOptions;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.divider = global::Samples.Droid.Resource.Attribute.divider;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.dividerHorizontal = global::Samples.Droid.Resource.Attribute.dividerHorizontal;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.dividerPadding = global::Samples.Droid.Resource.Attribute.dividerPadding;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.dividerVertical = global::Samples.Droid.Resource.Attribute.dividerVertical;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.drawableBottomCompat = global::Samples.Droid.Resource.Attribute.drawableBottomCompat;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.drawableEndCompat = global::Samples.Droid.Resource.Attribute.drawableEndCompat;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.drawableLeftCompat = global::Samples.Droid.Resource.Attribute.drawableLeftCompat;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.drawableRightCompat = global::Samples.Droid.Resource.Attribute.drawableRightCompat;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.drawableSize = global::Samples.Droid.Resource.Attribute.drawableSize;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.drawableStartCompat = global::Samples.Droid.Resource.Attribute.drawableStartCompat;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.drawableTint = global::Samples.Droid.Resource.Attribute.drawableTint;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.drawableTintMode = global::Samples.Droid.Resource.Attribute.drawableTintMode;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.drawableTopCompat = global::Samples.Droid.Resource.Attribute.drawableTopCompat;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.drawerArrowStyle = global::Samples.Droid.Resource.Attribute.drawerArrowStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.drawerLayoutStyle = global::Samples.Droid.Resource.Attribute.drawerLayoutStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.dropdownListPreferredItemHeight = global::Samples.Droid.Resource.Attribute.dropdownListPreferredItemHeight;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.dropDownListViewStyle = global::Samples.Droid.Resource.Attribute.dropDownListViewStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.editTextBackground = global::Samples.Droid.Resource.Attribute.editTextBackground;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.editTextColor = global::Samples.Droid.Resource.Attribute.editTextColor;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.editTextStyle = global::Samples.Droid.Resource.Attribute.editTextStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.elevation = global::Samples.Droid.Resource.Attribute.elevation;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.expandActivityOverflowButtonDrawable = global::Samples.Droid.Resource.Attribute.expandActivityOverflowButtonDrawable;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.firstBaselineToTopHeight = global::Samples.Droid.Resource.Attribute.firstBaselineToTopHeight;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.font = global::Samples.Droid.Resource.Attribute.font;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.fontFamily = global::Samples.Droid.Resource.Attribute.fontFamily;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.fontProviderAuthority = global::Samples.Droid.Resource.Attribute.fontProviderAuthority;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.fontProviderCerts = global::Samples.Droid.Resource.Attribute.fontProviderCerts;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.fontProviderFetchStrategy = global::Samples.Droid.Resource.Attribute.fontProviderFetchStrategy;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.fontProviderFetchTimeout = global::Samples.Droid.Resource.Attribute.fontProviderFetchTimeout;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.fontProviderPackage = global::Samples.Droid.Resource.Attribute.fontProviderPackage;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.fontProviderQuery = global::Samples.Droid.Resource.Attribute.fontProviderQuery;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.fontProviderSystemFontFamily = global::Samples.Droid.Resource.Attribute.fontProviderSystemFontFamily;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.fontStyle = global::Samples.Droid.Resource.Attribute.fontStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.fontVariationSettings = global::Samples.Droid.Resource.Attribute.fontVariationSettings;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.fontWeight = global::Samples.Droid.Resource.Attribute.fontWeight;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.gapBetweenBars = global::Samples.Droid.Resource.Attribute.gapBetweenBars;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.goIcon = global::Samples.Droid.Resource.Attribute.goIcon;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.height = global::Samples.Droid.Resource.Attribute.height;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.hideOnContentScroll = global::Samples.Droid.Resource.Attribute.hideOnContentScroll;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.homeAsUpIndicator = global::Samples.Droid.Resource.Attribute.homeAsUpIndicator;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.homeLayout = global::Samples.Droid.Resource.Attribute.homeLayout;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.icon = global::Samples.Droid.Resource.Attribute.icon;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.iconifiedByDefault = global::Samples.Droid.Resource.Attribute.iconifiedByDefault;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.iconTint = global::Samples.Droid.Resource.Attribute.iconTint;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.iconTintMode = global::Samples.Droid.Resource.Attribute.iconTintMode;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.imageButtonStyle = global::Samples.Droid.Resource.Attribute.imageButtonStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.indeterminateProgressStyle = global::Samples.Droid.Resource.Attribute.indeterminateProgressStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.initialActivityCount = global::Samples.Droid.Resource.Attribute.initialActivityCount;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.isLightTheme = global::Samples.Droid.Resource.Attribute.isLightTheme;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.itemPadding = global::Samples.Droid.Resource.Attribute.itemPadding;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.lastBaselineToBottomHeight = global::Samples.Droid.Resource.Attribute.lastBaselineToBottomHeight;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.layout = global::Samples.Droid.Resource.Attribute.layout;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.lineHeight = global::Samples.Droid.Resource.Attribute.lineHeight;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.listChoiceBackgroundIndicator = global::Samples.Droid.Resource.Attribute.listChoiceBackgroundIndicator;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.listChoiceIndicatorMultipleAnimated = global::Samples.Droid.Resource.Attribute.listChoiceIndicatorMultipleAnimated;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.listChoiceIndicatorSingleAnimated = global::Samples.Droid.Resource.Attribute.listChoiceIndicatorSingleAnimated;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.listDividerAlertDialog = global::Samples.Droid.Resource.Attribute.listDividerAlertDialog;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.listItemLayout = global::Samples.Droid.Resource.Attribute.listItemLayout;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.listLayout = global::Samples.Droid.Resource.Attribute.listLayout;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.listMenuViewStyle = global::Samples.Droid.Resource.Attribute.listMenuViewStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.listPopupWindowStyle = global::Samples.Droid.Resource.Attribute.listPopupWindowStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.listPreferredItemHeight = global::Samples.Droid.Resource.Attribute.listPreferredItemHeight;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.listPreferredItemHeightLarge = global::Samples.Droid.Resource.Attribute.listPreferredItemHeightLarge;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.listPreferredItemHeightSmall = global::Samples.Droid.Resource.Attribute.listPreferredItemHeightSmall;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.listPreferredItemPaddingEnd = global::Samples.Droid.Resource.Attribute.listPreferredItemPaddingEnd;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.listPreferredItemPaddingLeft = global::Samples.Droid.Resource.Attribute.listPreferredItemPaddingLeft;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.listPreferredItemPaddingRight = global::Samples.Droid.Resource.Attribute.listPreferredItemPaddingRight;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.listPreferredItemPaddingStart = global::Samples.Droid.Resource.Attribute.listPreferredItemPaddingStart;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.logo = global::Samples.Droid.Resource.Attribute.logo;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.logoDescription = global::Samples.Droid.Resource.Attribute.logoDescription;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.maxButtonHeight = global::Samples.Droid.Resource.Attribute.maxButtonHeight;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.measureWithLargestChild = global::Samples.Droid.Resource.Attribute.measureWithLargestChild;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.menu = global::Samples.Droid.Resource.Attribute.menu;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.multiChoiceItemLayout = global::Samples.Droid.Resource.Attribute.multiChoiceItemLayout;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.navigationContentDescription = global::Samples.Droid.Resource.Attribute.navigationContentDescription;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.navigationIcon = global::Samples.Droid.Resource.Attribute.navigationIcon;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.navigationMode = global::Samples.Droid.Resource.Attribute.navigationMode;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.nestedScrollViewStyle = global::Samples.Droid.Resource.Attribute.nestedScrollViewStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.numericModifiers = global::Samples.Droid.Resource.Attribute.numericModifiers;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.overlapAnchor = global::Samples.Droid.Resource.Attribute.overlapAnchor;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.paddingBottomNoButtons = global::Samples.Droid.Resource.Attribute.paddingBottomNoButtons;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.paddingEnd = global::Samples.Droid.Resource.Attribute.paddingEnd;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.paddingStart = global::Samples.Droid.Resource.Attribute.paddingStart;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.paddingTopNoTitle = global::Samples.Droid.Resource.Attribute.paddingTopNoTitle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.panelBackground = global::Samples.Droid.Resource.Attribute.panelBackground;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.panelMenuListTheme = global::Samples.Droid.Resource.Attribute.panelMenuListTheme;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.panelMenuListWidth = global::Samples.Droid.Resource.Attribute.panelMenuListWidth;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.popupMenuStyle = global::Samples.Droid.Resource.Attribute.popupMenuStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.popupTheme = global::Samples.Droid.Resource.Attribute.popupTheme;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.popupWindowStyle = global::Samples.Droid.Resource.Attribute.popupWindowStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.preserveIconSpacing = global::Samples.Droid.Resource.Attribute.preserveIconSpacing;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.progressBarPadding = global::Samples.Droid.Resource.Attribute.progressBarPadding;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.progressBarStyle = global::Samples.Droid.Resource.Attribute.progressBarStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.queryBackground = global::Samples.Droid.Resource.Attribute.queryBackground;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.queryHint = global::Samples.Droid.Resource.Attribute.queryHint;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.queryPatterns = global::Samples.Droid.Resource.Attribute.queryPatterns;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.radioButtonStyle = global::Samples.Droid.Resource.Attribute.radioButtonStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.ratingBarStyle = global::Samples.Droid.Resource.Attribute.ratingBarStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.ratingBarStyleIndicator = global::Samples.Droid.Resource.Attribute.ratingBarStyleIndicator;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.ratingBarStyleSmall = global::Samples.Droid.Resource.Attribute.ratingBarStyleSmall;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.searchHintIcon = global::Samples.Droid.Resource.Attribute.searchHintIcon;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.searchIcon = global::Samples.Droid.Resource.Attribute.searchIcon;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.searchViewStyle = global::Samples.Droid.Resource.Attribute.searchViewStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.seekBarStyle = global::Samples.Droid.Resource.Attribute.seekBarStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.selectableItemBackground = global::Samples.Droid.Resource.Attribute.selectableItemBackground;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.selectableItemBackgroundBorderless = global::Samples.Droid.Resource.Attribute.selectableItemBackgroundBorderless;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.shortcutMatchRequired = global::Samples.Droid.Resource.Attribute.shortcutMatchRequired;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.showAsAction = global::Samples.Droid.Resource.Attribute.showAsAction;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.showDividers = global::Samples.Droid.Resource.Attribute.showDividers;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.showText = global::Samples.Droid.Resource.Attribute.showText;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.showTitle = global::Samples.Droid.Resource.Attribute.showTitle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.singleChoiceItemLayout = global::Samples.Droid.Resource.Attribute.singleChoiceItemLayout;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.spinBars = global::Samples.Droid.Resource.Attribute.spinBars;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.spinnerDropDownItemStyle = global::Samples.Droid.Resource.Attribute.spinnerDropDownItemStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.spinnerStyle = global::Samples.Droid.Resource.Attribute.spinnerStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.splitTrack = global::Samples.Droid.Resource.Attribute.splitTrack;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.srcCompat = global::Samples.Droid.Resource.Attribute.srcCompat;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.state_above_anchor = global::Samples.Droid.Resource.Attribute.state_above_anchor;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.subMenuArrow = global::Samples.Droid.Resource.Attribute.subMenuArrow;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.submitBackground = global::Samples.Droid.Resource.Attribute.submitBackground;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.subtitle = global::Samples.Droid.Resource.Attribute.subtitle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.subtitleTextAppearance = global::Samples.Droid.Resource.Attribute.subtitleTextAppearance;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.subtitleTextColor = global::Samples.Droid.Resource.Attribute.subtitleTextColor;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.subtitleTextStyle = global::Samples.Droid.Resource.Attribute.subtitleTextStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.suggestionRowLayout = global::Samples.Droid.Resource.Attribute.suggestionRowLayout;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.switchMinWidth = global::Samples.Droid.Resource.Attribute.switchMinWidth;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.switchPadding = global::Samples.Droid.Resource.Attribute.switchPadding;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.switchStyle = global::Samples.Droid.Resource.Attribute.switchStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.switchTextAppearance = global::Samples.Droid.Resource.Attribute.switchTextAppearance;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.textAllCaps = global::Samples.Droid.Resource.Attribute.textAllCaps;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.textAppearanceLargePopupMenu = global::Samples.Droid.Resource.Attribute.textAppearanceLargePopupMenu;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.textAppearanceListItem = global::Samples.Droid.Resource.Attribute.textAppearanceListItem;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.textAppearanceListItemSecondary = global::Samples.Droid.Resource.Attribute.textAppearanceListItemSecondary;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.textAppearanceListItemSmall = global::Samples.Droid.Resource.Attribute.textAppearanceListItemSmall;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.textAppearancePopupMenuHeader = global::Samples.Droid.Resource.Attribute.textAppearancePopupMenuHeader;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.textAppearanceSearchResultSubtitle = global::Samples.Droid.Resource.Attribute.textAppearanceSearchResultSubtitle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.textAppearanceSearchResultTitle = global::Samples.Droid.Resource.Attribute.textAppearanceSearchResultTitle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.textAppearanceSmallPopupMenu = global::Samples.Droid.Resource.Attribute.textAppearanceSmallPopupMenu;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.textColorAlertDialogListItem = global::Samples.Droid.Resource.Attribute.textColorAlertDialogListItem;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.textColorSearchUrl = global::Samples.Droid.Resource.Attribute.textColorSearchUrl;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.textLocale = global::Samples.Droid.Resource.Attribute.textLocale;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.theme = global::Samples.Droid.Resource.Attribute.theme;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.thickness = global::Samples.Droid.Resource.Attribute.thickness;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.thumbTextPadding = global::Samples.Droid.Resource.Attribute.thumbTextPadding;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.thumbTint = global::Samples.Droid.Resource.Attribute.thumbTint;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.thumbTintMode = global::Samples.Droid.Resource.Attribute.thumbTintMode;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.tickMark = global::Samples.Droid.Resource.Attribute.tickMark;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.tickMarkTint = global::Samples.Droid.Resource.Attribute.tickMarkTint;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.tickMarkTintMode = global::Samples.Droid.Resource.Attribute.tickMarkTintMode;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.tint = global::Samples.Droid.Resource.Attribute.tint;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.tintMode = global::Samples.Droid.Resource.Attribute.tintMode;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.title = global::Samples.Droid.Resource.Attribute.title;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.titleMargin = global::Samples.Droid.Resource.Attribute.titleMargin;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.titleMarginBottom = global::Samples.Droid.Resource.Attribute.titleMarginBottom;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.titleMarginEnd = global::Samples.Droid.Resource.Attribute.titleMarginEnd;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.titleMargins = global::Samples.Droid.Resource.Attribute.titleMargins;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.titleMarginStart = global::Samples.Droid.Resource.Attribute.titleMarginStart;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.titleMarginTop = global::Samples.Droid.Resource.Attribute.titleMarginTop;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.titleTextAppearance = global::Samples.Droid.Resource.Attribute.titleTextAppearance;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.titleTextColor = global::Samples.Droid.Resource.Attribute.titleTextColor;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.titleTextStyle = global::Samples.Droid.Resource.Attribute.titleTextStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.toolbarNavigationButtonStyle = global::Samples.Droid.Resource.Attribute.toolbarNavigationButtonStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.toolbarStyle = global::Samples.Droid.Resource.Attribute.toolbarStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.tooltipForegroundColor = global::Samples.Droid.Resource.Attribute.tooltipForegroundColor;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.tooltipFrameBackground = global::Samples.Droid.Resource.Attribute.tooltipFrameBackground;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.tooltipText = global::Samples.Droid.Resource.Attribute.tooltipText;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.track = global::Samples.Droid.Resource.Attribute.track;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.trackTint = global::Samples.Droid.Resource.Attribute.trackTint;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.trackTintMode = global::Samples.Droid.Resource.Attribute.trackTintMode;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.ttcIndex = global::Samples.Droid.Resource.Attribute.ttcIndex;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.viewInflaterClass = global::Samples.Droid.Resource.Attribute.viewInflaterClass;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.voiceIcon = global::Samples.Droid.Resource.Attribute.voiceIcon;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.windowActionBar = global::Samples.Droid.Resource.Attribute.windowActionBar;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.windowActionBarOverlay = global::Samples.Droid.Resource.Attribute.windowActionBarOverlay;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.windowActionModeOverlay = global::Samples.Droid.Resource.Attribute.windowActionModeOverlay;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.windowFixedHeightMajor = global::Samples.Droid.Resource.Attribute.windowFixedHeightMajor;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.windowFixedHeightMinor = global::Samples.Droid.Resource.Attribute.windowFixedHeightMinor;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.windowFixedWidthMajor = global::Samples.Droid.Resource.Attribute.windowFixedWidthMajor;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.windowFixedWidthMinor = global::Samples.Droid.Resource.Attribute.windowFixedWidthMinor;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.windowMinWidthMajor = global::Samples.Droid.Resource.Attribute.windowMinWidthMajor;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.windowMinWidthMinor = global::Samples.Droid.Resource.Attribute.windowMinWidthMinor;
-			global::Shiny.Push.FirebaseMessaging.Resource.Attribute.windowNoTitle = global::Samples.Droid.Resource.Attribute.windowNoTitle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Boolean.abc_action_bar_embed_tabs = global::Samples.Droid.Resource.Boolean.abc_action_bar_embed_tabs;
-			global::Shiny.Push.FirebaseMessaging.Resource.Boolean.abc_config_actionMenuItemAllCaps = global::Samples.Droid.Resource.Boolean.abc_config_actionMenuItemAllCaps;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.abc_background_cache_hint_selector_material_dark = global::Samples.Droid.Resource.Color.abc_background_cache_hint_selector_material_dark;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.abc_background_cache_hint_selector_material_light = global::Samples.Droid.Resource.Color.abc_background_cache_hint_selector_material_light;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.abc_btn_colored_borderless_text_material = global::Samples.Droid.Resource.Color.abc_btn_colored_borderless_text_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.abc_btn_colored_text_material = global::Samples.Droid.Resource.Color.abc_btn_colored_text_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.abc_color_highlight_material = global::Samples.Droid.Resource.Color.abc_color_highlight_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.abc_decor_view_status_guard = global::Samples.Droid.Resource.Color.abc_decor_view_status_guard;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.abc_decor_view_status_guard_light = global::Samples.Droid.Resource.Color.abc_decor_view_status_guard_light;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.abc_hint_foreground_material_dark = global::Samples.Droid.Resource.Color.abc_hint_foreground_material_dark;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.abc_hint_foreground_material_light = global::Samples.Droid.Resource.Color.abc_hint_foreground_material_light;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.abc_primary_text_disable_only_material_dark = global::Samples.Droid.Resource.Color.abc_primary_text_disable_only_material_dark;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.abc_primary_text_disable_only_material_light = global::Samples.Droid.Resource.Color.abc_primary_text_disable_only_material_light;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.abc_primary_text_material_dark = global::Samples.Droid.Resource.Color.abc_primary_text_material_dark;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.abc_primary_text_material_light = global::Samples.Droid.Resource.Color.abc_primary_text_material_light;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.abc_search_url_text = global::Samples.Droid.Resource.Color.abc_search_url_text;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.abc_search_url_text_normal = global::Samples.Droid.Resource.Color.abc_search_url_text_normal;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.abc_search_url_text_pressed = global::Samples.Droid.Resource.Color.abc_search_url_text_pressed;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.abc_search_url_text_selected = global::Samples.Droid.Resource.Color.abc_search_url_text_selected;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.abc_secondary_text_material_dark = global::Samples.Droid.Resource.Color.abc_secondary_text_material_dark;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.abc_secondary_text_material_light = global::Samples.Droid.Resource.Color.abc_secondary_text_material_light;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.abc_tint_btn_checkable = global::Samples.Droid.Resource.Color.abc_tint_btn_checkable;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.abc_tint_default = global::Samples.Droid.Resource.Color.abc_tint_default;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.abc_tint_edittext = global::Samples.Droid.Resource.Color.abc_tint_edittext;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.abc_tint_seek_thumb = global::Samples.Droid.Resource.Color.abc_tint_seek_thumb;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.abc_tint_spinner = global::Samples.Droid.Resource.Color.abc_tint_spinner;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.abc_tint_switch_track = global::Samples.Droid.Resource.Color.abc_tint_switch_track;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.accent_material_dark = global::Samples.Droid.Resource.Color.accent_material_dark;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.accent_material_light = global::Samples.Droid.Resource.Color.accent_material_light;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.androidx_core_ripple_material_light = global::Samples.Droid.Resource.Color.androidx_core_ripple_material_light;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.androidx_core_secondary_text_default_material_light = global::Samples.Droid.Resource.Color.androidx_core_secondary_text_default_material_light;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.background_floating_material_dark = global::Samples.Droid.Resource.Color.background_floating_material_dark;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.background_floating_material_light = global::Samples.Droid.Resource.Color.background_floating_material_light;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.background_material_dark = global::Samples.Droid.Resource.Color.background_material_dark;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.background_material_light = global::Samples.Droid.Resource.Color.background_material_light;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.bright_foreground_disabled_material_dark = global::Samples.Droid.Resource.Color.bright_foreground_disabled_material_dark;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.bright_foreground_disabled_material_light = global::Samples.Droid.Resource.Color.bright_foreground_disabled_material_light;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.bright_foreground_inverse_material_dark = global::Samples.Droid.Resource.Color.bright_foreground_inverse_material_dark;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.bright_foreground_inverse_material_light = global::Samples.Droid.Resource.Color.bright_foreground_inverse_material_light;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.bright_foreground_material_dark = global::Samples.Droid.Resource.Color.bright_foreground_material_dark;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.bright_foreground_material_light = global::Samples.Droid.Resource.Color.bright_foreground_material_light;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.button_material_dark = global::Samples.Droid.Resource.Color.button_material_dark;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.button_material_light = global::Samples.Droid.Resource.Color.button_material_light;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.dim_foreground_disabled_material_dark = global::Samples.Droid.Resource.Color.dim_foreground_disabled_material_dark;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.dim_foreground_disabled_material_light = global::Samples.Droid.Resource.Color.dim_foreground_disabled_material_light;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.dim_foreground_material_dark = global::Samples.Droid.Resource.Color.dim_foreground_material_dark;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.dim_foreground_material_light = global::Samples.Droid.Resource.Color.dim_foreground_material_light;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.error_color_material_dark = global::Samples.Droid.Resource.Color.error_color_material_dark;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.error_color_material_light = global::Samples.Droid.Resource.Color.error_color_material_light;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.foreground_material_dark = global::Samples.Droid.Resource.Color.foreground_material_dark;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.foreground_material_light = global::Samples.Droid.Resource.Color.foreground_material_light;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.highlighted_text_material_dark = global::Samples.Droid.Resource.Color.highlighted_text_material_dark;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.highlighted_text_material_light = global::Samples.Droid.Resource.Color.highlighted_text_material_light;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.material_blue_grey_800 = global::Samples.Droid.Resource.Color.material_blue_grey_800;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.material_blue_grey_900 = global::Samples.Droid.Resource.Color.material_blue_grey_900;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.material_blue_grey_950 = global::Samples.Droid.Resource.Color.material_blue_grey_950;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.material_deep_teal_200 = global::Samples.Droid.Resource.Color.material_deep_teal_200;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.material_deep_teal_500 = global::Samples.Droid.Resource.Color.material_deep_teal_500;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.material_grey_100 = global::Samples.Droid.Resource.Color.material_grey_100;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.material_grey_300 = global::Samples.Droid.Resource.Color.material_grey_300;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.material_grey_50 = global::Samples.Droid.Resource.Color.material_grey_50;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.material_grey_600 = global::Samples.Droid.Resource.Color.material_grey_600;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.material_grey_800 = global::Samples.Droid.Resource.Color.material_grey_800;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.material_grey_850 = global::Samples.Droid.Resource.Color.material_grey_850;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.material_grey_900 = global::Samples.Droid.Resource.Color.material_grey_900;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.notification_action_color_filter = global::Samples.Droid.Resource.Color.notification_action_color_filter;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.notification_icon_bg_color = global::Samples.Droid.Resource.Color.notification_icon_bg_color;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.primary_dark_material_dark = global::Samples.Droid.Resource.Color.primary_dark_material_dark;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.primary_dark_material_light = global::Samples.Droid.Resource.Color.primary_dark_material_light;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.primary_material_dark = global::Samples.Droid.Resource.Color.primary_material_dark;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.primary_material_light = global::Samples.Droid.Resource.Color.primary_material_light;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.primary_text_default_material_dark = global::Samples.Droid.Resource.Color.primary_text_default_material_dark;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.primary_text_default_material_light = global::Samples.Droid.Resource.Color.primary_text_default_material_light;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.primary_text_disabled_material_dark = global::Samples.Droid.Resource.Color.primary_text_disabled_material_dark;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.primary_text_disabled_material_light = global::Samples.Droid.Resource.Color.primary_text_disabled_material_light;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.ripple_material_dark = global::Samples.Droid.Resource.Color.ripple_material_dark;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.ripple_material_light = global::Samples.Droid.Resource.Color.ripple_material_light;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.secondary_text_default_material_dark = global::Samples.Droid.Resource.Color.secondary_text_default_material_dark;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.secondary_text_default_material_light = global::Samples.Droid.Resource.Color.secondary_text_default_material_light;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.secondary_text_disabled_material_dark = global::Samples.Droid.Resource.Color.secondary_text_disabled_material_dark;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.secondary_text_disabled_material_light = global::Samples.Droid.Resource.Color.secondary_text_disabled_material_light;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.switch_thumb_disabled_material_dark = global::Samples.Droid.Resource.Color.switch_thumb_disabled_material_dark;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.switch_thumb_disabled_material_light = global::Samples.Droid.Resource.Color.switch_thumb_disabled_material_light;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.switch_thumb_material_dark = global::Samples.Droid.Resource.Color.switch_thumb_material_dark;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.switch_thumb_material_light = global::Samples.Droid.Resource.Color.switch_thumb_material_light;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.switch_thumb_normal_material_dark = global::Samples.Droid.Resource.Color.switch_thumb_normal_material_dark;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.switch_thumb_normal_material_light = global::Samples.Droid.Resource.Color.switch_thumb_normal_material_light;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.tooltip_background_dark = global::Samples.Droid.Resource.Color.tooltip_background_dark;
-			global::Shiny.Push.FirebaseMessaging.Resource.Color.tooltip_background_light = global::Samples.Droid.Resource.Color.tooltip_background_light;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_action_bar_content_inset_material = global::Samples.Droid.Resource.Dimension.abc_action_bar_content_inset_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_action_bar_content_inset_with_nav = global::Samples.Droid.Resource.Dimension.abc_action_bar_content_inset_with_nav;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_action_bar_default_height_material = global::Samples.Droid.Resource.Dimension.abc_action_bar_default_height_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_action_bar_default_padding_end_material = global::Samples.Droid.Resource.Dimension.abc_action_bar_default_padding_end_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_action_bar_default_padding_start_material = global::Samples.Droid.Resource.Dimension.abc_action_bar_default_padding_start_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_action_bar_elevation_material = global::Samples.Droid.Resource.Dimension.abc_action_bar_elevation_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_action_bar_icon_vertical_padding_material = global::Samples.Droid.Resource.Dimension.abc_action_bar_icon_vertical_padding_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_action_bar_overflow_padding_end_material = global::Samples.Droid.Resource.Dimension.abc_action_bar_overflow_padding_end_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_action_bar_overflow_padding_start_material = global::Samples.Droid.Resource.Dimension.abc_action_bar_overflow_padding_start_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_action_bar_stacked_max_height = global::Samples.Droid.Resource.Dimension.abc_action_bar_stacked_max_height;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_action_bar_stacked_tab_max_width = global::Samples.Droid.Resource.Dimension.abc_action_bar_stacked_tab_max_width;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_action_bar_subtitle_bottom_margin_material = global::Samples.Droid.Resource.Dimension.abc_action_bar_subtitle_bottom_margin_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_action_bar_subtitle_top_margin_material = global::Samples.Droid.Resource.Dimension.abc_action_bar_subtitle_top_margin_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_action_button_min_height_material = global::Samples.Droid.Resource.Dimension.abc_action_button_min_height_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_action_button_min_width_material = global::Samples.Droid.Resource.Dimension.abc_action_button_min_width_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_action_button_min_width_overflow_material = global::Samples.Droid.Resource.Dimension.abc_action_button_min_width_overflow_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_alert_dialog_button_bar_height = global::Samples.Droid.Resource.Dimension.abc_alert_dialog_button_bar_height;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_alert_dialog_button_dimen = global::Samples.Droid.Resource.Dimension.abc_alert_dialog_button_dimen;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_button_inset_horizontal_material = global::Samples.Droid.Resource.Dimension.abc_button_inset_horizontal_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_button_inset_vertical_material = global::Samples.Droid.Resource.Dimension.abc_button_inset_vertical_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_button_padding_horizontal_material = global::Samples.Droid.Resource.Dimension.abc_button_padding_horizontal_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_button_padding_vertical_material = global::Samples.Droid.Resource.Dimension.abc_button_padding_vertical_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_cascading_menus_min_smallest_width = global::Samples.Droid.Resource.Dimension.abc_cascading_menus_min_smallest_width;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_config_prefDialogWidth = global::Samples.Droid.Resource.Dimension.abc_config_prefDialogWidth;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_control_corner_material = global::Samples.Droid.Resource.Dimension.abc_control_corner_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_control_inset_material = global::Samples.Droid.Resource.Dimension.abc_control_inset_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_control_padding_material = global::Samples.Droid.Resource.Dimension.abc_control_padding_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_dialog_corner_radius_material = global::Samples.Droid.Resource.Dimension.abc_dialog_corner_radius_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_dialog_fixed_height_major = global::Samples.Droid.Resource.Dimension.abc_dialog_fixed_height_major;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_dialog_fixed_height_minor = global::Samples.Droid.Resource.Dimension.abc_dialog_fixed_height_minor;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_dialog_fixed_width_major = global::Samples.Droid.Resource.Dimension.abc_dialog_fixed_width_major;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_dialog_fixed_width_minor = global::Samples.Droid.Resource.Dimension.abc_dialog_fixed_width_minor;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_dialog_list_padding_bottom_no_buttons = global::Samples.Droid.Resource.Dimension.abc_dialog_list_padding_bottom_no_buttons;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_dialog_list_padding_top_no_title = global::Samples.Droid.Resource.Dimension.abc_dialog_list_padding_top_no_title;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_dialog_min_width_major = global::Samples.Droid.Resource.Dimension.abc_dialog_min_width_major;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_dialog_min_width_minor = global::Samples.Droid.Resource.Dimension.abc_dialog_min_width_minor;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_dialog_padding_material = global::Samples.Droid.Resource.Dimension.abc_dialog_padding_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_dialog_padding_top_material = global::Samples.Droid.Resource.Dimension.abc_dialog_padding_top_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_dialog_title_divider_material = global::Samples.Droid.Resource.Dimension.abc_dialog_title_divider_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_disabled_alpha_material_dark = global::Samples.Droid.Resource.Dimension.abc_disabled_alpha_material_dark;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_disabled_alpha_material_light = global::Samples.Droid.Resource.Dimension.abc_disabled_alpha_material_light;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_dropdownitem_icon_width = global::Samples.Droid.Resource.Dimension.abc_dropdownitem_icon_width;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_dropdownitem_text_padding_left = global::Samples.Droid.Resource.Dimension.abc_dropdownitem_text_padding_left;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_dropdownitem_text_padding_right = global::Samples.Droid.Resource.Dimension.abc_dropdownitem_text_padding_right;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_edit_text_inset_bottom_material = global::Samples.Droid.Resource.Dimension.abc_edit_text_inset_bottom_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_edit_text_inset_horizontal_material = global::Samples.Droid.Resource.Dimension.abc_edit_text_inset_horizontal_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_edit_text_inset_top_material = global::Samples.Droid.Resource.Dimension.abc_edit_text_inset_top_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_floating_window_z = global::Samples.Droid.Resource.Dimension.abc_floating_window_z;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_list_item_height_large_material = global::Samples.Droid.Resource.Dimension.abc_list_item_height_large_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_list_item_height_material = global::Samples.Droid.Resource.Dimension.abc_list_item_height_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_list_item_height_small_material = global::Samples.Droid.Resource.Dimension.abc_list_item_height_small_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_list_item_padding_horizontal_material = global::Samples.Droid.Resource.Dimension.abc_list_item_padding_horizontal_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_panel_menu_list_width = global::Samples.Droid.Resource.Dimension.abc_panel_menu_list_width;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_progress_bar_height_material = global::Samples.Droid.Resource.Dimension.abc_progress_bar_height_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_search_view_preferred_height = global::Samples.Droid.Resource.Dimension.abc_search_view_preferred_height;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_search_view_preferred_width = global::Samples.Droid.Resource.Dimension.abc_search_view_preferred_width;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_seekbar_track_background_height_material = global::Samples.Droid.Resource.Dimension.abc_seekbar_track_background_height_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_seekbar_track_progress_height_material = global::Samples.Droid.Resource.Dimension.abc_seekbar_track_progress_height_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_select_dialog_padding_start_material = global::Samples.Droid.Resource.Dimension.abc_select_dialog_padding_start_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_star_big = global::Samples.Droid.Resource.Dimension.abc_star_big;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_star_medium = global::Samples.Droid.Resource.Dimension.abc_star_medium;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_star_small = global::Samples.Droid.Resource.Dimension.abc_star_small;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_switch_padding = global::Samples.Droid.Resource.Dimension.abc_switch_padding;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_text_size_body_1_material = global::Samples.Droid.Resource.Dimension.abc_text_size_body_1_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_text_size_body_2_material = global::Samples.Droid.Resource.Dimension.abc_text_size_body_2_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_text_size_button_material = global::Samples.Droid.Resource.Dimension.abc_text_size_button_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_text_size_caption_material = global::Samples.Droid.Resource.Dimension.abc_text_size_caption_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_text_size_display_1_material = global::Samples.Droid.Resource.Dimension.abc_text_size_display_1_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_text_size_display_2_material = global::Samples.Droid.Resource.Dimension.abc_text_size_display_2_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_text_size_display_3_material = global::Samples.Droid.Resource.Dimension.abc_text_size_display_3_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_text_size_display_4_material = global::Samples.Droid.Resource.Dimension.abc_text_size_display_4_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_text_size_headline_material = global::Samples.Droid.Resource.Dimension.abc_text_size_headline_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_text_size_large_material = global::Samples.Droid.Resource.Dimension.abc_text_size_large_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_text_size_medium_material = global::Samples.Droid.Resource.Dimension.abc_text_size_medium_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_text_size_menu_header_material = global::Samples.Droid.Resource.Dimension.abc_text_size_menu_header_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_text_size_menu_material = global::Samples.Droid.Resource.Dimension.abc_text_size_menu_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_text_size_small_material = global::Samples.Droid.Resource.Dimension.abc_text_size_small_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_text_size_subhead_material = global::Samples.Droid.Resource.Dimension.abc_text_size_subhead_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_text_size_subtitle_material_toolbar = global::Samples.Droid.Resource.Dimension.abc_text_size_subtitle_material_toolbar;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_text_size_title_material = global::Samples.Droid.Resource.Dimension.abc_text_size_title_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.abc_text_size_title_material_toolbar = global::Samples.Droid.Resource.Dimension.abc_text_size_title_material_toolbar;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.compat_button_inset_horizontal_material = global::Samples.Droid.Resource.Dimension.compat_button_inset_horizontal_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.compat_button_inset_vertical_material = global::Samples.Droid.Resource.Dimension.compat_button_inset_vertical_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.compat_button_padding_horizontal_material = global::Samples.Droid.Resource.Dimension.compat_button_padding_horizontal_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.compat_button_padding_vertical_material = global::Samples.Droid.Resource.Dimension.compat_button_padding_vertical_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.compat_control_corner_material = global::Samples.Droid.Resource.Dimension.compat_control_corner_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.compat_notification_large_icon_max_height = global::Samples.Droid.Resource.Dimension.compat_notification_large_icon_max_height;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.compat_notification_large_icon_max_width = global::Samples.Droid.Resource.Dimension.compat_notification_large_icon_max_width;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.def_drawer_elevation = global::Samples.Droid.Resource.Dimension.def_drawer_elevation;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.disabled_alpha_material_dark = global::Samples.Droid.Resource.Dimension.disabled_alpha_material_dark;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.disabled_alpha_material_light = global::Samples.Droid.Resource.Dimension.disabled_alpha_material_light;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.highlight_alpha_material_colored = global::Samples.Droid.Resource.Dimension.highlight_alpha_material_colored;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.highlight_alpha_material_dark = global::Samples.Droid.Resource.Dimension.highlight_alpha_material_dark;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.highlight_alpha_material_light = global::Samples.Droid.Resource.Dimension.highlight_alpha_material_light;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.hint_alpha_material_dark = global::Samples.Droid.Resource.Dimension.hint_alpha_material_dark;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.hint_alpha_material_light = global::Samples.Droid.Resource.Dimension.hint_alpha_material_light;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.hint_pressed_alpha_material_dark = global::Samples.Droid.Resource.Dimension.hint_pressed_alpha_material_dark;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.hint_pressed_alpha_material_light = global::Samples.Droid.Resource.Dimension.hint_pressed_alpha_material_light;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.notification_action_icon_size = global::Samples.Droid.Resource.Dimension.notification_action_icon_size;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.notification_action_text_size = global::Samples.Droid.Resource.Dimension.notification_action_text_size;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.notification_big_circle_margin = global::Samples.Droid.Resource.Dimension.notification_big_circle_margin;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.notification_content_margin_start = global::Samples.Droid.Resource.Dimension.notification_content_margin_start;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.notification_large_icon_height = global::Samples.Droid.Resource.Dimension.notification_large_icon_height;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.notification_large_icon_width = global::Samples.Droid.Resource.Dimension.notification_large_icon_width;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.notification_main_column_padding_top = global::Samples.Droid.Resource.Dimension.notification_main_column_padding_top;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.notification_media_narrow_margin = global::Samples.Droid.Resource.Dimension.notification_media_narrow_margin;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.notification_right_icon_size = global::Samples.Droid.Resource.Dimension.notification_right_icon_size;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.notification_right_side_padding_top = global::Samples.Droid.Resource.Dimension.notification_right_side_padding_top;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.notification_small_icon_background_padding = global::Samples.Droid.Resource.Dimension.notification_small_icon_background_padding;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.notification_small_icon_size_as_large = global::Samples.Droid.Resource.Dimension.notification_small_icon_size_as_large;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.notification_subtext_size = global::Samples.Droid.Resource.Dimension.notification_subtext_size;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.notification_top_pad = global::Samples.Droid.Resource.Dimension.notification_top_pad;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.notification_top_pad_large_text = global::Samples.Droid.Resource.Dimension.notification_top_pad_large_text;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.tooltip_corner_radius = global::Samples.Droid.Resource.Dimension.tooltip_corner_radius;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.tooltip_horizontal_padding = global::Samples.Droid.Resource.Dimension.tooltip_horizontal_padding;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.tooltip_margin = global::Samples.Droid.Resource.Dimension.tooltip_margin;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.tooltip_precise_anchor_extra_offset = global::Samples.Droid.Resource.Dimension.tooltip_precise_anchor_extra_offset;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.tooltip_precise_anchor_threshold = global::Samples.Droid.Resource.Dimension.tooltip_precise_anchor_threshold;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.tooltip_vertical_padding = global::Samples.Droid.Resource.Dimension.tooltip_vertical_padding;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.tooltip_y_offset_non_touch = global::Samples.Droid.Resource.Dimension.tooltip_y_offset_non_touch;
-			global::Shiny.Push.FirebaseMessaging.Resource.Dimension.tooltip_y_offset_touch = global::Samples.Droid.Resource.Dimension.tooltip_y_offset_touch;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_ab_share_pack_mtrl_alpha = global::Samples.Droid.Resource.Drawable.abc_ab_share_pack_mtrl_alpha;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_action_bar_item_background_material = global::Samples.Droid.Resource.Drawable.abc_action_bar_item_background_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_btn_borderless_material = global::Samples.Droid.Resource.Drawable.abc_btn_borderless_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_btn_check_material = global::Samples.Droid.Resource.Drawable.abc_btn_check_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_btn_check_material_anim = global::Samples.Droid.Resource.Drawable.abc_btn_check_material_anim;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_btn_check_to_on_mtrl_000 = global::Samples.Droid.Resource.Drawable.abc_btn_check_to_on_mtrl_000;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_btn_check_to_on_mtrl_015 = global::Samples.Droid.Resource.Drawable.abc_btn_check_to_on_mtrl_015;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_btn_colored_material = global::Samples.Droid.Resource.Drawable.abc_btn_colored_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_btn_default_mtrl_shape = global::Samples.Droid.Resource.Drawable.abc_btn_default_mtrl_shape;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_btn_radio_material = global::Samples.Droid.Resource.Drawable.abc_btn_radio_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_btn_radio_material_anim = global::Samples.Droid.Resource.Drawable.abc_btn_radio_material_anim;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_btn_radio_to_on_mtrl_000 = global::Samples.Droid.Resource.Drawable.abc_btn_radio_to_on_mtrl_000;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_btn_radio_to_on_mtrl_015 = global::Samples.Droid.Resource.Drawable.abc_btn_radio_to_on_mtrl_015;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_btn_switch_to_on_mtrl_00001 = global::Samples.Droid.Resource.Drawable.abc_btn_switch_to_on_mtrl_00001;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_btn_switch_to_on_mtrl_00012 = global::Samples.Droid.Resource.Drawable.abc_btn_switch_to_on_mtrl_00012;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_cab_background_internal_bg = global::Samples.Droid.Resource.Drawable.abc_cab_background_internal_bg;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_cab_background_top_material = global::Samples.Droid.Resource.Drawable.abc_cab_background_top_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_cab_background_top_mtrl_alpha = global::Samples.Droid.Resource.Drawable.abc_cab_background_top_mtrl_alpha;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_control_background_material = global::Samples.Droid.Resource.Drawable.abc_control_background_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_dialog_material_background = global::Samples.Droid.Resource.Drawable.abc_dialog_material_background;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_edit_text_material = global::Samples.Droid.Resource.Drawable.abc_edit_text_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_ic_ab_back_material = global::Samples.Droid.Resource.Drawable.abc_ic_ab_back_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_ic_arrow_drop_right_black_24dp = global::Samples.Droid.Resource.Drawable.abc_ic_arrow_drop_right_black_24dp;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_ic_clear_material = global::Samples.Droid.Resource.Drawable.abc_ic_clear_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_ic_commit_search_api_mtrl_alpha = global::Samples.Droid.Resource.Drawable.abc_ic_commit_search_api_mtrl_alpha;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_ic_go_search_api_material = global::Samples.Droid.Resource.Drawable.abc_ic_go_search_api_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_ic_menu_copy_mtrl_am_alpha = global::Samples.Droid.Resource.Drawable.abc_ic_menu_copy_mtrl_am_alpha;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_ic_menu_cut_mtrl_alpha = global::Samples.Droid.Resource.Drawable.abc_ic_menu_cut_mtrl_alpha;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_ic_menu_overflow_material = global::Samples.Droid.Resource.Drawable.abc_ic_menu_overflow_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_ic_menu_paste_mtrl_am_alpha = global::Samples.Droid.Resource.Drawable.abc_ic_menu_paste_mtrl_am_alpha;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_ic_menu_selectall_mtrl_alpha = global::Samples.Droid.Resource.Drawable.abc_ic_menu_selectall_mtrl_alpha;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_ic_menu_share_mtrl_alpha = global::Samples.Droid.Resource.Drawable.abc_ic_menu_share_mtrl_alpha;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_ic_search_api_material = global::Samples.Droid.Resource.Drawable.abc_ic_search_api_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_ic_voice_search_api_material = global::Samples.Droid.Resource.Drawable.abc_ic_voice_search_api_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_item_background_holo_dark = global::Samples.Droid.Resource.Drawable.abc_item_background_holo_dark;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_item_background_holo_light = global::Samples.Droid.Resource.Drawable.abc_item_background_holo_light;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_list_divider_material = global::Samples.Droid.Resource.Drawable.abc_list_divider_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_list_divider_mtrl_alpha = global::Samples.Droid.Resource.Drawable.abc_list_divider_mtrl_alpha;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_list_focused_holo = global::Samples.Droid.Resource.Drawable.abc_list_focused_holo;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_list_longpressed_holo = global::Samples.Droid.Resource.Drawable.abc_list_longpressed_holo;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_list_pressed_holo_dark = global::Samples.Droid.Resource.Drawable.abc_list_pressed_holo_dark;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_list_pressed_holo_light = global::Samples.Droid.Resource.Drawable.abc_list_pressed_holo_light;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_list_selector_background_transition_holo_dark = global::Samples.Droid.Resource.Drawable.abc_list_selector_background_transition_holo_dark;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_list_selector_background_transition_holo_light = global::Samples.Droid.Resource.Drawable.abc_list_selector_background_transition_holo_light;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_list_selector_disabled_holo_dark = global::Samples.Droid.Resource.Drawable.abc_list_selector_disabled_holo_dark;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_list_selector_disabled_holo_light = global::Samples.Droid.Resource.Drawable.abc_list_selector_disabled_holo_light;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_list_selector_holo_dark = global::Samples.Droid.Resource.Drawable.abc_list_selector_holo_dark;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_list_selector_holo_light = global::Samples.Droid.Resource.Drawable.abc_list_selector_holo_light;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_menu_hardkey_panel_mtrl_mult = global::Samples.Droid.Resource.Drawable.abc_menu_hardkey_panel_mtrl_mult;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_popup_background_mtrl_mult = global::Samples.Droid.Resource.Drawable.abc_popup_background_mtrl_mult;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_ratingbar_indicator_material = global::Samples.Droid.Resource.Drawable.abc_ratingbar_indicator_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_ratingbar_material = global::Samples.Droid.Resource.Drawable.abc_ratingbar_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_ratingbar_small_material = global::Samples.Droid.Resource.Drawable.abc_ratingbar_small_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_scrubber_control_off_mtrl_alpha = global::Samples.Droid.Resource.Drawable.abc_scrubber_control_off_mtrl_alpha;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_scrubber_control_to_pressed_mtrl_000 = global::Samples.Droid.Resource.Drawable.abc_scrubber_control_to_pressed_mtrl_000;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_scrubber_control_to_pressed_mtrl_005 = global::Samples.Droid.Resource.Drawable.abc_scrubber_control_to_pressed_mtrl_005;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_scrubber_primary_mtrl_alpha = global::Samples.Droid.Resource.Drawable.abc_scrubber_primary_mtrl_alpha;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_scrubber_track_mtrl_alpha = global::Samples.Droid.Resource.Drawable.abc_scrubber_track_mtrl_alpha;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_seekbar_thumb_material = global::Samples.Droid.Resource.Drawable.abc_seekbar_thumb_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_seekbar_tick_mark_material = global::Samples.Droid.Resource.Drawable.abc_seekbar_tick_mark_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_seekbar_track_material = global::Samples.Droid.Resource.Drawable.abc_seekbar_track_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_spinner_mtrl_am_alpha = global::Samples.Droid.Resource.Drawable.abc_spinner_mtrl_am_alpha;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_spinner_textfield_background_material = global::Samples.Droid.Resource.Drawable.abc_spinner_textfield_background_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_star_black_48dp = global::Samples.Droid.Resource.Drawable.abc_star_black_48dp;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_star_half_black_48dp = global::Samples.Droid.Resource.Drawable.abc_star_half_black_48dp;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_switch_thumb_material = global::Samples.Droid.Resource.Drawable.abc_switch_thumb_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_switch_track_mtrl_alpha = global::Samples.Droid.Resource.Drawable.abc_switch_track_mtrl_alpha;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_tab_indicator_material = global::Samples.Droid.Resource.Drawable.abc_tab_indicator_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_tab_indicator_mtrl_alpha = global::Samples.Droid.Resource.Drawable.abc_tab_indicator_mtrl_alpha;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_textfield_activated_mtrl_alpha = global::Samples.Droid.Resource.Drawable.abc_textfield_activated_mtrl_alpha;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_textfield_default_mtrl_alpha = global::Samples.Droid.Resource.Drawable.abc_textfield_default_mtrl_alpha;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_textfield_search_activated_mtrl_alpha = global::Samples.Droid.Resource.Drawable.abc_textfield_search_activated_mtrl_alpha;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_textfield_search_default_mtrl_alpha = global::Samples.Droid.Resource.Drawable.abc_textfield_search_default_mtrl_alpha;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_textfield_search_material = global::Samples.Droid.Resource.Drawable.abc_textfield_search_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_text_cursor_material = global::Samples.Droid.Resource.Drawable.abc_text_cursor_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_text_select_handle_left_mtrl = global::Samples.Droid.Resource.Drawable.abc_text_select_handle_left_mtrl;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_text_select_handle_middle_mtrl = global::Samples.Droid.Resource.Drawable.abc_text_select_handle_middle_mtrl;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_text_select_handle_right_mtrl = global::Samples.Droid.Resource.Drawable.abc_text_select_handle_right_mtrl;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.abc_vector_test = global::Samples.Droid.Resource.Drawable.abc_vector_test;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.btn_checkbox_checked_mtrl = global::Samples.Droid.Resource.Drawable.btn_checkbox_checked_mtrl;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.btn_checkbox_checked_to_unchecked_mtrl_animation = global::Samples.Droid.Resource.Drawable.btn_checkbox_checked_to_unchecked_mtrl_animation;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.btn_checkbox_unchecked_mtrl = global::Samples.Droid.Resource.Drawable.btn_checkbox_unchecked_mtrl;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.btn_checkbox_unchecked_to_checked_mtrl_animation = global::Samples.Droid.Resource.Drawable.btn_checkbox_unchecked_to_checked_mtrl_animation;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.btn_radio_off_mtrl = global::Samples.Droid.Resource.Drawable.btn_radio_off_mtrl;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.btn_radio_off_to_on_mtrl_animation = global::Samples.Droid.Resource.Drawable.btn_radio_off_to_on_mtrl_animation;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.btn_radio_on_mtrl = global::Samples.Droid.Resource.Drawable.btn_radio_on_mtrl;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.btn_radio_on_to_off_mtrl_animation = global::Samples.Droid.Resource.Drawable.btn_radio_on_to_off_mtrl_animation;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.notification_action_background = global::Samples.Droid.Resource.Drawable.notification_action_background;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.notification_bg = global::Samples.Droid.Resource.Drawable.notification_bg;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.notification_bg_low = global::Samples.Droid.Resource.Drawable.notification_bg_low;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.notification_bg_low_normal = global::Samples.Droid.Resource.Drawable.notification_bg_low_normal;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.notification_bg_low_pressed = global::Samples.Droid.Resource.Drawable.notification_bg_low_pressed;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.notification_bg_normal = global::Samples.Droid.Resource.Drawable.notification_bg_normal;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.notification_bg_normal_pressed = global::Samples.Droid.Resource.Drawable.notification_bg_normal_pressed;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.notification_icon_background = global::Samples.Droid.Resource.Drawable.notification_icon_background;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.notification_template_icon_bg = global::Samples.Droid.Resource.Drawable.notification_template_icon_bg;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.notification_template_icon_low_bg = global::Samples.Droid.Resource.Drawable.notification_template_icon_low_bg;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.notification_tile_bg = global::Samples.Droid.Resource.Drawable.notification_tile_bg;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.notify_panel_notification_icon_bg = global::Samples.Droid.Resource.Drawable.notify_panel_notification_icon_bg;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.tooltip_frame_dark = global::Samples.Droid.Resource.Drawable.tooltip_frame_dark;
-			global::Shiny.Push.FirebaseMessaging.Resource.Drawable.tooltip_frame_light = global::Samples.Droid.Resource.Drawable.tooltip_frame_light;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.accessibility_action_clickable_span = global::Samples.Droid.Resource.Id.accessibility_action_clickable_span;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.accessibility_custom_action_0 = global::Samples.Droid.Resource.Id.accessibility_custom_action_0;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.accessibility_custom_action_1 = global::Samples.Droid.Resource.Id.accessibility_custom_action_1;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.accessibility_custom_action_10 = global::Samples.Droid.Resource.Id.accessibility_custom_action_10;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.accessibility_custom_action_11 = global::Samples.Droid.Resource.Id.accessibility_custom_action_11;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.accessibility_custom_action_12 = global::Samples.Droid.Resource.Id.accessibility_custom_action_12;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.accessibility_custom_action_13 = global::Samples.Droid.Resource.Id.accessibility_custom_action_13;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.accessibility_custom_action_14 = global::Samples.Droid.Resource.Id.accessibility_custom_action_14;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.accessibility_custom_action_15 = global::Samples.Droid.Resource.Id.accessibility_custom_action_15;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.accessibility_custom_action_16 = global::Samples.Droid.Resource.Id.accessibility_custom_action_16;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.accessibility_custom_action_17 = global::Samples.Droid.Resource.Id.accessibility_custom_action_17;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.accessibility_custom_action_18 = global::Samples.Droid.Resource.Id.accessibility_custom_action_18;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.accessibility_custom_action_19 = global::Samples.Droid.Resource.Id.accessibility_custom_action_19;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.accessibility_custom_action_2 = global::Samples.Droid.Resource.Id.accessibility_custom_action_2;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.accessibility_custom_action_20 = global::Samples.Droid.Resource.Id.accessibility_custom_action_20;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.accessibility_custom_action_21 = global::Samples.Droid.Resource.Id.accessibility_custom_action_21;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.accessibility_custom_action_22 = global::Samples.Droid.Resource.Id.accessibility_custom_action_22;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.accessibility_custom_action_23 = global::Samples.Droid.Resource.Id.accessibility_custom_action_23;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.accessibility_custom_action_24 = global::Samples.Droid.Resource.Id.accessibility_custom_action_24;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.accessibility_custom_action_25 = global::Samples.Droid.Resource.Id.accessibility_custom_action_25;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.accessibility_custom_action_26 = global::Samples.Droid.Resource.Id.accessibility_custom_action_26;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.accessibility_custom_action_27 = global::Samples.Droid.Resource.Id.accessibility_custom_action_27;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.accessibility_custom_action_28 = global::Samples.Droid.Resource.Id.accessibility_custom_action_28;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.accessibility_custom_action_29 = global::Samples.Droid.Resource.Id.accessibility_custom_action_29;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.accessibility_custom_action_3 = global::Samples.Droid.Resource.Id.accessibility_custom_action_3;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.accessibility_custom_action_30 = global::Samples.Droid.Resource.Id.accessibility_custom_action_30;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.accessibility_custom_action_31 = global::Samples.Droid.Resource.Id.accessibility_custom_action_31;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.accessibility_custom_action_4 = global::Samples.Droid.Resource.Id.accessibility_custom_action_4;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.accessibility_custom_action_5 = global::Samples.Droid.Resource.Id.accessibility_custom_action_5;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.accessibility_custom_action_6 = global::Samples.Droid.Resource.Id.accessibility_custom_action_6;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.accessibility_custom_action_7 = global::Samples.Droid.Resource.Id.accessibility_custom_action_7;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.accessibility_custom_action_8 = global::Samples.Droid.Resource.Id.accessibility_custom_action_8;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.accessibility_custom_action_9 = global::Samples.Droid.Resource.Id.accessibility_custom_action_9;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.actions = global::Samples.Droid.Resource.Id.actions;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.action_bar = global::Samples.Droid.Resource.Id.action_bar;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.action_bar_activity_content = global::Samples.Droid.Resource.Id.action_bar_activity_content;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.action_bar_container = global::Samples.Droid.Resource.Id.action_bar_container;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.action_bar_root = global::Samples.Droid.Resource.Id.action_bar_root;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.action_bar_spinner = global::Samples.Droid.Resource.Id.action_bar_spinner;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.action_bar_subtitle = global::Samples.Droid.Resource.Id.action_bar_subtitle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.action_bar_title = global::Samples.Droid.Resource.Id.action_bar_title;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.action_container = global::Samples.Droid.Resource.Id.action_container;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.action_context_bar = global::Samples.Droid.Resource.Id.action_context_bar;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.action_divider = global::Samples.Droid.Resource.Id.action_divider;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.action_image = global::Samples.Droid.Resource.Id.action_image;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.action_menu_divider = global::Samples.Droid.Resource.Id.action_menu_divider;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.action_menu_presenter = global::Samples.Droid.Resource.Id.action_menu_presenter;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.action_mode_bar = global::Samples.Droid.Resource.Id.action_mode_bar;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.action_mode_bar_stub = global::Samples.Droid.Resource.Id.action_mode_bar_stub;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.action_mode_close_button = global::Samples.Droid.Resource.Id.action_mode_close_button;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.action_text = global::Samples.Droid.Resource.Id.action_text;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.activity_chooser_view_content = global::Samples.Droid.Resource.Id.activity_chooser_view_content;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.add = global::Samples.Droid.Resource.Id.add;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.alertTitle = global::Samples.Droid.Resource.Id.alertTitle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.ALT = global::Samples.Droid.Resource.Id.ALT;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.always = global::Samples.Droid.Resource.Id.always;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.async = global::Samples.Droid.Resource.Id.async;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.beginning = global::Samples.Droid.Resource.Id.beginning;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.blocking = global::Samples.Droid.Resource.Id.blocking;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.bottom = global::Samples.Droid.Resource.Id.bottom;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.buttonPanel = global::Samples.Droid.Resource.Id.buttonPanel;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.center_vertical = global::Samples.Droid.Resource.Id.center_vertical;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.checkbox = global::Samples.Droid.Resource.Id.checkbox;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.@checked = global::Samples.Droid.Resource.Id.@checked;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.chronometer = global::Samples.Droid.Resource.Id.chronometer;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.collapseActionView = global::Samples.Droid.Resource.Id.collapseActionView;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.content = global::Samples.Droid.Resource.Id.content;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.contentPanel = global::Samples.Droid.Resource.Id.contentPanel;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.CTRL = global::Samples.Droid.Resource.Id.CTRL;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.custom = global::Samples.Droid.Resource.Id.custom;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.customPanel = global::Samples.Droid.Resource.Id.customPanel;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.decor_content_parent = global::Samples.Droid.Resource.Id.decor_content_parent;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.default_activity_button = global::Samples.Droid.Resource.Id.default_activity_button;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.dialog_button = global::Samples.Droid.Resource.Id.dialog_button;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.disableHome = global::Samples.Droid.Resource.Id.disableHome;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.edit_query = global::Samples.Droid.Resource.Id.edit_query;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.end = global::Samples.Droid.Resource.Id.end;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.expanded_menu = global::Samples.Droid.Resource.Id.expanded_menu;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.expand_activities_button = global::Samples.Droid.Resource.Id.expand_activities_button;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.forever = global::Samples.Droid.Resource.Id.forever;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.fragment_container_view_tag = global::Samples.Droid.Resource.Id.fragment_container_view_tag;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.FUNCTION = global::Samples.Droid.Resource.Id.FUNCTION;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.group_divider = global::Samples.Droid.Resource.Id.group_divider;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.home = global::Samples.Droid.Resource.Id.home;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.homeAsUp = global::Samples.Droid.Resource.Id.homeAsUp;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.icon = global::Samples.Droid.Resource.Id.icon;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.icon_group = global::Samples.Droid.Resource.Id.icon_group;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.ifRoom = global::Samples.Droid.Resource.Id.ifRoom;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.image = global::Samples.Droid.Resource.Id.image;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.info = global::Samples.Droid.Resource.Id.info;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.italic = global::Samples.Droid.Resource.Id.italic;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.line1 = global::Samples.Droid.Resource.Id.line1;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.line3 = global::Samples.Droid.Resource.Id.line3;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.listMode = global::Samples.Droid.Resource.Id.listMode;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.list_item = global::Samples.Droid.Resource.Id.list_item;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.message = global::Samples.Droid.Resource.Id.message;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.META = global::Samples.Droid.Resource.Id.META;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.middle = global::Samples.Droid.Resource.Id.middle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.multiply = global::Samples.Droid.Resource.Id.multiply;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.never = global::Samples.Droid.Resource.Id.never;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.none = global::Samples.Droid.Resource.Id.none;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.normal = global::Samples.Droid.Resource.Id.normal;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.notification_background = global::Samples.Droid.Resource.Id.notification_background;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.notification_main_column = global::Samples.Droid.Resource.Id.notification_main_column;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.notification_main_column_container = global::Samples.Droid.Resource.Id.notification_main_column_container;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.off = global::Samples.Droid.Resource.Id.off;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.on = global::Samples.Droid.Resource.Id.on;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.parentPanel = global::Samples.Droid.Resource.Id.parentPanel;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.progress_circular = global::Samples.Droid.Resource.Id.progress_circular;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.progress_horizontal = global::Samples.Droid.Resource.Id.progress_horizontal;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.radio = global::Samples.Droid.Resource.Id.radio;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.right_icon = global::Samples.Droid.Resource.Id.right_icon;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.right_side = global::Samples.Droid.Resource.Id.right_side;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.screen = global::Samples.Droid.Resource.Id.screen;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.scrollIndicatorDown = global::Samples.Droid.Resource.Id.scrollIndicatorDown;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.scrollIndicatorUp = global::Samples.Droid.Resource.Id.scrollIndicatorUp;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.scrollView = global::Samples.Droid.Resource.Id.scrollView;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.search_badge = global::Samples.Droid.Resource.Id.search_badge;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.search_bar = global::Samples.Droid.Resource.Id.search_bar;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.search_button = global::Samples.Droid.Resource.Id.search_button;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.search_close_btn = global::Samples.Droid.Resource.Id.search_close_btn;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.search_edit_frame = global::Samples.Droid.Resource.Id.search_edit_frame;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.search_go_btn = global::Samples.Droid.Resource.Id.search_go_btn;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.search_mag_icon = global::Samples.Droid.Resource.Id.search_mag_icon;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.search_plate = global::Samples.Droid.Resource.Id.search_plate;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.search_src_text = global::Samples.Droid.Resource.Id.search_src_text;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.search_voice_btn = global::Samples.Droid.Resource.Id.search_voice_btn;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.select_dialog_listview = global::Samples.Droid.Resource.Id.select_dialog_listview;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.SHIFT = global::Samples.Droid.Resource.Id.SHIFT;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.shortcut = global::Samples.Droid.Resource.Id.shortcut;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.showCustom = global::Samples.Droid.Resource.Id.showCustom;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.showHome = global::Samples.Droid.Resource.Id.showHome;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.showTitle = global::Samples.Droid.Resource.Id.showTitle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.spacer = global::Samples.Droid.Resource.Id.spacer;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.special_effects_controller_view_tag = global::Samples.Droid.Resource.Id.special_effects_controller_view_tag;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.split_action_bar = global::Samples.Droid.Resource.Id.split_action_bar;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.src_atop = global::Samples.Droid.Resource.Id.src_atop;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.src_in = global::Samples.Droid.Resource.Id.src_in;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.src_over = global::Samples.Droid.Resource.Id.src_over;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.submenuarrow = global::Samples.Droid.Resource.Id.submenuarrow;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.submit_area = global::Samples.Droid.Resource.Id.submit_area;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.SYM = global::Samples.Droid.Resource.Id.SYM;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.tabMode = global::Samples.Droid.Resource.Id.tabMode;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.tag_accessibility_actions = global::Samples.Droid.Resource.Id.tag_accessibility_actions;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.tag_accessibility_clickable_spans = global::Samples.Droid.Resource.Id.tag_accessibility_clickable_spans;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.tag_accessibility_heading = global::Samples.Droid.Resource.Id.tag_accessibility_heading;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.tag_accessibility_pane_title = global::Samples.Droid.Resource.Id.tag_accessibility_pane_title;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.tag_on_apply_window_listener = global::Samples.Droid.Resource.Id.tag_on_apply_window_listener;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.tag_on_receive_content_listener = global::Samples.Droid.Resource.Id.tag_on_receive_content_listener;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.tag_on_receive_content_mime_types = global::Samples.Droid.Resource.Id.tag_on_receive_content_mime_types;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.tag_screen_reader_focusable = global::Samples.Droid.Resource.Id.tag_screen_reader_focusable;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.tag_state_description = global::Samples.Droid.Resource.Id.tag_state_description;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.tag_transition_group = global::Samples.Droid.Resource.Id.tag_transition_group;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.tag_unhandled_key_event_manager = global::Samples.Droid.Resource.Id.tag_unhandled_key_event_manager;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.tag_unhandled_key_listeners = global::Samples.Droid.Resource.Id.tag_unhandled_key_listeners;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.tag_window_insets_animation_callback = global::Samples.Droid.Resource.Id.tag_window_insets_animation_callback;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.text = global::Samples.Droid.Resource.Id.text;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.text2 = global::Samples.Droid.Resource.Id.text2;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.textSpacerNoButtons = global::Samples.Droid.Resource.Id.textSpacerNoButtons;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.textSpacerNoTitle = global::Samples.Droid.Resource.Id.textSpacerNoTitle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.time = global::Samples.Droid.Resource.Id.time;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.title = global::Samples.Droid.Resource.Id.title;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.titleDividerNoCustom = global::Samples.Droid.Resource.Id.titleDividerNoCustom;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.title_template = global::Samples.Droid.Resource.Id.title_template;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.top = global::Samples.Droid.Resource.Id.top;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.topPanel = global::Samples.Droid.Resource.Id.topPanel;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.@unchecked = global::Samples.Droid.Resource.Id.@unchecked;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.uniform = global::Samples.Droid.Resource.Id.uniform;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.up = global::Samples.Droid.Resource.Id.up;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.useLogo = global::Samples.Droid.Resource.Id.useLogo;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.view_tree_lifecycle_owner = global::Samples.Droid.Resource.Id.view_tree_lifecycle_owner;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.view_tree_saved_state_registry_owner = global::Samples.Droid.Resource.Id.view_tree_saved_state_registry_owner;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.view_tree_view_model_store_owner = global::Samples.Droid.Resource.Id.view_tree_view_model_store_owner;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.visible_removing_fragment_view_tag = global::Samples.Droid.Resource.Id.visible_removing_fragment_view_tag;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.withText = global::Samples.Droid.Resource.Id.withText;
-			global::Shiny.Push.FirebaseMessaging.Resource.Id.wrap_content = global::Samples.Droid.Resource.Id.wrap_content;
-			global::Shiny.Push.FirebaseMessaging.Resource.Integer.abc_config_activityDefaultDur = global::Samples.Droid.Resource.Integer.abc_config_activityDefaultDur;
-			global::Shiny.Push.FirebaseMessaging.Resource.Integer.abc_config_activityShortDur = global::Samples.Droid.Resource.Integer.abc_config_activityShortDur;
-			global::Shiny.Push.FirebaseMessaging.Resource.Integer.cancel_button_image_alpha = global::Samples.Droid.Resource.Integer.cancel_button_image_alpha;
-			global::Shiny.Push.FirebaseMessaging.Resource.Integer.config_tooltipAnimTime = global::Samples.Droid.Resource.Integer.config_tooltipAnimTime;
-			global::Shiny.Push.FirebaseMessaging.Resource.Integer.google_play_services_version = global::Samples.Droid.Resource.Integer.google_play_services_version;
-			global::Shiny.Push.FirebaseMessaging.Resource.Integer.status_bar_notification_info_maxnum = global::Samples.Droid.Resource.Integer.status_bar_notification_info_maxnum;
-			global::Shiny.Push.FirebaseMessaging.Resource.Interpolator.btn_checkbox_checked_mtrl_animation_interpolator_0 = global::Samples.Droid.Resource.Interpolator.btn_checkbox_checked_mtrl_animation_interpolator_0;
-			global::Shiny.Push.FirebaseMessaging.Resource.Interpolator.btn_checkbox_checked_mtrl_animation_interpolator_1 = global::Samples.Droid.Resource.Interpolator.btn_checkbox_checked_mtrl_animation_interpolator_1;
-			global::Shiny.Push.FirebaseMessaging.Resource.Interpolator.btn_checkbox_unchecked_mtrl_animation_interpolator_0 = global::Samples.Droid.Resource.Interpolator.btn_checkbox_unchecked_mtrl_animation_interpolator_0;
-			global::Shiny.Push.FirebaseMessaging.Resource.Interpolator.btn_checkbox_unchecked_mtrl_animation_interpolator_1 = global::Samples.Droid.Resource.Interpolator.btn_checkbox_unchecked_mtrl_animation_interpolator_1;
-			global::Shiny.Push.FirebaseMessaging.Resource.Interpolator.btn_radio_to_off_mtrl_animation_interpolator_0 = global::Samples.Droid.Resource.Interpolator.btn_radio_to_off_mtrl_animation_interpolator_0;
-			global::Shiny.Push.FirebaseMessaging.Resource.Interpolator.btn_radio_to_on_mtrl_animation_interpolator_0 = global::Samples.Droid.Resource.Interpolator.btn_radio_to_on_mtrl_animation_interpolator_0;
-			global::Shiny.Push.FirebaseMessaging.Resource.Interpolator.fast_out_slow_in = global::Samples.Droid.Resource.Interpolator.fast_out_slow_in;
-			global::Shiny.Push.FirebaseMessaging.Resource.Layout.abc_action_bar_title_item = global::Samples.Droid.Resource.Layout.abc_action_bar_title_item;
-			global::Shiny.Push.FirebaseMessaging.Resource.Layout.abc_action_bar_up_container = global::Samples.Droid.Resource.Layout.abc_action_bar_up_container;
-			global::Shiny.Push.FirebaseMessaging.Resource.Layout.abc_action_menu_item_layout = global::Samples.Droid.Resource.Layout.abc_action_menu_item_layout;
-			global::Shiny.Push.FirebaseMessaging.Resource.Layout.abc_action_menu_layout = global::Samples.Droid.Resource.Layout.abc_action_menu_layout;
-			global::Shiny.Push.FirebaseMessaging.Resource.Layout.abc_action_mode_bar = global::Samples.Droid.Resource.Layout.abc_action_mode_bar;
-			global::Shiny.Push.FirebaseMessaging.Resource.Layout.abc_action_mode_close_item_material = global::Samples.Droid.Resource.Layout.abc_action_mode_close_item_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Layout.abc_activity_chooser_view = global::Samples.Droid.Resource.Layout.abc_activity_chooser_view;
-			global::Shiny.Push.FirebaseMessaging.Resource.Layout.abc_activity_chooser_view_list_item = global::Samples.Droid.Resource.Layout.abc_activity_chooser_view_list_item;
-			global::Shiny.Push.FirebaseMessaging.Resource.Layout.abc_alert_dialog_button_bar_material = global::Samples.Droid.Resource.Layout.abc_alert_dialog_button_bar_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Layout.abc_alert_dialog_material = global::Samples.Droid.Resource.Layout.abc_alert_dialog_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Layout.abc_alert_dialog_title_material = global::Samples.Droid.Resource.Layout.abc_alert_dialog_title_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Layout.abc_cascading_menu_item_layout = global::Samples.Droid.Resource.Layout.abc_cascading_menu_item_layout;
-			global::Shiny.Push.FirebaseMessaging.Resource.Layout.abc_dialog_title_material = global::Samples.Droid.Resource.Layout.abc_dialog_title_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Layout.abc_expanded_menu_layout = global::Samples.Droid.Resource.Layout.abc_expanded_menu_layout;
-			global::Shiny.Push.FirebaseMessaging.Resource.Layout.abc_list_menu_item_checkbox = global::Samples.Droid.Resource.Layout.abc_list_menu_item_checkbox;
-			global::Shiny.Push.FirebaseMessaging.Resource.Layout.abc_list_menu_item_icon = global::Samples.Droid.Resource.Layout.abc_list_menu_item_icon;
-			global::Shiny.Push.FirebaseMessaging.Resource.Layout.abc_list_menu_item_layout = global::Samples.Droid.Resource.Layout.abc_list_menu_item_layout;
-			global::Shiny.Push.FirebaseMessaging.Resource.Layout.abc_list_menu_item_radio = global::Samples.Droid.Resource.Layout.abc_list_menu_item_radio;
-			global::Shiny.Push.FirebaseMessaging.Resource.Layout.abc_popup_menu_header_item_layout = global::Samples.Droid.Resource.Layout.abc_popup_menu_header_item_layout;
-			global::Shiny.Push.FirebaseMessaging.Resource.Layout.abc_popup_menu_item_layout = global::Samples.Droid.Resource.Layout.abc_popup_menu_item_layout;
-			global::Shiny.Push.FirebaseMessaging.Resource.Layout.abc_screen_content_include = global::Samples.Droid.Resource.Layout.abc_screen_content_include;
-			global::Shiny.Push.FirebaseMessaging.Resource.Layout.abc_screen_simple = global::Samples.Droid.Resource.Layout.abc_screen_simple;
-			global::Shiny.Push.FirebaseMessaging.Resource.Layout.abc_screen_simple_overlay_action_mode = global::Samples.Droid.Resource.Layout.abc_screen_simple_overlay_action_mode;
-			global::Shiny.Push.FirebaseMessaging.Resource.Layout.abc_screen_toolbar = global::Samples.Droid.Resource.Layout.abc_screen_toolbar;
-			global::Shiny.Push.FirebaseMessaging.Resource.Layout.abc_search_dropdown_item_icons_2line = global::Samples.Droid.Resource.Layout.abc_search_dropdown_item_icons_2line;
-			global::Shiny.Push.FirebaseMessaging.Resource.Layout.abc_search_view = global::Samples.Droid.Resource.Layout.abc_search_view;
-			global::Shiny.Push.FirebaseMessaging.Resource.Layout.abc_select_dialog_material = global::Samples.Droid.Resource.Layout.abc_select_dialog_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Layout.abc_tooltip = global::Samples.Droid.Resource.Layout.abc_tooltip;
-			global::Shiny.Push.FirebaseMessaging.Resource.Layout.custom_dialog = global::Samples.Droid.Resource.Layout.custom_dialog;
-			global::Shiny.Push.FirebaseMessaging.Resource.Layout.notification_action = global::Samples.Droid.Resource.Layout.notification_action;
-			global::Shiny.Push.FirebaseMessaging.Resource.Layout.notification_action_tombstone = global::Samples.Droid.Resource.Layout.notification_action_tombstone;
-			global::Shiny.Push.FirebaseMessaging.Resource.Layout.notification_template_custom_big = global::Samples.Droid.Resource.Layout.notification_template_custom_big;
-			global::Shiny.Push.FirebaseMessaging.Resource.Layout.notification_template_icon_group = global::Samples.Droid.Resource.Layout.notification_template_icon_group;
-			global::Shiny.Push.FirebaseMessaging.Resource.Layout.notification_template_part_chronometer = global::Samples.Droid.Resource.Layout.notification_template_part_chronometer;
-			global::Shiny.Push.FirebaseMessaging.Resource.Layout.notification_template_part_time = global::Samples.Droid.Resource.Layout.notification_template_part_time;
-			global::Shiny.Push.FirebaseMessaging.Resource.Layout.select_dialog_item_material = global::Samples.Droid.Resource.Layout.select_dialog_item_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Layout.select_dialog_multichoice_material = global::Samples.Droid.Resource.Layout.select_dialog_multichoice_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Layout.select_dialog_singlechoice_material = global::Samples.Droid.Resource.Layout.select_dialog_singlechoice_material;
-			global::Shiny.Push.FirebaseMessaging.Resource.Layout.support_simple_spinner_dropdown_item = global::Samples.Droid.Resource.Layout.support_simple_spinner_dropdown_item;
-			global::Shiny.Push.FirebaseMessaging.Resource.String.abc_action_bar_home_description = global::Samples.Droid.Resource.String.abc_action_bar_home_description;
-			global::Shiny.Push.FirebaseMessaging.Resource.String.abc_action_bar_up_description = global::Samples.Droid.Resource.String.abc_action_bar_up_description;
-			global::Shiny.Push.FirebaseMessaging.Resource.String.abc_action_menu_overflow_description = global::Samples.Droid.Resource.String.abc_action_menu_overflow_description;
-			global::Shiny.Push.FirebaseMessaging.Resource.String.abc_action_mode_done = global::Samples.Droid.Resource.String.abc_action_mode_done;
-			global::Shiny.Push.FirebaseMessaging.Resource.String.abc_activitychooserview_choose_application = global::Samples.Droid.Resource.String.abc_activitychooserview_choose_application;
-			global::Shiny.Push.FirebaseMessaging.Resource.String.abc_activity_chooser_view_see_all = global::Samples.Droid.Resource.String.abc_activity_chooser_view_see_all;
-			global::Shiny.Push.FirebaseMessaging.Resource.String.abc_capital_off = global::Samples.Droid.Resource.String.abc_capital_off;
-			global::Shiny.Push.FirebaseMessaging.Resource.String.abc_capital_on = global::Samples.Droid.Resource.String.abc_capital_on;
-			global::Shiny.Push.FirebaseMessaging.Resource.String.abc_menu_alt_shortcut_label = global::Samples.Droid.Resource.String.abc_menu_alt_shortcut_label;
-			global::Shiny.Push.FirebaseMessaging.Resource.String.abc_menu_ctrl_shortcut_label = global::Samples.Droid.Resource.String.abc_menu_ctrl_shortcut_label;
-			global::Shiny.Push.FirebaseMessaging.Resource.String.abc_menu_delete_shortcut_label = global::Samples.Droid.Resource.String.abc_menu_delete_shortcut_label;
-			global::Shiny.Push.FirebaseMessaging.Resource.String.abc_menu_enter_shortcut_label = global::Samples.Droid.Resource.String.abc_menu_enter_shortcut_label;
-			global::Shiny.Push.FirebaseMessaging.Resource.String.abc_menu_function_shortcut_label = global::Samples.Droid.Resource.String.abc_menu_function_shortcut_label;
-			global::Shiny.Push.FirebaseMessaging.Resource.String.abc_menu_meta_shortcut_label = global::Samples.Droid.Resource.String.abc_menu_meta_shortcut_label;
-			global::Shiny.Push.FirebaseMessaging.Resource.String.abc_menu_shift_shortcut_label = global::Samples.Droid.Resource.String.abc_menu_shift_shortcut_label;
-			global::Shiny.Push.FirebaseMessaging.Resource.String.abc_menu_space_shortcut_label = global::Samples.Droid.Resource.String.abc_menu_space_shortcut_label;
-			global::Shiny.Push.FirebaseMessaging.Resource.String.abc_menu_sym_shortcut_label = global::Samples.Droid.Resource.String.abc_menu_sym_shortcut_label;
-			global::Shiny.Push.FirebaseMessaging.Resource.String.abc_prepend_shortcut_label = global::Samples.Droid.Resource.String.abc_prepend_shortcut_label;
-			global::Shiny.Push.FirebaseMessaging.Resource.String.abc_searchview_description_clear = global::Samples.Droid.Resource.String.abc_searchview_description_clear;
-			global::Shiny.Push.FirebaseMessaging.Resource.String.abc_searchview_description_query = global::Samples.Droid.Resource.String.abc_searchview_description_query;
-			global::Shiny.Push.FirebaseMessaging.Resource.String.abc_searchview_description_search = global::Samples.Droid.Resource.String.abc_searchview_description_search;
-			global::Shiny.Push.FirebaseMessaging.Resource.String.abc_searchview_description_submit = global::Samples.Droid.Resource.String.abc_searchview_description_submit;
-			global::Shiny.Push.FirebaseMessaging.Resource.String.abc_searchview_description_voice = global::Samples.Droid.Resource.String.abc_searchview_description_voice;
-			global::Shiny.Push.FirebaseMessaging.Resource.String.abc_search_hint = global::Samples.Droid.Resource.String.abc_search_hint;
-			global::Shiny.Push.FirebaseMessaging.Resource.String.abc_shareactionprovider_share_with = global::Samples.Droid.Resource.String.abc_shareactionprovider_share_with;
-			global::Shiny.Push.FirebaseMessaging.Resource.String.abc_shareactionprovider_share_with_application = global::Samples.Droid.Resource.String.abc_shareactionprovider_share_with_application;
-			global::Shiny.Push.FirebaseMessaging.Resource.String.abc_toolbar_collapse_description = global::Samples.Droid.Resource.String.abc_toolbar_collapse_description;
-			global::Shiny.Push.FirebaseMessaging.Resource.String.common_google_play_services_unknown_issue = global::Samples.Droid.Resource.String.common_google_play_services_unknown_issue;
-			global::Shiny.Push.FirebaseMessaging.Resource.String.fcm_fallback_notification_channel_label = global::Samples.Droid.Resource.String.fcm_fallback_notification_channel_label;
-			global::Shiny.Push.FirebaseMessaging.Resource.String.search_menu_title = global::Samples.Droid.Resource.String.search_menu_title;
-			global::Shiny.Push.FirebaseMessaging.Resource.String.status_bar_notification_info_overflow = global::Samples.Droid.Resource.String.status_bar_notification_info_overflow;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.AlertDialog_AppCompat = global::Samples.Droid.Resource.Style.AlertDialog_AppCompat;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.AlertDialog_AppCompat_Light = global::Samples.Droid.Resource.Style.AlertDialog_AppCompat_Light;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Animation_AppCompat_Dialog = global::Samples.Droid.Resource.Style.Animation_AppCompat_Dialog;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Animation_AppCompat_DropDownUp = global::Samples.Droid.Resource.Style.Animation_AppCompat_DropDownUp;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Animation_AppCompat_Tooltip = global::Samples.Droid.Resource.Style.Animation_AppCompat_Tooltip;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_AlertDialog_AppCompat = global::Samples.Droid.Resource.Style.Base_AlertDialog_AppCompat;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_AlertDialog_AppCompat_Light = global::Samples.Droid.Resource.Style.Base_AlertDialog_AppCompat_Light;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_Animation_AppCompat_Dialog = global::Samples.Droid.Resource.Style.Base_Animation_AppCompat_Dialog;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_Animation_AppCompat_DropDownUp = global::Samples.Droid.Resource.Style.Base_Animation_AppCompat_DropDownUp;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_Animation_AppCompat_Tooltip = global::Samples.Droid.Resource.Style.Base_Animation_AppCompat_Tooltip;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_DialogWindowTitleBackground_AppCompat = global::Samples.Droid.Resource.Style.Base_DialogWindowTitleBackground_AppCompat;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_DialogWindowTitle_AppCompat = global::Samples.Droid.Resource.Style.Base_DialogWindowTitle_AppCompat;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_TextAppearance_AppCompat = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_TextAppearance_AppCompat_Body1 = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Body1;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_TextAppearance_AppCompat_Body2 = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Body2;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_TextAppearance_AppCompat_Button = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Button;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_TextAppearance_AppCompat_Caption = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Caption;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_TextAppearance_AppCompat_Display1 = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Display1;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_TextAppearance_AppCompat_Display2 = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Display2;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_TextAppearance_AppCompat_Display3 = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Display3;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_TextAppearance_AppCompat_Display4 = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Display4;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_TextAppearance_AppCompat_Headline = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Headline;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_TextAppearance_AppCompat_Inverse = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Inverse;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_TextAppearance_AppCompat_Large = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Large;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_TextAppearance_AppCompat_Large_Inverse = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Large_Inverse;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_TextAppearance_AppCompat_Light_Widget_PopupMenu_Large = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Light_Widget_PopupMenu_Large;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_TextAppearance_AppCompat_Light_Widget_PopupMenu_Small = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Light_Widget_PopupMenu_Small;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_TextAppearance_AppCompat_Medium = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Medium;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_TextAppearance_AppCompat_Medium_Inverse = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Medium_Inverse;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_TextAppearance_AppCompat_Menu = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Menu;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_TextAppearance_AppCompat_SearchResult = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_SearchResult;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_TextAppearance_AppCompat_SearchResult_Subtitle = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_SearchResult_Subtitle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_TextAppearance_AppCompat_SearchResult_Title = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_SearchResult_Title;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_TextAppearance_AppCompat_Small = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Small;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_TextAppearance_AppCompat_Small_Inverse = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Small_Inverse;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_TextAppearance_AppCompat_Subhead = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Subhead;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_TextAppearance_AppCompat_Subhead_Inverse = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Subhead_Inverse;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_TextAppearance_AppCompat_Title = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Title;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_TextAppearance_AppCompat_Title_Inverse = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Title_Inverse;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_TextAppearance_AppCompat_Tooltip = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Tooltip;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_TextAppearance_AppCompat_Widget_ActionBar_Menu = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Widget_ActionBar_Menu;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_TextAppearance_AppCompat_Widget_ActionBar_Subtitle = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Widget_ActionBar_Subtitle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_TextAppearance_AppCompat_Widget_ActionBar_Subtitle_Inverse = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Widget_ActionBar_Subtitle_Inverse;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_TextAppearance_AppCompat_Widget_ActionBar_Title = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Widget_ActionBar_Title;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_TextAppearance_AppCompat_Widget_ActionBar_Title_Inverse = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Widget_ActionBar_Title_Inverse;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_TextAppearance_AppCompat_Widget_ActionMode_Subtitle = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Widget_ActionMode_Subtitle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_TextAppearance_AppCompat_Widget_ActionMode_Title = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Widget_ActionMode_Title;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_TextAppearance_AppCompat_Widget_Button = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Widget_Button;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_TextAppearance_AppCompat_Widget_Button_Borderless_Colored = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Widget_Button_Borderless_Colored;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_TextAppearance_AppCompat_Widget_Button_Colored = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Widget_Button_Colored;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_TextAppearance_AppCompat_Widget_Button_Inverse = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Widget_Button_Inverse;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_TextAppearance_AppCompat_Widget_DropDownItem = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Widget_DropDownItem;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_TextAppearance_AppCompat_Widget_PopupMenu_Header = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Widget_PopupMenu_Header;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_TextAppearance_AppCompat_Widget_PopupMenu_Large = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Widget_PopupMenu_Large;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_TextAppearance_AppCompat_Widget_PopupMenu_Small = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Widget_PopupMenu_Small;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_TextAppearance_AppCompat_Widget_Switch = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Widget_Switch;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_TextAppearance_AppCompat_Widget_TextView_SpinnerItem = global::Samples.Droid.Resource.Style.Base_TextAppearance_AppCompat_Widget_TextView_SpinnerItem;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_TextAppearance_Widget_AppCompat_ExpandedMenu_Item = global::Samples.Droid.Resource.Style.Base_TextAppearance_Widget_AppCompat_ExpandedMenu_Item;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_TextAppearance_Widget_AppCompat_Toolbar_Subtitle = global::Samples.Droid.Resource.Style.Base_TextAppearance_Widget_AppCompat_Toolbar_Subtitle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_TextAppearance_Widget_AppCompat_Toolbar_Title = global::Samples.Droid.Resource.Style.Base_TextAppearance_Widget_AppCompat_Toolbar_Title;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_ThemeOverlay_AppCompat = global::Samples.Droid.Resource.Style.Base_ThemeOverlay_AppCompat;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_ThemeOverlay_AppCompat_ActionBar = global::Samples.Droid.Resource.Style.Base_ThemeOverlay_AppCompat_ActionBar;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_ThemeOverlay_AppCompat_Dark = global::Samples.Droid.Resource.Style.Base_ThemeOverlay_AppCompat_Dark;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_ThemeOverlay_AppCompat_Dark_ActionBar = global::Samples.Droid.Resource.Style.Base_ThemeOverlay_AppCompat_Dark_ActionBar;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_ThemeOverlay_AppCompat_Dialog = global::Samples.Droid.Resource.Style.Base_ThemeOverlay_AppCompat_Dialog;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_ThemeOverlay_AppCompat_Dialog_Alert = global::Samples.Droid.Resource.Style.Base_ThemeOverlay_AppCompat_Dialog_Alert;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_ThemeOverlay_AppCompat_Light = global::Samples.Droid.Resource.Style.Base_ThemeOverlay_AppCompat_Light;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_Theme_AppCompat = global::Samples.Droid.Resource.Style.Base_Theme_AppCompat;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_Theme_AppCompat_CompactMenu = global::Samples.Droid.Resource.Style.Base_Theme_AppCompat_CompactMenu;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_Theme_AppCompat_Dialog = global::Samples.Droid.Resource.Style.Base_Theme_AppCompat_Dialog;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_Theme_AppCompat_DialogWhenLarge = global::Samples.Droid.Resource.Style.Base_Theme_AppCompat_DialogWhenLarge;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_Theme_AppCompat_Dialog_Alert = global::Samples.Droid.Resource.Style.Base_Theme_AppCompat_Dialog_Alert;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_Theme_AppCompat_Dialog_FixedSize = global::Samples.Droid.Resource.Style.Base_Theme_AppCompat_Dialog_FixedSize;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_Theme_AppCompat_Dialog_MinWidth = global::Samples.Droid.Resource.Style.Base_Theme_AppCompat_Dialog_MinWidth;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_Theme_AppCompat_Light = global::Samples.Droid.Resource.Style.Base_Theme_AppCompat_Light;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_Theme_AppCompat_Light_DarkActionBar = global::Samples.Droid.Resource.Style.Base_Theme_AppCompat_Light_DarkActionBar;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_Theme_AppCompat_Light_Dialog = global::Samples.Droid.Resource.Style.Base_Theme_AppCompat_Light_Dialog;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_Theme_AppCompat_Light_DialogWhenLarge = global::Samples.Droid.Resource.Style.Base_Theme_AppCompat_Light_DialogWhenLarge;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_Theme_AppCompat_Light_Dialog_Alert = global::Samples.Droid.Resource.Style.Base_Theme_AppCompat_Light_Dialog_Alert;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_Theme_AppCompat_Light_Dialog_FixedSize = global::Samples.Droid.Resource.Style.Base_Theme_AppCompat_Light_Dialog_FixedSize;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_Theme_AppCompat_Light_Dialog_MinWidth = global::Samples.Droid.Resource.Style.Base_Theme_AppCompat_Light_Dialog_MinWidth;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_V21_ThemeOverlay_AppCompat_Dialog = global::Samples.Droid.Resource.Style.Base_V21_ThemeOverlay_AppCompat_Dialog;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_V21_Theme_AppCompat = global::Samples.Droid.Resource.Style.Base_V21_Theme_AppCompat;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_V21_Theme_AppCompat_Dialog = global::Samples.Droid.Resource.Style.Base_V21_Theme_AppCompat_Dialog;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_V21_Theme_AppCompat_Light = global::Samples.Droid.Resource.Style.Base_V21_Theme_AppCompat_Light;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_V21_Theme_AppCompat_Light_Dialog = global::Samples.Droid.Resource.Style.Base_V21_Theme_AppCompat_Light_Dialog;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_V22_Theme_AppCompat = global::Samples.Droid.Resource.Style.Base_V22_Theme_AppCompat;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_V22_Theme_AppCompat_Light = global::Samples.Droid.Resource.Style.Base_V22_Theme_AppCompat_Light;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_V23_Theme_AppCompat = global::Samples.Droid.Resource.Style.Base_V23_Theme_AppCompat;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_V23_Theme_AppCompat_Light = global::Samples.Droid.Resource.Style.Base_V23_Theme_AppCompat_Light;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_V26_Theme_AppCompat = global::Samples.Droid.Resource.Style.Base_V26_Theme_AppCompat;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_V26_Theme_AppCompat_Light = global::Samples.Droid.Resource.Style.Base_V26_Theme_AppCompat_Light;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_V26_Widget_AppCompat_Toolbar = global::Samples.Droid.Resource.Style.Base_V26_Widget_AppCompat_Toolbar;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_V28_Theme_AppCompat = global::Samples.Droid.Resource.Style.Base_V28_Theme_AppCompat;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_V28_Theme_AppCompat_Light = global::Samples.Droid.Resource.Style.Base_V28_Theme_AppCompat_Light;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_V7_ThemeOverlay_AppCompat_Dialog = global::Samples.Droid.Resource.Style.Base_V7_ThemeOverlay_AppCompat_Dialog;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_V7_Theme_AppCompat = global::Samples.Droid.Resource.Style.Base_V7_Theme_AppCompat;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_V7_Theme_AppCompat_Dialog = global::Samples.Droid.Resource.Style.Base_V7_Theme_AppCompat_Dialog;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_V7_Theme_AppCompat_Light = global::Samples.Droid.Resource.Style.Base_V7_Theme_AppCompat_Light;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_V7_Theme_AppCompat_Light_Dialog = global::Samples.Droid.Resource.Style.Base_V7_Theme_AppCompat_Light_Dialog;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_V7_Widget_AppCompat_AutoCompleteTextView = global::Samples.Droid.Resource.Style.Base_V7_Widget_AppCompat_AutoCompleteTextView;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_V7_Widget_AppCompat_EditText = global::Samples.Droid.Resource.Style.Base_V7_Widget_AppCompat_EditText;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_V7_Widget_AppCompat_Toolbar = global::Samples.Droid.Resource.Style.Base_V7_Widget_AppCompat_Toolbar;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_Widget_AppCompat_ActionBar = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_ActionBar;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_Widget_AppCompat_ActionBar_Solid = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_ActionBar_Solid;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_Widget_AppCompat_ActionBar_TabBar = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_ActionBar_TabBar;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_Widget_AppCompat_ActionBar_TabText = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_ActionBar_TabText;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_Widget_AppCompat_ActionBar_TabView = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_ActionBar_TabView;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_Widget_AppCompat_ActionButton = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_ActionButton;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_Widget_AppCompat_ActionButton_CloseMode = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_ActionButton_CloseMode;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_Widget_AppCompat_ActionButton_Overflow = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_ActionButton_Overflow;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_Widget_AppCompat_ActionMode = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_ActionMode;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_Widget_AppCompat_ActivityChooserView = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_ActivityChooserView;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_Widget_AppCompat_AutoCompleteTextView = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_AutoCompleteTextView;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_Widget_AppCompat_Button = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_Button;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_Widget_AppCompat_ButtonBar = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_ButtonBar;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_Widget_AppCompat_ButtonBar_AlertDialog = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_ButtonBar_AlertDialog;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_Widget_AppCompat_Button_Borderless = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_Button_Borderless;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_Widget_AppCompat_Button_Borderless_Colored = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_Button_Borderless_Colored;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_Widget_AppCompat_Button_ButtonBar_AlertDialog = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_Button_ButtonBar_AlertDialog;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_Widget_AppCompat_Button_Colored = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_Button_Colored;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_Widget_AppCompat_Button_Small = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_Button_Small;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_Widget_AppCompat_CompoundButton_CheckBox = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_CompoundButton_CheckBox;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_Widget_AppCompat_CompoundButton_RadioButton = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_CompoundButton_RadioButton;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_Widget_AppCompat_CompoundButton_Switch = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_CompoundButton_Switch;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_Widget_AppCompat_DrawerArrowToggle = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_DrawerArrowToggle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_Widget_AppCompat_DrawerArrowToggle_Common = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_DrawerArrowToggle_Common;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_Widget_AppCompat_DropDownItem_Spinner = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_DropDownItem_Spinner;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_Widget_AppCompat_EditText = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_EditText;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_Widget_AppCompat_ImageButton = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_ImageButton;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_Widget_AppCompat_Light_ActionBar = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_Light_ActionBar;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_Widget_AppCompat_Light_ActionBar_Solid = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_Light_ActionBar_Solid;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_Widget_AppCompat_Light_ActionBar_TabBar = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_Light_ActionBar_TabBar;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_Widget_AppCompat_Light_ActionBar_TabText = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_Light_ActionBar_TabText;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_Widget_AppCompat_Light_ActionBar_TabText_Inverse = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_Light_ActionBar_TabText_Inverse;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_Widget_AppCompat_Light_ActionBar_TabView = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_Light_ActionBar_TabView;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_Widget_AppCompat_Light_PopupMenu = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_Light_PopupMenu;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_Widget_AppCompat_Light_PopupMenu_Overflow = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_Light_PopupMenu_Overflow;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_Widget_AppCompat_ListMenuView = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_ListMenuView;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_Widget_AppCompat_ListPopupWindow = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_ListPopupWindow;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_Widget_AppCompat_ListView = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_ListView;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_Widget_AppCompat_ListView_DropDown = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_ListView_DropDown;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_Widget_AppCompat_ListView_Menu = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_ListView_Menu;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_Widget_AppCompat_PopupMenu = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_PopupMenu;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_Widget_AppCompat_PopupMenu_Overflow = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_PopupMenu_Overflow;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_Widget_AppCompat_PopupWindow = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_PopupWindow;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_Widget_AppCompat_ProgressBar = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_ProgressBar;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_Widget_AppCompat_ProgressBar_Horizontal = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_ProgressBar_Horizontal;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_Widget_AppCompat_RatingBar = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_RatingBar;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_Widget_AppCompat_RatingBar_Indicator = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_RatingBar_Indicator;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_Widget_AppCompat_RatingBar_Small = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_RatingBar_Small;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_Widget_AppCompat_SearchView = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_SearchView;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_Widget_AppCompat_SearchView_ActionBar = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_SearchView_ActionBar;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_Widget_AppCompat_SeekBar = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_SeekBar;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_Widget_AppCompat_SeekBar_Discrete = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_SeekBar_Discrete;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_Widget_AppCompat_Spinner = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_Spinner;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_Widget_AppCompat_Spinner_Underlined = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_Spinner_Underlined;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_Widget_AppCompat_TextView = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_TextView;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_Widget_AppCompat_TextView_SpinnerItem = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_TextView_SpinnerItem;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_Widget_AppCompat_Toolbar = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_Toolbar;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Base_Widget_AppCompat_Toolbar_Button_Navigation = global::Samples.Droid.Resource.Style.Base_Widget_AppCompat_Toolbar_Button_Navigation;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Platform_AppCompat = global::Samples.Droid.Resource.Style.Platform_AppCompat;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Platform_AppCompat_Light = global::Samples.Droid.Resource.Style.Platform_AppCompat_Light;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Platform_ThemeOverlay_AppCompat = global::Samples.Droid.Resource.Style.Platform_ThemeOverlay_AppCompat;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Platform_ThemeOverlay_AppCompat_Dark = global::Samples.Droid.Resource.Style.Platform_ThemeOverlay_AppCompat_Dark;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Platform_ThemeOverlay_AppCompat_Light = global::Samples.Droid.Resource.Style.Platform_ThemeOverlay_AppCompat_Light;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Platform_V21_AppCompat = global::Samples.Droid.Resource.Style.Platform_V21_AppCompat;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Platform_V21_AppCompat_Light = global::Samples.Droid.Resource.Style.Platform_V21_AppCompat_Light;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Platform_V25_AppCompat = global::Samples.Droid.Resource.Style.Platform_V25_AppCompat;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Platform_V25_AppCompat_Light = global::Samples.Droid.Resource.Style.Platform_V25_AppCompat_Light;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Platform_Widget_AppCompat_Spinner = global::Samples.Droid.Resource.Style.Platform_Widget_AppCompat_Spinner;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.RtlOverlay_DialogWindowTitle_AppCompat = global::Samples.Droid.Resource.Style.RtlOverlay_DialogWindowTitle_AppCompat;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.RtlOverlay_Widget_AppCompat_ActionBar_TitleItem = global::Samples.Droid.Resource.Style.RtlOverlay_Widget_AppCompat_ActionBar_TitleItem;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.RtlOverlay_Widget_AppCompat_DialogTitle_Icon = global::Samples.Droid.Resource.Style.RtlOverlay_Widget_AppCompat_DialogTitle_Icon;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.RtlOverlay_Widget_AppCompat_PopupMenuItem = global::Samples.Droid.Resource.Style.RtlOverlay_Widget_AppCompat_PopupMenuItem;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.RtlOverlay_Widget_AppCompat_PopupMenuItem_InternalGroup = global::Samples.Droid.Resource.Style.RtlOverlay_Widget_AppCompat_PopupMenuItem_InternalGroup;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.RtlOverlay_Widget_AppCompat_PopupMenuItem_Shortcut = global::Samples.Droid.Resource.Style.RtlOverlay_Widget_AppCompat_PopupMenuItem_Shortcut;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.RtlOverlay_Widget_AppCompat_PopupMenuItem_SubmenuArrow = global::Samples.Droid.Resource.Style.RtlOverlay_Widget_AppCompat_PopupMenuItem_SubmenuArrow;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.RtlOverlay_Widget_AppCompat_PopupMenuItem_Text = global::Samples.Droid.Resource.Style.RtlOverlay_Widget_AppCompat_PopupMenuItem_Text;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.RtlOverlay_Widget_AppCompat_PopupMenuItem_Title = global::Samples.Droid.Resource.Style.RtlOverlay_Widget_AppCompat_PopupMenuItem_Title;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.RtlOverlay_Widget_AppCompat_SearchView_MagIcon = global::Samples.Droid.Resource.Style.RtlOverlay_Widget_AppCompat_SearchView_MagIcon;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.RtlOverlay_Widget_AppCompat_Search_DropDown = global::Samples.Droid.Resource.Style.RtlOverlay_Widget_AppCompat_Search_DropDown;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.RtlOverlay_Widget_AppCompat_Search_DropDown_Icon1 = global::Samples.Droid.Resource.Style.RtlOverlay_Widget_AppCompat_Search_DropDown_Icon1;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.RtlOverlay_Widget_AppCompat_Search_DropDown_Icon2 = global::Samples.Droid.Resource.Style.RtlOverlay_Widget_AppCompat_Search_DropDown_Icon2;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.RtlOverlay_Widget_AppCompat_Search_DropDown_Query = global::Samples.Droid.Resource.Style.RtlOverlay_Widget_AppCompat_Search_DropDown_Query;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.RtlOverlay_Widget_AppCompat_Search_DropDown_Text = global::Samples.Droid.Resource.Style.RtlOverlay_Widget_AppCompat_Search_DropDown_Text;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.RtlUnderlay_Widget_AppCompat_ActionButton = global::Samples.Droid.Resource.Style.RtlUnderlay_Widget_AppCompat_ActionButton;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.RtlUnderlay_Widget_AppCompat_ActionButton_Overflow = global::Samples.Droid.Resource.Style.RtlUnderlay_Widget_AppCompat_ActionButton_Overflow;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.TextAppearance_AppCompat = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.TextAppearance_AppCompat_Body1 = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Body1;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.TextAppearance_AppCompat_Body2 = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Body2;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.TextAppearance_AppCompat_Button = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Button;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.TextAppearance_AppCompat_Caption = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Caption;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.TextAppearance_AppCompat_Display1 = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Display1;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.TextAppearance_AppCompat_Display2 = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Display2;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.TextAppearance_AppCompat_Display3 = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Display3;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.TextAppearance_AppCompat_Display4 = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Display4;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.TextAppearance_AppCompat_Headline = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Headline;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.TextAppearance_AppCompat_Inverse = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Inverse;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.TextAppearance_AppCompat_Large = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Large;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.TextAppearance_AppCompat_Large_Inverse = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Large_Inverse;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.TextAppearance_AppCompat_Light_SearchResult_Subtitle = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Light_SearchResult_Subtitle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.TextAppearance_AppCompat_Light_SearchResult_Title = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Light_SearchResult_Title;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.TextAppearance_AppCompat_Light_Widget_PopupMenu_Large = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Light_Widget_PopupMenu_Large;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.TextAppearance_AppCompat_Light_Widget_PopupMenu_Small = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Light_Widget_PopupMenu_Small;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.TextAppearance_AppCompat_Medium = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Medium;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.TextAppearance_AppCompat_Medium_Inverse = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Medium_Inverse;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.TextAppearance_AppCompat_Menu = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Menu;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.TextAppearance_AppCompat_SearchResult_Subtitle = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_SearchResult_Subtitle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.TextAppearance_AppCompat_SearchResult_Title = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_SearchResult_Title;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.TextAppearance_AppCompat_Small = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Small;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.TextAppearance_AppCompat_Small_Inverse = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Small_Inverse;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.TextAppearance_AppCompat_Subhead = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Subhead;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.TextAppearance_AppCompat_Subhead_Inverse = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Subhead_Inverse;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.TextAppearance_AppCompat_Title = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Title;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.TextAppearance_AppCompat_Title_Inverse = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Title_Inverse;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.TextAppearance_AppCompat_Tooltip = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Tooltip;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.TextAppearance_AppCompat_Widget_ActionBar_Menu = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Widget_ActionBar_Menu;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.TextAppearance_AppCompat_Widget_ActionBar_Subtitle = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Widget_ActionBar_Subtitle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.TextAppearance_AppCompat_Widget_ActionBar_Subtitle_Inverse = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Widget_ActionBar_Subtitle_Inverse;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.TextAppearance_AppCompat_Widget_ActionBar_Title = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Widget_ActionBar_Title;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.TextAppearance_AppCompat_Widget_ActionBar_Title_Inverse = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Widget_ActionBar_Title_Inverse;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.TextAppearance_AppCompat_Widget_ActionMode_Subtitle = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Widget_ActionMode_Subtitle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.TextAppearance_AppCompat_Widget_ActionMode_Subtitle_Inverse = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Widget_ActionMode_Subtitle_Inverse;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.TextAppearance_AppCompat_Widget_ActionMode_Title = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Widget_ActionMode_Title;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.TextAppearance_AppCompat_Widget_ActionMode_Title_Inverse = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Widget_ActionMode_Title_Inverse;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.TextAppearance_AppCompat_Widget_Button = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Widget_Button;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.TextAppearance_AppCompat_Widget_Button_Borderless_Colored = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Widget_Button_Borderless_Colored;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.TextAppearance_AppCompat_Widget_Button_Colored = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Widget_Button_Colored;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.TextAppearance_AppCompat_Widget_Button_Inverse = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Widget_Button_Inverse;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.TextAppearance_AppCompat_Widget_DropDownItem = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Widget_DropDownItem;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.TextAppearance_AppCompat_Widget_PopupMenu_Header = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Widget_PopupMenu_Header;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.TextAppearance_AppCompat_Widget_PopupMenu_Large = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Widget_PopupMenu_Large;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.TextAppearance_AppCompat_Widget_PopupMenu_Small = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Widget_PopupMenu_Small;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.TextAppearance_AppCompat_Widget_Switch = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Widget_Switch;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.TextAppearance_AppCompat_Widget_TextView_SpinnerItem = global::Samples.Droid.Resource.Style.TextAppearance_AppCompat_Widget_TextView_SpinnerItem;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.TextAppearance_Compat_Notification = global::Samples.Droid.Resource.Style.TextAppearance_Compat_Notification;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.TextAppearance_Compat_Notification_Info = global::Samples.Droid.Resource.Style.TextAppearance_Compat_Notification_Info;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.TextAppearance_Compat_Notification_Line2 = global::Samples.Droid.Resource.Style.TextAppearance_Compat_Notification_Line2;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.TextAppearance_Compat_Notification_Time = global::Samples.Droid.Resource.Style.TextAppearance_Compat_Notification_Time;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.TextAppearance_Compat_Notification_Title = global::Samples.Droid.Resource.Style.TextAppearance_Compat_Notification_Title;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.TextAppearance_Widget_AppCompat_ExpandedMenu_Item = global::Samples.Droid.Resource.Style.TextAppearance_Widget_AppCompat_ExpandedMenu_Item;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.TextAppearance_Widget_AppCompat_Toolbar_Subtitle = global::Samples.Droid.Resource.Style.TextAppearance_Widget_AppCompat_Toolbar_Subtitle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.TextAppearance_Widget_AppCompat_Toolbar_Title = global::Samples.Droid.Resource.Style.TextAppearance_Widget_AppCompat_Toolbar_Title;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.ThemeOverlay_AppCompat = global::Samples.Droid.Resource.Style.ThemeOverlay_AppCompat;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.ThemeOverlay_AppCompat_ActionBar = global::Samples.Droid.Resource.Style.ThemeOverlay_AppCompat_ActionBar;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.ThemeOverlay_AppCompat_Dark = global::Samples.Droid.Resource.Style.ThemeOverlay_AppCompat_Dark;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.ThemeOverlay_AppCompat_Dark_ActionBar = global::Samples.Droid.Resource.Style.ThemeOverlay_AppCompat_Dark_ActionBar;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.ThemeOverlay_AppCompat_DayNight = global::Samples.Droid.Resource.Style.ThemeOverlay_AppCompat_DayNight;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.ThemeOverlay_AppCompat_DayNight_ActionBar = global::Samples.Droid.Resource.Style.ThemeOverlay_AppCompat_DayNight_ActionBar;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.ThemeOverlay_AppCompat_Dialog = global::Samples.Droid.Resource.Style.ThemeOverlay_AppCompat_Dialog;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.ThemeOverlay_AppCompat_Dialog_Alert = global::Samples.Droid.Resource.Style.ThemeOverlay_AppCompat_Dialog_Alert;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.ThemeOverlay_AppCompat_Light = global::Samples.Droid.Resource.Style.ThemeOverlay_AppCompat_Light;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Theme_AppCompat = global::Samples.Droid.Resource.Style.Theme_AppCompat;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Theme_AppCompat_CompactMenu = global::Samples.Droid.Resource.Style.Theme_AppCompat_CompactMenu;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Theme_AppCompat_DayNight = global::Samples.Droid.Resource.Style.Theme_AppCompat_DayNight;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Theme_AppCompat_DayNight_DarkActionBar = global::Samples.Droid.Resource.Style.Theme_AppCompat_DayNight_DarkActionBar;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Theme_AppCompat_DayNight_Dialog = global::Samples.Droid.Resource.Style.Theme_AppCompat_DayNight_Dialog;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Theme_AppCompat_DayNight_DialogWhenLarge = global::Samples.Droid.Resource.Style.Theme_AppCompat_DayNight_DialogWhenLarge;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Theme_AppCompat_DayNight_Dialog_Alert = global::Samples.Droid.Resource.Style.Theme_AppCompat_DayNight_Dialog_Alert;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Theme_AppCompat_DayNight_Dialog_MinWidth = global::Samples.Droid.Resource.Style.Theme_AppCompat_DayNight_Dialog_MinWidth;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Theme_AppCompat_DayNight_NoActionBar = global::Samples.Droid.Resource.Style.Theme_AppCompat_DayNight_NoActionBar;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Theme_AppCompat_Dialog = global::Samples.Droid.Resource.Style.Theme_AppCompat_Dialog;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Theme_AppCompat_DialogWhenLarge = global::Samples.Droid.Resource.Style.Theme_AppCompat_DialogWhenLarge;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Theme_AppCompat_Dialog_Alert = global::Samples.Droid.Resource.Style.Theme_AppCompat_Dialog_Alert;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Theme_AppCompat_Dialog_MinWidth = global::Samples.Droid.Resource.Style.Theme_AppCompat_Dialog_MinWidth;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Theme_AppCompat_Empty = global::Samples.Droid.Resource.Style.Theme_AppCompat_Empty;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Theme_AppCompat_Light = global::Samples.Droid.Resource.Style.Theme_AppCompat_Light;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Theme_AppCompat_Light_DarkActionBar = global::Samples.Droid.Resource.Style.Theme_AppCompat_Light_DarkActionBar;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Theme_AppCompat_Light_Dialog = global::Samples.Droid.Resource.Style.Theme_AppCompat_Light_Dialog;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Theme_AppCompat_Light_DialogWhenLarge = global::Samples.Droid.Resource.Style.Theme_AppCompat_Light_DialogWhenLarge;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Theme_AppCompat_Light_Dialog_Alert = global::Samples.Droid.Resource.Style.Theme_AppCompat_Light_Dialog_Alert;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Theme_AppCompat_Light_Dialog_MinWidth = global::Samples.Droid.Resource.Style.Theme_AppCompat_Light_Dialog_MinWidth;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Theme_AppCompat_Light_NoActionBar = global::Samples.Droid.Resource.Style.Theme_AppCompat_Light_NoActionBar;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Theme_AppCompat_NoActionBar = global::Samples.Droid.Resource.Style.Theme_AppCompat_NoActionBar;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Widget_AppCompat_ActionBar = global::Samples.Droid.Resource.Style.Widget_AppCompat_ActionBar;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Widget_AppCompat_ActionBar_Solid = global::Samples.Droid.Resource.Style.Widget_AppCompat_ActionBar_Solid;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Widget_AppCompat_ActionBar_TabBar = global::Samples.Droid.Resource.Style.Widget_AppCompat_ActionBar_TabBar;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Widget_AppCompat_ActionBar_TabText = global::Samples.Droid.Resource.Style.Widget_AppCompat_ActionBar_TabText;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Widget_AppCompat_ActionBar_TabView = global::Samples.Droid.Resource.Style.Widget_AppCompat_ActionBar_TabView;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Widget_AppCompat_ActionButton = global::Samples.Droid.Resource.Style.Widget_AppCompat_ActionButton;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Widget_AppCompat_ActionButton_CloseMode = global::Samples.Droid.Resource.Style.Widget_AppCompat_ActionButton_CloseMode;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Widget_AppCompat_ActionButton_Overflow = global::Samples.Droid.Resource.Style.Widget_AppCompat_ActionButton_Overflow;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Widget_AppCompat_ActionMode = global::Samples.Droid.Resource.Style.Widget_AppCompat_ActionMode;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Widget_AppCompat_ActivityChooserView = global::Samples.Droid.Resource.Style.Widget_AppCompat_ActivityChooserView;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Widget_AppCompat_AutoCompleteTextView = global::Samples.Droid.Resource.Style.Widget_AppCompat_AutoCompleteTextView;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Widget_AppCompat_Button = global::Samples.Droid.Resource.Style.Widget_AppCompat_Button;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Widget_AppCompat_ButtonBar = global::Samples.Droid.Resource.Style.Widget_AppCompat_ButtonBar;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Widget_AppCompat_ButtonBar_AlertDialog = global::Samples.Droid.Resource.Style.Widget_AppCompat_ButtonBar_AlertDialog;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Widget_AppCompat_Button_Borderless = global::Samples.Droid.Resource.Style.Widget_AppCompat_Button_Borderless;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Widget_AppCompat_Button_Borderless_Colored = global::Samples.Droid.Resource.Style.Widget_AppCompat_Button_Borderless_Colored;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Widget_AppCompat_Button_ButtonBar_AlertDialog = global::Samples.Droid.Resource.Style.Widget_AppCompat_Button_ButtonBar_AlertDialog;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Widget_AppCompat_Button_Colored = global::Samples.Droid.Resource.Style.Widget_AppCompat_Button_Colored;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Widget_AppCompat_Button_Small = global::Samples.Droid.Resource.Style.Widget_AppCompat_Button_Small;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Widget_AppCompat_CompoundButton_CheckBox = global::Samples.Droid.Resource.Style.Widget_AppCompat_CompoundButton_CheckBox;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Widget_AppCompat_CompoundButton_RadioButton = global::Samples.Droid.Resource.Style.Widget_AppCompat_CompoundButton_RadioButton;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Widget_AppCompat_CompoundButton_Switch = global::Samples.Droid.Resource.Style.Widget_AppCompat_CompoundButton_Switch;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Widget_AppCompat_DrawerArrowToggle = global::Samples.Droid.Resource.Style.Widget_AppCompat_DrawerArrowToggle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Widget_AppCompat_DropDownItem_Spinner = global::Samples.Droid.Resource.Style.Widget_AppCompat_DropDownItem_Spinner;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Widget_AppCompat_EditText = global::Samples.Droid.Resource.Style.Widget_AppCompat_EditText;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Widget_AppCompat_ImageButton = global::Samples.Droid.Resource.Style.Widget_AppCompat_ImageButton;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Widget_AppCompat_Light_ActionBar = global::Samples.Droid.Resource.Style.Widget_AppCompat_Light_ActionBar;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Widget_AppCompat_Light_ActionBar_Solid = global::Samples.Droid.Resource.Style.Widget_AppCompat_Light_ActionBar_Solid;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Widget_AppCompat_Light_ActionBar_Solid_Inverse = global::Samples.Droid.Resource.Style.Widget_AppCompat_Light_ActionBar_Solid_Inverse;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Widget_AppCompat_Light_ActionBar_TabBar = global::Samples.Droid.Resource.Style.Widget_AppCompat_Light_ActionBar_TabBar;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Widget_AppCompat_Light_ActionBar_TabBar_Inverse = global::Samples.Droid.Resource.Style.Widget_AppCompat_Light_ActionBar_TabBar_Inverse;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Widget_AppCompat_Light_ActionBar_TabText = global::Samples.Droid.Resource.Style.Widget_AppCompat_Light_ActionBar_TabText;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Widget_AppCompat_Light_ActionBar_TabText_Inverse = global::Samples.Droid.Resource.Style.Widget_AppCompat_Light_ActionBar_TabText_Inverse;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Widget_AppCompat_Light_ActionBar_TabView = global::Samples.Droid.Resource.Style.Widget_AppCompat_Light_ActionBar_TabView;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Widget_AppCompat_Light_ActionBar_TabView_Inverse = global::Samples.Droid.Resource.Style.Widget_AppCompat_Light_ActionBar_TabView_Inverse;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Widget_AppCompat_Light_ActionButton = global::Samples.Droid.Resource.Style.Widget_AppCompat_Light_ActionButton;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Widget_AppCompat_Light_ActionButton_CloseMode = global::Samples.Droid.Resource.Style.Widget_AppCompat_Light_ActionButton_CloseMode;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Widget_AppCompat_Light_ActionButton_Overflow = global::Samples.Droid.Resource.Style.Widget_AppCompat_Light_ActionButton_Overflow;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Widget_AppCompat_Light_ActionMode_Inverse = global::Samples.Droid.Resource.Style.Widget_AppCompat_Light_ActionMode_Inverse;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Widget_AppCompat_Light_ActivityChooserView = global::Samples.Droid.Resource.Style.Widget_AppCompat_Light_ActivityChooserView;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Widget_AppCompat_Light_AutoCompleteTextView = global::Samples.Droid.Resource.Style.Widget_AppCompat_Light_AutoCompleteTextView;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Widget_AppCompat_Light_DropDownItem_Spinner = global::Samples.Droid.Resource.Style.Widget_AppCompat_Light_DropDownItem_Spinner;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Widget_AppCompat_Light_ListPopupWindow = global::Samples.Droid.Resource.Style.Widget_AppCompat_Light_ListPopupWindow;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Widget_AppCompat_Light_ListView_DropDown = global::Samples.Droid.Resource.Style.Widget_AppCompat_Light_ListView_DropDown;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Widget_AppCompat_Light_PopupMenu = global::Samples.Droid.Resource.Style.Widget_AppCompat_Light_PopupMenu;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Widget_AppCompat_Light_PopupMenu_Overflow = global::Samples.Droid.Resource.Style.Widget_AppCompat_Light_PopupMenu_Overflow;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Widget_AppCompat_Light_SearchView = global::Samples.Droid.Resource.Style.Widget_AppCompat_Light_SearchView;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Widget_AppCompat_Light_Spinner_DropDown_ActionBar = global::Samples.Droid.Resource.Style.Widget_AppCompat_Light_Spinner_DropDown_ActionBar;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Widget_AppCompat_ListMenuView = global::Samples.Droid.Resource.Style.Widget_AppCompat_ListMenuView;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Widget_AppCompat_ListPopupWindow = global::Samples.Droid.Resource.Style.Widget_AppCompat_ListPopupWindow;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Widget_AppCompat_ListView = global::Samples.Droid.Resource.Style.Widget_AppCompat_ListView;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Widget_AppCompat_ListView_DropDown = global::Samples.Droid.Resource.Style.Widget_AppCompat_ListView_DropDown;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Widget_AppCompat_ListView_Menu = global::Samples.Droid.Resource.Style.Widget_AppCompat_ListView_Menu;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Widget_AppCompat_PopupMenu = global::Samples.Droid.Resource.Style.Widget_AppCompat_PopupMenu;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Widget_AppCompat_PopupMenu_Overflow = global::Samples.Droid.Resource.Style.Widget_AppCompat_PopupMenu_Overflow;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Widget_AppCompat_PopupWindow = global::Samples.Droid.Resource.Style.Widget_AppCompat_PopupWindow;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Widget_AppCompat_ProgressBar = global::Samples.Droid.Resource.Style.Widget_AppCompat_ProgressBar;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Widget_AppCompat_ProgressBar_Horizontal = global::Samples.Droid.Resource.Style.Widget_AppCompat_ProgressBar_Horizontal;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Widget_AppCompat_RatingBar = global::Samples.Droid.Resource.Style.Widget_AppCompat_RatingBar;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Widget_AppCompat_RatingBar_Indicator = global::Samples.Droid.Resource.Style.Widget_AppCompat_RatingBar_Indicator;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Widget_AppCompat_RatingBar_Small = global::Samples.Droid.Resource.Style.Widget_AppCompat_RatingBar_Small;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Widget_AppCompat_SearchView = global::Samples.Droid.Resource.Style.Widget_AppCompat_SearchView;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Widget_AppCompat_SearchView_ActionBar = global::Samples.Droid.Resource.Style.Widget_AppCompat_SearchView_ActionBar;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Widget_AppCompat_SeekBar = global::Samples.Droid.Resource.Style.Widget_AppCompat_SeekBar;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Widget_AppCompat_SeekBar_Discrete = global::Samples.Droid.Resource.Style.Widget_AppCompat_SeekBar_Discrete;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Widget_AppCompat_Spinner = global::Samples.Droid.Resource.Style.Widget_AppCompat_Spinner;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Widget_AppCompat_Spinner_DropDown = global::Samples.Droid.Resource.Style.Widget_AppCompat_Spinner_DropDown;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Widget_AppCompat_Spinner_DropDown_ActionBar = global::Samples.Droid.Resource.Style.Widget_AppCompat_Spinner_DropDown_ActionBar;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Widget_AppCompat_Spinner_Underlined = global::Samples.Droid.Resource.Style.Widget_AppCompat_Spinner_Underlined;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Widget_AppCompat_TextView = global::Samples.Droid.Resource.Style.Widget_AppCompat_TextView;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Widget_AppCompat_TextView_SpinnerItem = global::Samples.Droid.Resource.Style.Widget_AppCompat_TextView_SpinnerItem;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Widget_AppCompat_Toolbar = global::Samples.Droid.Resource.Style.Widget_AppCompat_Toolbar;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Widget_AppCompat_Toolbar_Button_Navigation = global::Samples.Droid.Resource.Style.Widget_AppCompat_Toolbar_Button_Navigation;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Widget_Compat_NotificationActionContainer = global::Samples.Droid.Resource.Style.Widget_Compat_NotificationActionContainer;
-			global::Shiny.Push.FirebaseMessaging.Resource.Style.Widget_Compat_NotificationActionText = global::Samples.Droid.Resource.Style.Widget_Compat_NotificationActionText;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.ActionBar = global::Samples.Droid.Resource.Styleable.ActionBar;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.ActionBarLayout = global::Samples.Droid.Resource.Styleable.ActionBarLayout;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.ActionBarLayout_android_layout_gravity = global::Samples.Droid.Resource.Styleable.ActionBarLayout_android_layout_gravity;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.ActionBar_background = global::Samples.Droid.Resource.Styleable.ActionBar_background;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.ActionBar_backgroundSplit = global::Samples.Droid.Resource.Styleable.ActionBar_backgroundSplit;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.ActionBar_backgroundStacked = global::Samples.Droid.Resource.Styleable.ActionBar_backgroundStacked;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.ActionBar_contentInsetEnd = global::Samples.Droid.Resource.Styleable.ActionBar_contentInsetEnd;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.ActionBar_contentInsetEndWithActions = global::Samples.Droid.Resource.Styleable.ActionBar_contentInsetEndWithActions;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.ActionBar_contentInsetLeft = global::Samples.Droid.Resource.Styleable.ActionBar_contentInsetLeft;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.ActionBar_contentInsetRight = global::Samples.Droid.Resource.Styleable.ActionBar_contentInsetRight;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.ActionBar_contentInsetStart = global::Samples.Droid.Resource.Styleable.ActionBar_contentInsetStart;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.ActionBar_contentInsetStartWithNavigation = global::Samples.Droid.Resource.Styleable.ActionBar_contentInsetStartWithNavigation;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.ActionBar_customNavigationLayout = global::Samples.Droid.Resource.Styleable.ActionBar_customNavigationLayout;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.ActionBar_displayOptions = global::Samples.Droid.Resource.Styleable.ActionBar_displayOptions;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.ActionBar_divider = global::Samples.Droid.Resource.Styleable.ActionBar_divider;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.ActionBar_elevation = global::Samples.Droid.Resource.Styleable.ActionBar_elevation;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.ActionBar_height = global::Samples.Droid.Resource.Styleable.ActionBar_height;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.ActionBar_hideOnContentScroll = global::Samples.Droid.Resource.Styleable.ActionBar_hideOnContentScroll;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.ActionBar_homeAsUpIndicator = global::Samples.Droid.Resource.Styleable.ActionBar_homeAsUpIndicator;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.ActionBar_homeLayout = global::Samples.Droid.Resource.Styleable.ActionBar_homeLayout;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.ActionBar_icon = global::Samples.Droid.Resource.Styleable.ActionBar_icon;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.ActionBar_indeterminateProgressStyle = global::Samples.Droid.Resource.Styleable.ActionBar_indeterminateProgressStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.ActionBar_itemPadding = global::Samples.Droid.Resource.Styleable.ActionBar_itemPadding;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.ActionBar_logo = global::Samples.Droid.Resource.Styleable.ActionBar_logo;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.ActionBar_navigationMode = global::Samples.Droid.Resource.Styleable.ActionBar_navigationMode;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.ActionBar_popupTheme = global::Samples.Droid.Resource.Styleable.ActionBar_popupTheme;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.ActionBar_progressBarPadding = global::Samples.Droid.Resource.Styleable.ActionBar_progressBarPadding;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.ActionBar_progressBarStyle = global::Samples.Droid.Resource.Styleable.ActionBar_progressBarStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.ActionBar_subtitle = global::Samples.Droid.Resource.Styleable.ActionBar_subtitle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.ActionBar_subtitleTextStyle = global::Samples.Droid.Resource.Styleable.ActionBar_subtitleTextStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.ActionBar_title = global::Samples.Droid.Resource.Styleable.ActionBar_title;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.ActionBar_titleTextStyle = global::Samples.Droid.Resource.Styleable.ActionBar_titleTextStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.ActionMenuItemView = global::Samples.Droid.Resource.Styleable.ActionMenuItemView;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.ActionMenuItemView_android_minWidth = global::Samples.Droid.Resource.Styleable.ActionMenuItemView_android_minWidth;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.ActionMenuView = global::Samples.Droid.Resource.Styleable.ActionMenuView;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.ActionMode = global::Samples.Droid.Resource.Styleable.ActionMode;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.ActionMode_background = global::Samples.Droid.Resource.Styleable.ActionMode_background;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.ActionMode_backgroundSplit = global::Samples.Droid.Resource.Styleable.ActionMode_backgroundSplit;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.ActionMode_closeItemLayout = global::Samples.Droid.Resource.Styleable.ActionMode_closeItemLayout;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.ActionMode_height = global::Samples.Droid.Resource.Styleable.ActionMode_height;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.ActionMode_subtitleTextStyle = global::Samples.Droid.Resource.Styleable.ActionMode_subtitleTextStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.ActionMode_titleTextStyle = global::Samples.Droid.Resource.Styleable.ActionMode_titleTextStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.ActivityChooserView = global::Samples.Droid.Resource.Styleable.ActivityChooserView;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.ActivityChooserView_expandActivityOverflowButtonDrawable = global::Samples.Droid.Resource.Styleable.ActivityChooserView_expandActivityOverflowButtonDrawable;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.ActivityChooserView_initialActivityCount = global::Samples.Droid.Resource.Styleable.ActivityChooserView_initialActivityCount;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AlertDialog = global::Samples.Droid.Resource.Styleable.AlertDialog;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AlertDialog_android_layout = global::Samples.Droid.Resource.Styleable.AlertDialog_android_layout;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AlertDialog_buttonIconDimen = global::Samples.Droid.Resource.Styleable.AlertDialog_buttonIconDimen;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AlertDialog_buttonPanelSideLayout = global::Samples.Droid.Resource.Styleable.AlertDialog_buttonPanelSideLayout;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AlertDialog_listItemLayout = global::Samples.Droid.Resource.Styleable.AlertDialog_listItemLayout;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AlertDialog_listLayout = global::Samples.Droid.Resource.Styleable.AlertDialog_listLayout;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AlertDialog_multiChoiceItemLayout = global::Samples.Droid.Resource.Styleable.AlertDialog_multiChoiceItemLayout;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AlertDialog_showTitle = global::Samples.Droid.Resource.Styleable.AlertDialog_showTitle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AlertDialog_singleChoiceItemLayout = global::Samples.Droid.Resource.Styleable.AlertDialog_singleChoiceItemLayout;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AnimatedStateListDrawableCompat = global::Samples.Droid.Resource.Styleable.AnimatedStateListDrawableCompat;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AnimatedStateListDrawableCompat_android_constantSize = global::Samples.Droid.Resource.Styleable.AnimatedStateListDrawableCompat_android_constantSize;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AnimatedStateListDrawableCompat_android_dither = global::Samples.Droid.Resource.Styleable.AnimatedStateListDrawableCompat_android_dither;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AnimatedStateListDrawableCompat_android_enterFadeDuration = global::Samples.Droid.Resource.Styleable.AnimatedStateListDrawableCompat_android_enterFadeDuration;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AnimatedStateListDrawableCompat_android_exitFadeDuration = global::Samples.Droid.Resource.Styleable.AnimatedStateListDrawableCompat_android_exitFadeDuration;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AnimatedStateListDrawableCompat_android_variablePadding = global::Samples.Droid.Resource.Styleable.AnimatedStateListDrawableCompat_android_variablePadding;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AnimatedStateListDrawableCompat_android_visible = global::Samples.Droid.Resource.Styleable.AnimatedStateListDrawableCompat_android_visible;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AnimatedStateListDrawableItem = global::Samples.Droid.Resource.Styleable.AnimatedStateListDrawableItem;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AnimatedStateListDrawableItem_android_drawable = global::Samples.Droid.Resource.Styleable.AnimatedStateListDrawableItem_android_drawable;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AnimatedStateListDrawableItem_android_id = global::Samples.Droid.Resource.Styleable.AnimatedStateListDrawableItem_android_id;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AnimatedStateListDrawableTransition = global::Samples.Droid.Resource.Styleable.AnimatedStateListDrawableTransition;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AnimatedStateListDrawableTransition_android_drawable = global::Samples.Droid.Resource.Styleable.AnimatedStateListDrawableTransition_android_drawable;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AnimatedStateListDrawableTransition_android_fromId = global::Samples.Droid.Resource.Styleable.AnimatedStateListDrawableTransition_android_fromId;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AnimatedStateListDrawableTransition_android_reversible = global::Samples.Droid.Resource.Styleable.AnimatedStateListDrawableTransition_android_reversible;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AnimatedStateListDrawableTransition_android_toId = global::Samples.Droid.Resource.Styleable.AnimatedStateListDrawableTransition_android_toId;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatImageView = global::Samples.Droid.Resource.Styleable.AppCompatImageView;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatImageView_android_src = global::Samples.Droid.Resource.Styleable.AppCompatImageView_android_src;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatImageView_srcCompat = global::Samples.Droid.Resource.Styleable.AppCompatImageView_srcCompat;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatImageView_tint = global::Samples.Droid.Resource.Styleable.AppCompatImageView_tint;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatImageView_tintMode = global::Samples.Droid.Resource.Styleable.AppCompatImageView_tintMode;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatSeekBar = global::Samples.Droid.Resource.Styleable.AppCompatSeekBar;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatSeekBar_android_thumb = global::Samples.Droid.Resource.Styleable.AppCompatSeekBar_android_thumb;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatSeekBar_tickMark = global::Samples.Droid.Resource.Styleable.AppCompatSeekBar_tickMark;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatSeekBar_tickMarkTint = global::Samples.Droid.Resource.Styleable.AppCompatSeekBar_tickMarkTint;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatSeekBar_tickMarkTintMode = global::Samples.Droid.Resource.Styleable.AppCompatSeekBar_tickMarkTintMode;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTextHelper = global::Samples.Droid.Resource.Styleable.AppCompatTextHelper;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTextHelper_android_drawableBottom = global::Samples.Droid.Resource.Styleable.AppCompatTextHelper_android_drawableBottom;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTextHelper_android_drawableEnd = global::Samples.Droid.Resource.Styleable.AppCompatTextHelper_android_drawableEnd;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTextHelper_android_drawableLeft = global::Samples.Droid.Resource.Styleable.AppCompatTextHelper_android_drawableLeft;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTextHelper_android_drawableRight = global::Samples.Droid.Resource.Styleable.AppCompatTextHelper_android_drawableRight;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTextHelper_android_drawableStart = global::Samples.Droid.Resource.Styleable.AppCompatTextHelper_android_drawableStart;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTextHelper_android_drawableTop = global::Samples.Droid.Resource.Styleable.AppCompatTextHelper_android_drawableTop;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTextHelper_android_textAppearance = global::Samples.Droid.Resource.Styleable.AppCompatTextHelper_android_textAppearance;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTextView = global::Samples.Droid.Resource.Styleable.AppCompatTextView;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTextView_android_textAppearance = global::Samples.Droid.Resource.Styleable.AppCompatTextView_android_textAppearance;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTextView_autoSizeMaxTextSize = global::Samples.Droid.Resource.Styleable.AppCompatTextView_autoSizeMaxTextSize;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTextView_autoSizeMinTextSize = global::Samples.Droid.Resource.Styleable.AppCompatTextView_autoSizeMinTextSize;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTextView_autoSizePresetSizes = global::Samples.Droid.Resource.Styleable.AppCompatTextView_autoSizePresetSizes;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTextView_autoSizeStepGranularity = global::Samples.Droid.Resource.Styleable.AppCompatTextView_autoSizeStepGranularity;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTextView_autoSizeTextType = global::Samples.Droid.Resource.Styleable.AppCompatTextView_autoSizeTextType;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTextView_drawableBottomCompat = global::Samples.Droid.Resource.Styleable.AppCompatTextView_drawableBottomCompat;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTextView_drawableEndCompat = global::Samples.Droid.Resource.Styleable.AppCompatTextView_drawableEndCompat;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTextView_drawableLeftCompat = global::Samples.Droid.Resource.Styleable.AppCompatTextView_drawableLeftCompat;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTextView_drawableRightCompat = global::Samples.Droid.Resource.Styleable.AppCompatTextView_drawableRightCompat;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTextView_drawableStartCompat = global::Samples.Droid.Resource.Styleable.AppCompatTextView_drawableStartCompat;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTextView_drawableTint = global::Samples.Droid.Resource.Styleable.AppCompatTextView_drawableTint;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTextView_drawableTintMode = global::Samples.Droid.Resource.Styleable.AppCompatTextView_drawableTintMode;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTextView_drawableTopCompat = global::Samples.Droid.Resource.Styleable.AppCompatTextView_drawableTopCompat;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTextView_firstBaselineToTopHeight = global::Samples.Droid.Resource.Styleable.AppCompatTextView_firstBaselineToTopHeight;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTextView_fontFamily = global::Samples.Droid.Resource.Styleable.AppCompatTextView_fontFamily;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTextView_fontVariationSettings = global::Samples.Droid.Resource.Styleable.AppCompatTextView_fontVariationSettings;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTextView_lastBaselineToBottomHeight = global::Samples.Droid.Resource.Styleable.AppCompatTextView_lastBaselineToBottomHeight;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTextView_lineHeight = global::Samples.Droid.Resource.Styleable.AppCompatTextView_lineHeight;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTextView_textAllCaps = global::Samples.Droid.Resource.Styleable.AppCompatTextView_textAllCaps;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTextView_textLocale = global::Samples.Droid.Resource.Styleable.AppCompatTextView_textLocale;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme = global::Samples.Droid.Resource.Styleable.AppCompatTheme;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_actionBarDivider = global::Samples.Droid.Resource.Styleable.AppCompatTheme_actionBarDivider;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_actionBarItemBackground = global::Samples.Droid.Resource.Styleable.AppCompatTheme_actionBarItemBackground;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_actionBarPopupTheme = global::Samples.Droid.Resource.Styleable.AppCompatTheme_actionBarPopupTheme;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_actionBarSize = global::Samples.Droid.Resource.Styleable.AppCompatTheme_actionBarSize;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_actionBarSplitStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_actionBarSplitStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_actionBarStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_actionBarStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_actionBarTabBarStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_actionBarTabBarStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_actionBarTabStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_actionBarTabStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_actionBarTabTextStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_actionBarTabTextStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_actionBarTheme = global::Samples.Droid.Resource.Styleable.AppCompatTheme_actionBarTheme;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_actionBarWidgetTheme = global::Samples.Droid.Resource.Styleable.AppCompatTheme_actionBarWidgetTheme;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_actionButtonStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_actionButtonStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_actionDropDownStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_actionDropDownStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_actionMenuTextAppearance = global::Samples.Droid.Resource.Styleable.AppCompatTheme_actionMenuTextAppearance;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_actionMenuTextColor = global::Samples.Droid.Resource.Styleable.AppCompatTheme_actionMenuTextColor;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_actionModeBackground = global::Samples.Droid.Resource.Styleable.AppCompatTheme_actionModeBackground;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_actionModeCloseButtonStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_actionModeCloseButtonStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_actionModeCloseContentDescription = global::Samples.Droid.Resource.Styleable.AppCompatTheme_actionModeCloseContentDescription;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_actionModeCloseDrawable = global::Samples.Droid.Resource.Styleable.AppCompatTheme_actionModeCloseDrawable;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_actionModeCopyDrawable = global::Samples.Droid.Resource.Styleable.AppCompatTheme_actionModeCopyDrawable;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_actionModeCutDrawable = global::Samples.Droid.Resource.Styleable.AppCompatTheme_actionModeCutDrawable;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_actionModeFindDrawable = global::Samples.Droid.Resource.Styleable.AppCompatTheme_actionModeFindDrawable;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_actionModePasteDrawable = global::Samples.Droid.Resource.Styleable.AppCompatTheme_actionModePasteDrawable;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_actionModePopupWindowStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_actionModePopupWindowStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_actionModeSelectAllDrawable = global::Samples.Droid.Resource.Styleable.AppCompatTheme_actionModeSelectAllDrawable;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_actionModeShareDrawable = global::Samples.Droid.Resource.Styleable.AppCompatTheme_actionModeShareDrawable;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_actionModeSplitBackground = global::Samples.Droid.Resource.Styleable.AppCompatTheme_actionModeSplitBackground;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_actionModeStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_actionModeStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_actionModeTheme = global::Samples.Droid.Resource.Styleable.AppCompatTheme_actionModeTheme;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_actionModeWebSearchDrawable = global::Samples.Droid.Resource.Styleable.AppCompatTheme_actionModeWebSearchDrawable;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_actionOverflowButtonStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_actionOverflowButtonStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_actionOverflowMenuStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_actionOverflowMenuStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_activityChooserViewStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_activityChooserViewStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_alertDialogButtonGroupStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_alertDialogButtonGroupStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_alertDialogCenterButtons = global::Samples.Droid.Resource.Styleable.AppCompatTheme_alertDialogCenterButtons;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_alertDialogStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_alertDialogStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_alertDialogTheme = global::Samples.Droid.Resource.Styleable.AppCompatTheme_alertDialogTheme;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_android_windowAnimationStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_android_windowAnimationStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_android_windowIsFloating = global::Samples.Droid.Resource.Styleable.AppCompatTheme_android_windowIsFloating;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_autoCompleteTextViewStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_autoCompleteTextViewStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_borderlessButtonStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_borderlessButtonStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_buttonBarButtonStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_buttonBarButtonStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_buttonBarNegativeButtonStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_buttonBarNegativeButtonStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_buttonBarNeutralButtonStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_buttonBarNeutralButtonStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_buttonBarPositiveButtonStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_buttonBarPositiveButtonStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_buttonBarStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_buttonBarStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_buttonStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_buttonStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_buttonStyleSmall = global::Samples.Droid.Resource.Styleable.AppCompatTheme_buttonStyleSmall;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_checkboxStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_checkboxStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_checkedTextViewStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_checkedTextViewStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_colorAccent = global::Samples.Droid.Resource.Styleable.AppCompatTheme_colorAccent;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_colorBackgroundFloating = global::Samples.Droid.Resource.Styleable.AppCompatTheme_colorBackgroundFloating;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_colorButtonNormal = global::Samples.Droid.Resource.Styleable.AppCompatTheme_colorButtonNormal;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_colorControlActivated = global::Samples.Droid.Resource.Styleable.AppCompatTheme_colorControlActivated;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_colorControlHighlight = global::Samples.Droid.Resource.Styleable.AppCompatTheme_colorControlHighlight;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_colorControlNormal = global::Samples.Droid.Resource.Styleable.AppCompatTheme_colorControlNormal;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_colorError = global::Samples.Droid.Resource.Styleable.AppCompatTheme_colorError;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_colorPrimary = global::Samples.Droid.Resource.Styleable.AppCompatTheme_colorPrimary;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_colorPrimaryDark = global::Samples.Droid.Resource.Styleable.AppCompatTheme_colorPrimaryDark;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_colorSwitchThumbNormal = global::Samples.Droid.Resource.Styleable.AppCompatTheme_colorSwitchThumbNormal;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_controlBackground = global::Samples.Droid.Resource.Styleable.AppCompatTheme_controlBackground;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_dialogCornerRadius = global::Samples.Droid.Resource.Styleable.AppCompatTheme_dialogCornerRadius;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_dialogPreferredPadding = global::Samples.Droid.Resource.Styleable.AppCompatTheme_dialogPreferredPadding;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_dialogTheme = global::Samples.Droid.Resource.Styleable.AppCompatTheme_dialogTheme;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_dividerHorizontal = global::Samples.Droid.Resource.Styleable.AppCompatTheme_dividerHorizontal;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_dividerVertical = global::Samples.Droid.Resource.Styleable.AppCompatTheme_dividerVertical;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_dropdownListPreferredItemHeight = global::Samples.Droid.Resource.Styleable.AppCompatTheme_dropdownListPreferredItemHeight;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_dropDownListViewStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_dropDownListViewStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_editTextBackground = global::Samples.Droid.Resource.Styleable.AppCompatTheme_editTextBackground;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_editTextColor = global::Samples.Droid.Resource.Styleable.AppCompatTheme_editTextColor;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_editTextStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_editTextStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_homeAsUpIndicator = global::Samples.Droid.Resource.Styleable.AppCompatTheme_homeAsUpIndicator;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_imageButtonStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_imageButtonStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_listChoiceBackgroundIndicator = global::Samples.Droid.Resource.Styleable.AppCompatTheme_listChoiceBackgroundIndicator;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_listChoiceIndicatorMultipleAnimated = global::Samples.Droid.Resource.Styleable.AppCompatTheme_listChoiceIndicatorMultipleAnimated;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_listChoiceIndicatorSingleAnimated = global::Samples.Droid.Resource.Styleable.AppCompatTheme_listChoiceIndicatorSingleAnimated;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_listDividerAlertDialog = global::Samples.Droid.Resource.Styleable.AppCompatTheme_listDividerAlertDialog;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_listMenuViewStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_listMenuViewStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_listPopupWindowStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_listPopupWindowStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_listPreferredItemHeight = global::Samples.Droid.Resource.Styleable.AppCompatTheme_listPreferredItemHeight;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_listPreferredItemHeightLarge = global::Samples.Droid.Resource.Styleable.AppCompatTheme_listPreferredItemHeightLarge;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_listPreferredItemHeightSmall = global::Samples.Droid.Resource.Styleable.AppCompatTheme_listPreferredItemHeightSmall;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_listPreferredItemPaddingEnd = global::Samples.Droid.Resource.Styleable.AppCompatTheme_listPreferredItemPaddingEnd;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_listPreferredItemPaddingLeft = global::Samples.Droid.Resource.Styleable.AppCompatTheme_listPreferredItemPaddingLeft;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_listPreferredItemPaddingRight = global::Samples.Droid.Resource.Styleable.AppCompatTheme_listPreferredItemPaddingRight;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_listPreferredItemPaddingStart = global::Samples.Droid.Resource.Styleable.AppCompatTheme_listPreferredItemPaddingStart;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_panelBackground = global::Samples.Droid.Resource.Styleable.AppCompatTheme_panelBackground;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_panelMenuListTheme = global::Samples.Droid.Resource.Styleable.AppCompatTheme_panelMenuListTheme;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_panelMenuListWidth = global::Samples.Droid.Resource.Styleable.AppCompatTheme_panelMenuListWidth;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_popupMenuStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_popupMenuStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_popupWindowStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_popupWindowStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_radioButtonStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_radioButtonStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_ratingBarStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_ratingBarStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_ratingBarStyleIndicator = global::Samples.Droid.Resource.Styleable.AppCompatTheme_ratingBarStyleIndicator;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_ratingBarStyleSmall = global::Samples.Droid.Resource.Styleable.AppCompatTheme_ratingBarStyleSmall;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_searchViewStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_searchViewStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_seekBarStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_seekBarStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_selectableItemBackground = global::Samples.Droid.Resource.Styleable.AppCompatTheme_selectableItemBackground;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_selectableItemBackgroundBorderless = global::Samples.Droid.Resource.Styleable.AppCompatTheme_selectableItemBackgroundBorderless;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_spinnerDropDownItemStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_spinnerDropDownItemStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_spinnerStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_spinnerStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_switchStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_switchStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_textAppearanceLargePopupMenu = global::Samples.Droid.Resource.Styleable.AppCompatTheme_textAppearanceLargePopupMenu;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_textAppearanceListItem = global::Samples.Droid.Resource.Styleable.AppCompatTheme_textAppearanceListItem;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_textAppearanceListItemSecondary = global::Samples.Droid.Resource.Styleable.AppCompatTheme_textAppearanceListItemSecondary;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_textAppearanceListItemSmall = global::Samples.Droid.Resource.Styleable.AppCompatTheme_textAppearanceListItemSmall;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_textAppearancePopupMenuHeader = global::Samples.Droid.Resource.Styleable.AppCompatTheme_textAppearancePopupMenuHeader;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_textAppearanceSearchResultSubtitle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_textAppearanceSearchResultSubtitle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_textAppearanceSearchResultTitle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_textAppearanceSearchResultTitle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_textAppearanceSmallPopupMenu = global::Samples.Droid.Resource.Styleable.AppCompatTheme_textAppearanceSmallPopupMenu;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_textColorAlertDialogListItem = global::Samples.Droid.Resource.Styleable.AppCompatTheme_textColorAlertDialogListItem;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_textColorSearchUrl = global::Samples.Droid.Resource.Styleable.AppCompatTheme_textColorSearchUrl;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_toolbarNavigationButtonStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_toolbarNavigationButtonStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_toolbarStyle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_toolbarStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_tooltipForegroundColor = global::Samples.Droid.Resource.Styleable.AppCompatTheme_tooltipForegroundColor;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_tooltipFrameBackground = global::Samples.Droid.Resource.Styleable.AppCompatTheme_tooltipFrameBackground;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_viewInflaterClass = global::Samples.Droid.Resource.Styleable.AppCompatTheme_viewInflaterClass;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_windowActionBar = global::Samples.Droid.Resource.Styleable.AppCompatTheme_windowActionBar;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_windowActionBarOverlay = global::Samples.Droid.Resource.Styleable.AppCompatTheme_windowActionBarOverlay;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_windowActionModeOverlay = global::Samples.Droid.Resource.Styleable.AppCompatTheme_windowActionModeOverlay;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_windowFixedHeightMajor = global::Samples.Droid.Resource.Styleable.AppCompatTheme_windowFixedHeightMajor;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_windowFixedHeightMinor = global::Samples.Droid.Resource.Styleable.AppCompatTheme_windowFixedHeightMinor;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_windowFixedWidthMajor = global::Samples.Droid.Resource.Styleable.AppCompatTheme_windowFixedWidthMajor;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_windowFixedWidthMinor = global::Samples.Droid.Resource.Styleable.AppCompatTheme_windowFixedWidthMinor;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_windowMinWidthMajor = global::Samples.Droid.Resource.Styleable.AppCompatTheme_windowMinWidthMajor;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_windowMinWidthMinor = global::Samples.Droid.Resource.Styleable.AppCompatTheme_windowMinWidthMinor;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.AppCompatTheme_windowNoTitle = global::Samples.Droid.Resource.Styleable.AppCompatTheme_windowNoTitle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.ButtonBarLayout = global::Samples.Droid.Resource.Styleable.ButtonBarLayout;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.ButtonBarLayout_allowStacking = global::Samples.Droid.Resource.Styleable.ButtonBarLayout_allowStacking;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.Capability = global::Samples.Droid.Resource.Styleable.Capability;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.Capability_queryPatterns = global::Samples.Droid.Resource.Styleable.Capability_queryPatterns;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.Capability_shortcutMatchRequired = global::Samples.Droid.Resource.Styleable.Capability_shortcutMatchRequired;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.ColorStateListItem = global::Samples.Droid.Resource.Styleable.ColorStateListItem;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.ColorStateListItem_alpha = global::Samples.Droid.Resource.Styleable.ColorStateListItem_alpha;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.ColorStateListItem_android_alpha = global::Samples.Droid.Resource.Styleable.ColorStateListItem_android_alpha;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.ColorStateListItem_android_color = global::Samples.Droid.Resource.Styleable.ColorStateListItem_android_color;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.CompoundButton = global::Samples.Droid.Resource.Styleable.CompoundButton;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.CompoundButton_android_button = global::Samples.Droid.Resource.Styleable.CompoundButton_android_button;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.CompoundButton_buttonCompat = global::Samples.Droid.Resource.Styleable.CompoundButton_buttonCompat;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.CompoundButton_buttonTint = global::Samples.Droid.Resource.Styleable.CompoundButton_buttonTint;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.CompoundButton_buttonTintMode = global::Samples.Droid.Resource.Styleable.CompoundButton_buttonTintMode;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.DrawerArrowToggle = global::Samples.Droid.Resource.Styleable.DrawerArrowToggle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.DrawerArrowToggle_arrowHeadLength = global::Samples.Droid.Resource.Styleable.DrawerArrowToggle_arrowHeadLength;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.DrawerArrowToggle_arrowShaftLength = global::Samples.Droid.Resource.Styleable.DrawerArrowToggle_arrowShaftLength;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.DrawerArrowToggle_barLength = global::Samples.Droid.Resource.Styleable.DrawerArrowToggle_barLength;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.DrawerArrowToggle_color = global::Samples.Droid.Resource.Styleable.DrawerArrowToggle_color;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.DrawerArrowToggle_drawableSize = global::Samples.Droid.Resource.Styleable.DrawerArrowToggle_drawableSize;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.DrawerArrowToggle_gapBetweenBars = global::Samples.Droid.Resource.Styleable.DrawerArrowToggle_gapBetweenBars;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.DrawerArrowToggle_spinBars = global::Samples.Droid.Resource.Styleable.DrawerArrowToggle_spinBars;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.DrawerArrowToggle_thickness = global::Samples.Droid.Resource.Styleable.DrawerArrowToggle_thickness;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.DrawerLayout = global::Samples.Droid.Resource.Styleable.DrawerLayout;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.DrawerLayout_elevation = global::Samples.Droid.Resource.Styleable.DrawerLayout_elevation;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.FontFamily = global::Samples.Droid.Resource.Styleable.FontFamily;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.FontFamilyFont = global::Samples.Droid.Resource.Styleable.FontFamilyFont;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.FontFamilyFont_android_font = global::Samples.Droid.Resource.Styleable.FontFamilyFont_android_font;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.FontFamilyFont_android_fontStyle = global::Samples.Droid.Resource.Styleable.FontFamilyFont_android_fontStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.FontFamilyFont_android_fontVariationSettings = global::Samples.Droid.Resource.Styleable.FontFamilyFont_android_fontVariationSettings;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.FontFamilyFont_android_fontWeight = global::Samples.Droid.Resource.Styleable.FontFamilyFont_android_fontWeight;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.FontFamilyFont_android_ttcIndex = global::Samples.Droid.Resource.Styleable.FontFamilyFont_android_ttcIndex;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.FontFamilyFont_font = global::Samples.Droid.Resource.Styleable.FontFamilyFont_font;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.FontFamilyFont_fontStyle = global::Samples.Droid.Resource.Styleable.FontFamilyFont_fontStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.FontFamilyFont_fontVariationSettings = global::Samples.Droid.Resource.Styleable.FontFamilyFont_fontVariationSettings;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.FontFamilyFont_fontWeight = global::Samples.Droid.Resource.Styleable.FontFamilyFont_fontWeight;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.FontFamilyFont_ttcIndex = global::Samples.Droid.Resource.Styleable.FontFamilyFont_ttcIndex;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.FontFamily_fontProviderAuthority = global::Samples.Droid.Resource.Styleable.FontFamily_fontProviderAuthority;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.FontFamily_fontProviderCerts = global::Samples.Droid.Resource.Styleable.FontFamily_fontProviderCerts;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.FontFamily_fontProviderFetchStrategy = global::Samples.Droid.Resource.Styleable.FontFamily_fontProviderFetchStrategy;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.FontFamily_fontProviderFetchTimeout = global::Samples.Droid.Resource.Styleable.FontFamily_fontProviderFetchTimeout;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.FontFamily_fontProviderPackage = global::Samples.Droid.Resource.Styleable.FontFamily_fontProviderPackage;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.FontFamily_fontProviderQuery = global::Samples.Droid.Resource.Styleable.FontFamily_fontProviderQuery;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.FontFamily_fontProviderSystemFontFamily = global::Samples.Droid.Resource.Styleable.FontFamily_fontProviderSystemFontFamily;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.Fragment = global::Samples.Droid.Resource.Styleable.Fragment;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.FragmentContainerView = global::Samples.Droid.Resource.Styleable.FragmentContainerView;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.FragmentContainerView_android_name = global::Samples.Droid.Resource.Styleable.FragmentContainerView_android_name;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.FragmentContainerView_android_tag = global::Samples.Droid.Resource.Styleable.FragmentContainerView_android_tag;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.Fragment_android_id = global::Samples.Droid.Resource.Styleable.Fragment_android_id;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.Fragment_android_name = global::Samples.Droid.Resource.Styleable.Fragment_android_name;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.Fragment_android_tag = global::Samples.Droid.Resource.Styleable.Fragment_android_tag;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.GradientColor = global::Samples.Droid.Resource.Styleable.GradientColor;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.GradientColorItem = global::Samples.Droid.Resource.Styleable.GradientColorItem;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.GradientColorItem_android_color = global::Samples.Droid.Resource.Styleable.GradientColorItem_android_color;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.GradientColorItem_android_offset = global::Samples.Droid.Resource.Styleable.GradientColorItem_android_offset;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.GradientColor_android_centerColor = global::Samples.Droid.Resource.Styleable.GradientColor_android_centerColor;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.GradientColor_android_centerX = global::Samples.Droid.Resource.Styleable.GradientColor_android_centerX;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.GradientColor_android_centerY = global::Samples.Droid.Resource.Styleable.GradientColor_android_centerY;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.GradientColor_android_endColor = global::Samples.Droid.Resource.Styleable.GradientColor_android_endColor;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.GradientColor_android_endX = global::Samples.Droid.Resource.Styleable.GradientColor_android_endX;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.GradientColor_android_endY = global::Samples.Droid.Resource.Styleable.GradientColor_android_endY;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.GradientColor_android_gradientRadius = global::Samples.Droid.Resource.Styleable.GradientColor_android_gradientRadius;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.GradientColor_android_startColor = global::Samples.Droid.Resource.Styleable.GradientColor_android_startColor;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.GradientColor_android_startX = global::Samples.Droid.Resource.Styleable.GradientColor_android_startX;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.GradientColor_android_startY = global::Samples.Droid.Resource.Styleable.GradientColor_android_startY;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.GradientColor_android_tileMode = global::Samples.Droid.Resource.Styleable.GradientColor_android_tileMode;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.GradientColor_android_type = global::Samples.Droid.Resource.Styleable.GradientColor_android_type;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.LinearLayoutCompat = global::Samples.Droid.Resource.Styleable.LinearLayoutCompat;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.LinearLayoutCompat_android_baselineAligned = global::Samples.Droid.Resource.Styleable.LinearLayoutCompat_android_baselineAligned;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.LinearLayoutCompat_android_baselineAlignedChildIndex = global::Samples.Droid.Resource.Styleable.LinearLayoutCompat_android_baselineAlignedChildIndex;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.LinearLayoutCompat_android_gravity = global::Samples.Droid.Resource.Styleable.LinearLayoutCompat_android_gravity;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.LinearLayoutCompat_android_orientation = global::Samples.Droid.Resource.Styleable.LinearLayoutCompat_android_orientation;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.LinearLayoutCompat_android_weightSum = global::Samples.Droid.Resource.Styleable.LinearLayoutCompat_android_weightSum;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.LinearLayoutCompat_divider = global::Samples.Droid.Resource.Styleable.LinearLayoutCompat_divider;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.LinearLayoutCompat_dividerPadding = global::Samples.Droid.Resource.Styleable.LinearLayoutCompat_dividerPadding;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.LinearLayoutCompat_Layout = global::Samples.Droid.Resource.Styleable.LinearLayoutCompat_Layout;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.LinearLayoutCompat_Layout_android_layout_gravity = global::Samples.Droid.Resource.Styleable.LinearLayoutCompat_Layout_android_layout_gravity;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.LinearLayoutCompat_Layout_android_layout_height = global::Samples.Droid.Resource.Styleable.LinearLayoutCompat_Layout_android_layout_height;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.LinearLayoutCompat_Layout_android_layout_weight = global::Samples.Droid.Resource.Styleable.LinearLayoutCompat_Layout_android_layout_weight;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.LinearLayoutCompat_Layout_android_layout_width = global::Samples.Droid.Resource.Styleable.LinearLayoutCompat_Layout_android_layout_width;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.LinearLayoutCompat_measureWithLargestChild = global::Samples.Droid.Resource.Styleable.LinearLayoutCompat_measureWithLargestChild;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.LinearLayoutCompat_showDividers = global::Samples.Droid.Resource.Styleable.LinearLayoutCompat_showDividers;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.ListPopupWindow = global::Samples.Droid.Resource.Styleable.ListPopupWindow;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.ListPopupWindow_android_dropDownHorizontalOffset = global::Samples.Droid.Resource.Styleable.ListPopupWindow_android_dropDownHorizontalOffset;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.ListPopupWindow_android_dropDownVerticalOffset = global::Samples.Droid.Resource.Styleable.ListPopupWindow_android_dropDownVerticalOffset;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.MenuGroup = global::Samples.Droid.Resource.Styleable.MenuGroup;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.MenuGroup_android_checkableBehavior = global::Samples.Droid.Resource.Styleable.MenuGroup_android_checkableBehavior;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.MenuGroup_android_enabled = global::Samples.Droid.Resource.Styleable.MenuGroup_android_enabled;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.MenuGroup_android_id = global::Samples.Droid.Resource.Styleable.MenuGroup_android_id;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.MenuGroup_android_menuCategory = global::Samples.Droid.Resource.Styleable.MenuGroup_android_menuCategory;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.MenuGroup_android_orderInCategory = global::Samples.Droid.Resource.Styleable.MenuGroup_android_orderInCategory;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.MenuGroup_android_visible = global::Samples.Droid.Resource.Styleable.MenuGroup_android_visible;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.MenuItem = global::Samples.Droid.Resource.Styleable.MenuItem;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.MenuItem_actionLayout = global::Samples.Droid.Resource.Styleable.MenuItem_actionLayout;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.MenuItem_actionProviderClass = global::Samples.Droid.Resource.Styleable.MenuItem_actionProviderClass;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.MenuItem_actionViewClass = global::Samples.Droid.Resource.Styleable.MenuItem_actionViewClass;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.MenuItem_alphabeticModifiers = global::Samples.Droid.Resource.Styleable.MenuItem_alphabeticModifiers;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.MenuItem_android_alphabeticShortcut = global::Samples.Droid.Resource.Styleable.MenuItem_android_alphabeticShortcut;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.MenuItem_android_checkable = global::Samples.Droid.Resource.Styleable.MenuItem_android_checkable;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.MenuItem_android_checked = global::Samples.Droid.Resource.Styleable.MenuItem_android_checked;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.MenuItem_android_enabled = global::Samples.Droid.Resource.Styleable.MenuItem_android_enabled;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.MenuItem_android_icon = global::Samples.Droid.Resource.Styleable.MenuItem_android_icon;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.MenuItem_android_id = global::Samples.Droid.Resource.Styleable.MenuItem_android_id;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.MenuItem_android_menuCategory = global::Samples.Droid.Resource.Styleable.MenuItem_android_menuCategory;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.MenuItem_android_numericShortcut = global::Samples.Droid.Resource.Styleable.MenuItem_android_numericShortcut;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.MenuItem_android_onClick = global::Samples.Droid.Resource.Styleable.MenuItem_android_onClick;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.MenuItem_android_orderInCategory = global::Samples.Droid.Resource.Styleable.MenuItem_android_orderInCategory;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.MenuItem_android_title = global::Samples.Droid.Resource.Styleable.MenuItem_android_title;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.MenuItem_android_titleCondensed = global::Samples.Droid.Resource.Styleable.MenuItem_android_titleCondensed;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.MenuItem_android_visible = global::Samples.Droid.Resource.Styleable.MenuItem_android_visible;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.MenuItem_contentDescription = global::Samples.Droid.Resource.Styleable.MenuItem_contentDescription;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.MenuItem_iconTint = global::Samples.Droid.Resource.Styleable.MenuItem_iconTint;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.MenuItem_iconTintMode = global::Samples.Droid.Resource.Styleable.MenuItem_iconTintMode;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.MenuItem_numericModifiers = global::Samples.Droid.Resource.Styleable.MenuItem_numericModifiers;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.MenuItem_showAsAction = global::Samples.Droid.Resource.Styleable.MenuItem_showAsAction;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.MenuItem_tooltipText = global::Samples.Droid.Resource.Styleable.MenuItem_tooltipText;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.MenuView = global::Samples.Droid.Resource.Styleable.MenuView;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.MenuView_android_headerBackground = global::Samples.Droid.Resource.Styleable.MenuView_android_headerBackground;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.MenuView_android_horizontalDivider = global::Samples.Droid.Resource.Styleable.MenuView_android_horizontalDivider;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.MenuView_android_itemBackground = global::Samples.Droid.Resource.Styleable.MenuView_android_itemBackground;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.MenuView_android_itemIconDisabledAlpha = global::Samples.Droid.Resource.Styleable.MenuView_android_itemIconDisabledAlpha;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.MenuView_android_itemTextAppearance = global::Samples.Droid.Resource.Styleable.MenuView_android_itemTextAppearance;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.MenuView_android_verticalDivider = global::Samples.Droid.Resource.Styleable.MenuView_android_verticalDivider;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.MenuView_android_windowAnimationStyle = global::Samples.Droid.Resource.Styleable.MenuView_android_windowAnimationStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.MenuView_preserveIconSpacing = global::Samples.Droid.Resource.Styleable.MenuView_preserveIconSpacing;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.MenuView_subMenuArrow = global::Samples.Droid.Resource.Styleable.MenuView_subMenuArrow;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.PopupWindow = global::Samples.Droid.Resource.Styleable.PopupWindow;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.PopupWindowBackgroundState = global::Samples.Droid.Resource.Styleable.PopupWindowBackgroundState;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.PopupWindowBackgroundState_state_above_anchor = global::Samples.Droid.Resource.Styleable.PopupWindowBackgroundState_state_above_anchor;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.PopupWindow_android_popupAnimationStyle = global::Samples.Droid.Resource.Styleable.PopupWindow_android_popupAnimationStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.PopupWindow_android_popupBackground = global::Samples.Droid.Resource.Styleable.PopupWindow_android_popupBackground;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.PopupWindow_overlapAnchor = global::Samples.Droid.Resource.Styleable.PopupWindow_overlapAnchor;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.RecycleListView = global::Samples.Droid.Resource.Styleable.RecycleListView;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.RecycleListView_paddingBottomNoButtons = global::Samples.Droid.Resource.Styleable.RecycleListView_paddingBottomNoButtons;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.RecycleListView_paddingTopNoTitle = global::Samples.Droid.Resource.Styleable.RecycleListView_paddingTopNoTitle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.SearchView = global::Samples.Droid.Resource.Styleable.SearchView;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.SearchView_android_focusable = global::Samples.Droid.Resource.Styleable.SearchView_android_focusable;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.SearchView_android_imeOptions = global::Samples.Droid.Resource.Styleable.SearchView_android_imeOptions;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.SearchView_android_inputType = global::Samples.Droid.Resource.Styleable.SearchView_android_inputType;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.SearchView_android_maxWidth = global::Samples.Droid.Resource.Styleable.SearchView_android_maxWidth;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.SearchView_closeIcon = global::Samples.Droid.Resource.Styleable.SearchView_closeIcon;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.SearchView_commitIcon = global::Samples.Droid.Resource.Styleable.SearchView_commitIcon;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.SearchView_defaultQueryHint = global::Samples.Droid.Resource.Styleable.SearchView_defaultQueryHint;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.SearchView_goIcon = global::Samples.Droid.Resource.Styleable.SearchView_goIcon;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.SearchView_iconifiedByDefault = global::Samples.Droid.Resource.Styleable.SearchView_iconifiedByDefault;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.SearchView_layout = global::Samples.Droid.Resource.Styleable.SearchView_layout;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.SearchView_queryBackground = global::Samples.Droid.Resource.Styleable.SearchView_queryBackground;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.SearchView_queryHint = global::Samples.Droid.Resource.Styleable.SearchView_queryHint;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.SearchView_searchHintIcon = global::Samples.Droid.Resource.Styleable.SearchView_searchHintIcon;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.SearchView_searchIcon = global::Samples.Droid.Resource.Styleable.SearchView_searchIcon;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.SearchView_submitBackground = global::Samples.Droid.Resource.Styleable.SearchView_submitBackground;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.SearchView_suggestionRowLayout = global::Samples.Droid.Resource.Styleable.SearchView_suggestionRowLayout;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.SearchView_voiceIcon = global::Samples.Droid.Resource.Styleable.SearchView_voiceIcon;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.Spinner = global::Samples.Droid.Resource.Styleable.Spinner;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.Spinner_android_dropDownWidth = global::Samples.Droid.Resource.Styleable.Spinner_android_dropDownWidth;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.Spinner_android_entries = global::Samples.Droid.Resource.Styleable.Spinner_android_entries;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.Spinner_android_popupBackground = global::Samples.Droid.Resource.Styleable.Spinner_android_popupBackground;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.Spinner_android_prompt = global::Samples.Droid.Resource.Styleable.Spinner_android_prompt;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.Spinner_popupTheme = global::Samples.Droid.Resource.Styleable.Spinner_popupTheme;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.StateListDrawable = global::Samples.Droid.Resource.Styleable.StateListDrawable;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.StateListDrawableItem = global::Samples.Droid.Resource.Styleable.StateListDrawableItem;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.StateListDrawableItem_android_drawable = global::Samples.Droid.Resource.Styleable.StateListDrawableItem_android_drawable;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.StateListDrawable_android_constantSize = global::Samples.Droid.Resource.Styleable.StateListDrawable_android_constantSize;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.StateListDrawable_android_dither = global::Samples.Droid.Resource.Styleable.StateListDrawable_android_dither;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.StateListDrawable_android_enterFadeDuration = global::Samples.Droid.Resource.Styleable.StateListDrawable_android_enterFadeDuration;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.StateListDrawable_android_exitFadeDuration = global::Samples.Droid.Resource.Styleable.StateListDrawable_android_exitFadeDuration;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.StateListDrawable_android_variablePadding = global::Samples.Droid.Resource.Styleable.StateListDrawable_android_variablePadding;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.StateListDrawable_android_visible = global::Samples.Droid.Resource.Styleable.StateListDrawable_android_visible;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.SwitchCompat = global::Samples.Droid.Resource.Styleable.SwitchCompat;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.SwitchCompat_android_textOff = global::Samples.Droid.Resource.Styleable.SwitchCompat_android_textOff;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.SwitchCompat_android_textOn = global::Samples.Droid.Resource.Styleable.SwitchCompat_android_textOn;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.SwitchCompat_android_thumb = global::Samples.Droid.Resource.Styleable.SwitchCompat_android_thumb;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.SwitchCompat_showText = global::Samples.Droid.Resource.Styleable.SwitchCompat_showText;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.SwitchCompat_splitTrack = global::Samples.Droid.Resource.Styleable.SwitchCompat_splitTrack;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.SwitchCompat_switchMinWidth = global::Samples.Droid.Resource.Styleable.SwitchCompat_switchMinWidth;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.SwitchCompat_switchPadding = global::Samples.Droid.Resource.Styleable.SwitchCompat_switchPadding;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.SwitchCompat_switchTextAppearance = global::Samples.Droid.Resource.Styleable.SwitchCompat_switchTextAppearance;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.SwitchCompat_thumbTextPadding = global::Samples.Droid.Resource.Styleable.SwitchCompat_thumbTextPadding;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.SwitchCompat_thumbTint = global::Samples.Droid.Resource.Styleable.SwitchCompat_thumbTint;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.SwitchCompat_thumbTintMode = global::Samples.Droid.Resource.Styleable.SwitchCompat_thumbTintMode;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.SwitchCompat_track = global::Samples.Droid.Resource.Styleable.SwitchCompat_track;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.SwitchCompat_trackTint = global::Samples.Droid.Resource.Styleable.SwitchCompat_trackTint;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.SwitchCompat_trackTintMode = global::Samples.Droid.Resource.Styleable.SwitchCompat_trackTintMode;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.TextAppearance = global::Samples.Droid.Resource.Styleable.TextAppearance;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.TextAppearance_android_fontFamily = global::Samples.Droid.Resource.Styleable.TextAppearance_android_fontFamily;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.TextAppearance_android_shadowColor = global::Samples.Droid.Resource.Styleable.TextAppearance_android_shadowColor;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.TextAppearance_android_shadowDx = global::Samples.Droid.Resource.Styleable.TextAppearance_android_shadowDx;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.TextAppearance_android_shadowDy = global::Samples.Droid.Resource.Styleable.TextAppearance_android_shadowDy;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.TextAppearance_android_shadowRadius = global::Samples.Droid.Resource.Styleable.TextAppearance_android_shadowRadius;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.TextAppearance_android_textColor = global::Samples.Droid.Resource.Styleable.TextAppearance_android_textColor;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.TextAppearance_android_textColorHint = global::Samples.Droid.Resource.Styleable.TextAppearance_android_textColorHint;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.TextAppearance_android_textColorLink = global::Samples.Droid.Resource.Styleable.TextAppearance_android_textColorLink;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.TextAppearance_android_textFontWeight = global::Samples.Droid.Resource.Styleable.TextAppearance_android_textFontWeight;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.TextAppearance_android_textSize = global::Samples.Droid.Resource.Styleable.TextAppearance_android_textSize;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.TextAppearance_android_textStyle = global::Samples.Droid.Resource.Styleable.TextAppearance_android_textStyle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.TextAppearance_android_typeface = global::Samples.Droid.Resource.Styleable.TextAppearance_android_typeface;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.TextAppearance_fontFamily = global::Samples.Droid.Resource.Styleable.TextAppearance_fontFamily;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.TextAppearance_fontVariationSettings = global::Samples.Droid.Resource.Styleable.TextAppearance_fontVariationSettings;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.TextAppearance_textAllCaps = global::Samples.Droid.Resource.Styleable.TextAppearance_textAllCaps;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.TextAppearance_textLocale = global::Samples.Droid.Resource.Styleable.TextAppearance_textLocale;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.Toolbar = global::Samples.Droid.Resource.Styleable.Toolbar;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.Toolbar_android_gravity = global::Samples.Droid.Resource.Styleable.Toolbar_android_gravity;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.Toolbar_android_minHeight = global::Samples.Droid.Resource.Styleable.Toolbar_android_minHeight;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.Toolbar_buttonGravity = global::Samples.Droid.Resource.Styleable.Toolbar_buttonGravity;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.Toolbar_collapseContentDescription = global::Samples.Droid.Resource.Styleable.Toolbar_collapseContentDescription;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.Toolbar_collapseIcon = global::Samples.Droid.Resource.Styleable.Toolbar_collapseIcon;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.Toolbar_contentInsetEnd = global::Samples.Droid.Resource.Styleable.Toolbar_contentInsetEnd;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.Toolbar_contentInsetEndWithActions = global::Samples.Droid.Resource.Styleable.Toolbar_contentInsetEndWithActions;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.Toolbar_contentInsetLeft = global::Samples.Droid.Resource.Styleable.Toolbar_contentInsetLeft;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.Toolbar_contentInsetRight = global::Samples.Droid.Resource.Styleable.Toolbar_contentInsetRight;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.Toolbar_contentInsetStart = global::Samples.Droid.Resource.Styleable.Toolbar_contentInsetStart;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.Toolbar_contentInsetStartWithNavigation = global::Samples.Droid.Resource.Styleable.Toolbar_contentInsetStartWithNavigation;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.Toolbar_logo = global::Samples.Droid.Resource.Styleable.Toolbar_logo;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.Toolbar_logoDescription = global::Samples.Droid.Resource.Styleable.Toolbar_logoDescription;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.Toolbar_maxButtonHeight = global::Samples.Droid.Resource.Styleable.Toolbar_maxButtonHeight;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.Toolbar_menu = global::Samples.Droid.Resource.Styleable.Toolbar_menu;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.Toolbar_navigationContentDescription = global::Samples.Droid.Resource.Styleable.Toolbar_navigationContentDescription;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.Toolbar_navigationIcon = global::Samples.Droid.Resource.Styleable.Toolbar_navigationIcon;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.Toolbar_popupTheme = global::Samples.Droid.Resource.Styleable.Toolbar_popupTheme;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.Toolbar_subtitle = global::Samples.Droid.Resource.Styleable.Toolbar_subtitle;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.Toolbar_subtitleTextAppearance = global::Samples.Droid.Resource.Styleable.Toolbar_subtitleTextAppearance;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.Toolbar_subtitleTextColor = global::Samples.Droid.Resource.Styleable.Toolbar_subtitleTextColor;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.Toolbar_title = global::Samples.Droid.Resource.Styleable.Toolbar_title;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.Toolbar_titleMargin = global::Samples.Droid.Resource.Styleable.Toolbar_titleMargin;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.Toolbar_titleMarginBottom = global::Samples.Droid.Resource.Styleable.Toolbar_titleMarginBottom;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.Toolbar_titleMarginEnd = global::Samples.Droid.Resource.Styleable.Toolbar_titleMarginEnd;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.Toolbar_titleMargins = global::Samples.Droid.Resource.Styleable.Toolbar_titleMargins;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.Toolbar_titleMarginStart = global::Samples.Droid.Resource.Styleable.Toolbar_titleMarginStart;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.Toolbar_titleMarginTop = global::Samples.Droid.Resource.Styleable.Toolbar_titleMarginTop;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.Toolbar_titleTextAppearance = global::Samples.Droid.Resource.Styleable.Toolbar_titleTextAppearance;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.Toolbar_titleTextColor = global::Samples.Droid.Resource.Styleable.Toolbar_titleTextColor;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.View = global::Samples.Droid.Resource.Styleable.View;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.ViewBackgroundHelper = global::Samples.Droid.Resource.Styleable.ViewBackgroundHelper;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.ViewBackgroundHelper_android_background = global::Samples.Droid.Resource.Styleable.ViewBackgroundHelper_android_background;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.ViewBackgroundHelper_backgroundTint = global::Samples.Droid.Resource.Styleable.ViewBackgroundHelper_backgroundTint;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.ViewBackgroundHelper_backgroundTintMode = global::Samples.Droid.Resource.Styleable.ViewBackgroundHelper_backgroundTintMode;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.ViewStubCompat = global::Samples.Droid.Resource.Styleable.ViewStubCompat;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.ViewStubCompat_android_id = global::Samples.Droid.Resource.Styleable.ViewStubCompat_android_id;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.ViewStubCompat_android_inflatedId = global::Samples.Droid.Resource.Styleable.ViewStubCompat_android_inflatedId;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.ViewStubCompat_android_layout = global::Samples.Droid.Resource.Styleable.ViewStubCompat_android_layout;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.View_android_focusable = global::Samples.Droid.Resource.Styleable.View_android_focusable;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.View_android_theme = global::Samples.Droid.Resource.Styleable.View_android_theme;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.View_paddingEnd = global::Samples.Droid.Resource.Styleable.View_paddingEnd;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.View_paddingStart = global::Samples.Droid.Resource.Styleable.View_paddingStart;
-			global::Shiny.Push.FirebaseMessaging.Resource.Styleable.View_theme = global::Samples.Droid.Resource.Styleable.View_theme;
 			global::Shiny.Sensors.Resource.Attribute.alpha = global::Samples.Droid.Resource.Attribute.alpha;
 			global::Shiny.Sensors.Resource.Attribute.font = global::Samples.Droid.Resource.Attribute.font;
 			global::Shiny.Sensors.Resource.Attribute.fontProviderAuthority = global::Samples.Droid.Resource.Attribute.fontProviderAuthority;
@@ -35494,12 +35494,6 @@ namespace Samples.Droid
 			// aapt resource value: 0x7F010027
 			public const int nav_default_pop_exit_anim = 2130772007;
 			
-			// aapt resource value: 0x7F010028
-			public const int onesignal_fade_in = 2130772008;
-			
-			// aapt resource value: 0x7F010029
-			public const int onesignal_fade_out = 2130772009;
-			
 			static Animation()
 			{
 				global::Android.Runtime.ResourceIdManager.UpdateIdValues();
@@ -40106,139 +40100,136 @@ namespace Samples.Droid
 			public const int ic_mtrl_chip_close_circle = 2131165320;
 			
 			// aapt resource value: 0x7F070089
-			public const int ic_os_notification_fallback_white_24dp = 2131165321;
+			public const int logo = 2131165321;
 			
 			// aapt resource value: 0x7F07008A
-			public const int logo = 2131165322;
+			public const int material_ic_calendar_black_24dp = 2131165322;
 			
 			// aapt resource value: 0x7F07008B
-			public const int material_ic_calendar_black_24dp = 2131165323;
+			public const int material_ic_clear_black_24dp = 2131165323;
 			
 			// aapt resource value: 0x7F07008C
-			public const int material_ic_clear_black_24dp = 2131165324;
+			public const int material_ic_edit_black_24dp = 2131165324;
 			
 			// aapt resource value: 0x7F07008D
-			public const int material_ic_edit_black_24dp = 2131165325;
+			public const int material_ic_keyboard_arrow_left_black_24dp = 2131165325;
 			
 			// aapt resource value: 0x7F07008E
-			public const int material_ic_keyboard_arrow_left_black_24dp = 2131165326;
+			public const int material_ic_keyboard_arrow_right_black_24dp = 2131165326;
 			
 			// aapt resource value: 0x7F07008F
-			public const int material_ic_keyboard_arrow_right_black_24dp = 2131165327;
+			public const int material_ic_menu_arrow_down_black_24dp = 2131165327;
 			
 			// aapt resource value: 0x7F070090
-			public const int material_ic_menu_arrow_down_black_24dp = 2131165328;
+			public const int material_ic_menu_arrow_up_black_24dp = 2131165328;
 			
 			// aapt resource value: 0x7F070091
-			public const int material_ic_menu_arrow_up_black_24dp = 2131165329;
+			public const int mtrl_dialog_background = 2131165329;
 			
 			// aapt resource value: 0x7F070092
-			public const int mtrl_dialog_background = 2131165330;
+			public const int mtrl_dropdown_arrow = 2131165330;
 			
 			// aapt resource value: 0x7F070093
-			public const int mtrl_dropdown_arrow = 2131165331;
+			public const int mtrl_ic_arrow_drop_down = 2131165331;
 			
 			// aapt resource value: 0x7F070094
-			public const int mtrl_ic_arrow_drop_down = 2131165332;
+			public const int mtrl_ic_arrow_drop_up = 2131165332;
 			
 			// aapt resource value: 0x7F070095
-			public const int mtrl_ic_arrow_drop_up = 2131165333;
+			public const int mtrl_ic_cancel = 2131165333;
 			
 			// aapt resource value: 0x7F070096
-			public const int mtrl_ic_cancel = 2131165334;
+			public const int mtrl_ic_error = 2131165334;
 			
 			// aapt resource value: 0x7F070097
-			public const int mtrl_ic_error = 2131165335;
+			public const int mtrl_popupmenu_background = 2131165335;
 			
 			// aapt resource value: 0x7F070098
-			public const int mtrl_popupmenu_background = 2131165336;
+			public const int mtrl_popupmenu_background_dark = 2131165336;
 			
 			// aapt resource value: 0x7F070099
-			public const int mtrl_popupmenu_background_dark = 2131165337;
+			public const int mtrl_tabs_default_indicator = 2131165337;
 			
 			// aapt resource value: 0x7F07009A
-			public const int mtrl_tabs_default_indicator = 2131165338;
+			public const int navigation_empty_icon = 2131165338;
 			
 			// aapt resource value: 0x7F07009B
-			public const int navigation_empty_icon = 2131165339;
+			public const int notification = 2131165339;
 			
 			// aapt resource value: 0x7F07009C
-			public const int notification = 2131165340;
+			public const int notification_action_background = 2131165340;
 			
 			// aapt resource value: 0x7F07009D
-			public const int notification_action_background = 2131165341;
+			public const int notification_bg = 2131165341;
 			
 			// aapt resource value: 0x7F07009E
-			public const int notification_bg = 2131165342;
+			public const int notification_bg_low = 2131165342;
 			
 			// aapt resource value: 0x7F07009F
-			public const int notification_bg_low = 2131165343;
+			public const int notification_bg_low_normal = 2131165343;
 			
 			// aapt resource value: 0x7F0700A0
-			public const int notification_bg_low_normal = 2131165344;
+			public const int notification_bg_low_pressed = 2131165344;
 			
 			// aapt resource value: 0x7F0700A1
-			public const int notification_bg_low_pressed = 2131165345;
+			public const int notification_bg_normal = 2131165345;
 			
 			// aapt resource value: 0x7F0700A2
-			public const int notification_bg_normal = 2131165346;
+			public const int notification_bg_normal_pressed = 2131165346;
 			
 			// aapt resource value: 0x7F0700A3
-			public const int notification_bg_normal_pressed = 2131165347;
+			public const int notification_icon_background = 2131165347;
 			
 			// aapt resource value: 0x7F0700A4
-			public const int notification_icon_background = 2131165348;
+			public const int notification_template_icon_bg = 2131165348;
 			
 			// aapt resource value: 0x7F0700A5
-			public const int notification_template_icon_bg = 2131165349;
+			public const int notification_template_icon_low_bg = 2131165349;
 			
 			// aapt resource value: 0x7F0700A6
-			public const int notification_template_icon_low_bg = 2131165350;
+			public const int notification_tile_bg = 2131165350;
 			
 			// aapt resource value: 0x7F0700A7
-			public const int notification_tile_bg = 2131165351;
+			public const int notify_panel_notification_icon_bg = 2131165351;
 			
 			// aapt resource value: 0x7F0700A8
-			public const int notify_panel_notification_icon_bg = 2131165352;
+			public const int preference_list_divider_material = 2131165352;
 			
 			// aapt resource value: 0x7F0700A9
-			public const int preference_list_divider_material = 2131165353;
+			public const int test_custom_background = 2131165353;
 			
 			// aapt resource value: 0x7F0700AA
-			public const int test_custom_background = 2131165354;
+			public const int tooltip_frame_dark = 2131165354;
 			
 			// aapt resource value: 0x7F0700AB
-			public const int tooltip_frame_dark = 2131165355;
+			public const int tooltip_frame_light = 2131165355;
 			
 			// aapt resource value: 0x7F0700AC
-			public const int tooltip_frame_light = 2131165356;
+			public const int xf_arrow_dropdown = 2131165356;
 			
 			// aapt resource value: 0x7F0700AD
-			public const int xf_arrow_dropdown = 2131165357;
+			public const int xf_arrow_right = 2131165357;
 			
 			// aapt resource value: 0x7F0700AE
-			public const int xf_arrow_right = 2131165358;
+			public const int xf_check = 2131165358;
 			
 			// aapt resource value: 0x7F0700AF
-			public const int xf_check = 2131165359;
+			public const int xf_checkbox_selected = 2131165359;
 			
 			// aapt resource value: 0x7F0700B0
-			public const int xf_checkbox_selected = 2131165360;
+			public const int xf_checkbox_unselected = 2131165360;
 			
 			// aapt resource value: 0x7F0700B1
-			public const int xf_checkbox_unselected = 2131165361;
+			public const int xf_clear = 2131165361;
 			
 			// aapt resource value: 0x7F0700B2
-			public const int xf_clear = 2131165362;
+			public const int xf_error = 2131165362;
 			
 			// aapt resource value: 0x7F0700B3
-			public const int xf_error = 2131165363;
+			public const int xf_radio_button_selected = 2131165363;
 			
 			// aapt resource value: 0x7F0700B4
-			public const int xf_radio_button_selected = 2131165364;
-			
-			// aapt resource value: 0x7F0700B5
-			public const int xf_radio_button_unselected = 2131165365;
+			public const int xf_radio_button_unselected = 2131165364;
 			
 			static Drawable()
 			{
@@ -40890,352 +40881,337 @@ namespace Samples.Droid
 			public const int on = 2131230935;
 			
 			// aapt resource value: 0x7F0800D8
-			public const int os_bgimage_notif_bgimage = 2131230936;
+			public const int outline = 2131230936;
 			
 			// aapt resource value: 0x7F0800D9
-			public const int os_bgimage_notif_bgimage_align_layout = 2131230937;
+			public const int parallax = 2131230937;
 			
 			// aapt resource value: 0x7F0800DA
-			public const int os_bgimage_notif_bgimage_right_aligned = 2131230938;
+			public const int parentPanel = 2131230938;
 			
 			// aapt resource value: 0x7F0800DB
-			public const int os_bgimage_notif_body = 2131230939;
+			public const int parent_matrix = 2131230939;
 			
 			// aapt resource value: 0x7F0800DC
-			public const int os_bgimage_notif_title = 2131230940;
+			public const int password_toggle = 2131230940;
 			
 			// aapt resource value: 0x7F0800DD
-			public const int outline = 2131230941;
+			public const int peekHeight = 2131230941;
 			
 			// aapt resource value: 0x7F0800DE
-			public const int parallax = 2131230942;
+			public const int pin = 2131230942;
 			
 			// aapt resource value: 0x7F0800DF
-			public const int parentPanel = 2131230943;
+			public const int progress_circular = 2131230943;
 			
 			// aapt resource value: 0x7F0800E0
-			public const int parent_matrix = 2131230944;
+			public const int progress_horizontal = 2131230944;
 			
 			// aapt resource value: 0x7F0800E1
-			public const int password_toggle = 2131230945;
+			public const int radio = 2131230945;
 			
 			// aapt resource value: 0x7F0800E2
-			public const int peekHeight = 2131230946;
+			public const int recycler_view = 2131230946;
 			
 			// aapt resource value: 0x7F0800E3
-			public const int pin = 2131230947;
+			public const int restart = 2131230947;
 			
 			// aapt resource value: 0x7F0800E4
-			public const int progress_circular = 2131230948;
+			public const int reverse = 2131230948;
 			
 			// aapt resource value: 0x7F0800E5
-			public const int progress_horizontal = 2131230949;
+			public const int right = 2131230949;
 			
 			// aapt resource value: 0x7F0800E6
-			public const int radio = 2131230950;
+			public const int right_icon = 2131230950;
 			
 			// aapt resource value: 0x7F0800E7
-			public const int recycler_view = 2131230951;
+			public const int right_side = 2131230951;
 			
 			// aapt resource value: 0x7F0800E8
-			public const int restart = 2131230952;
+			public const int rounded = 2131230952;
 			
 			// aapt resource value: 0x7F0800E9
-			public const int reverse = 2131230953;
+			public const int row_index_key = 2131230953;
 			
 			// aapt resource value: 0x7F0800EA
-			public const int right = 2131230954;
+			public const int save_non_transition_alpha = 2131230954;
 			
 			// aapt resource value: 0x7F0800EB
-			public const int right_icon = 2131230955;
+			public const int save_overlay_view = 2131230955;
 			
 			// aapt resource value: 0x7F0800EC
-			public const int right_side = 2131230956;
+			public const int scale = 2131230956;
 			
 			// aapt resource value: 0x7F0800ED
-			public const int rounded = 2131230957;
+			public const int screen = 2131230957;
 			
 			// aapt resource value: 0x7F0800EE
-			public const int row_index_key = 2131230958;
-			
-			// aapt resource value: 0x7F0800EF
-			public const int save_non_transition_alpha = 2131230959;
-			
-			// aapt resource value: 0x7F0800F0
-			public const int save_overlay_view = 2131230960;
-			
-			// aapt resource value: 0x7F0800F1
-			public const int scale = 2131230961;
+			public const int scroll = 2131230958;
 			
 			// aapt resource value: 0x7F0800F2
-			public const int screen = 2131230962;
+			public const int scrollable = 2131230962;
+			
+			// aapt resource value: 0x7F0800EF
+			public const int scrollIndicatorDown = 2131230959;
+			
+			// aapt resource value: 0x7F0800F0
+			public const int scrollIndicatorUp = 2131230960;
+			
+			// aapt resource value: 0x7F0800F1
+			public const int scrollView = 2131230961;
 			
 			// aapt resource value: 0x7F0800F3
-			public const int scroll = 2131230963;
-			
-			// aapt resource value: 0x7F0800F7
-			public const int scrollable = 2131230967;
+			public const int search_badge = 2131230963;
 			
 			// aapt resource value: 0x7F0800F4
-			public const int scrollIndicatorDown = 2131230964;
+			public const int search_bar = 2131230964;
 			
 			// aapt resource value: 0x7F0800F5
-			public const int scrollIndicatorUp = 2131230965;
+			public const int search_button = 2131230965;
 			
 			// aapt resource value: 0x7F0800F6
-			public const int scrollView = 2131230966;
+			public const int search_close_btn = 2131230966;
+			
+			// aapt resource value: 0x7F0800F7
+			public const int search_edit_frame = 2131230967;
 			
 			// aapt resource value: 0x7F0800F8
-			public const int search_badge = 2131230968;
+			public const int search_go_btn = 2131230968;
 			
 			// aapt resource value: 0x7F0800F9
-			public const int search_bar = 2131230969;
+			public const int search_mag_icon = 2131230969;
 			
 			// aapt resource value: 0x7F0800FA
-			public const int search_button = 2131230970;
+			public const int search_plate = 2131230970;
 			
 			// aapt resource value: 0x7F0800FB
-			public const int search_close_btn = 2131230971;
+			public const int search_src_text = 2131230971;
 			
 			// aapt resource value: 0x7F0800FC
-			public const int search_edit_frame = 2131230972;
+			public const int search_voice_btn = 2131230972;
 			
 			// aapt resource value: 0x7F0800FD
-			public const int search_go_btn = 2131230973;
+			public const int seekbar = 2131230973;
 			
 			// aapt resource value: 0x7F0800FE
-			public const int search_mag_icon = 2131230974;
-			
-			// aapt resource value: 0x7F0800FF
-			public const int search_plate = 2131230975;
+			public const int seekbar_value = 2131230974;
 			
 			// aapt resource value: 0x7F080100
-			public const int search_src_text = 2131230976;
+			public const int selected = 2131230976;
+			
+			// aapt resource value: 0x7F0800FF
+			public const int select_dialog_listview = 2131230975;
 			
 			// aapt resource value: 0x7F080101
-			public const int search_voice_btn = 2131230977;
+			public const int shellcontent_appbar = 2131230977;
 			
 			// aapt resource value: 0x7F080102
-			public const int seekbar = 2131230978;
-			
-			// aapt resource value: 0x7F080103
-			public const int seekbar_value = 2131230979;
-			
-			// aapt resource value: 0x7F080105
-			public const int selected = 2131230981;
-			
-			// aapt resource value: 0x7F080104
-			public const int select_dialog_listview = 2131230980;
-			
-			// aapt resource value: 0x7F080106
-			public const int shellcontent_appbar = 2131230982;
-			
-			// aapt resource value: 0x7F080107
-			public const int shellcontent_toolbar = 2131230983;
+			public const int shellcontent_toolbar = 2131230978;
 			
 			// aapt resource value: 0x7F080006
 			public const int SHIFT = 2131230726;
 			
+			// aapt resource value: 0x7F080103
+			public const int shortcut = 2131230979;
+			
+			// aapt resource value: 0x7F080104
+			public const int showCustom = 2131230980;
+			
+			// aapt resource value: 0x7F080105
+			public const int showHome = 2131230981;
+			
+			// aapt resource value: 0x7F080106
+			public const int showTitle = 2131230982;
+			
+			// aapt resource value: 0x7F080107
+			public const int skipCollapsed = 2131230983;
+			
 			// aapt resource value: 0x7F080108
-			public const int shortcut = 2131230984;
+			public const int slide = 2131230984;
 			
 			// aapt resource value: 0x7F080109
-			public const int showCustom = 2131230985;
+			public const int sliding_tabs = 2131230985;
 			
 			// aapt resource value: 0x7F08010A
-			public const int showHome = 2131230986;
+			public const int smallLabel = 2131230986;
 			
 			// aapt resource value: 0x7F08010B
-			public const int showTitle = 2131230987;
+			public const int snackbar_action = 2131230987;
 			
 			// aapt resource value: 0x7F08010C
-			public const int skipCollapsed = 2131230988;
+			public const int snackbar_text = 2131230988;
 			
 			// aapt resource value: 0x7F08010D
-			public const int slide = 2131230989;
+			public const int snap = 2131230989;
 			
 			// aapt resource value: 0x7F08010E
-			public const int sliding_tabs = 2131230990;
+			public const int snapMargins = 2131230990;
 			
 			// aapt resource value: 0x7F08010F
-			public const int smallLabel = 2131230991;
+			public const int software = 2131230991;
 			
 			// aapt resource value: 0x7F080110
-			public const int snackbar_action = 2131230992;
+			public const int spacer = 2131230992;
 			
 			// aapt resource value: 0x7F080111
-			public const int snackbar_text = 2131230993;
+			public const int special_effects_controller_view_tag = 2131230993;
 			
 			// aapt resource value: 0x7F080112
-			public const int snap = 2131230994;
+			public const int spinner = 2131230994;
 			
 			// aapt resource value: 0x7F080113
-			public const int snapMargins = 2131230995;
+			public const int split_action_bar = 2131230995;
 			
 			// aapt resource value: 0x7F080114
-			public const int software = 2131230996;
+			public const int src_atop = 2131230996;
 			
 			// aapt resource value: 0x7F080115
-			public const int spacer = 2131230997;
+			public const int src_in = 2131230997;
 			
 			// aapt resource value: 0x7F080116
-			public const int special_effects_controller_view_tag = 2131230998;
+			public const int src_over = 2131230998;
 			
 			// aapt resource value: 0x7F080117
-			public const int spinner = 2131230999;
+			public const int standard = 2131230999;
 			
 			// aapt resource value: 0x7F080118
-			public const int split_action_bar = 2131231000;
+			public const int start = 2131231000;
 			
 			// aapt resource value: 0x7F080119
-			public const int src_atop = 2131231001;
+			public const int status_bar_latest_event_content = 2131231001;
 			
 			// aapt resource value: 0x7F08011A
-			public const int src_in = 2131231002;
+			public const int stretch = 2131231002;
 			
 			// aapt resource value: 0x7F08011B
-			public const int src_over = 2131231003;
+			public const int submenuarrow = 2131231003;
 			
 			// aapt resource value: 0x7F08011C
-			public const int standard = 2131231004;
+			public const int submit_area = 2131231004;
 			
 			// aapt resource value: 0x7F08011D
-			public const int start = 2131231005;
-			
-			// aapt resource value: 0x7F08011E
-			public const int status_bar_latest_event_content = 2131231006;
-			
-			// aapt resource value: 0x7F08011F
-			public const int stretch = 2131231007;
-			
-			// aapt resource value: 0x7F080120
-			public const int submenuarrow = 2131231008;
-			
-			// aapt resource value: 0x7F080121
-			public const int submit_area = 2131231009;
-			
-			// aapt resource value: 0x7F080122
-			public const int switchWidget = 2131231010;
+			public const int switchWidget = 2131231005;
 			
 			// aapt resource value: 0x7F080007
 			public const int SYM = 2131230727;
 			
+			// aapt resource value: 0x7F08011E
+			public const int tabMode = 2131231006;
+			
+			// aapt resource value: 0x7F08011F
+			public const int tag_accessibility_actions = 2131231007;
+			
+			// aapt resource value: 0x7F080120
+			public const int tag_accessibility_clickable_spans = 2131231008;
+			
+			// aapt resource value: 0x7F080121
+			public const int tag_accessibility_heading = 2131231009;
+			
+			// aapt resource value: 0x7F080122
+			public const int tag_accessibility_pane_title = 2131231010;
+			
 			// aapt resource value: 0x7F080123
-			public const int tabMode = 2131231011;
+			public const int tag_on_apply_window_listener = 2131231011;
 			
 			// aapt resource value: 0x7F080124
-			public const int tag_accessibility_actions = 2131231012;
+			public const int tag_on_receive_content_listener = 2131231012;
 			
 			// aapt resource value: 0x7F080125
-			public const int tag_accessibility_clickable_spans = 2131231013;
+			public const int tag_on_receive_content_mime_types = 2131231013;
 			
 			// aapt resource value: 0x7F080126
-			public const int tag_accessibility_heading = 2131231014;
+			public const int tag_screen_reader_focusable = 2131231014;
 			
 			// aapt resource value: 0x7F080127
-			public const int tag_accessibility_pane_title = 2131231015;
+			public const int tag_state_description = 2131231015;
 			
 			// aapt resource value: 0x7F080128
-			public const int tag_on_apply_window_listener = 2131231016;
+			public const int tag_transition_group = 2131231016;
 			
 			// aapt resource value: 0x7F080129
-			public const int tag_on_receive_content_listener = 2131231017;
+			public const int tag_unhandled_key_event_manager = 2131231017;
 			
 			// aapt resource value: 0x7F08012A
-			public const int tag_on_receive_content_mime_types = 2131231018;
+			public const int tag_unhandled_key_listeners = 2131231018;
 			
 			// aapt resource value: 0x7F08012B
-			public const int tag_screen_reader_focusable = 2131231019;
+			public const int tag_window_insets_animation_callback = 2131231019;
 			
 			// aapt resource value: 0x7F08012C
-			public const int tag_state_description = 2131231020;
+			public const int test_checkbox_android_button_tint = 2131231020;
 			
 			// aapt resource value: 0x7F08012D
-			public const int tag_transition_group = 2131231021;
+			public const int test_checkbox_app_button_tint = 2131231021;
 			
 			// aapt resource value: 0x7F08012E
-			public const int tag_unhandled_key_event_manager = 2131231022;
+			public const int test_radiobutton_android_button_tint = 2131231022;
 			
 			// aapt resource value: 0x7F08012F
-			public const int tag_unhandled_key_listeners = 2131231023;
+			public const int test_radiobutton_app_button_tint = 2131231023;
 			
 			// aapt resource value: 0x7F080130
-			public const int tag_window_insets_animation_callback = 2131231024;
+			public const int text = 2131231024;
 			
 			// aapt resource value: 0x7F080131
-			public const int test_checkbox_android_button_tint = 2131231025;
+			public const int text2 = 2131231025;
 			
 			// aapt resource value: 0x7F080132
-			public const int test_checkbox_app_button_tint = 2131231026;
-			
-			// aapt resource value: 0x7F080133
-			public const int test_radiobutton_android_button_tint = 2131231027;
-			
-			// aapt resource value: 0x7F080134
-			public const int test_radiobutton_app_button_tint = 2131231028;
-			
-			// aapt resource value: 0x7F080135
-			public const int text = 2131231029;
-			
-			// aapt resource value: 0x7F080136
-			public const int text2 = 2131231030;
-			
-			// aapt resource value: 0x7F080137
-			public const int textEnd = 2131231031;
-			
-			// aapt resource value: 0x7F08013D
-			public const int textinput_counter = 2131231037;
-			
-			// aapt resource value: 0x7F08013E
-			public const int textinput_error = 2131231038;
-			
-			// aapt resource value: 0x7F08013F
-			public const int textinput_helper_text = 2131231039;
-			
-			// aapt resource value: 0x7F080140
-			public const int textinput_placeholder = 2131231040;
-			
-			// aapt resource value: 0x7F080141
-			public const int textinput_prefix_text = 2131231041;
-			
-			// aapt resource value: 0x7F080142
-			public const int textinput_suffix_text = 2131231042;
+			public const int textEnd = 2131231026;
 			
 			// aapt resource value: 0x7F080138
-			public const int textSpacerNoButtons = 2131231032;
+			public const int textinput_counter = 2131231032;
 			
 			// aapt resource value: 0x7F080139
-			public const int textSpacerNoTitle = 2131231033;
+			public const int textinput_error = 2131231033;
 			
 			// aapt resource value: 0x7F08013A
-			public const int textStart = 2131231034;
+			public const int textinput_helper_text = 2131231034;
 			
 			// aapt resource value: 0x7F08013B
-			public const int text_input_end_icon = 2131231035;
+			public const int textinput_placeholder = 2131231035;
 			
 			// aapt resource value: 0x7F08013C
-			public const int text_input_start_icon = 2131231036;
+			public const int textinput_prefix_text = 2131231036;
+			
+			// aapt resource value: 0x7F08013D
+			public const int textinput_suffix_text = 2131231037;
+			
+			// aapt resource value: 0x7F080133
+			public const int textSpacerNoButtons = 2131231027;
+			
+			// aapt resource value: 0x7F080134
+			public const int textSpacerNoTitle = 2131231028;
+			
+			// aapt resource value: 0x7F080135
+			public const int textStart = 2131231029;
+			
+			// aapt resource value: 0x7F080136
+			public const int text_input_end_icon = 2131231030;
+			
+			// aapt resource value: 0x7F080137
+			public const int text_input_start_icon = 2131231031;
+			
+			// aapt resource value: 0x7F08013E
+			public const int time = 2131231038;
+			
+			// aapt resource value: 0x7F08013F
+			public const int title = 2131231039;
+			
+			// aapt resource value: 0x7F080140
+			public const int titleDividerNoCustom = 2131231040;
+			
+			// aapt resource value: 0x7F080141
+			public const int title_template = 2131231041;
+			
+			// aapt resource value: 0x7F080142
+			public const int toolbar = 2131231042;
 			
 			// aapt resource value: 0x7F080143
-			public const int time = 2131231043;
+			public const int top = 2131231043;
 			
 			// aapt resource value: 0x7F080144
-			public const int title = 2131231044;
-			
-			// aapt resource value: 0x7F080145
-			public const int titleDividerNoCustom = 2131231045;
-			
-			// aapt resource value: 0x7F080146
-			public const int title_template = 2131231046;
-			
-			// aapt resource value: 0x7F080147
-			public const int toolbar = 2131231047;
-			
-			// aapt resource value: 0x7F080148
-			public const int top = 2131231048;
-			
-			// aapt resource value: 0x7F080149
-			public const int topPanel = 2131231049;
+			public const int topPanel = 2131231044;
 			
 			// aapt resource value: 0x7F080008
 			public const int TOP_END = 2131230728;
@@ -41243,71 +41219,71 @@ namespace Samples.Droid
 			// aapt resource value: 0x7F080009
 			public const int TOP_START = 2131230729;
 			
+			// aapt resource value: 0x7F080145
+			public const int touch_outside = 2131231045;
+			
+			// aapt resource value: 0x7F080146
+			public const int transition_current_scene = 2131231046;
+			
+			// aapt resource value: 0x7F080147
+			public const int transition_layout_save = 2131231047;
+			
+			// aapt resource value: 0x7F080148
+			public const int transition_position = 2131231048;
+			
+			// aapt resource value: 0x7F080149
+			public const int transition_scene_layoutid_cache = 2131231049;
+			
 			// aapt resource value: 0x7F08014A
-			public const int touch_outside = 2131231050;
+			public const int transition_transform = 2131231050;
 			
 			// aapt resource value: 0x7F08014B
-			public const int transition_current_scene = 2131231051;
+			public const int @unchecked = 2131231051;
 			
 			// aapt resource value: 0x7F08014C
-			public const int transition_layout_save = 2131231052;
+			public const int uniform = 2131231052;
 			
 			// aapt resource value: 0x7F08014D
-			public const int transition_position = 2131231053;
+			public const int unlabeled = 2131231053;
 			
 			// aapt resource value: 0x7F08014E
-			public const int transition_scene_layoutid_cache = 2131231054;
+			public const int up = 2131231054;
 			
 			// aapt resource value: 0x7F08014F
-			public const int transition_transform = 2131231055;
+			public const int useLogo = 2131231055;
 			
 			// aapt resource value: 0x7F080150
-			public const int @unchecked = 2131231056;
+			public const int view_offset_helper = 2131231056;
 			
 			// aapt resource value: 0x7F080151
-			public const int uniform = 2131231057;
+			public const int view_tree_lifecycle_owner = 2131231057;
 			
 			// aapt resource value: 0x7F080152
-			public const int unlabeled = 2131231058;
+			public const int view_tree_saved_state_registry_owner = 2131231058;
 			
 			// aapt resource value: 0x7F080153
-			public const int up = 2131231059;
+			public const int view_tree_view_model_store_owner = 2131231059;
 			
 			// aapt resource value: 0x7F080154
-			public const int useLogo = 2131231060;
+			public const int visible = 2131231060;
 			
 			// aapt resource value: 0x7F080155
-			public const int view_offset_helper = 2131231061;
+			public const int visible_removing_fragment_view_tag = 2131231061;
 			
 			// aapt resource value: 0x7F080156
-			public const int view_tree_lifecycle_owner = 2131231062;
-			
-			// aapt resource value: 0x7F080157
-			public const int view_tree_saved_state_registry_owner = 2131231063;
+			public const int wide = 2131231062;
 			
 			// aapt resource value: 0x7F080158
-			public const int view_tree_view_model_store_owner = 2131231064;
+			public const int withinBounds = 2131231064;
+			
+			// aapt resource value: 0x7F080157
+			public const int withText = 2131231063;
 			
 			// aapt resource value: 0x7F080159
-			public const int visible = 2131231065;
+			public const int wrap_content = 2131231065;
 			
 			// aapt resource value: 0x7F08015A
-			public const int visible_removing_fragment_view_tag = 2131231066;
-			
-			// aapt resource value: 0x7F08015B
-			public const int wide = 2131231067;
-			
-			// aapt resource value: 0x7F08015D
-			public const int withinBounds = 2131231069;
-			
-			// aapt resource value: 0x7F08015C
-			public const int withText = 2131231068;
-			
-			// aapt resource value: 0x7F08015E
-			public const int wrap_content = 2131231070;
-			
-			// aapt resource value: 0x7F08015F
-			public const int zero_corner_chip = 2131231071;
+			public const int zero_corner_chip = 2131231066;
 			
 			static Id()
 			{
@@ -41739,121 +41715,118 @@ namespace Samples.Droid
 			public const int notification_template_part_time = 2131427423;
 			
 			// aapt resource value: 0x7F0B0060
-			public const int onesignal_bgimage_notif_layout = 2131427424;
+			public const int preference = 2131427424;
 			
 			// aapt resource value: 0x7F0B0061
-			public const int preference = 2131427425;
+			public const int preference_category = 2131427425;
 			
 			// aapt resource value: 0x7F0B0062
-			public const int preference_category = 2131427426;
+			public const int preference_category_material = 2131427426;
 			
 			// aapt resource value: 0x7F0B0063
-			public const int preference_category_material = 2131427427;
+			public const int preference_dialog_edittext = 2131427427;
 			
 			// aapt resource value: 0x7F0B0064
-			public const int preference_dialog_edittext = 2131427428;
+			public const int preference_dropdown = 2131427428;
 			
 			// aapt resource value: 0x7F0B0065
-			public const int preference_dropdown = 2131427429;
+			public const int preference_dropdown_material = 2131427429;
 			
 			// aapt resource value: 0x7F0B0066
-			public const int preference_dropdown_material = 2131427430;
+			public const int preference_information = 2131427430;
 			
 			// aapt resource value: 0x7F0B0067
-			public const int preference_information = 2131427431;
+			public const int preference_information_material = 2131427431;
 			
 			// aapt resource value: 0x7F0B0068
-			public const int preference_information_material = 2131427432;
+			public const int preference_list_fragment = 2131427432;
 			
 			// aapt resource value: 0x7F0B0069
-			public const int preference_list_fragment = 2131427433;
+			public const int preference_material = 2131427433;
 			
 			// aapt resource value: 0x7F0B006A
-			public const int preference_material = 2131427434;
+			public const int preference_recyclerview = 2131427434;
 			
 			// aapt resource value: 0x7F0B006B
-			public const int preference_recyclerview = 2131427435;
+			public const int preference_widget_checkbox = 2131427435;
 			
 			// aapt resource value: 0x7F0B006C
-			public const int preference_widget_checkbox = 2131427436;
+			public const int preference_widget_seekbar = 2131427436;
 			
 			// aapt resource value: 0x7F0B006D
-			public const int preference_widget_seekbar = 2131427437;
+			public const int preference_widget_seekbar_material = 2131427437;
 			
 			// aapt resource value: 0x7F0B006E
-			public const int preference_widget_seekbar_material = 2131427438;
+			public const int preference_widget_switch = 2131427438;
 			
 			// aapt resource value: 0x7F0B006F
-			public const int preference_widget_switch = 2131427439;
+			public const int preference_widget_switch_compat = 2131427439;
 			
 			// aapt resource value: 0x7F0B0070
-			public const int preference_widget_switch_compat = 2131427440;
+			public const int RootLayout = 2131427440;
 			
 			// aapt resource value: 0x7F0B0071
-			public const int RootLayout = 2131427441;
+			public const int select_dialog_item_material = 2131427441;
 			
 			// aapt resource value: 0x7F0B0072
-			public const int select_dialog_item_material = 2131427442;
+			public const int select_dialog_multichoice_material = 2131427442;
 			
 			// aapt resource value: 0x7F0B0073
-			public const int select_dialog_multichoice_material = 2131427443;
+			public const int select_dialog_singlechoice_material = 2131427443;
 			
 			// aapt resource value: 0x7F0B0074
-			public const int select_dialog_singlechoice_material = 2131427444;
+			public const int ShellContent = 2131427444;
 			
 			// aapt resource value: 0x7F0B0075
-			public const int ShellContent = 2131427445;
+			public const int support_simple_spinner_dropdown_item = 2131427445;
 			
 			// aapt resource value: 0x7F0B0076
-			public const int support_simple_spinner_dropdown_item = 2131427446;
+			public const int Tabbar = 2131427446;
 			
 			// aapt resource value: 0x7F0B0077
-			public const int Tabbar = 2131427447;
+			public const int test_action_chip = 2131427447;
 			
 			// aapt resource value: 0x7F0B0078
-			public const int test_action_chip = 2131427448;
+			public const int test_chip_zero_corner_radius = 2131427448;
 			
 			// aapt resource value: 0x7F0B0079
-			public const int test_chip_zero_corner_radius = 2131427449;
+			public const int test_design_checkbox = 2131427449;
 			
 			// aapt resource value: 0x7F0B007A
-			public const int test_design_checkbox = 2131427450;
+			public const int test_design_radiobutton = 2131427450;
 			
 			// aapt resource value: 0x7F0B007B
-			public const int test_design_radiobutton = 2131427451;
+			public const int test_reflow_chipgroup = 2131427451;
 			
 			// aapt resource value: 0x7F0B007C
-			public const int test_reflow_chipgroup = 2131427452;
+			public const int test_toolbar = 2131427452;
 			
 			// aapt resource value: 0x7F0B007D
-			public const int test_toolbar = 2131427453;
+			public const int test_toolbar_custom_background = 2131427453;
 			
 			// aapt resource value: 0x7F0B007E
-			public const int test_toolbar_custom_background = 2131427454;
+			public const int test_toolbar_elevation = 2131427454;
 			
 			// aapt resource value: 0x7F0B007F
-			public const int test_toolbar_elevation = 2131427455;
-			
-			// aapt resource value: 0x7F0B0080
-			public const int test_toolbar_surface = 2131427456;
-			
-			// aapt resource value: 0x7F0B0085
-			public const int text_view_without_line_height = 2131427461;
-			
-			// aapt resource value: 0x7F0B0081
-			public const int text_view_with_line_height_from_appearance = 2131427457;
-			
-			// aapt resource value: 0x7F0B0082
-			public const int text_view_with_line_height_from_layout = 2131427458;
-			
-			// aapt resource value: 0x7F0B0083
-			public const int text_view_with_line_height_from_style = 2131427459;
+			public const int test_toolbar_surface = 2131427455;
 			
 			// aapt resource value: 0x7F0B0084
-			public const int text_view_with_theme_line_height = 2131427460;
+			public const int text_view_without_line_height = 2131427460;
 			
-			// aapt resource value: 0x7F0B0086
-			public const int Toolbar = 2131427462;
+			// aapt resource value: 0x7F0B0080
+			public const int text_view_with_line_height_from_appearance = 2131427456;
+			
+			// aapt resource value: 0x7F0B0081
+			public const int text_view_with_line_height_from_layout = 2131427457;
+			
+			// aapt resource value: 0x7F0B0082
+			public const int text_view_with_line_height_from_style = 2131427458;
+			
+			// aapt resource value: 0x7F0B0083
+			public const int text_view_with_theme_line_height = 2131427459;
+			
+			// aapt resource value: 0x7F0B0085
+			public const int Toolbar = 2131427461;
 			
 			static Layout()
 			{
@@ -41891,10 +41864,7 @@ namespace Samples.Droid
 		{
 			
 			// aapt resource value: 0x7F0E0000
-			public const int consumer_onesignal_keep = 2131623936;
-			
-			// aapt resource value: 0x7F0E0001
-			public const int loading_animation = 2131623937;
+			public const int loading_animation = 2131623936;
 			
 			static Raw()
 			{
@@ -42151,175 +42121,163 @@ namespace Samples.Droid
 			public const int item_view_role_description = 2131689546;
 			
 			// aapt resource value: 0x7F0F004B
-			public const int location_not_available_message = 2131689547;
+			public const int material_slider_range_end = 2131689547;
 			
 			// aapt resource value: 0x7F0F004C
-			public const int location_not_available_open_settings_message = 2131689548;
+			public const int material_slider_range_start = 2131689548;
 			
 			// aapt resource value: 0x7F0F004D
-			public const int location_not_available_open_settings_option = 2131689549;
+			public const int mtrl_badge_numberless_content_description = 2131689549;
 			
 			// aapt resource value: 0x7F0F004E
-			public const int location_not_available_title = 2131689550;
+			public const int mtrl_chip_close_icon_content_description = 2131689550;
 			
 			// aapt resource value: 0x7F0F004F
-			public const int material_slider_range_end = 2131689551;
+			public const int mtrl_exceed_max_badge_number_content_description = 2131689551;
 			
 			// aapt resource value: 0x7F0F0050
-			public const int material_slider_range_start = 2131689552;
+			public const int mtrl_exceed_max_badge_number_suffix = 2131689552;
 			
 			// aapt resource value: 0x7F0F0051
-			public const int mtrl_badge_numberless_content_description = 2131689553;
+			public const int mtrl_picker_a11y_next_month = 2131689553;
 			
 			// aapt resource value: 0x7F0F0052
-			public const int mtrl_chip_close_icon_content_description = 2131689554;
+			public const int mtrl_picker_a11y_prev_month = 2131689554;
 			
 			// aapt resource value: 0x7F0F0053
-			public const int mtrl_exceed_max_badge_number_content_description = 2131689555;
+			public const int mtrl_picker_announce_current_selection = 2131689555;
 			
 			// aapt resource value: 0x7F0F0054
-			public const int mtrl_exceed_max_badge_number_suffix = 2131689556;
+			public const int mtrl_picker_cancel = 2131689556;
 			
 			// aapt resource value: 0x7F0F0055
-			public const int mtrl_picker_a11y_next_month = 2131689557;
+			public const int mtrl_picker_confirm = 2131689557;
 			
 			// aapt resource value: 0x7F0F0056
-			public const int mtrl_picker_a11y_prev_month = 2131689558;
+			public const int mtrl_picker_date_header_selected = 2131689558;
 			
 			// aapt resource value: 0x7F0F0057
-			public const int mtrl_picker_announce_current_selection = 2131689559;
+			public const int mtrl_picker_date_header_title = 2131689559;
 			
 			// aapt resource value: 0x7F0F0058
-			public const int mtrl_picker_cancel = 2131689560;
+			public const int mtrl_picker_date_header_unselected = 2131689560;
 			
 			// aapt resource value: 0x7F0F0059
-			public const int mtrl_picker_confirm = 2131689561;
+			public const int mtrl_picker_day_of_week_column_header = 2131689561;
 			
 			// aapt resource value: 0x7F0F005A
-			public const int mtrl_picker_date_header_selected = 2131689562;
+			public const int mtrl_picker_invalid_format = 2131689562;
 			
 			// aapt resource value: 0x7F0F005B
-			public const int mtrl_picker_date_header_title = 2131689563;
+			public const int mtrl_picker_invalid_format_example = 2131689563;
 			
 			// aapt resource value: 0x7F0F005C
-			public const int mtrl_picker_date_header_unselected = 2131689564;
+			public const int mtrl_picker_invalid_format_use = 2131689564;
 			
 			// aapt resource value: 0x7F0F005D
-			public const int mtrl_picker_day_of_week_column_header = 2131689565;
+			public const int mtrl_picker_invalid_range = 2131689565;
 			
 			// aapt resource value: 0x7F0F005E
-			public const int mtrl_picker_invalid_format = 2131689566;
+			public const int mtrl_picker_navigate_to_year_description = 2131689566;
 			
 			// aapt resource value: 0x7F0F005F
-			public const int mtrl_picker_invalid_format_example = 2131689567;
+			public const int mtrl_picker_out_of_range = 2131689567;
 			
 			// aapt resource value: 0x7F0F0060
-			public const int mtrl_picker_invalid_format_use = 2131689568;
+			public const int mtrl_picker_range_header_only_end_selected = 2131689568;
 			
 			// aapt resource value: 0x7F0F0061
-			public const int mtrl_picker_invalid_range = 2131689569;
+			public const int mtrl_picker_range_header_only_start_selected = 2131689569;
 			
 			// aapt resource value: 0x7F0F0062
-			public const int mtrl_picker_navigate_to_year_description = 2131689570;
+			public const int mtrl_picker_range_header_selected = 2131689570;
 			
 			// aapt resource value: 0x7F0F0063
-			public const int mtrl_picker_out_of_range = 2131689571;
+			public const int mtrl_picker_range_header_title = 2131689571;
 			
 			// aapt resource value: 0x7F0F0064
-			public const int mtrl_picker_range_header_only_end_selected = 2131689572;
+			public const int mtrl_picker_range_header_unselected = 2131689572;
 			
 			// aapt resource value: 0x7F0F0065
-			public const int mtrl_picker_range_header_only_start_selected = 2131689573;
+			public const int mtrl_picker_save = 2131689573;
 			
 			// aapt resource value: 0x7F0F0066
-			public const int mtrl_picker_range_header_selected = 2131689574;
+			public const int mtrl_picker_text_input_date_hint = 2131689574;
 			
 			// aapt resource value: 0x7F0F0067
-			public const int mtrl_picker_range_header_title = 2131689575;
+			public const int mtrl_picker_text_input_date_range_end_hint = 2131689575;
 			
 			// aapt resource value: 0x7F0F0068
-			public const int mtrl_picker_range_header_unselected = 2131689576;
+			public const int mtrl_picker_text_input_date_range_start_hint = 2131689576;
 			
 			// aapt resource value: 0x7F0F0069
-			public const int mtrl_picker_save = 2131689577;
+			public const int mtrl_picker_text_input_day_abbr = 2131689577;
 			
 			// aapt resource value: 0x7F0F006A
-			public const int mtrl_picker_text_input_date_hint = 2131689578;
+			public const int mtrl_picker_text_input_month_abbr = 2131689578;
 			
 			// aapt resource value: 0x7F0F006B
-			public const int mtrl_picker_text_input_date_range_end_hint = 2131689579;
+			public const int mtrl_picker_text_input_year_abbr = 2131689579;
 			
 			// aapt resource value: 0x7F0F006C
-			public const int mtrl_picker_text_input_date_range_start_hint = 2131689580;
+			public const int mtrl_picker_toggle_to_calendar_input_mode = 2131689580;
 			
 			// aapt resource value: 0x7F0F006D
-			public const int mtrl_picker_text_input_day_abbr = 2131689581;
+			public const int mtrl_picker_toggle_to_day_selection = 2131689581;
 			
 			// aapt resource value: 0x7F0F006E
-			public const int mtrl_picker_text_input_month_abbr = 2131689582;
+			public const int mtrl_picker_toggle_to_text_input_mode = 2131689582;
 			
 			// aapt resource value: 0x7F0F006F
-			public const int mtrl_picker_text_input_year_abbr = 2131689583;
+			public const int mtrl_picker_toggle_to_year_selection = 2131689583;
 			
 			// aapt resource value: 0x7F0F0070
-			public const int mtrl_picker_toggle_to_calendar_input_mode = 2131689584;
+			public const int nav_app_bar_navigate_up_description = 2131689584;
 			
 			// aapt resource value: 0x7F0F0071
-			public const int mtrl_picker_toggle_to_day_selection = 2131689585;
+			public const int nav_app_bar_open_drawer_description = 2131689585;
 			
 			// aapt resource value: 0x7F0F0072
-			public const int mtrl_picker_toggle_to_text_input_mode = 2131689586;
+			public const int not_set = 2131689586;
 			
 			// aapt resource value: 0x7F0F0073
-			public const int mtrl_picker_toggle_to_year_selection = 2131689587;
+			public const int overflow_tab_title = 2131689587;
 			
 			// aapt resource value: 0x7F0F0074
-			public const int nav_app_bar_navigate_up_description = 2131689588;
+			public const int password_toggle_content_description = 2131689588;
 			
 			// aapt resource value: 0x7F0F0075
-			public const int nav_app_bar_open_drawer_description = 2131689589;
+			public const int path_password_eye = 2131689589;
 			
 			// aapt resource value: 0x7F0F0076
-			public const int not_set = 2131689590;
+			public const int path_password_eye_mask_strike_through = 2131689590;
 			
 			// aapt resource value: 0x7F0F0077
-			public const int overflow_tab_title = 2131689591;
+			public const int path_password_eye_mask_visible = 2131689591;
 			
 			// aapt resource value: 0x7F0F0078
-			public const int password_toggle_content_description = 2131689592;
+			public const int path_password_strike_through = 2131689592;
 			
 			// aapt resource value: 0x7F0F0079
-			public const int path_password_eye = 2131689593;
+			public const int preference_copied = 2131689593;
 			
 			// aapt resource value: 0x7F0F007A
-			public const int path_password_eye_mask_strike_through = 2131689594;
+			public const int project_id = 2131689594;
 			
 			// aapt resource value: 0x7F0F007B
-			public const int path_password_eye_mask_visible = 2131689595;
+			public const int search_menu_title = 2131689595;
 			
 			// aapt resource value: 0x7F0F007C
-			public const int path_password_strike_through = 2131689596;
+			public const int status_bar_notification_info_overflow = 2131689596;
 			
 			// aapt resource value: 0x7F0F007D
-			public const int preference_copied = 2131689597;
+			public const int summary_collapsed_preference_list = 2131689597;
 			
 			// aapt resource value: 0x7F0F007E
-			public const int project_id = 2131689598;
+			public const int v7_preference_off = 2131689598;
 			
 			// aapt resource value: 0x7F0F007F
-			public const int search_menu_title = 2131689599;
-			
-			// aapt resource value: 0x7F0F0080
-			public const int status_bar_notification_info_overflow = 2131689600;
-			
-			// aapt resource value: 0x7F0F0081
-			public const int summary_collapsed_preference_list = 2131689601;
-			
-			// aapt resource value: 0x7F0F0082
-			public const int v7_preference_off = 2131689602;
-			
-			// aapt resource value: 0x7F0F0083
-			public const int v7_preference_on = 2131689603;
+			public const int v7_preference_on = 2131689599;
 			
 			static String()
 			{
