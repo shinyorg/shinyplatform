@@ -2,7 +2,7 @@
     <PropertyGroup>
         <ShinyNugetVersion>2.3.0.2855-preview</ShinyNugetVersion>
         <DefineConstants>$(DefineConstants);DEVICE_TESTS</DefineConstants>
-        <UseNuget>False</UseNuget>
+        <UseNuget>false</UseNuget>
     </PropertyGroup>
 
     <Choose>
@@ -30,7 +30,7 @@
     </ItemGroup>
 
     <Choose>
-        <When Condition="$(UseNuget)">
+        <When Condition="'$(UseNuget)' == 'true'">
             <ItemGroup>
                 <PackageReference Include="Shiny" Version="$(ShinyNugetVersion)" />
                 <PackageReference Include="Shiny.Beacons" Version="$(ShinyNugetVersion)" />
@@ -68,8 +68,8 @@
         </Otherwise>
     </Choose>
 
-    <!--<Choose>
-        <When Condition="!$(UseNuget) and $(OS) != 'WINDOWS_NT' and $(TargetFrameworkIdentifier) == 'Xamarin.iOS'">
+    <Choose>
+        <When Condition="'$(UseNuget)' == 'false' and $(OS) != 'WINDOWS_NT' and $(TargetFrameworkIdentifier) == 'Xamarin.iOS'">
             <ItemGroup>
                 <ProjectReference Include="$(SolutionDir)src\Shiny.Push.OneSignal\Shiny.Push.OneSignal.csproj" />
                 <ProjectReference Include="$(SolutionDir)src\Shiny.Push.FirebaseMessaging\Shiny.Push.FirebaseMessaging.csproj" />
@@ -78,16 +78,17 @@
     </Choose>
 
     <Choose>
-        <When Condition="!$(UseNuget) and $(TargetFrameworkIdentifier) == 'MonoAndroid'">
+        <When Condition="'$(UseNuget)' == 'false' and $(TargetFrameworkIdentifier) == 'MonoAndroid'">
             <ItemGroup>
                 <ProjectReference Include="$(SolutionDir)src\Shiny.Push.OneSignal\Shiny.Push.OneSignal.csproj" />
                 <ProjectReference Include="$(SolutionDir)src\Shiny.Push.FirebaseMessaging\Shiny.Push.FirebaseMessaging.csproj" />
             </ItemGroup>
         </When>
     </Choose>
+    <!--
 
     <Choose>
-        <When Condition="$(UseNuget) and $(OS) != 'WINDOWS_NT' and $(TargetFrameworkIdentifier) == 'Xamarin.iOS'">
+        <When Condition="'$(UseNuget)' == 'false' and $(OS) != 'WINDOWS_NT' and $(TargetFrameworkIdentifier) == 'Xamarin.iOS'">
             <ItemGroup>
                 <PackageReference Include="Shiny.Push.OneSignal" Version="$(ShinyNugetVersion)" />
                 <PackageReference Include="Shiny.Push.FirebaseMessaging" Version="$(ShinyNugetVersion)" />
@@ -96,7 +97,7 @@
     </Choose>
 
     <Choose>
-        <When Condition="$(UseNuget) and $(TargetFrameworkIdentifier) == 'MonoAndroid'">
+        <When Condition="'$(UseNuget)' == 'false' and $(TargetFrameworkIdentifier) == 'MonoAndroid'">
             <ItemGroup>
                 <PackageReference Include="Shiny.Push.OneSignal" Version="$(ShinyNugetVersion)" />
                 <PackageReference Include="Shiny.Push.FirebaseMessaging" Version="$(ShinyNugetVersion)" />
