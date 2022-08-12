@@ -1,0 +1,15 @@
+﻿<Project Sdk="MSBuild.Sdk.Extras/3.0.44">
+
+    <PropertyGroup>
+        <TargetFrameworks>netstandard2.1;xamarin.ios10;$(ClassicAndroidTargetFramework)</TargetFrameworks>
+        <Description>Shiny background jobs module</Description>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\Shiny.Core\Shiny.Core.Xamarin.csproj" />
+    </ItemGroup>
+
+    <ItemGroup Condition="'$(IsAndroidBuild)' == 'true'">
+        <PackageReference Include="Xamarin.AndroidX.Work.Runtime" />
+    </ItemGroup>
+</Project>
