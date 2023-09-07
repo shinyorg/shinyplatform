@@ -30,8 +30,6 @@
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
         </PackageReference>
-    </ItemGroup>
-    <ItemGroup>
-        <EmbeddedResource Update="Test.resx" /> 
+        <PackageReference Include="ResXResourceReader.NetStandard" Version="1.1.0" />
     </ItemGroup>
 </Project>
