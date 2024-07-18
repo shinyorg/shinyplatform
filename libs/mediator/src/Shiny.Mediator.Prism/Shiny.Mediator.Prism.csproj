@@ -7,11 +7,8 @@
     </PropertyGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\Shiny.Mediator\Shiny.Mediator.csproj" />
-    </ItemGroup>
-
-    <ItemGroup>
-      <PackageReference Include="Prism.Maui" Version="9.0.401-pre" />
+        <ProjectReference Include="..\Shiny.Mediator\Shiny.Mediator.csproj"/>
+        <PackageReference Include="Prism.Maui" Version="9.0.401-pre"/>
     </ItemGroup>
 
 </Project>
