@@ -3,7 +3,7 @@ namespace Shiny.Mediator.Middleware;
 public record FlushAllStoresEvent : IEvent;
 
 
-public static class MiddlewareExtensions
+public static partial class MiddlewareExtensions
 {
     /// <summary>
     /// All middleware within Shiny will respond to this event
