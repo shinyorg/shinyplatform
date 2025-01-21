@@ -6,9 +6,8 @@ using Polly.Registry;
 namespace Shiny.Mediator.Resilience.Handlers;
 
 
-// TODO: command handler
-public class ResilientRequestHandlerMiddleware<TRequest, TResult>(
-    ILogger<ResilientRequestHandlerMiddleware<TRequest, TResult>> logger,
+public class ResilientRequestMiddleware<TRequest, TResult>(
+    ILogger<ResilientRequestMiddleware<TRequest, TResult>> logger,
     IConfiguration configuration,
     ResiliencePipelineProvider<string> pipelineProvider
 ) : IRequestMiddleware<TRequest, TResult> where TRequest : IRequest<TResult>

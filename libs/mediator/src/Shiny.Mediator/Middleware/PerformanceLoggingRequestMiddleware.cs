@@ -38,8 +38,14 @@ public class PerformanceLoggingRequestMiddleware<TRequest, TResult>(
             );
         }
         else if (logger.IsEnabled(LogLevel.Debug))
-            logger.LogDebug("{RequestType} took {Elapsed} to execute", typeof(TRequest), sw.Elapsed);
-        
+        {
+            logger.LogDebug(
+                "{RequestType} took {Elapsed} to execute", 
+                typeof(TRequest), 
+                sw.Elapsed
+            );
+        }
+
         return result;
     }
 }
