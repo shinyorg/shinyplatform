@@ -14,7 +14,8 @@ public class UserErrorNotificationsRequestMiddleware<TRequest, TResult>(
 {
     public async Task<TResult> Process(
         RequestContext<TRequest> context,
-        RequestHandlerDelegate<TResult> next 
+        RequestHandlerDelegate<TResult> next,
+        CancellationToken cancellationToken
     )
     {
         var section = configuration.GetHandlerSection("UserErrorNotifications", context.Request!, context.RequestHandler);
