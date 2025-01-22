@@ -3,7 +3,6 @@ title: Requests
 ---
 import { Steps } from '@astrojs/starlight/components';
 
-
 Requests are really the center of all the action in the Mediator.  Request can only be fulfilled/responded to by a single handler.  Requests also have
 the ability to respond with a result as well.
 
@@ -16,26 +15,17 @@ When issuing a request, we start a fresh Service Provider scope.  This means tha
 A request can be a class, record, or struct.  It must implement the `IRequest` interface.  If you want to return a result, then you must implement `IRequest<TResult>`
 
 ```csharp
-public record VoidRequest(string AnyArgs, int YouWant) : Shiny.Mediator.IRequest;
-
-public record ResponseRequest : IRequest<Response>;
+public record ResponseRequest : Shiny.Mediator.IRequest<Response>;
 public record Response(string Anything);
 ```
 
 The request handlers are also very similar
 
 ```csharp
-public class VoidRequestHandler : IRequestHandler<VoidRequest>
-{
-    public async Task Handle(VoidRequest request, CancellationToken ct)
-    {
-        // do something async here
-    }
-}
 
 public class ResponseRequestHandler : IRequestHandler<ResponseRequest, Response>
 {
-    public async Task<Response> Handle(ResponseRequest request, CancellationToken ct)
+    public async Task<Response> Handle(ResponseRequest request, RequestContext<ResponseRequest> context, CancellationToken ct)
     {
         var response = await GetResponseThing(ct);
         return response;
@@ -46,11 +36,9 @@ public class ResponseRequestHandler : IRequestHandler<ResponseRequest, Response>
 Now, let's register these guys through your host builder/DI container.  They can technically work off any lifecycle you choose.
 
 ```csharp
-services.AddSingleton<IRequestHandler<VoidRequest>, VoidRequestHandler>();
 services.AddSingleton<IRequestHandler<ResponseRequest, Response>, ResponseRequestHandler>();
 
 // OR USING OUR EASY EXTENSION METHOD
-services.AddSingletonAsImplementedInterfaces<VoidRequestHandler>();
 services.AddSingletonAsImplementedInterfaces<ResponseRequestHandler>();
 ```
 
@@ -59,9 +47,7 @@ Finally, let's send a request through the mediator
 ```csharp
 IMediator mediator; // get from your DI container or inject into your DI aware component
 
-await mediator.Send(new VoidRequest("Hello", 123));
-
-var result = await mediator.Send(new ResponseRequest());
+var result = await mediator.Request(new ResponseRequest());
 ```
 
 :::note
@@ -79,10 +65,6 @@ In our opinion, this is where Shiny Mediator really begins to shine.  Layering o
 
 Middleware allows you to mutate the requests, response, or even short circuit the request.  It's a great place to do things like logging, error handling, caching, etc.
 
-:::note
-Middleware has a slight difference for void requests where the `TResult` is `void` and requests that return a result of Unit.
-:::
-
 Let's take a look at an sample piece of request middleware that handles a specific use-case
 
 ```csharp
@@ -90,9 +72,8 @@ Let's take a look at an sample piece of request middleware that handles a specif
 public class MyRequestMiddleware : IRequestMiddleware<ResponseRequest, Response>
 {
     public async Task<Response> Process(
-        ResponseRequest request, 
-        RequestHandlerDelegate<Response> next, 
-        IRequestHandler<ResponseRequest, Response> requestHandler, 
+        RequestContext<ResponseRequest> context,
+        RequestHandlerDelegate<Response> next,
         CancellationToken cancellationToken
     )
     {
@@ -116,15 +97,16 @@ Let's take a look a general purpose middleware that handles any request
 public class MyGeneralMiddleware<TRequest, TResult>: IRequestMiddleware<TResult, TResult>
 {
     public async Task<TResult> Process(
-        TRequest request, 
-        RequestHandlerDelegate next, 
-        IRequestHandler requestHandler, 
+        RequestContext<TRequest> context,
+        RequestHandlerDelegate<TResult> next,
         CancellationToken cancellationToken
     )
     {
         // do something before the request is handled
-        await next();
+        var result = await next();
         // do something after the request is handled
+
+        return result;
     }
 }
 ```
@@ -133,5 +115,13 @@ Make sure to register this middleware with your host builder using an open gener
 
 ```csharp
 ServiceCollection services;
+
 services.AddSingleton(typeof(IRequestMiddleware<,>), typeof(MyGeneralMiddleware<,>));
+
+// OR
+
+services.AddMediator(x => 
+{
+    x.AddOpenRequestMiddleware(typeof(MyGeneralMiddleware<,>));
+});
 ```
