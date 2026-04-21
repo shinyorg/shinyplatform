@@ -4,7 +4,8 @@
              xmlns:local="clr-namespace:Sample.Features.Sheet"
              xmlns:bs="clr-namespace:Shiny.Maui.Controls;assembly=Shiny.Maui.Controls"
              x:Class="Sample.Features.Sheet.MinimizedSheetPage"
-             x:DataType="local:MinimizedSheetViewModel">
+             x:DataType="local:MinimizedSheetViewModel"
+             Title="Now Playing">
   <Grid>
 
     <!-- Main page content -->
@@ -48,7 +49,8 @@
                   HandleColor="Gray"
                   SheetBackgroundColor="#1E1E2E"
                   SheetCornerRadius="20"
-                  ShowHeaderWhenMinimized="True">
+                  ShowHeaderWhenMinimized="True"
+                  Location="BottomTabs">
         <bs:SheetView.HeaderTemplate>
             <Border BackgroundColor="#1E1E2E"
                     Padding="16,12"
