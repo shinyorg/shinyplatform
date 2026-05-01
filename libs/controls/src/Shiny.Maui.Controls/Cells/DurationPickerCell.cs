@@ -1,12 +1,15 @@
 using System.Windows.Input;
 using Microsoft.Maui.Controls;
 using Microsoft.Maui.Graphics;
+using Shiny.Maui.Controls.FloatingPanel;
+using Shiny.Maui.Controls.Pickers;
 
 namespace Shiny.Maui.Controls.Cells;
 
 public class DurationPickerCell : CellBase
 {
     Label valueLabel = default!;
+    FloatingPanel.FloatingPanel? panel;
 
     public static readonly BindableProperty DurationProperty = BindableProperty.Create(
         nameof(Duration), typeof(TimeSpan?), typeof(DurationPickerCell), null,
@@ -24,7 +27,7 @@ public class DurationPickerCell : CellBase
         propertyChanged: (b, o, n) => ((DurationPickerCell)b).UpdateDisplayText());
 
     public static readonly BindableProperty PickerTitleProperty = BindableProperty.Create(
-        nameof(PickerTitle), typeof(string), typeof(DurationPickerCell), "Enter duration");
+        nameof(PickerTitle), typeof(string), typeof(DurationPickerCell), "Select Duration");
 
     public static readonly BindableProperty SelectedCommandProperty = BindableProperty.Create(
         nameof(SelectedCommand), typeof(ICommand), typeof(DurationPickerCell), null);
@@ -32,6 +35,9 @@ public class DurationPickerCell : CellBase
     public static readonly BindableProperty ValueTextColorProperty = BindableProperty.Create(
         nameof(ValueTextColor), typeof(Color), typeof(DurationPickerCell), null,
         propertyChanged: (b, o, n) => ((DurationPickerCell)b).UpdateValueColor());
+
+    public static readonly BindableProperty MinuteIntervalProperty = BindableProperty.Create(
+        nameof(MinuteInterval), typeof(int), typeof(DurationPickerCell), 5);
 
     public TimeSpan? Duration
     {
@@ -75,6 +81,12 @@ public class DurationPickerCell : CellBase
         set => SetValue(ValueTextColorProperty, value);
     }
 
+    public int MinuteInterval
+    {
+        get => (int)GetValue(MinuteIntervalProperty);
+        set => SetValue(MinuteIntervalProperty, value);
+    }
+
     protected override View? CreateAccessoryView()
     {
         valueLabel = new Label
@@ -84,6 +96,135 @@ public class DurationPickerCell : CellBase
         };
         UpdateDisplayText();
         return valueLabel;
+    }
+
+    protected override bool ShouldKeepSelection() => true;
+
+    protected override void OnTapped()
+    {
+        var overlayHost = PickerHelper.FindOverlayHost(this);
+        if (overlayHost == null) return;
+
+        if (panel != null && panel.IsOpen)
+            return;
+
+        var content = BuildDurationPickerContent();
+
+        if (panel == null)
+        {
+            panel = new FloatingPanel.FloatingPanel
+            {
+                FitContent = true,
+                HasBackdrop = true,
+                CloseOnBackdropTap = true,
+                ShowHandle = false,
+                IsLocked = true,
+                PanelCornerRadius = 16
+            };
+            panel.Closed += (_, _) => ClearSelectionHighlight();
+            overlayHost.Children.Add(panel);
+        }
+
+        panel.PanelContent = content;
+        panel.IsOpen = true;
+    }
+
+    View BuildDurationPickerContent()
+    {
+        var currentDuration = Duration ?? TimeSpan.Zero;
+        var maxHours = (int)MaxDuration.TotalHours;
+        var interval = Math.Max(1, MinuteInterval);
+
+        var hourPicker = new Picker { Title = "Hours", HorizontalOptions = LayoutOptions.Fill };
+        var minutePicker = new Picker { Title = "Minutes", HorizontalOptions = LayoutOptions.Fill };
+
+        for (var h = 0; h <= maxHours; h++)
+            hourPicker.Items.Add(h.ToString());
+
+        for (var m = 0; m < 60; m += interval)
+            minutePicker.Items.Add(m.ToString("D2"));
+
+        var currentHours = (int)currentDuration.TotalHours;
+        if (currentHours <= maxHours)
+            hourPicker.SelectedIndex = currentHours;
+
+        var minuteIndex = currentDuration.Minutes / interval;
+        if (minuteIndex < minutePicker.Items.Count)
+            minutePicker.SelectedIndex = minuteIndex;
+
+        var pickerGrid = new Grid
+        {
+            ColumnDefinitions =
+            {
+                new ColumnDefinition(GridLength.Star),
+                new ColumnDefinition(GridLength.Auto),
+                new ColumnDefinition(GridLength.Star),
+                new ColumnDefinition(GridLength.Auto)
+            },
+            ColumnSpacing = 8,
+            HorizontalOptions = LayoutOptions.Fill
+        };
+        pickerGrid.Add(hourPicker, 0);
+        pickerGrid.Add(new Label { Text = "hr", VerticalOptions = LayoutOptions.Center, TextColor = Colors.Gray }, 1);
+        pickerGrid.Add(minutePicker, 2);
+        pickerGrid.Add(new Label { Text = "min", VerticalOptions = LayoutOptions.Center, TextColor = Colors.Gray }, 3);
+
+        var doneButton = new Button { Text = "Done", HorizontalOptions = LayoutOptions.Fill };
+        doneButton.Clicked += (_, _) =>
+        {
+            var hours = hourPicker.SelectedIndex >= 0 ? hourPicker.SelectedIndex : 0;
+            var minutes = minutePicker.SelectedIndex >= 0 ? minutePicker.SelectedIndex * interval : 0;
+            var duration = new TimeSpan(hours, minutes, 0);
+
+            if (duration < MinDuration) duration = MinDuration;
+            if (duration > MaxDuration) duration = MaxDuration;
+
+            Duration = duration;
+
+            if (SelectedCommand?.CanExecute(Duration) == true)
+                SelectedCommand.Execute(Duration);
+
+            panel!.IsOpen = false;
+        };
+
+        var cancelButton = new Button
+        {
+            Text = "Cancel",
+            BackgroundColor = Colors.Gray,
+            TextColor = Colors.White,
+            HorizontalOptions = LayoutOptions.Fill
+        };
+        cancelButton.Clicked += (_, _) => panel!.IsOpen = false;
+
+        var buttonGrid = new Grid
+        {
+            ColumnDefinitions =
+            {
+                new ColumnDefinition(GridLength.Star),
+                new ColumnDefinition(GridLength.Star)
+            },
+            ColumnSpacing = 10
+        };
+        buttonGrid.Add(cancelButton, 0);
+        buttonGrid.Add(doneButton, 1);
+
+        return new VerticalStackLayout
+        {
+            Padding = new Thickness(20),
+            Spacing = 16,
+            Children =
+            {
+                new Label
+                {
+                    Text = PickerTitle,
+                    FontSize = 18,
+                    FontAttributes = FontAttributes.Bold,
+                    HorizontalTextAlignment = TextAlignment.Center
+                },
+                pickerGrid,
+                buttonGrid
+            }
+        };
     }
 
     void UpdateDisplayText()
@@ -99,66 +240,5 @@ public class DurationPickerCell : CellBase
             valueLabel.TextColor = color;
         else
             valueLabel.ClearValue(Label.TextColorProperty);
-    }
-
-    protected override bool ShouldKeepSelection() => true;
-
-    protected override async void OnTapped()
-    {
-        var page = GetParentPage();
-        if (page == null) return;
-
-        var initial = Duration.HasValue
-            ? $"{(int)Duration.Value.TotalHours}:{Duration.Value.Minutes:D2}"
-            : string.Empty;
-
-        var result = await page.DisplayPromptAsync(
-            PickerTitle,
-            "Format: H:MM (e.g. 1:30)",
-            keyboard: Keyboard.Default,
-            initialValue: initial);
-
-        ClearSelectionHighlight();
-
-        if (result == null)
-            return;
-
-        if (!TryParseDuration(result, out var parsed))
-            return;
-
-        parsed = Clamp(parsed, MinDuration, MaxDuration);
-        Duration = parsed;
-
-        if (SelectedCommand?.CanExecute(Duration) == true)
-            SelectedCommand.Execute(Duration);
-    }
-
-    static bool TryParseDuration(string input, out TimeSpan result)
-    {
-        result = TimeSpan.Zero;
-        if (string.IsNullOrWhiteSpace(input))
-            return false;
-
-        input = input.Trim();
-
-        // Try standard TimeSpan parsing first (handles "1:30", "0:45", "1:30:00", etc.)
-        if (TimeSpan.TryParse(input, out result))
-            return result >= TimeSpan.Zero;
-
-        // Try plain number as minutes
-        if (int.TryParse(input, out var minutes) && minutes >= 0)
-        {
-            result = TimeSpan.FromMinutes(minutes);
-            return true;
-        }
-
-        return false;
-    }
-
-    static TimeSpan Clamp(TimeSpan value, TimeSpan min, TimeSpan max)
-    {
-        if (value < min) return min;
-        if (value > max) return max;
-        return value;
     }
 }
