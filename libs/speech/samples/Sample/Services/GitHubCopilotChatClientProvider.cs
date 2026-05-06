@@ -1,10 +1,11 @@
+using System.ClientModel.Primitives;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json.Serialization;
 using Microsoft.Extensions.AI;
 using OpenAI;
 using Shiny;
-using Shiny.Maui.AiConversation;
+using Shiny.AiConversation;
 
 namespace Sample.Services;
 
@@ -85,9 +86,12 @@ public class GitHubCopilotChatClientProvider(INavigator navigator) : IChatClient
             copilotToken = await this.GetCopilotToken(cancelToken);
         }
 
+        var options = new OpenAIClientOptions { Endpoint = new Uri(CopilotBaseUrl) };
+        options.AddPolicy(new CopilotHeadersPolicy(), PipelinePosition.PerCall);
+
         var client = new OpenAIClient(
             new System.ClientModel.ApiKeyCredential(copilotToken),
-            new OpenAIClientOptions { Endpoint = new Uri(CopilotBaseUrl) }
+            options
         );
 
         return client
@@ -159,3 +163,26 @@ record CopilotTokenResponse(
     [property: JsonPropertyName("token")] string Token,
     [property: JsonPropertyName("expires_at")] long ExpiresAt
 );
+
+file class CopilotHeadersPolicy : PipelinePolicy
+{
+    public override void Process(PipelineMessage message, IReadOnlyList<PipelinePolicy> pipeline, int currentIndex)
+    {
+        AddHeaders(message);
+        ProcessNext(message, pipeline, currentIndex);
+    }
+
+    public override ValueTask ProcessAsync(PipelineMessage message, IReadOnlyList<PipelinePolicy> pipeline, int currentIndex)
+    {
+        AddHeaders(message);
+        return ProcessNextAsync(message, pipeline, currentIndex);
+    }
+
+    static void AddHeaders(PipelineMessage message)
+    {
+        message.Request.Headers.Set("Editor-Version", "vscode/1.96.2");
+        message.Request.Headers.Set("Editor-Plugin-Version", "copilot-chat/0.26.7");
+        message.Request.Headers.Set("Copilot-Integration-Id", "vscode-chat");
+        message.Request.Headers.Set("Openai-Intent", "conversation-panel");
+    }
+}
