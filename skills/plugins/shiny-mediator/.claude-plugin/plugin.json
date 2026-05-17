@@ -1,6 +1,6 @@
 {
   "name": "shiny-mediator",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "description": "Mediator/CQRS pattern for .NET — request/response handlers, commands, events, streams (EventStream/WaitForSingleEvent/Subscribe), middleware pipelines (cache, resilient, sample, throttle, validate, main thread, timer refresh), source-generated HTTP client proxies, OpenAPI client generation, SSE endpoint auto-generation, AI tools integration via Microsoft.Extensions.AI, and project scaffolding with code generation",
   "author": {
     "name": "Allan Ritchie",
@@ -8,7 +8,7 @@
     "url": "https://shinylib.net"
   },
   "homepage": "https://shinylib.net/",
-  "repository": "https://github.com/shinyorg/",
+  "repository": "https://github.com/shinyorg/skills",
   "license": "MIT",
   "keywords": ["mediator", "cqrs", "handler", "middleware", "request", "command", "event", "stream", "pipeline", "source-generators"],
   "skills": "./skills/"

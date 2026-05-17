@@ -1,6 +1,6 @@
 {
   "name": "shiny-aspire",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "description": "Shiny .NET Aspire integrations — Orleans ADO.NET hosting with selective schema provisioning (clustering, persistence, reminders) and Gluetun VPN container routing with WireGuard/OpenVPN, HTTP proxy, Shadowsocks, and firewall subnet controls",
   "author": {
     "name": "Allan Ritchie",
@@ -8,7 +8,7 @@
     "url": "https://shinylib.net"
   },
   "homepage": "https://shinylib.net/",
-  "repository": "https://github.com/shinyorg/",
+  "repository": "https://github.com/shinyorg/skills",
   "license": "MIT",
   "keywords": ["aspire", "orleans", "clustering", "grain-storage", "gluetun", "vpn"],
   "skills": "./skills/"
