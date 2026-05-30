@@ -1,26 +1,43 @@
-﻿//using System;
+using System;
+using System.Reactive.Linq;
+using CoreBluetooth;
 
-//namespace Shiny.BluetoothLE;
+namespace Shiny.BluetoothLE;
 
 
-//public partial class Peripheral : ICanL2Cap
-//{
-//    public IObservable<L2CapChannel> OpenL2CapChannel(ushort psm, bool secure) => Observable.Create<L2CapChannel>(async ob =>
-//    {
-//        var handler = new EventHandler<CBPeripheralOpenL2CapChannelEventArgs>((sender, args) =>
-//        {
-//            var c = args.Channel!;
+public partial class Peripheral : ICanL2Cap
+{
+    public IObservable<L2CapChannel> OpenL2CapChannel(ushort psm, bool secure) => Observable.Create<L2CapChannel>(ob =>
+    {
+        var handler = new EventHandler<CBPeripheralOpenL2CapChannelEventArgs>((sender, args) =>
+        {
+            if (args.Error != null)
+            {
+                ob.OnError(new BleException(args.Error.LocalizedDescription));
+                return;
+            }
 
-//            ob.Respond(new L2CapChannel(
-//                args.Channel!.Psm,
-//                data => Observable.FromAsync(ct => c.OutputStream.WriteAsync(data, 0, data.Length, ct)),
-//                c.InputStream.ListenForData()
-//            ));
-//        });
+            var channel = args.Channel!;
+            channel.InputStream.Open();
+            channel.OutputStream.Open();
 
-//        this.Native.DidOpenL2CapChannel += handler;
-//        this.Native.OpenL2CapChannel(psm);
+            ob.OnNext(new L2CapChannel(
+                channel.Psm,
+                channel.Peer.Identifier.ToString(),
+                data => Observable.FromAsync(ct => channel.OutputStream.WriteAsync(data, 0, data.Length, ct)),
+                channel.InputStream.ListenForData(),
+                () =>
+                {
+                    channel.InputStream.Close();
+                    channel.OutputStream.Close();
+                }
+            ));
+            ob.OnCompleted();
+        });
 
-//        return () => this.Native.DidOpenL2CapChannel -= handler;
-//    });
-//}
+        this.Native.DidOpenL2CapChannel += handler;
+        this.Native.OpenL2CapChannel(psm);
+
+        return () => this.Native.DidOpenL2CapChannel -= handler;
+    });
+}
