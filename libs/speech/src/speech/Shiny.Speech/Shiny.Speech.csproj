@@ -22,6 +22,7 @@
 
     <ItemGroup>
         <Compile Remove="Platforms\**\*.cs" />
+        <ProjectReference Include="..\..\audio\Shiny.Audio\Shiny.Audio.csproj" />
         <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
         <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
     </ItemGroup>
