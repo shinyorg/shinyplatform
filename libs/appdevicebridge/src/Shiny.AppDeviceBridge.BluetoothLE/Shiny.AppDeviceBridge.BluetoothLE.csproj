@@ -4,7 +4,7 @@
     <!-- Cleared: src/Directory.Build.props sets the single target. -->
     <TargetFramework></TargetFramework>
 
-    <!-- Multi-targeted for the same reason as the Locations bridge: AddBluetoothLE only exists in
+    <!-- Multi-targeted for the same reason as the Gps bridge: AddBluetoothLE only exists in
          Shiny.BluetoothLE's platform builds. macOS is here because Shiny supports AppKit BLE, which the
          maui-labs macOS head can use; the plain net10.0 target serves Linux with 501s. -->
     <TargetFrameworks>net10.0;net10.0-android;net10.0-ios;net10.0-maccatalyst;net10.0-macos</TargetFrameworks>

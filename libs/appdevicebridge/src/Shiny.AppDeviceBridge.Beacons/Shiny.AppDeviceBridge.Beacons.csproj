@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- Cleared: src/Directory.Build.props sets the single target. -->
+    <TargetFramework></TargetFramework>
+
+    <!-- Multi-targeted because Shiny.Beacons' registration methods differ per platform: CoreLocation ranging and
+         monitoring on Apple, Bluetooth LE scanning elsewhere — so AddBeaconsBridge has to be compiled per platform.
+         The plain net10.0 target serves Linux, where the endpoints answer 501. -->
+    <TargetFrameworks>net10.0;net10.0-android;net10.0-ios;net10.0-maccatalyst;net10.0-macos</TargetFrameworks>
+    <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);net10.0-windows10.0.19041.0</TargetFrameworks>
+
+    <RootNamespace>Shiny.AppDeviceBridge.Beacons</RootNamespace>
+    <Description>Beacon endpoints for a Shiny.AppDeviceBridge web app, backed by Shiny.Beacons — iBeacon ranging with distances, background region monitoring delivered to the page and background.js, Eddystone scanning, and advertising the device as an iBeacon or Eddystone beacon. One call: bridge.AddBeaconsBridge().</Description>
+
+    <SupportedOSPlatformVersion Condition="$(TargetFramework.Contains('-android'))">21.0</SupportedOSPlatformVersion>
+    <SupportedOSPlatformVersion Condition="$(TargetFramework.Contains('-ios'))">15.0</SupportedOSPlatformVersion>
+    <SupportedOSPlatformVersion Condition="$(TargetFramework.Contains('-maccatalyst'))">15.0</SupportedOSPlatformVersion>
+    <SupportedOSPlatformVersion Condition="$(TargetFramework.Contains('-macos'))">14.0</SupportedOSPlatformVersion>
+    <SupportedOSPlatformVersion Condition="$(TargetFramework.Contains('-windows'))">10.0.17763.0</SupportedOSPlatformVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Shiny.Beacons" />
+  </ItemGroup>
+
+  <!-- On macOS no Shiny host is started for the app, so the bridge registers Shiny's core services itself. -->
+  <ItemGroup Condition="$(TargetFramework.Contains('-macos'))">
+    <Compile Include="../Shared/ShinyCoreHosting.cs" Link="ShinyCoreHosting.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Shiny.AppDeviceBridge/Shiny.AppDeviceBridge.csproj" />
+    <ProjectReference Include="../Shiny.AppDeviceBridge.Beacons.Client/Shiny.AppDeviceBridge.Beacons.Client.csproj" />
+  </ItemGroup>
+
+</Project>
