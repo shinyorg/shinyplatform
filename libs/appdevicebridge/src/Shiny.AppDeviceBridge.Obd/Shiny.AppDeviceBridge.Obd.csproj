@@ -27,6 +27,11 @@
     <PackageReference Include="Shiny.Obd.Wifi" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Wi-Fi adapters run their own access point on a private address; the page may only name one of those. -->
+    <Compile Include="../Shared/LocalNetwork.cs" Link="LocalNetwork.cs" />
+  </ItemGroup>
+
   <ItemGroup Condition="$(TargetFramework.Contains('-macos'))">
     <Compile Include="../Shared/ShinyCoreHosting.cs" Link="ShinyCoreHosting.cs" />
   </ItemGroup>
