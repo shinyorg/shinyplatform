@@ -153,6 +153,24 @@ interface, so OpenTelemetry and tests benefit too.
 
 ## Verification
 
+Wave 1, checked on 31 Oct 2026 on Mac Catalyst with `samples/DevFlowPlayground`:
+- All six plugins in the app load as `ready`. `maui devflow mcp-serve` publishes their 47 tools as
+  `ext_*` with the right read-only hints, and calls return live data.
+- Mediator: requests, the command and failures with their errors, totals per message.
+- HttpServer: requests with routes and a 500 with its exception; lifecycle. It also diagnosed the
+  playground's own bug: the server never started, because MAUI doesn't run `IHostedService`.
+- Speech: simulation mode, simulated partial and final results reaching the app's handler, real
+  text-to-speech through `speak`.
+- AiConversation: a turn with a tool call, model requests with tokens, `send` from the CLI.
+- Jobs: `run` with duration. Notifications: access shown as denied (unsigned debug app), `send_test`.
+- Not checked live: Push (needs APNs entitlements), Android and iOS.
+
+Found in maui-labs while doing this, and fixed in #782: `extensions call` crashed instead of reporting a
+held mutation lease. Noted for later: the MCP server announces each changed tool with its own
+`tools/list_changed`; ModelContextProtocol 2.0's `DeferChangedEvents()` will batch them.
+
+To repeat:
+
 - Unit: every plugin's tests pass with `dotnet test devflow.slnx`.
 - Live: a playground MAUI app (`samples/DevFlowPlayground`) with every wave 1 plugin, checked with
   `maui devflow extensions list`, `call` and `watch`, and through `maui devflow mcp-serve` (`ext_*` tools).

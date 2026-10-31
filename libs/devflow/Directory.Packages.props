@@ -9,6 +9,7 @@
     <PackageVersion Include="Microsoft.Maui.DevFlow.Extensibility" Version="$(MauiDevFlowVersion)" />
     <PackageVersion Include="Microsoft.Maui.DevFlow.Agent.Abstractions" Version="$(MauiDevFlowVersion)" />
     <PackageVersion Include="Microsoft.Maui.DevFlow.Client" Version="$(MauiDevFlowVersion)" />
+    <PackageVersion Include="Microsoft.Maui.DevFlow.Agent" Version="$(MauiDevFlowVersion)" />
 
     <!-- The libraries the plugins watch -->
     <PackageVersion Include="Shiny.Mediator" Version="6.12.0" />
@@ -21,6 +22,10 @@
     <PackageVersion Include="Shiny.Jobs" Version="$(ShinyVersion)" />
     <PackageVersion Include="Shiny.Notifications" Version="$(ShinyVersion)" />
     <PackageVersion Include="Shiny.Push" Version="$(ShinyVersion)" />
+    <PackageVersion Include="Shiny.Hosting.Maui" Version="$(ShinyVersion)" />
+
+    <!-- The playground app -->
+    <PackageVersion Include="Microsoft.Maui.Controls" Version="10.0.100" />
 
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="$(MicrosoftExtensionsVersion)" />
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="$(MicrosoftExtensionsVersion)" />
