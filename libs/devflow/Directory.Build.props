@@ -1,0 +1,46 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <IsPackable>false</IsPackable>
+
+    <Authors>Allan Ritchie</Authors>
+    <Copyright>Copyright (c) Allan Ritchie</Copyright>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://github.com/shinyorg/devflow</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/shinyorg/devflow</RepositoryUrl>
+    <PackageTags>shiny;maui;devflow;debugging;mcp</PackageTags>
+    <Version>1.0.0-preview.1</Version>
+  </PropertyGroup>
+
+  <!-- Plugin packages: one per Shiny library family, named Shiny.{Library}.MauiDevFlow. -->
+  <PropertyGroup Condition="$(MSBuildProjectName.EndsWith('.MauiDevFlow'))">
+    <IsPackable>true</IsPackable>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+  <ItemGroup Condition="$(MSBuildProjectName.EndsWith('.MauiDevFlow'))">
+    <None Include="README.md" Pack="true" PackagePath="/" Condition="Exists('README.md')" />
+    <PackageReference Include="Microsoft.Maui.DevFlow.Extensibility" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
+    <Compile Include="$(MSBuildThisFileDirectory)src/Shared/*.cs" LinkBase="Shared" />
+  </ItemGroup>
+
+  <!-- Test projects run each plugin inside a real DevFlow agent and read it back with AgentClient. -->
+  <PropertyGroup Condition="$(MSBuildProjectName.EndsWith('.Tests'))">
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup Condition="$(MSBuildProjectName.EndsWith('.Tests'))">
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="Microsoft.Maui.DevFlow.Agent.Abstractions" />
+    <PackageReference Include="Microsoft.Maui.DevFlow.Client" />
+    <Compile Include="$(MSBuildThisFileDirectory)tests/Shared/*.cs" LinkBase="Shared" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,142 @@
+# Shiny DevFlow plugins: plan
+
+DevFlow plugins for the Shiny libraries that run inside .NET MAUI apps. Each plugin gives the
+`maui devflow` CLI, MCP clients (AI agents) and the DevFlow Inspector a view into what a library is doing
+in a running app, and some let an agent simulate input that a simulator cannot produce.
+
+The plugin model is `Microsoft.Maui.DevFlow.Extensibility`, added in
+[dotnet/maui-labs#782](https://github.com/dotnet/maui-labs/pull/782).
+
+## Decisions
+
+| Question | Decision |
+|---|---|
+| Where the plugins live | This repo (`devflow`), for now. They may move into each library later, once the library has the hooks they need. |
+| Package names | `Shiny.{Library}.MauiDevFlow`, e.g. `Shiny.Mediator.MauiDevFlow`. One package per library family. |
+| DevFlow namespaces | `org.shiny.{area}`, with a short MCP tool prefix (`ext_mediator_*`). |
+| Registration | One call per plugin, `services.AddShiny{Library}DevFlow()`. It installs the capture (middleware, decorator, extra delegate) and registers the plugin with `AddDevFlowExtension<T>()`; the agent picks it up from the app's services. The DevFlow side of this was added to #782. |
+| DevFlow packages | Not on nuget.org until #782 ships. `eng/pack-maui-devflow.sh` packs them from a local maui-labs checkout into `artifacts/feed`. |
+| Shared code | `src/Shared/*.cs` is compiled into every plugin, so plugins depend only on Extensibility and their library. |
+
+## How every plugin is built
+
+1. **A recorder** registered as a singleton from app startup. It owns the `DevFlowEventStream` and any
+   totals, so events raised before the agent starts (including Apple background launches) are kept.
+2. **A capture hook** installed by the registration call: Mediator middleware, an HttpServer middleware,
+   a Shiny delegate, a service decorator. Where the library already has public events or an
+   `ActivitySource`, the plugin subscribes in `StartAsync` instead.
+3. **The `DevFlowExtension`**: `status` first, then read tools, then a few clearly marked test actions,
+   then the stream. A `clear` tool empties the plugin's own buffers.
+4. **Tests** that run the plugin inside a real `DevFlowAgentService` with the library's real or fake
+   services, registered only through `AddShiny{Library}DevFlow()`, and read it back with `AgentClient`
+   the way the CLI and MCP server do (`tests/Shared/PluginHost.cs`).
+
+Rules:
+- Report what the library does; don't change its behavior. Write tools that change app state are marked
+  `Destructive`. Purchases, deleting user data and similar actions are never exposed.
+- Tool descriptions are written for an AI agent: what it returns and when to use it.
+- Never throw out of a capture hook. A recorder failure must not break the app's call.
+- Payload capture (messages, request bodies) is on by default, cut to a size limit, with an option to
+  turn it off.
+
+## Wave 1
+
+No upstream library changes needed.
+
+### Shiny.Mediator.MauiDevFlow (`org.shiny.mediator`, `mediator`): done
+- Capture: open-generic request, command, event and stream middleware at `[MiddlewareOrder(int.MinValue)]`
+  (outermost).
+- Tools: `status`, `messages` (totals per message type), `handlers` (handlers and middleware from the
+  service collection), `flush_stores` (destructive), `clear`.
+- Stream `pipeline`: kind, message, handler, duration, outcome, cache hit or miss, offline, items for
+  streams, error, message JSON, context and parent ids.
+
+### Shiny.Net.HttpServer.MauiDevFlow (`org.shiny.httpserver`, `http`)
+- Capture: an `IHttpMiddleware` added through `ShinyHttpServerBuilder`, plus the server's public
+  `StateTransitioned` and `NetworkAddressesChanged` events.
+- Tools: `status` (state, last state change, listen URLs, active connections, options), `routes` (method,
+  template, metadata), `websockets` (when the app registered the registry), `local_network`
+  (`LocalNetworkAccess.Check()` on mobile), `restart` (destructive), `clear`.
+- Streams `requests` (method, path, route, status, duration, remote IP, user, sizes) and `lifecycle`.
+- Known gap: middleware added after the app's own `Configure` does not see requests that auth, CORS, rate
+  limiting or IP filtering reject. Document that the plugin call must come first; fixed fully by the
+  upstream request-completed observer below.
+
+### Shiny.Speech.MauiDevFlow (`org.shiny.speech`, `speech`)
+- Capture: decorators over `ISpeechToTextService` and `ITextToSpeechService` (both registered with
+  `TryAdd`), optionally the `IAudioPlayer`.
+- Tools: `status` (support, permission, listening, speaking), `voices`, `speak`, `stop`, and the
+  simulation tools `simulate_speech` (partial or final text) and `simulate_keyword`. Simulation mode makes
+  `Start`/`Stop` no-ops so a simulator without a recognizer still runs the app's flow.
+- Stream `events`: results, keywords, errors, text-to-speech start and end, throttled audio levels.
+
+### Shiny.AiConversation.MauiDevFlow (`org.shiny.ai`, `ai`)
+- Capture: an `ISessionInterceptor` to track live sessions and turns; a `DelegatingChatClient` around
+  the `IChatClient` for raw request timing and usage; `IVoiceConversation.GetEvents()` when voice is
+  registered.
+- Tools: `status` (voice state and options), `sessions` (state, usage, context pressure, pending
+  questions), `messages` (history of a session), `send` (destructive), `interrupt`, `push_to_talk`,
+  `stop_speaking`.
+- Streams `turns` (turn start, tool calls with arguments and results, completion, failures, usage) and
+  `voice` (state changes, transcripts, interruptions, latency).
+- Uses the Speech plugin's simulated input for voice testing on a simulator.
+
+### Shiny.Jobs.MauiDevFlow (`org.shiny.jobs`, `jobs`)
+- Capture: none needed for state. Run history needs an upstream hook; until then the plugin records runs
+  it starts itself.
+- Tools: `status` (access, running), `jobs` (registrations and their conditions), `run` and `run_all`
+  (destructive).
+
+### Shiny.Notifications.MauiDevFlow (`org.shiny.notifications`, `notifications`)
+- Capture: an extra `INotificationDelegate` for taps and actions.
+- Tools: `status` (access, badge), `pending`, `channels`, `send_test` and `cancel` (destructive).
+- Stream `events`: entries from notification taps and actions.
+
+### Shiny.Push.MauiDevFlow (`org.shiny.push`, `push`)
+- Capture: an extra `IPushDelegate`.
+- Tools: `status` (access, token, native token, tags), `simulate_push` (calls the app's push delegates
+  with a test payload; destructive).
+- Stream `events`: received, entry, new token, unregistered.
+
+## Wave 2
+
+| Package | Main tools and streams | Upstream need |
+|---|---|---|
+| Shiny.Maui.Shell.MauiDevFlow | Current route and ViewModels, routes, typed navigation, navigation stream | Generated route provider; dialog tracking |
+| Shiny.Maui.Controls.MauiDevFlow | Inject a barcode, image cache, toasts | `FrameAnalyzer.InjectResult` for XAML `CameraView` |
+| Shiny.BluetoothLE.MauiDevFlow | Port of the maui-labs sample, tracing through `IOperationQueue` | None |
+| Shiny.Locations.MauiDevFlow | GPS listener and readings, geofences, simulate a crossing | Faithful GPS and geofence injection |
+| Shiny.Net.Http.MauiDevFlow | Transfers, progress stream, cancel/pause | None |
+| Shiny.Data.Sync.MauiDevFlow | Pending operations, sync activity stream | None |
+| Shiny.DocumentDb.MauiDevFlow | Collections, query, writes stream via `ActivityListener` | List-collections API |
+| Shiny.Obd.MauiDevFlow | Command stream, in-process emulator transport | None |
+| Shiny.Health.MauiDevFlow | Read and write samples | Permission-status query |
+| Shiny.AppDeviceBridge.MauiDevFlow | Bridge traffic, fire events to the web app | `EventPublished` tap |
+
+Later: Actors, Music (re-host its AI tools), Beacons, LiveActivities, InAppPurchases (restore only),
+AppFunctions, BLE Hosting, UniversalHubs. Not planned: Stores, Reactive, DI, serverpush, Calendar,
+Contacts, Biometrics, NFC.
+
+## Upstream changes
+
+DevFlow-neutral hooks that fill the gaps above. Prefer an `ActivitySource`, `Meter` or plain observer
+interface, so OpenTelemetry and tests benefit too.
+
+| Repo | Change |
+|---|---|
+| maui-labs | ~~Agent activates plugins registered in DI~~ (done in #782) |
+| shiny | Observer or `ActivitySource` in `CoreExtensions.RunDelegates`; job-run hook next to `AbstractJobManager.LogJob`; notification-sent event; internal GPS and geofence injection |
+| speech | Session registry or "opened" event; text-to-speech start and end events; shippable simulated speech-to-text; public accessor for a turn's tools |
+| httpserver | Request-completed observer independent of middleware order; named middleware |
+| mediator | Key enumeration on `ICacheService` and `IOfflineService` |
+| mauishell | `IGeneratedRouteProvider`; dialog presenter hook |
+| controls | `FrameAnalyzer.InjectResult`; optional `ICameraFrameSource` |
+| DocumentDb | List collections and types |
+| Health | Permission-status query |
+| appdevicebridge, actors, universalhubs | `EventPublished` tap; actor activation snapshot; hub registry and invocation observer |
+
+## Verification
+
+- Unit: every plugin's tests pass with `dotnet test devflow.slnx`.
+- Live: a playground MAUI app (`samples/DevFlowPlayground`) with every wave 1 plugin, checked with
+  `maui devflow extensions list`, `call` and `watch`, and through `maui devflow mcp-serve` (`ext_*` tools).

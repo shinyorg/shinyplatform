@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Shiny.Mediator.MauiDevFlow/Shiny.Mediator.MauiDevFlow.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Shiny.Mediator.MauiDevFlow.Tests/Shiny.Mediator.MauiDevFlow.Tests.csproj" />
+  </Folder>
+</Solution>
