@@ -1,8 +1,20 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/Shiny.AiConversation.MauiDevFlow/Shiny.AiConversation.MauiDevFlow.csproj" />
+    <Project Path="src/Shiny.Jobs.MauiDevFlow/Shiny.Jobs.MauiDevFlow.csproj" />
     <Project Path="src/Shiny.Mediator.MauiDevFlow/Shiny.Mediator.MauiDevFlow.csproj" />
+    <Project Path="src/Shiny.Net.HttpServer.MauiDevFlow/Shiny.Net.HttpServer.MauiDevFlow.csproj" />
+    <Project Path="src/Shiny.Notifications.MauiDevFlow/Shiny.Notifications.MauiDevFlow.csproj" />
+    <Project Path="src/Shiny.Push.MauiDevFlow/Shiny.Push.MauiDevFlow.csproj" />
+    <Project Path="src/Shiny.Speech.MauiDevFlow/Shiny.Speech.MauiDevFlow.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/Shiny.AiConversation.MauiDevFlow.Tests/Shiny.AiConversation.MauiDevFlow.Tests.csproj" />
+    <Project Path="tests/Shiny.Jobs.MauiDevFlow.Tests/Shiny.Jobs.MauiDevFlow.Tests.csproj" />
     <Project Path="tests/Shiny.Mediator.MauiDevFlow.Tests/Shiny.Mediator.MauiDevFlow.Tests.csproj" />
+    <Project Path="tests/Shiny.Net.HttpServer.MauiDevFlow.Tests/Shiny.Net.HttpServer.MauiDevFlow.Tests.csproj" />
+    <Project Path="tests/Shiny.Notifications.MauiDevFlow.Tests/Shiny.Notifications.MauiDevFlow.Tests.csproj" />
+    <Project Path="tests/Shiny.Push.MauiDevFlow.Tests/Shiny.Push.MauiDevFlow.Tests.csproj" />
+    <Project Path="tests/Shiny.Speech.MauiDevFlow.Tests/Shiny.Speech.MauiDevFlow.Tests.csproj" />
   </Folder>
 </Solution>

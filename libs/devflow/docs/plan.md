@@ -51,7 +51,7 @@ No upstream library changes needed.
 - Stream `pipeline`: kind, message, handler, duration, outcome, cache hit or miss, offline, items for
   streams, error, message JSON, context and parent ids.
 
-### Shiny.Net.HttpServer.MauiDevFlow (`org.shiny.httpserver`, `http`)
+### Shiny.Net.HttpServer.MauiDevFlow (`org.shiny.httpserver`, `http`): done
 - Capture: an `IHttpMiddleware` added through `ShinyHttpServerBuilder`, plus the server's public
   `StateTransitioned` and `NetworkAddressesChanged` events.
 - Tools: `status` (state, last state change, listen URLs, active connections, options), `routes` (method,
@@ -62,7 +62,7 @@ No upstream library changes needed.
   limiting or IP filtering reject. Document that the plugin call must come first; fixed fully by the
   upstream request-completed observer below.
 
-### Shiny.Speech.MauiDevFlow (`org.shiny.speech`, `speech`)
+### Shiny.Speech.MauiDevFlow (`org.shiny.speech`, `speech`): done
 - Capture: decorators over `ISpeechToTextService` and `ITextToSpeechService` (both registered with
   `TryAdd`), optionally the `IAudioPlayer`.
 - Tools: `status` (support, permission, listening, speaking), `voices`, `speak`, `stop`, and the
@@ -70,7 +70,7 @@ No upstream library changes needed.
   `Start`/`Stop` no-ops so a simulator without a recognizer still runs the app's flow.
 - Stream `events`: results, keywords, errors, text-to-speech start and end, throttled audio levels.
 
-### Shiny.AiConversation.MauiDevFlow (`org.shiny.ai`, `ai`)
+### Shiny.AiConversation.MauiDevFlow (`org.shiny.ai`, `ai`): done
 - Capture: an `ISessionInterceptor` to track live sessions and turns; a `DelegatingChatClient` around
   the `IChatClient` for raw request timing and usage; `IVoiceConversation.GetEvents()` when voice is
   registered.
@@ -81,18 +81,18 @@ No upstream library changes needed.
   `voice` (state changes, transcripts, interruptions, latency).
 - Uses the Speech plugin's simulated input for voice testing on a simulator.
 
-### Shiny.Jobs.MauiDevFlow (`org.shiny.jobs`, `jobs`)
+### Shiny.Jobs.MauiDevFlow (`org.shiny.jobs`, `jobs`): done
 - Capture: none needed for state. Run history needs an upstream hook; until then the plugin records runs
   it starts itself.
 - Tools: `status` (access, running), `jobs` (registrations and their conditions), `run` and `run_all`
   (destructive).
 
-### Shiny.Notifications.MauiDevFlow (`org.shiny.notifications`, `notifications`)
+### Shiny.Notifications.MauiDevFlow (`org.shiny.notifications`, `notifications`): done
 - Capture: an extra `INotificationDelegate` for taps and actions.
 - Tools: `status` (access, badge), `pending`, `channels`, `send_test` and `cancel` (destructive).
 - Stream `events`: entries from notification taps and actions.
 
-### Shiny.Push.MauiDevFlow (`org.shiny.push`, `push`)
+### Shiny.Push.MauiDevFlow (`org.shiny.push`, `push`): done
 - Capture: an extra `IPushDelegate`.
 - Tools: `status` (access, token, native token, tags), `simulate_push` (calls the app's push delegates
   with a test payload; destructive).
@@ -117,6 +117,22 @@ Later: Actors, Music (re-host its AI tools), Beacons, LiveActivities, InAppPurch
 AppFunctions, BLE Hosting, UniversalHubs. Not planned: Stores, Reactive, DI, serverpush, Calendar,
 Contacts, Biometrics, NFC.
 
+### What wave 1 found
+
+Gaps the public APIs leave, now confirmed in code. Each is listed with its fix under Upstream changes.
+
+- **HttpServer**: middleware runs in registration order, so the plugin must be registered before the
+  app's own middleware or it misses rejected requests (its `status` tool warns). The status an app
+  `IExceptionHandler` writes after a handler throws is not visible.
+- **AiConversation**: must be registered after `AddShinyAiConversation`, because the chat client provider
+  is added with `TryAdd`. Model requests don't know their session. Sessions have no disposal signal.
+- **Jobs**: runs scheduled by the OS are not visible; only runs started from DevFlow are recorded.
+- **Notifications**: sends Shiny makes internally (Android alarms, repeats, geofence triggers) are not
+  visible. On Android, an app with no notification delegate of its own now gets taps processed.
+- **Push**: simulated pushes reach delegates as a plain `PushNotification`, not the platform subclasses.
+- **Shiny bug**: on plain .NET (macOS, Windows), `AddBattery` registers nothing but `JobManager` needs
+  `IBattery`.
+
 ## Upstream changes
 
 DevFlow-neutral hooks that fill the gaps above. Prefer an `ActivitySource`, `Meter` or plain observer
@@ -125,9 +141,9 @@ interface, so OpenTelemetry and tests benefit too.
 | Repo | Change |
 |---|---|
 | maui-labs | ~~Agent activates plugins registered in DI~~ (done in #782) |
-| shiny | Observer or `ActivitySource` in `CoreExtensions.RunDelegates`; job-run hook next to `AbstractJobManager.LogJob`; notification-sent event; internal GPS and geofence injection |
-| speech | Session registry or "opened" event; text-to-speech start and end events; shippable simulated speech-to-text; public accessor for a turn's tools |
-| httpserver | Request-completed observer independent of middleware order; named middleware |
+| shiny | Observer or `ActivitySource` in `CoreExtensions.RunDelegates`; job-run hook next to `AbstractJobManager.LogJob`; notification-sent event; internal GPS and geofence injection; register `IBattery` on plain .NET |
+| speech | Session registry or "opened" event, and a disposal signal; session and turn ids in `ChatOptions.AdditionalProperties`; a decorator hook for the chat client provider; text-to-speech start and end events; shippable simulated speech-to-text; public accessor for a turn's tools |
+| httpserver | Request-completed observer independent of middleware order (also sees the final status after exception handlers); named middleware |
 | mediator | Key enumeration on `ICacheService` and `IOfflineService` |
 | mauishell | `IGeneratedRouteProvider`; dialog presenter hook |
 | controls | `FrameAnalyzer.InjectResult`; optional `ICameraFrameSource` |

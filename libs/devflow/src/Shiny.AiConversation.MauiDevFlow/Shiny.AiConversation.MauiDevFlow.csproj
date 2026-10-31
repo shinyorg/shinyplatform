@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Description>DevFlow plugin for Shiny.AiConversation: live sessions with state, usage and context pressure, a feed of turns, tool calls and model requests with durations and tokens, voice conversation events, and tools to send messages, interrupt and push to talk. For debug builds of .NET MAUI apps.</Description>
+    <PackageTags>$(PackageTags);ai;chat;llm;voice</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Shiny.AiConversation" />
+    <PackageReference Include="Shiny.AiConversation.Voice" />
+    <!--
+      Shiny.AiConversation 3.0.0 needs Microsoft.Extensions.AI 10.7.0, which needs the 10.0.9 abstractions.
+      The repo pins 10.0.7, which NuGet reports as a downgrade (NU1605).
+    -->
+    <PackageReference Update="Microsoft.Extensions.DependencyInjection.Abstractions" />
+  </ItemGroup>
+
+</Project>

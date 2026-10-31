@@ -2,7 +2,7 @@
   <PropertyGroup>
     <MauiDevFlowVersion>0.1.0-dev</MauiDevFlowVersion>
     <ShinyVersion>6.5.2</ShinyVersion>
-    <MicrosoftExtensionsVersion>10.0.7</MicrosoftExtensionsVersion>
+    <MicrosoftExtensionsVersion>10.0.10</MicrosoftExtensionsVersion>
   </PropertyGroup>
   <ItemGroup>
     <!-- DevFlow, packed locally by eng/pack-maui-devflow.sh -->

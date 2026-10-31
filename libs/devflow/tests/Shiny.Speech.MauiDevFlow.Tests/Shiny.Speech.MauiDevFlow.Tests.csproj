@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Shiny.Speech.MauiDevFlow\Shiny.Speech.MauiDevFlow.csproj" />
+  </ItemGroup>
+
+</Project>

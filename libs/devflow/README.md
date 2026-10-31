@@ -10,6 +10,12 @@ running .NET MAUI app, and some let an agent simulate input a simulator can't pr
 | Package | DevFlow namespace | What you get |
 |---|---|---|
 | `Shiny.Mediator.MauiDevFlow` | `org.shiny.mediator` | Every request, command, event and stream with handler, duration, outcome and cache state; registered handlers |
+| `Shiny.Net.HttpServer.MauiDevFlow` | `org.shiny.httpserver` | Inbound requests, routes with their policies, WebSockets, server lifecycle; restart |
+| `Shiny.Speech.MauiDevFlow` | `org.shiny.speech` | Recognition and speech events; **simulated speech input** so an agent can talk to the app on a simulator |
+| `Shiny.AiConversation.MauiDevFlow` | `org.shiny.ai` | Sessions, turns, tool calls, model requests with tokens, voice state; send a message |
+| `Shiny.Jobs.MauiDevFlow` | `org.shiny.jobs` | Registered jobs and conditions; run a job now |
+| `Shiny.Notifications.MauiDevFlow` | `org.shiny.notifications` | Pending notifications, channels, sends, taps; send a test notification |
+| `Shiny.Push.MauiDevFlow` | `org.shiny.push` | Token, tags, received pushes; **simulate a push** without FCM or APNs |
 
 The full scope, including the plugins still to come, is in [docs/plan.md](docs/plan.md).
 
