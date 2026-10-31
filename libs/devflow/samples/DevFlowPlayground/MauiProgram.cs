@@ -2,6 +2,11 @@ using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Logging;
 using Shiny;
 using Shiny.AiConversation;
+using Shiny.DocumentDb;
+using Shiny.DocumentDb.Sqlite;
+using Shiny.Locations;
+using Shiny.Net.Http;
+using Shiny.Obd;
 using Shiny.Jobs;
 using Shiny.Mediator;
 using Shiny.Net.HttpServer;
@@ -60,11 +65,22 @@ public static class MauiProgram
         builder.Services.AddJob<CleanupJob>();
         builder.Services.AddNotifications();
 
+        builder.Services.AddDocumentStore(o => o.DatabaseProvider =
+            new SqliteDatabaseProvider($"Data Source={Path.Combine(FileSystem.AppDataDirectory, "playground.db")}"));
+        builder.Services.AddGps<AppGpsDelegate>();
+        builder.Services.AddGeofencing<AppGeofenceDelegate>();
+        builder.Services.AddHttpTransfers<AppTransferDelegate>();
+
 #if DEBUG
         // AiConversation's plugin wraps the chat client provider, so it comes after AddShinyAiConversation.
         builder.Services.AddShinyAiConversationDevFlow();
         builder.Services.AddShinyJobsDevFlow();
         builder.Services.AddShinyNotificationsDevFlow();
+        builder.Services.AddShinyDocumentDbDevFlow();
+        builder.Services.AddShinyLocationsDevFlow();
+        builder.Services.AddShinyHttpTransfersDevFlow();
+        // No OBD adapter here: the plugin's emulator gives the app a virtual car.
+        builder.Services.AddShinyObdDevFlow(o => o.UseEmulator = true);
         builder.AddMauiDevFlowAgent();
 #endif
 

@@ -1,7 +1,8 @@
 # DevFlow Playground
 
-A .NET MAUI app that uses Mediator, HttpServer, Speech, AiConversation, Jobs and Notifications the way
-an app would, with every wave 1 plugin added in debug builds. Use it to check the plugins live.
+A .NET MAUI app that uses Mediator, HttpServer, Speech, AiConversation, Jobs, Notifications, DocumentDb,
+OBD (through the plugin's emulator), GPS, geofencing and HTTP transfers the way an app would, with their
+plugins added in debug builds. Use it to check the plugins live.
 
 ```bash
 # Once: pack DevFlow, including the MAUI agent
@@ -22,6 +23,9 @@ maui devflow extensions call org.shiny.speech simulate '{"enabled":true}'
 maui devflow ui tap --automationId ListenButton
 maui devflow extensions call org.shiny.speech simulate_speech '{"text":"what is the weather"}'
 maui devflow extensions call org.shiny.ai send '{"text":"what is the weather?"}'
+maui devflow ui tap --automationId RpmButton
+maui devflow extensions call org.shiny.obd set_value '{"parameter":"rpm","value":3200}'
+maui devflow extensions call org.shiny.locations simulate_reading '{"lat":43.6532,"lng":-79.3832}'
 ```
 
 Each CLI process is its own DevFlow session, and a write holds the app's mutation lease for about ten
@@ -29,4 +33,5 @@ seconds, so leave a gap between write commands from separate processes (or use t
 keeps one session).
 
 The AI conversation uses `OfflineChatClient`, which needs no model: it calls the `get_weather` tool when
-the message mentions weather and echoes otherwise. Push is not included; it needs APNs entitlements.
+the message mentions weather and echoes otherwise. Not included: Push (needs APNs entitlements), Shiny.Maui.Controls and Shiny.Health (no Mac Catalyst
+build), Shell (needs a Shell app), BluetoothLE, Data.Sync and AppDeviceBridge.

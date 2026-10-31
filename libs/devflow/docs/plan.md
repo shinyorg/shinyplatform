@@ -98,24 +98,45 @@ No upstream library changes needed.
   with a test payload; destructive).
 - Stream `events`: received, entry, new token, unregistered.
 
-## Wave 2
+## Wave 2: done
+
+All ten packages are built and tested (165 tests). Each README lists what its plugin can't see.
 
 | Package | Main tools and streams | Upstream need |
 |---|---|---|
 | Shiny.Maui.Shell.MauiDevFlow | Current route and ViewModels, routes, typed navigation, navigation stream | Generated route provider; dialog tracking |
 | Shiny.Maui.Controls.MauiDevFlow | Inject a barcode, image cache, toasts | `FrameAnalyzer.InjectResult` for XAML `CameraView` |
-| Shiny.BluetoothLE.MauiDevFlow | Port of the maui-labs sample, tracing through `IOperationQueue` | None |
+| Shiny.BluetoothLE.MauiDevFlow | Port of the maui-labs sample, tracing through `IOperationQueue` | GATT `ActivitySource`, adapter-state event |
 | Shiny.Locations.MauiDevFlow | GPS listener and readings, geofences, simulate a crossing | Faithful GPS and geofence injection |
-| Shiny.Net.Http.MauiDevFlow | Transfers, progress stream, cancel/pause | None |
-| Shiny.Data.Sync.MauiDevFlow | Pending operations, sync activity stream | None |
+| Shiny.Net.Http.MauiDevFlow | Transfers, progress stream, cancel/pause | Transfer observer; events for no-network pause and `CancelAll` |
+| Shiny.Data.Sync.MauiDevFlow | Pending operations, sync activity stream | Sync observer; conflict resolution on the event |
 | Shiny.DocumentDb.MauiDevFlow | Collections, query, writes stream via `ActivityListener` | List-collections API |
-| Shiny.Obd.MauiDevFlow | Command stream, in-process emulator transport | None |
+| Shiny.Obd.MauiDevFlow | Command stream, in-process emulator transport | Observer in `ObdConnection` |
 | Shiny.Health.MauiDevFlow | Read and write samples | Permission-status query |
 | Shiny.AppDeviceBridge.MauiDevFlow | Bridge traffic, fire events to the web app | `EventPublished` tap |
 
 Later: Actors, Music (re-host its AI tools), Beacons, LiveActivities, InAppPurchases (restore only),
 AppFunctions, BLE Hosting, UniversalHubs. Not planned: Stores, Reactive, DI, serverpush, Calendar,
 Contacts, Biometrics, NFC.
+
+### What wave 2 found
+
+- **Data.Sync**: an extra delegate would decide the app's conflicts (the first `OnConflict` answer wins),
+  so the plugin uses the manager's `Activity` event instead. **Shiny bug**: in `HttpClientDataSyncProcess`
+  a retry that is scheduled for later never runs unless something else restarts the outbox loop.
+- **Shell**: `INavigator.Navigating` and `Navigated` fire only for navigation Shiny performs, not tab,
+  flyout or back navigation, so the plugin adds an interceptor; in an app with no interceptors of its own,
+  that makes Shiny run its interceptor pipeline. Real Shell navigation can't run headless.
+- **Controls**: no fake camera; simulated scans go through an `IMediaService` wrapper. Shiny.Maui.Controls
+  has no Mac Catalyst asset.
+- **BluetoothLE**: registering any `IBleDelegate` turns on Apple state restoration and Windows radio
+  monitoring, so the plugin adds its delegate only when the app has one.
+- **Health and Obd**: must be registered after the library, which registers with `AddSingleton`.
+- **DocumentDb**: listing collections needs a second connection (so `:memory:` shows nothing); JSON-lane
+  query spans carry the CLR type name.
+- **Decorators and interface growth**: a plugin that wraps a service breaks with `TypeLoadException` when
+  the interface gains members in a newer library release (seen with the toaster in the controls repo).
+  Ship plugin updates with library releases.
 
 ### What wave 1 found
 
@@ -141,14 +162,15 @@ interface, so OpenTelemetry and tests benefit too.
 | Repo | Change |
 |---|---|
 | maui-labs | ~~Agent activates plugins registered in DI~~ (done in #782) |
-| shiny | Observer or `ActivitySource` in `CoreExtensions.RunDelegates`; job-run hook next to `AbstractJobManager.LogJob`; notification-sent event; internal GPS and geofence injection; register `IBattery` on plain .NET |
+| shiny | Observer or `ActivitySource` in `CoreExtensions.RunDelegates`; job-run hook next to `AbstractJobManager.LogJob`; notification-sent event; `InjectReading`/`InjectTransition` on the location managers; GATT `ActivitySource`; transfer and sync observers; fix the Data.Sync scheduled-retry stall; register `IBattery` on plain .NET |
 | speech | Session registry or "opened" event, and a disposal signal; session and turn ids in `ChatOptions.AdditionalProperties`; a decorator hook for the chat client provider; text-to-speech start and end events; shippable simulated speech-to-text; public accessor for a turn's tools |
 | httpserver | Request-completed observer independent of middleware order (also sees the final status after exception handlers); named middleware |
 | mediator | Key enumeration on `ICacheService` and `IOfflineService` |
-| mauishell | `IGeneratedRouteProvider`; dialog presenter hook |
-| controls | `FrameAnalyzer.InjectResult`; optional `ICameraFrameSource` |
-| DocumentDb | List collections and types |
-| Health | Permission-status query |
+| mauishell | Observer on `NavigationInterceptorPipeline`; `IGeneratedRouteProvider`; dialog presenter hook |
+| controls | `FrameAnalyzer.InjectResult`; optional `ICameraFrameSource`; image load observer |
+| DocumentDb | List collections and types on the store's connection; type name and row count on spans |
+| obd | Observer or `ActivitySource` in `ObdConnection` |
+| Health | Permission-status query; register with `TryAdd` |
 | appdevicebridge, actors, universalhubs | `EventPublished` tap; actor activation snapshot; hub registry and invocation observer |
 
 ## Verification
@@ -165,12 +187,23 @@ Wave 1, checked on 31 Oct 2026 on Mac Catalyst with `samples/DevFlowPlayground`:
 - Jobs: `run` with duration. Notifications: access shown as denied (unsigned debug app), `send_test`.
 - Not checked live: Push (needs APNs entitlements), Android and iOS.
 
+Wave 2, same app: all ten plugins in it load as `ready`.
+- DocumentDb: the app's insert and count with timing, `collections`, `query` returning the document.
+- Obd (emulator): the app connects and reads 700 rpm; `set_value` to 3200 and the app reads 3200.
+- Transfers: `queue_test` against the app's own server: queued, progress, completed, and the app's
+  delegate notified.
+- Locations: `simulate_reading` reaches the app's `IGpsDelegate`. Geofence monitoring needs location
+  permission, which the unsigned app doesn't have, so `simulate_geofence` was only checked refusing an
+  unknown region.
+- Not checked live: Shell, Controls (no Catalyst asset), Health (no Catalyst asset), BluetoothLE (the
+  maui-labs sample was checked with real Bluetooth earlier), Data.Sync, AppDeviceBridge.
+
 Found in maui-labs while doing this, and fixed in #782: `extensions call` crashed instead of reporting a
-held mutation lease. Noted for later: the MCP server announces each changed tool with its own
+held mutation lease, and a plugin's error message was lost on the way to the CLI and MCP clients. Noted for later: the MCP server announces each changed tool with its own
 `tools/list_changed`; ModelContextProtocol 2.0's `DeferChangedEvents()` will batch them.
 
 To repeat:
 
 - Unit: every plugin's tests pass with `dotnet test devflow.slnx`.
-- Live: a playground MAUI app (`samples/DevFlowPlayground`) with every wave 1 plugin, checked with
+- Live: the playground MAUI app (`samples/DevFlowPlayground`), checked with
   `maui devflow extensions list`, `call` and `watch`, and through `maui devflow mcp-serve` (`ext_*` tools).

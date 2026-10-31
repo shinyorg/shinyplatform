@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
     <!--
-      A MAUI app with every wave 1 plugin, for checking them live with `maui devflow` and its MCP server.
+      A MAUI app with the plugins that run on every platform it targets, for checking them live with `maui devflow` and its MCP server.
       Each library is used the way an app would use it; the plugins are added in debug builds only.
     -->
     <PropertyGroup>
@@ -35,6 +35,11 @@
         <PackageReference Include="Shiny.AiConversation.Voice" />
         <PackageReference Include="Shiny.Jobs" />
         <PackageReference Include="Shiny.Notifications" />
+        <PackageReference Include="Shiny.DocumentDb.Sqlite" />
+        <PackageReference Include="Shiny.Gps" />
+        <PackageReference Include="Shiny.Geofencing" />
+        <PackageReference Include="Shiny.Net.Http" />
+        <PackageReference Include="Shiny.Obd" />
     </ItemGroup>
 
     <ItemGroup Condition="'$(Configuration)' == 'Debug'">
@@ -45,6 +50,10 @@
         <ProjectReference Include="..\..\src\Shiny.AiConversation.MauiDevFlow\Shiny.AiConversation.MauiDevFlow.csproj" />
         <ProjectReference Include="..\..\src\Shiny.Jobs.MauiDevFlow\Shiny.Jobs.MauiDevFlow.csproj" />
         <ProjectReference Include="..\..\src\Shiny.Notifications.MauiDevFlow\Shiny.Notifications.MauiDevFlow.csproj" />
+        <ProjectReference Include="..\..\src\Shiny.DocumentDb.MauiDevFlow\Shiny.DocumentDb.MauiDevFlow.csproj" />
+        <ProjectReference Include="..\..\src\Shiny.Obd.MauiDevFlow\Shiny.Obd.MauiDevFlow.csproj" />
+        <ProjectReference Include="..\..\src\Shiny.Locations.MauiDevFlow\Shiny.Locations.MauiDevFlow.csproj" />
+        <ProjectReference Include="..\..\src\Shiny.Net.Http.MauiDevFlow\Shiny.Net.Http.MauiDevFlow.csproj" />
     </ItemGroup>
 
 </Project>
