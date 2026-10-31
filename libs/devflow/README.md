@@ -16,6 +16,16 @@ running .NET MAUI app, and some let an agent simulate input a simulator can't pr
 | `Shiny.Jobs.MauiDevFlow` | `org.shiny.jobs` | Registered jobs and conditions; run a job now |
 | `Shiny.Notifications.MauiDevFlow` | `org.shiny.notifications` | Pending notifications, channels, sends, taps; send a test notification |
 | `Shiny.Push.MauiDevFlow` | `org.shiny.push` | Token, tags, received pushes; **simulate a push** without FCM or APNs |
+| `Shiny.BluetoothLE.MauiDevFlow` | `org.shiny.ble` | Adapter, peripherals, scans, connections, every GATT operation with timing |
+| `Shiny.Locations.MauiDevFlow` | `org.shiny.locations` | GPS listener and readings, motion, geofences; **simulate a reading or a geofence crossing** |
+| `Shiny.Net.Http.MauiDevFlow` | `org.shiny.transfers` | Background transfers with progress and speed; cancel, pause, resume, queue a test download |
+| `Shiny.Data.Sync.MauiDevFlow` | `org.shiny.sync` | Outbox, endpoints and cursors, sync activity and conflicts; pull now |
+| `Shiny.Maui.Shell.MauiDevFlow` | `org.shiny.shell` | Navigation stack with ViewModels, routes, a navigation feed; navigate with arguments; answer dialogs |
+| `Shiny.Maui.Controls.MauiDevFlow` | `org.shiny.controls` | **Inject a scanned barcode**, image cache, toasts |
+| `Shiny.DocumentDb.MauiDevFlow` | `org.shiny.documentdb` | Collections, queries, every read and write with timing |
+| `Shiny.Obd.MauiDevFlow` | `org.shiny.obd` | Every adapter command and reply; an **in-process emulated car** to drive on a simulator |
+| `Shiny.Health.MauiDevFlow` | `org.shiny.health` | Read samples, **write test samples**, observe changes |
+| `Shiny.AppDeviceBridge.MauiDevFlow` | `org.shiny.bridge` | Every web app call to the native bridges, the WebView host, firing events to the page |
 
 The full scope, including the plugins still to come, is in [docs/plan.md](docs/plan.md).
 

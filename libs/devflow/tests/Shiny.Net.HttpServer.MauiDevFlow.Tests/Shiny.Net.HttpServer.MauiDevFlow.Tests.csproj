@@ -4,9 +4,5 @@
     <ProjectReference Include="..\..\src\Shiny.Net.HttpServer.MauiDevFlow\Shiny.Net.HttpServer.MauiDevFlow.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <!-- Shiny.Net.HttpServer 2.2.1 depends on Microsoft.Extensions 10.0.10, newer than the repo's pin. -->
-    <PackageReference Update="Microsoft.Extensions.DependencyInjection" />
-  </ItemGroup>
 
 </Project>

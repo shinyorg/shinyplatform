@@ -2,7 +2,7 @@
   <PropertyGroup>
     <MauiDevFlowVersion>0.1.0-dev</MauiDevFlowVersion>
     <ShinyVersion>6.5.2</ShinyVersion>
-    <MicrosoftExtensionsVersion>10.0.10</MicrosoftExtensionsVersion>
+    <MicrosoftExtensionsVersion>10.0.12</MicrosoftExtensionsVersion>
   </PropertyGroup>
   <ItemGroup>
     <!-- DevFlow, packed locally by eng/pack-maui-devflow.sh -->
@@ -51,7 +51,8 @@
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="$(MicrosoftExtensionsVersion)" />
     <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="$(MicrosoftExtensionsVersion)" />
 
-    <!-- Tests -->
+    <!-- Tests. Shiny.DocumentDb.Sqlite brings SQLitePCLRaw 2.1.11, which has a high-severity advisory. -->
+    <PackageVersion Include="SQLitePCLRaw.bundle_e_sqlite3" Version="2.1.14" />
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
     <PackageVersion Include="xunit" Version="2.9.3" />
     <PackageVersion Include="xunit.runner.visualstudio" Version="3.1.4" />
