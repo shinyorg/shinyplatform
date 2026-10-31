@@ -1,7 +1,4 @@
 <Solution>
-  <Folder Name="/samples/">
-    <Project Path="samples/DevFlowPlayground/DevFlowPlayground.csproj" />
-  </Folder>
   <Folder Name="/src/">
     <Project Path="src/Shiny.AiConversation.MauiDevFlow/Shiny.AiConversation.MauiDevFlow.csproj" />
     <Project Path="src/Shiny.Jobs.MauiDevFlow/Shiny.Jobs.MauiDevFlow.csproj" />
