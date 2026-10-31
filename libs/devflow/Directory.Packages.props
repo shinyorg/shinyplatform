@@ -24,6 +24,26 @@
     <PackageVersion Include="Shiny.Push" Version="$(ShinyVersion)" />
     <PackageVersion Include="Shiny.Hosting.Maui" Version="$(ShinyVersion)" />
 
+    <!-- Wave 2 -->
+    <PackageVersion Include="Shiny.BluetoothLE" Version="$(ShinyVersion)" />
+    <PackageVersion Include="Shiny.Gps" Version="$(ShinyVersion)" />
+    <PackageVersion Include="Shiny.Geofencing" Version="$(ShinyVersion)" />
+    <PackageVersion Include="Shiny.Locations" Version="$(ShinyVersion)" />
+    <PackageVersion Include="Shiny.Net.Http" Version="$(ShinyVersion)" />
+    <PackageVersion Include="Shiny.Data.Sync" Version="$(ShinyVersion)" />
+    <PackageVersion Include="Shiny.Maui.Shell" Version="7.0.3" />
+    <PackageVersion Include="Shiny.Maui.Controls" Version="2.3.1" />
+    <PackageVersion Include="Shiny.Maui.Controls.Camera" Version="2.3.1" />
+    <PackageVersion Include="Shiny.Maui.Controls.Camera.Barcode" Version="2.3.1" />
+    <PackageVersion Include="Shiny.DocumentDb" Version="14.1.0" />
+    <PackageVersion Include="Shiny.DocumentDb.Sqlite" Version="14.1.0" />
+    <PackageVersion Include="Shiny.DocumentDb.Extensions.AI" Version="14.1.0" />
+    <PackageVersion Include="Shiny.Obd" Version="1.5.0" />
+    <PackageVersion Include="Shiny.Obd.Emulator" Version="1.5.0" />
+    <PackageVersion Include="Shiny.Health" Version="2.1.0" />
+    <PackageVersion Include="Shiny.AppDeviceBridge" Version="2.2.0" />
+    <PackageVersion Include="Shiny.AppDeviceBridge.WebView" Version="2.2.0" />
+
     <!-- The playground app -->
     <PackageVersion Include="Microsoft.Maui.Controls" Version="10.0.100" />
 
