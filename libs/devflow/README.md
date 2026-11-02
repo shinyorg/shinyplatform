@@ -27,7 +27,8 @@ running .NET MAUI app, and some let an agent simulate input a simulator can't pr
 | `Shiny.Health.MauiDevFlow` | `org.shiny.health` | Read samples, **write test samples**, observe changes |
 | `Shiny.AppDeviceBridge.MauiDevFlow` | `org.shiny.bridge` | Every web app call to the native bridges, the WebView host, firing events to the page |
 
-The full scope, including the plugins still to come, is in [docs/plan.md](docs/plan.md).
+The full scope, including the plugins still to come, is in [docs/plan.md](docs/plan.md). What's left to
+do is tracked in [docs/roadmap.md](docs/roadmap.md).
 
 ## Use a plugin
 
