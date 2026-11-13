@@ -79,6 +79,9 @@ public static class MauiProgram
         builder.Services.AddShinyDocumentDbDevFlow();
         builder.Services.AddShinyLocationsDevFlow();
         builder.Services.AddShinyHttpTransfersDevFlow();
+        // App storage, and the DocumentDb store's SQLite file through the app's own SQLite provider.
+        builder.Services.AddShinyFileSystemDevFlow();
+        builder.Services.AddShinySqliteDevFlow();
         // No OBD adapter here: the plugin's emulator gives the app a virtual car.
         builder.Services.AddShinyObdDevFlow(o => o.UseEmulator = true);
         builder.AddMauiDevFlowAgent();

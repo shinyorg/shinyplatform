@@ -119,6 +119,23 @@ Later: Actors, Music (re-host its AI tools), Beacons, LiveActivities, InAppPurch
 AppFunctions, BLE Hosting, UniversalHubs. Not planned: Stores, Reactive, DI, serverpush, Calendar,
 Contacts, Biometrics, NFC.
 
+## Storage plugins: done
+
+Two plugins that don't watch a Shiny library but the app's own storage, in place of the file management
+and SQLite browser in [dotnet/maui-labs#487](https://github.com/dotnet/maui-labs/pull/487), so they can
+ship without changes to the DevFlow agent. Both find the app's folders the same way (`src/Shared/AppFolders.cs`):
+.NET MAUI's `FileSystem` read by name when the app has it, the platform's conventions otherwise, and the
+app's own additions from the options.
+
+| Package | Main tools and streams | Notes |
+|---|---|---|
+| Shiny.FileSystem.MauiDevFlow (`org.shiny.files`, `files`) | `folders`, `list`, `find`, `info`, `read`, `write`, `mkdir`, `delete`, `move`, `copy` | Paths stay inside the folders; reads share the file with the app; whole-file writes are staged and moved over |
+| Shiny.Sqlite.MauiDevFlow (`org.shiny.sqlite`, `sqlite`) | `status`, `databases`, `schema`, `rows`, `query`, `execute`, `insert`, `update`, `delete`; `statements` stream | `Microsoft.Data.Sqlite.Core` over the app's SQLitePCLRaw provider; a connection per call, read-only for reads, `BEGIN IMMEDIATE` with a busy timeout for writes |
+
+Not in either, compared with #487: streamed (non-base64) transfers of large files, because a plugin's
+request and response bodies are strings or byte arrays held in memory; and cursor paging, since `rows`
+pages by offset.
+
 ### What wave 2 found
 
 - **Data.Sync**: an extra delegate would decide the app's conflicts (the first `OnConflict` answer wins),

@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Description>DevFlow plugin for an app's SQLite databases: find them, read the schema, page through tables, and select, insert, update and delete against the live file without locking the app out. For debug builds of .NET MAUI apps.</Description>
+    <PackageTags>$(PackageTags);sqlite;database</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- No native SQLite: the plugin uses the provider the app already ships (e_sqlite3, sqlcipher...). -->
+    <PackageReference Include="Microsoft.Data.Sqlite.Core" />
+  </ItemGroup>
+
+</Project>

@@ -2,7 +2,7 @@
 
 A .NET MAUI app that uses Mediator, HttpServer, Speech, AiConversation, Jobs, Notifications, DocumentDb,
 OBD (through the plugin's emulator), GPS, geofencing and HTTP transfers the way an app would, with their
-plugins added in debug builds. Use it to check the plugins live.
+plugins added in debug builds, plus the file system and SQLite plugins over the app's own storage. Use it to check the plugins live.
 
 ```bash
 # Once: pack DevFlow, including the MAUI agent
@@ -26,6 +26,9 @@ maui devflow extensions call org.shiny.ai send '{"text":"what is the weather?"}'
 maui devflow ui tap --automationId RpmButton
 maui devflow extensions call org.shiny.obd set_value '{"parameter":"rpm","value":3200}'
 maui devflow extensions call org.shiny.locations simulate_reading '{"lat":43.6532,"lng":-79.3832}'
+maui devflow extensions call org.shiny.files list '{"recursive":true}'
+maui devflow extensions call org.shiny.sqlite databases
+maui devflow extensions call org.shiny.sqlite schema '{"database":"playground.db"}'
 ```
 
 Each CLI process is its own DevFlow session, and a write holds the app's mutation lease for about ten

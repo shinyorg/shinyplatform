@@ -54,6 +54,8 @@
         <ProjectReference Include="..\..\src\Shiny.Obd.MauiDevFlow\Shiny.Obd.MauiDevFlow.csproj" />
         <ProjectReference Include="..\..\src\Shiny.Locations.MauiDevFlow\Shiny.Locations.MauiDevFlow.csproj" />
         <ProjectReference Include="..\..\src\Shiny.Net.Http.MauiDevFlow\Shiny.Net.Http.MauiDevFlow.csproj" />
+        <ProjectReference Include="..\..\src\Shiny.FileSystem.MauiDevFlow\Shiny.FileSystem.MauiDevFlow.csproj" />
+        <ProjectReference Include="..\..\src\Shiny.Sqlite.MauiDevFlow\Shiny.Sqlite.MauiDevFlow.csproj" />
     </ItemGroup>
 
 </Project>

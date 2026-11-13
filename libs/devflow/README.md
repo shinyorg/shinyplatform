@@ -26,6 +26,8 @@ running .NET MAUI app, and some let an agent simulate input a simulator can't pr
 | `Shiny.Obd.MauiDevFlow` | `org.shiny.obd` | Every adapter command and reply; an **in-process emulated car** to drive on a simulator |
 | `Shiny.Health.MauiDevFlow` | `org.shiny.health` | Read samples, **write test samples**, observe changes |
 | `Shiny.AppDeviceBridge.MauiDevFlow` | `org.shiny.bridge` | Every web app call to the native bridges, the WebView host, firing events to the page |
+| `Shiny.FileSystem.MauiDevFlow` | `org.shiny.files` | **Browse, read, write, move and delete** files in the app's data, cache, documents and temp folders |
+| `Shiny.Sqlite.MauiDevFlow` | `org.shiny.sqlite` | Find the app's SQLite databases; schema, paged rows, **select, insert, update, delete and SQL** against the live file without locking the app out |
 
 The full scope, including the plugins still to come, is in [docs/plan.md](docs/plan.md). What's left to
 do is tracked in [docs/roadmap.md](docs/roadmap.md).

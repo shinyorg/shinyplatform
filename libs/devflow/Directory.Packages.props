@@ -44,6 +44,9 @@
     <PackageVersion Include="Shiny.AppDeviceBridge" Version="2.2.0" />
     <PackageVersion Include="Shiny.AppDeviceBridge.WebView" Version="2.2.0" />
 
+    <!-- SQLite browser: the ADO.NET provider without a native SQLite, so the app's own SQLitePCLRaw bundle is used -->
+    <PackageVersion Include="Microsoft.Data.Sqlite.Core" Version="$(MicrosoftExtensionsVersion)" />
+
     <!-- The playground app -->
     <PackageVersion Include="Microsoft.Maui.Controls" Version="10.0.100" />
 
