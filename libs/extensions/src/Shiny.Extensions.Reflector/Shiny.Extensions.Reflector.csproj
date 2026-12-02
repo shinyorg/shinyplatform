@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>$(BaseTargetFramework)</TargetFramework>
+        <Description>A high speed reflection library... without the actual reflection</Description>
+        <PackageTags>shiny reflection sourcegeneration</PackageTags>
+        <RootNamespace>Shiny.Extensions.Reflector</RootNamespace>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\Shiny.Extensions.Reflector.SourceGenerators\Shiny.Extensions.Reflector.SourceGenerators.csproj"
+                          OutputItemType="Analyzer"
+                          ReferenceOutputAssembly="false" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <None Include="build\Package.targets"
+              PackagePath="build\Shiny.Extensions.Reflector.SourceGenerators.targets"
+              Pack="true"/>
+
+        <None Include="build\Package.targets"
+              PackagePath="build\Shiny.Extensions.Reflector.targets"
+              Pack="true"/>
+
+        <None Include="build\Package.targets"
+              PackagePath="buildTransitive\Shiny.Extensions.Reflector.SourceGenerators.targets"
+              Pack="true"/>
+
+        <None Include="build\Package.targets"
+              PackagePath="buildTransitive\Shiny.Extensions.Reflector.targets"
+              Pack="true"/>
+    </ItemGroup>
+
+    <Target Name="_AddSourceGeneratorToPackage" BeforeTargets="_GetPackageFiles" DependsOnTargets="ResolveProjectReferences">
+        <ItemGroup>
+            <None Include="..\Shiny.Extensions.Reflector.SourceGenerators\bin\$(Configuration)\netstandard2.0\Shiny.Extensions.Reflector.SourceGenerators.dll"
+                  Pack="true"
+                  PackagePath="analyzers/dotnet/cs"
+                  Visible="false"/>
+        </ItemGroup>
+    </Target>
+</Project>
