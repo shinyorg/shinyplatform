@@ -1,0 +1,63 @@
+<Project>
+  <PropertyGroup>
+    <MauiDevFlowVersion>0.1.0-dev</MauiDevFlowVersion>
+    <ShinyVersion>6.5.2</ShinyVersion>
+    <MicrosoftExtensionsVersion>10.0.12</MicrosoftExtensionsVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- DevFlow, packed locally by eng/pack-maui-devflow.sh -->
+    <PackageVersion Include="Microsoft.Maui.DevFlow.Extensibility" Version="$(MauiDevFlowVersion)" />
+    <PackageVersion Include="Microsoft.Maui.DevFlow.Agent.Abstractions" Version="$(MauiDevFlowVersion)" />
+    <PackageVersion Include="Microsoft.Maui.DevFlow.Client" Version="$(MauiDevFlowVersion)" />
+    <PackageVersion Include="Microsoft.Maui.DevFlow.Agent" Version="$(MauiDevFlowVersion)" />
+
+    <!-- The libraries the plugins watch -->
+    <PackageVersion Include="Shiny.Mediator" Version="6.12.0" />
+    <PackageVersion Include="Shiny.Net.HttpServer" Version="2.2.1" />
+    <PackageVersion Include="Shiny.Speech" Version="3.0.0" />
+    <PackageVersion Include="Shiny.Audio" Version="3.0.0" />
+    <PackageVersion Include="Shiny.AiConversation" Version="3.0.0" />
+    <PackageVersion Include="Shiny.AiConversation.Voice" Version="3.0.0" />
+    <PackageVersion Include="Shiny.Core" Version="$(ShinyVersion)" />
+    <PackageVersion Include="Shiny.Jobs" Version="$(ShinyVersion)" />
+    <PackageVersion Include="Shiny.Notifications" Version="$(ShinyVersion)" />
+    <PackageVersion Include="Shiny.Push" Version="$(ShinyVersion)" />
+    <PackageVersion Include="Shiny.Hosting.Maui" Version="$(ShinyVersion)" />
+
+    <!-- Wave 2 -->
+    <PackageVersion Include="Shiny.BluetoothLE" Version="$(ShinyVersion)" />
+    <PackageVersion Include="Shiny.Gps" Version="$(ShinyVersion)" />
+    <PackageVersion Include="Shiny.Geofencing" Version="$(ShinyVersion)" />
+    <PackageVersion Include="Shiny.Locations" Version="$(ShinyVersion)" />
+    <PackageVersion Include="Shiny.Net.Http" Version="$(ShinyVersion)" />
+    <PackageVersion Include="Shiny.Data.Sync" Version="$(ShinyVersion)" />
+    <PackageVersion Include="Shiny.Maui.Shell" Version="7.0.3" />
+    <PackageVersion Include="Shiny.Maui.Controls" Version="2.3.1" />
+    <PackageVersion Include="Shiny.Maui.Controls.Camera" Version="2.3.1" />
+    <PackageVersion Include="Shiny.Maui.Controls.Camera.Barcode" Version="2.3.1" />
+    <PackageVersion Include="Shiny.DocumentDb" Version="14.1.0" />
+    <PackageVersion Include="Shiny.DocumentDb.Sqlite" Version="14.1.0" />
+    <PackageVersion Include="Shiny.DocumentDb.Extensions.AI" Version="14.1.0" />
+    <PackageVersion Include="Shiny.Obd" Version="1.5.0" />
+    <PackageVersion Include="Shiny.Obd.Emulator" Version="1.5.0" />
+    <PackageVersion Include="Shiny.Health" Version="2.1.0" />
+    <PackageVersion Include="Shiny.AppDeviceBridge" Version="2.2.0" />
+    <PackageVersion Include="Shiny.AppDeviceBridge.WebView" Version="2.2.0" />
+
+    <!-- SQLite browser: the ADO.NET provider without a native SQLite, so the app's own SQLitePCLRaw bundle is used -->
+    <PackageVersion Include="Microsoft.Data.Sqlite.Core" Version="$(MicrosoftExtensionsVersion)" />
+
+    <!-- The playground app -->
+    <PackageVersion Include="Microsoft.Maui.Controls" Version="10.0.100" />
+
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="$(MicrosoftExtensionsVersion)" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="$(MicrosoftExtensionsVersion)" />
+    <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="$(MicrosoftExtensionsVersion)" />
+
+    <!-- Tests. Shiny.DocumentDb.Sqlite brings SQLitePCLRaw 2.1.11, which has a high-severity advisory. -->
+    <PackageVersion Include="SQLitePCLRaw.bundle_e_sqlite3" Version="2.1.14" />
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageVersion Include="xunit" Version="2.9.3" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+</Project>

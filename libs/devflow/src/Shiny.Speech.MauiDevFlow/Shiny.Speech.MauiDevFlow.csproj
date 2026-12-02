@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Description>DevFlow plugin for Shiny.Speech: a live feed of speech recognition results, keywords, errors and text-to-speech, plus a simulation mode that lets an AI agent talk to a voice app running on a simulator. For debug builds of .NET MAUI apps.</Description>
+    <PackageTags>$(PackageTags);speech;speech-to-text;text-to-speech</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Shiny.Speech" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Description>DevFlow plugin for Shiny.Notifications: permission, badge, pending notifications and channels; send and cancel test notifications; and a feed of every notification the app sends or cancels and every tap. For debug builds of .NET MAUI apps.</Description>
+    <PackageTags>$(PackageTags);notifications</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Shiny.Notifications" />
+  </ItemGroup>
+
+</Project>

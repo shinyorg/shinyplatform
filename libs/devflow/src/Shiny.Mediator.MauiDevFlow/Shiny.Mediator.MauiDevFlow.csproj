@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Description>DevFlow plugin for Shiny.Mediator: a live feed of every request, command, event and stream with its handler, duration, cache and offline state, plus registered handlers and middleware. For debug builds of .NET MAUI apps.</Description>
+    <PackageTags>$(PackageTags);mediator</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Shiny.Mediator" />
+  </ItemGroup>
+
+</Project>

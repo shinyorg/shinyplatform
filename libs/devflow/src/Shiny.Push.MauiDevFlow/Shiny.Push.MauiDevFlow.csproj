@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Description>DevFlow plugin for Shiny.Push: permission, tokens and tags; simulated pushes, taps and token changes delivered to the app's own push delegates, so push handling can be tested on a simulator without FCM or APNs; and a feed of every push event. For debug builds of .NET MAUI apps.</Description>
+    <PackageTags>$(PackageTags);push;notifications</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Shiny.Push" />
+  </ItemGroup>
+
+</Project>

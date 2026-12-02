@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <Description>DevFlow plugin for Shiny.Data.Sync: pending outbound operations with attempts and errors, pulls, conflicts and a live feed of sync activity; pull, cancel and cancel-all on demand. For debug builds of .NET MAUI apps.</Description>
+    <PackageTags>$(PackageTags);sync;offline;data</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Shiny.Data.Sync" />
+  </ItemGroup>
+
+</Project>
