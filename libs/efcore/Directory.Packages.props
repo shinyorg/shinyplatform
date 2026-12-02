@@ -6,6 +6,9 @@
         <MicrosoftExtensionsVersion>10.0.7</MicrosoftExtensionsVersion>
         <TestcontainersVersion>4.13.0</TestcontainersVersion>
     </PropertyGroup>
+
+  <!-- pins that are the same in every library (repo root Directory.Packages.props); the pins below are this library's own -->
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Packages.props', '$(MSBuildThisFileDirectory)../'))" />
     <ItemGroup>
         <PackageVersion Include="Nerdbank.GitVersioning" Version="3.10.91"/>
 
@@ -20,11 +23,8 @@
         <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3"/>
         <!-- Pomelo has no EF 10 build; Oracle's provider does, but it needs EF 10.0.12, so test projects that use it
              raise the EF packages with VersionOverride rather than lifting the library floor. -->
-        <PackageVersion Include="MySql.EntityFrameworkCore" Version="10.0.12"/>
         <PackageVersion Include="Microsoft.Data.Sqlite" Version="10.0.7"/>
         <PackageVersion Include="Microsoft.Data.Sqlite.Core" Version="10.0.7"/>
-        <PackageVersion Include="NetTopologySuite" Version="2.6.0"/>
-        <PackageVersion Include="NetTopologySuite.IO.GeoJSON4STJ" Version="4.0.0"/>
 
         <!-- Microsoft.Extensions -->
         <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="$(MicrosoftExtensionsVersion)"/>

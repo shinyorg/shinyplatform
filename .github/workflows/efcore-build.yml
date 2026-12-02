@@ -14,8 +14,6 @@ on:
       - 'libs/efcore/**'
       - 'Directory.Build.props'
       - '.github/workflows/efcore-build.yml'
-      - '!libs/efcore/.claude-plugins/**'
-      - '!libs/efcore/skills/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}

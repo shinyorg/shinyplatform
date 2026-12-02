@@ -1,9 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-
-  <ItemGroup>
-    <ProjectReference Include="..\..\src\Shiny.Sqlite.MauiDevFlow\Shiny.Sqlite.MauiDevFlow.csproj" />
-    <!-- The app's side: a native SQLite, which the plugin uses but does not bring. -->
-    <PackageReference Include="SQLitePCLRaw.bundle_e_sqlite3" />
-  </ItemGroup>
-
-</Project>

@@ -3,12 +3,9 @@
   <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
 
     <PropertyGroup>
-        <ImplicitUsings>enable</ImplicitUsings>
-        <LangVersion>latest</LangVersion>
 
         <PackageProjectUrl>https://github.com/shinyorg/shinyplatform/tree/main/libs/recogintelligence</PackageProjectUrl>
 
-        <PackageIcon>icon.png</PackageIcon>
         <PackageReadmeFile>README.md</PackageReadmeFile>
         <PackageTags>face recognition biometrics voice speaker arcface ecapa document scanner ocr onnx maui shiny ios android</PackageTags>
     </PropertyGroup>
@@ -16,13 +13,7 @@
     <!-- Packing happens as part of a Release build (CI runs `dotnet build ... -property:Configuration=Release`),
          and every package lands in one folder so the workflow can upload/push `artifacts/*.nupkg`. -->
     <PropertyGroup Condition="'$(Configuration)' == 'Release'">
-        <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
         <PackageOutputPath>$(MSBuildThisFileDirectory)artifacts</PackageOutputPath>
-        <IncludeSource>True</IncludeSource>
-        <GenerateDocumentationFile>true</GenerateDocumentationFile>
-        <SymbolPackageFormat>snupkg</SymbolPackageFormat>
-        <PublishRepositoryUrl>True</PublishRepositoryUrl>
-        <EmbedUntrackedSources>True</EmbedUntrackedSources>
     </PropertyGroup>
 
     <ItemGroup>

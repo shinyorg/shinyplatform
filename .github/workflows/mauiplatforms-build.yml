@@ -5,7 +5,7 @@ name: 'mauiplatforms: Build'
 # - Pushing a tag vX.Y.Z (or vX.Y.Z-beta.1 and so on) publishes exactly that version to nuget.org
 #   and creates a GitHub Release with the packages and the web sample attached.
 # - Pushes to main also deploy the web sample to GitHub Pages (https://www.shinylib.net/samples/mauiplatforms/).
-# NextVersion lives in Directory.build.props.
+# NextVersion lives in Directory.Build.props.
 
 on:
   workflow_dispatch:

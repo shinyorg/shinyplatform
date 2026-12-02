@@ -3,6 +3,9 @@
         <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
         <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
     </PropertyGroup>
+
+  <!-- pins that are the same in every library (repo root Directory.Packages.props); the pins below are this library's own -->
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Packages.props', '$(MSBuildThisFileDirectory)../'))" />
     <!-- Microsoft.Extensions.* track the runtime each slice targets: net11.0 builds take the 11.x
          line, everything else (net10.0, and the netstandard2.0 generators) stays on 10.x. -->
     <ItemGroup Condition="!$(TargetFramework.StartsWith('net11.0'))">

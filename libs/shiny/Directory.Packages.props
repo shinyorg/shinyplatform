@@ -10,6 +10,9 @@
         <UnoVersion>7.0.65</UnoVersion>
         <UnoExtensionsVersion>8.0.1</UnoExtensionsVersion>
     </PropertyGroup>
+
+  <!-- pins that are the same in every library (repo root Directory.Packages.props); the pins below are this library's own -->
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Packages.props', '$(MSBuildThisFileDirectory)../'))" />
     <ItemGroup>
         <PackageVersion Include="Microsoft.Maui.Controls" Version="$(MauiVersion)"/>
         <PackageVersion Include="Shiny.Maui.Shell" Version="8.0.1"/>

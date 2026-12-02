@@ -11,7 +11,6 @@ on:
       - 'libs/actors/**'
       - 'Directory.Build.props'
       - '.github/workflows/actors-ci.yml'
-      - '!libs/actors/skills/**'
       - '!libs/actors/docs/**'
   pull_request:
     branches:
@@ -20,7 +19,6 @@ on:
       - 'libs/actors/**'
       - 'Directory.Build.props'
       - '.github/workflows/actors-ci.yml'
-      - '!libs/actors/skills/**'
       - '!libs/actors/docs/**'
 
 permissions:

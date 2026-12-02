@@ -1,7 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-
-  <ItemGroup>
-    <ProjectReference Include="..\..\src\Shiny.BluetoothLE.MauiDevFlow\Shiny.BluetoothLE.MauiDevFlow.csproj" />
-  </ItemGroup>
-
-</Project>

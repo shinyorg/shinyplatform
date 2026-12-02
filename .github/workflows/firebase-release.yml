@@ -163,14 +163,3 @@ jobs:
         --generate-notes
         --target "$GITHUB_SHA"
         $PRERELEASE
-
-  # only after the packages and the GitHub release are out, so the published skills match a shipped version
-  skills:
-    needs: release
-    uses: ./.github/workflows/_sync-skills.yml
-    with:
-      library: firebase
-    permissions:
-      contents: write
-      pull-requests: write
-    secrets: inherit

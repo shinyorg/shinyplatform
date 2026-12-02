@@ -11,8 +11,6 @@ on:
       - 'libs/documentdb/**'
       - 'Directory.Build.props'
       - '.github/workflows/documentdb-ci.yml'
-      - '!libs/documentdb/.claude-plugins/**'
-      - '!libs/documentdb/skills/**'
   pull_request:
     branches:
       - 'main'

@@ -12,8 +12,6 @@ on:
       - 'libs/httpserver/**'
       - 'Directory.Build.props'
       - '.github/workflows/httpserver-ci.yml'
-      - '!libs/httpserver/.claude-plugins/**'
-      - '!libs/httpserver/skills/**'
   pull_request:
     branches:
       - 'main'

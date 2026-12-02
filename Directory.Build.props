@@ -4,8 +4,9 @@
     a default that a library overrides just by setting it again. Libraries with no props file of their own (health,
     localizegen, msbuildpermissions) get this file directly.
 
-    Keep this to properties that are genuinely the same everywhere. Anything library-specific (versions, target
-    frameworks, MAUI versions, package tags, icons, readmes) belongs in the library's own props.
+    These are the values most libraries share. A library that doesn't want one resets it in its own props (an empty
+    value restores the SDK default). Anything genuinely library-specific (versions, target frameworks, MAUI versions,
+    package tags, the icon/readme files themselves) belongs in the library's own props.
   -->
 
   <PropertyGroup Label="Package metadata">
@@ -19,8 +20,24 @@
   </PropertyGroup>
 
   <PropertyGroup Label="Code defaults">
-    <!-- every library already enables nullable reference types; LangVersion and ImplicitUsings differ, so they stay per library -->
     <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Package files">
+    <!-- each library packs its own icon and readme under these names -->
+    <PackageIcon>icon.png</PackageIcon>
+    <PackageReadmeFile>readme.md</PackageReadmeFile>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Release packaging" Condition="'$(Configuration)' == 'Release'">
+    <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <IncludeSource>True</IncludeSource>
+    <PublishRepositoryUrl>True</PublishRepositoryUrl>
+    <EmbedUntrackedSources>True</EmbedUntrackedSources>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
   </PropertyGroup>
 
   <!--

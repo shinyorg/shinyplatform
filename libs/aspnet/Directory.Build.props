@@ -4,13 +4,9 @@
 
     <PropertyGroup>
         <BaseTargetFramework>net10.0</BaseTargetFramework>
-        <LangVersion>latest</LangVersion>
-        <ImplicitUsings>enable</ImplicitUsings>
         <NoWarn>$(NoWarn);CS1591;CS1573</NoWarn>
 
         <Product>Shiny.AspNet</Product>
-        <PackageIcon>icon.png</PackageIcon>
-        <PackageReadmeFile>readme.md</PackageReadmeFile>
         <PackageReleaseNotes>https://shinylib.net/aspnet/release-notes</PackageReleaseNotes>
         <PackageProjectUrl>https://shinylib.net/aspnet</PackageProjectUrl>
     </PropertyGroup>
@@ -18,15 +14,6 @@
     <!-- Enable trim/AOT analyzers on shipping library projects. Source generators (netstandard2.0) are excluded. -->
     <PropertyGroup Condition="'$(TargetFramework)' != 'netstandard2.0' AND !$(MSBuildProjectName.Contains('SourceGenerators')) AND !$(MSBuildProjectName.Contains('.Tests'))">
         <IsAotCompatible>true</IsAotCompatible>
-    </PropertyGroup>
-
-    <PropertyGroup Condition="'$(Configuration)' == 'Release'">
-        <IncludeSource>True</IncludeSource>
-        <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
-        <GenerateDocumentationFile>true</GenerateDocumentationFile>
-        <SymbolPackageFormat>snupkg</SymbolPackageFormat>
-        <PublishRepositoryUrl>True</PublishRepositoryUrl>
-        <EmbedUntrackedSources>True</EmbedUntrackedSources>
     </PropertyGroup>
 
     <ItemGroup>

@@ -54,7 +54,7 @@ jobs:
     - name: Select Xcode 27.1
       run: sudo xcode-select -s /Applications/Xcode_27.1.app/Contents/Developer && xcodebuild -version
 
-    # Release packs on build (GeneratePackageOnBuild); Version overrides the 0.0.0-dev default in Directory.build.props
+    # Release packs on build (GeneratePackageOnBuild); Version overrides the 0.0.0-dev default in Directory.Build.props
     - name: Build
       run: dotnet build build.slnf /restore -m -property:Configuration=Release -property:Version="$VERSION"
 
@@ -100,14 +100,3 @@ jobs:
         --generate-notes
         --target "$GITHUB_SHA"
         $PRERELEASE
-
-  # only after the packages and the GitHub release are out, so the published skill matches a shipped version
-  skills:
-    needs: release
-    uses: ./.github/workflows/_sync-skills.yml
-    with:
-      library: obd
-    permissions:
-      contents: write
-      pull-requests: write
-    secrets: inherit

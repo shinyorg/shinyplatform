@@ -1,19 +1,26 @@
-﻿<Project>
+<Project>
   <!-- shared defaults for every library (repo root Directory.Build.props); everything below overrides them -->
   <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+
+  <PropertyGroup>
+    <!-- this library pins packages transitively, so it keeps its full pin list and skips the root pins (see the root Directory.Packages.props) -->
+    <ShinyUseRootPackagePins>false</ShinyUseRootPackagePins>
+  </PropertyGroup>
+
+  <!-- root defaults this library doesn't use (left unset, as before) -->
+  <PropertyGroup>
+    <ImplicitUsings></ImplicitUsings>
+  </PropertyGroup>
 
     <PropertyGroup>
         <BaseTargetFramework>net11.0</BaseTargetFramework>
         <Authors>Allan Ritchie</Authors>
-        <LangVersion>latest</LangVersion>
         <DisableExtraReferences>False</DisableExtraReferences>
         <EnableDefaultCompileItems>true</EnableDefaultCompileItems>
         <Description>Shiny</Description>
         <Product>$(AssemblyName) ($(TargetFramework))</Product>
-        <PackageIcon>icon.png</PackageIcon>
         <PackageReleaseNotes>https://shinylib.net/client/release-notes</PackageReleaseNotes>
         <PackageTags>ios android ble bluetooth bluetoothle push notifications sensors geofences gps location background jobs settings speech sensors</PackageTags>
-        <PackageReadmeFile>readme.md</PackageReadmeFile>
         <!-- local / CI builds only - release.yml stamps the real version from the v* tag with -p:Version -->
         <Version Condition="'$(Version)' == ''">0.0.0-dev</Version>
         
@@ -50,15 +57,6 @@
     <PropertyGroup Condition="$(MSBuildProjectDirectory.StartsWith('$(MSBuildThisFileDirectory)src')) AND !$(MSBuildProjectName.EndsWith('.Build')) AND !$(MSBuildProjectName.EndsWith('.SourceGenerators'))">
         <IsTrimmable>true</IsTrimmable>
         <IsAotCompatible>true</IsAotCompatible>
-    </PropertyGroup>
-
-    <PropertyGroup Condition="'$(Configuration)' == 'Release'">
-        <IncludeSource>True</IncludeSource>
-        <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
-        <GenerateDocumentationFile>true</GenerateDocumentationFile>
-        <SymbolPackageFormat>snupkg</SymbolPackageFormat>
-        <PublishRepositoryUrl>True</PublishRepositoryUrl>
-        <EmbedUntrackedSources>True</EmbedUntrackedSources>
     </PropertyGroup>
 
     <PropertyGroup Condition="$(TargetFramework.Contains('android'))">

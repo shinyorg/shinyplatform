@@ -1,0 +1,21 @@
+<Project>
+  <!-- shared defaults for every library (repo root Directory.Build.props); everything below overrides them -->
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+
+  <!-- root defaults this library doesn't use (left unset, as before) -->
+  <PropertyGroup>
+    <LangVersion></LangVersion>
+    <ImplicitUsings></ImplicitUsings>
+    <PackageIcon></PackageIcon>
+    <PackageReadmeFile></PackageReadmeFile>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <GeneratePackageOnBuild></GeneratePackageOnBuild>
+    <GenerateDocumentationFile></GenerateDocumentationFile>
+    <IncludeSource></IncludeSource>
+    <PublishRepositoryUrl></PublishRepositoryUrl>
+    <EmbedUntrackedSources></EmbedUntrackedSources>
+    <SymbolPackageFormat></SymbolPackageFormat>
+  </PropertyGroup>
+
+</Project>

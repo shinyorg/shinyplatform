@@ -5,12 +5,13 @@ auto_invoke: true
 triggers:
   - IKeyValueStore
   - AddShinyStores
-  - AddShinyWebAssemblyStores
+  - AddLocalStorageKeyValueStore
+  - AddLocalStorageRepository
+  - LocalStorageKeyValueStore
   - StoreKeys
   - Shiny.Stores
   - BindAttribute
   - Shiny.Extensions.Stores
-  - Shiny.Extensions.Stores.Web
 ---
 
 # Shiny Stores Skill
@@ -29,7 +30,7 @@ Invoke this skill when the user wants to:
 
 **Documentation**: https://shinylib.net/extensions/stores/
 **Repository**: https://github.com/shinyorg/Shiny.Extensions
-**Packages**: `Shiny.Extensions.Stores`, `Shiny.Extensions.Stores.Web`
+**Package**: `Shiny.Extensions.Stores` (Blazor WebAssembly localStorage support is built in — the former `Shiny.Extensions.Stores.Web` package was merged into it and should not be referenced)
 
 ## Built-in Store Keys
 
@@ -47,6 +48,8 @@ Stores are registered as **keyed** singletons in DI using `StoreKeys` constants:
 | `StoreKeys.Secure` ("secure") | Windows | DPAPI (packaged: ApplicationData; unpackaged: over file) |
 | `StoreKeys.Secure` ("secure") | Linux / other desktop | `FileKeyValueStore` (JSON file, **not encrypted**) |
 
+Values that aren't natively stored by the platform go through the shared `Shiny.Json` serializer (the secure stores and localStorage serialize every value). Primitives (`string`, `bool`, numerics, `Guid`, `DateTime`, etc.) work with no setup; your own complex types need a registered `JsonSerializerContext` (e.g. `[ShinyJsonContext]`).
+
 `net10.0-macos` (plain macOS desktop apps) uses Foundation NSUserDefaults + Security.framework
 Keychain — the same code as iOS/Mac Catalyst — so it gets **real** secure storage, not the plaintext
 file fallback. Any target that resolves the base `net10.0` asset (Linux, unpackaged Windows, other
@@ -56,6 +59,16 @@ settings survive restarts instead of living only in memory. Override the folder 
 JSON file and is **not encrypted** (unpackaged Windows keeps DPAPI over the file); do not put
 genuinely sensitive secrets there.
 
+On Apple platforms (iOS, Mac Catalyst, `net10.0-macos`) the default store is scoped to the app's
+**own** persistent domain. `NSUserDefaults.StandardUserDefaults` is a *search list* — it resolves a
+key through the argument domain, the app's domain, the global domain and the registration domain —
+so `Contains`/`Get`/`Remove` ask `PersistentDomainForName(bundleId)` rather than the merged list, and
+`Clear` drops that domain. Without this, an ordinary key name (`AutoRecord`, `UseMetric`, `Enabled`)
+that any linked framework registered a default for reads back as **present** having never been
+written, so `store.Get(key, defaultValue)` and `[Bind(Default = ...)]` silently return the foreign
+value instead of the declared default. Keys the app itself wrote are unaffected — the app's own
+domain outranks the global and registration domains.
+
 ## Setup
 
 ```csharp
@@ -64,8 +77,15 @@ services.AddShinyStores();
 
 // Blazor WebAssembly — localStorage (still needs UseShinyStores after Build,
 // because IJSRuntime is only available post-build)
-services.AddShinyWebAssemblyStores();
+services.AddLocalStorageKeyValueStore();
+services.AddLocalStorageRepository();   // optional IRepository over localStorage
 ```
+
+The localStorage store/repository live in the plain `net10.0` asset of `Shiny.Extensions.Stores`
+and call `window.localStorage` directly through `IJSInProcessRuntime` — **no `<script>` tag is
+required** (do not add `_content/Shiny.Extensions.Stores.Web/shiny-storage.js`; it no longer exists).
+They only work in Blazor WebAssembly — constructing them under Blazor Server/Hybrid throws because
+`IJSRuntime` is not in-process there.
 
 On mobile/desktop you **do not need** a post-build `UseShinyStores()` call.
 `Shiny.Stores.Default` / `Shiny.Stores.Secure` are self-bootstrapping: on first
@@ -182,7 +202,7 @@ store.IncrementValue(key);              // Thread-safe integer increment
 
 ## Code Generation Instructions
 
-- Use `AddShinyStores()` for mobile/desktop, `AddShinyWebAssemblyStores()` for Blazor
+- Use `AddShinyStores()` for mobile/desktop, `AddLocalStorageKeyValueStore()` (+ `UseShinyStores()` after build) for Blazor WebAssembly
 - For persistent settings, prefer `[Singleton]` + `[Bind]` partial properties over manual `Set`/`Get` calls
 - The class with `[Bind]` properties must be `partial`; properties must also be `partial`
 - For sensitive data (tokens, credentials), pass `"secure"` to `[Bind("secure")]`

@@ -14,8 +14,6 @@ on:
       - 'libs/aspnet/**'
       - 'Directory.Build.props'
       - '.github/workflows/aspnet-build.yml'
-      - '!libs/aspnet/.claude-plugin/**'
-      - '!libs/aspnet/skills/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}

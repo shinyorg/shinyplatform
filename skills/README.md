@@ -71,6 +71,7 @@ Each skill is a self-contained `SKILL.md` with trigger conditions, code generati
 |---|---|
 | `shiny-maui-shell` | Pages, ViewModels, navigation, source-generated routes, guards, deep links, app shortcuts, typed dialogs |
 | `shiny-appdevicebridge` | Host OTA-updated web apps (Blazor WASM, React, Vue) inside MAUI with typed C#/TypeScript device bridges |
+| `shiny-permissions-msbuild` | Android manifest permissions/features and iOS Info.plist entries for .NET MAUI apps, generated at build time |
 
 ### Controls — shared .NET MAUI and Blazor UI
 

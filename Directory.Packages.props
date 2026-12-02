@@ -1,0 +1,172 @@
+<Project>
+  <!--
+    Package pins that are identical in every library that uses them. Each libs/<library>/Directory.Packages.props
+    imports this file and adds only the pins that are genuinely its own (a different version, a version from a
+    property, or a condition). A package lives in exactly one place: here, or in the library file.
+
+    ManagePackageVersionsCentrally stays in each library: a few libraries (localizegen, mauiplatforms,
+    msbuildpermissions) don't use central package management, and these items are inert for them.
+
+    Libraries with CentralPackageTransitivePinningEnabled (shiny, httpserver) don't take these pins: transitive pinning
+    would apply every pin here to their transitive dependencies too. They set ShinyUseRootPackagePins=false in their
+    Directory.Build.props (read before any project body, whatever the SDK) and keep their complete pin list in their
+    own file.
+  -->
+  <ItemGroup Condition="'$(ShinyUseRootPackagePins)' != 'false'">
+    <PackageVersion Include="AGUI.Abstractions" Version="1.0.1" />
+    <PackageVersion Include="AGUI.Client" Version="1.0.1" />
+    <PackageVersion Include="AGUI.Formatting" Version="1.0.1" />
+    <PackageVersion Include="AGUI.Server" Version="1.0.1" />
+    <PackageVersion Include="Anthropic" Version="13.14.0" />
+    <PackageVersion Include="Aspire.Hosting.Docker" Version="13.1.2-preview.1.26125.13" />
+    <PackageVersion Include="Avalonia" Version="12.2.0" />
+    <PackageVersion Include="AWSSDK.DynamoDBStreams" Version="4.1.1.1" />
+    <PackageVersion Include="AWSSDK.DynamoDBv2" Version="4.1.0.3" />
+    <PackageVersion Include="Azure.AI.OpenAI" Version="2.1.0" />
+    <PackageVersion Include="Azure.Data.Tables" Version="12.13.0" />
+    <PackageVersion Include="BenchmarkDotNet" Version="0.15.8" />
+    <PackageVersion Include="Bogus" Version="35.6.5" />
+    <PackageVersion Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageVersion Include="Dapper" Version="2.1.100" />
+    <PackageVersion Include="DeviceRunners.UITesting.Maui" Version="0.1.0-preview.5" />
+    <PackageVersion Include="DeviceRunners.UITesting.Xunit" Version="0.1.0-preview.5" />
+    <PackageVersion Include="DeviceRunners.VisualRunners.Maui" Version="0.1.0-preview.5" />
+    <PackageVersion Include="DeviceRunners.VisualRunners.Xunit" Version="0.1.0-preview.5" />
+    <PackageVersion Include="DocumentFormat.OpenXml" Version="3.5.1" />
+    <PackageVersion Include="DryIoc.Microsoft.DependencyInjection" Version="8.0.0" />
+    <PackageVersion Include="DuckDB.NET.Data.Full" Version="1.5.6.1" />
+    <PackageVersion Include="ExcelNumberFormat" Version="1.1.0" />
+    <PackageVersion Include="FluentValidation" Version="12.2.0" />
+    <PackageVersion Include="FluentValidation.DependencyInjectionExtensions" Version="12.2.0" />
+    <PackageVersion Include="GirCore.Gtk-4.0" Version="0.8.1" />
+    <PackageVersion Include="Google.Cloud.Firestore" Version="4.7.0" />
+    <PackageVersion Include="GoogleGson" Version="2.14.0.1" />
+    <PackageVersion Include="Imposter" Version="0.1.9" />
+    <PackageVersion Include="InterpolatedSql.Dapper" Version="2.5.1" />
+    <PackageVersion Include="Jint" Version="4.18.1" />
+    <PackageVersion Include="JsonSchema.Net" Version="9.7.0" />
+    <PackageVersion Include="LiteDB" Version="5.0.21" />
+    <PackageVersion Include="Markdig" Version="1.3.2" />
+    <PackageVersion Include="Microsoft.AspNetCore.OData" Version="9.5.0" />
+    <PackageVersion Include="Microsoft.Azure.Cosmos" Version="3.64.0" />
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp.Workspaces" Version="4.7.0" />
+    <PackageVersion Include="Microsoft.CognitiveServices.Speech" Version="1.50.0" />
+    <PackageVersion Include="Microsoft.Extensions.Diagnostics.Testing" Version="10.1.0" />
+    <PackageVersion Include="Microsoft.Extensions.Options" Version="10.0.7" />
+    <PackageVersion Include="Microsoft.Extensions.Resilience" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Extensions.TimeProvider.Testing" Version="11.0.1" />
+    <PackageVersion Include="Microsoft.Maui.DevFlow.Agent.Gtk" Version="0.1.0-preview.14.26573.4" />
+    <PackageVersion Include="Microsoft.Maui.DevFlow.Driver" Version="0.1.0-preview.15.26574.3" />
+    <PackageVersion Include="Microsoft.Maui.Graphics.Skia" Version="11.0.10" />
+    <PackageVersion Include="Microsoft.ML.OnnxRuntime" Version="1.31.1" />
+    <PackageVersion Include="Microsoft.OpenApi" Version="3.11.1" />
+    <PackageVersion Include="Microsoft.OpenApi.YamlReader" Version="3.11.1" />
+    <PackageVersion Include="Microsoft.Orleans.Reminders" Version="10.4.2" />
+    <PackageVersion Include="Microsoft.Orleans.Runtime" Version="10.4.2" />
+    <PackageVersion Include="Microsoft.Orleans.Streaming" Version="10.4.2" />
+    <PackageVersion Include="Microsoft.Playwright" Version="1.62.0" />
+    <PackageVersion Include="MongoDB.Driver" Version="3.14.1" />
+    <PackageVersion Include="MySql.EntityFrameworkCore" Version="10.0.12" />
+    <PackageVersion Include="NetTopologySuite" Version="2.6.0" />
+    <PackageVersion Include="NetTopologySuite.IO.GeoJSON4STJ" Version="4.0.0" />
+    <PackageVersion Include="Newtonsoft.Json" Version="13.0.4" />
+    <PackageVersion Include="NLayer" Version="2.0.1" />
+    <PackageVersion Include="NRedisStack" Version="1.8.0" />
+    <PackageVersion Include="NSubstitute" Version="5.3.0" />
+    <PackageVersion Include="NuGet.Protocol" Version="7.9.0" />
+    <PackageVersion Include="NuGet.Versioning" Version="7.9.0" />
+    <PackageVersion Include="OpenAI" Version="2.12.0" />
+    <PackageVersion Include="OpenCvSharp4" Version="4.13.0.20260602" />
+    <PackageVersion Include="OpenCvSharp4.runtime.win" Version="4.13.0.20260602" />
+    <PackageVersion Include="OpenTelemetry" Version="1.21.0" />
+    <PackageVersion Include="OpenTelemetry.Extensions.Hosting" Version="1.21.0" />
+    <PackageVersion Include="Oracle.ManagedDataAccess.Core" Version="23.26.401" />
+    <PackageVersion Include="Plugin.Maui.Audio" Version="4.0.0" />
+    <PackageVersion Include="PolySharp" Version="1.17.1" />
+    <PackageVersion Include="RabbitMQ.Client" Version="7.3.0" />
+    <PackageVersion Include="RavenDB.Client" Version="7.2.9" />
+    <PackageVersion Include="Sentry" Version="7.0.1" />
+    <PackageVersion Include="SharpYaml" Version="2.1.5" />
+    <PackageVersion Include="Shiny.AiConversation" Version="3.0.0" />
+    <PackageVersion Include="Shiny.AiConversation.OpenAi" Version="3.0.0" />
+    <PackageVersion Include="Shiny.AiConversation.Voice" Version="3.0.0" />
+    <PackageVersion Include="Shiny.Audio" Version="3.0.0" />
+    <PackageVersion Include="Shiny.Audio.Linux" Version="3.0.0" />
+    <PackageVersion Include="Shiny.Blazor.Controls" Version="3.0.0" />
+    <PackageVersion Include="Shiny.Data.Sync" Version="7.2.0" />
+    <PackageVersion Include="Shiny.DocumentDb.IndexedDb" Version="15.0.0" />
+    <PackageVersion Include="Shiny.DocumentDb.Sqlite.VectorSupport" Version="14.1.0" />
+    <PackageVersion Include="Shiny.Extensions.DependencyInjection" Version="6.0.2" />
+    <PackageVersion Include="Shiny.Extensions.MauiHosting" Version="5.3.1" />
+    <PackageVersion Include="Shiny.Extensions.Serialization" Version="6.0.2" />
+    <PackageVersion Include="Shiny.Extensions.Stores" Version="6.0.2" />
+    <PackageVersion Include="Shiny.Gamepad" Version="5.8.0" />
+    <PackageVersion Include="Shiny.Gamepad.Blazor" Version="5.8.0" />
+    <PackageVersion Include="Shiny.Health" Version="2.1.0" />
+    <PackageVersion Include="Shiny.Maui.Shell.UxDiversDialogs" Version="6.3.2" />
+    <PackageVersion Include="Shiny.Net.HttpServer.FileSync.Client" Version="2.1.1" />
+    <PackageVersion Include="Shiny.Net.HttpServer.Mcp" Version="3.2.0" />
+    <PackageVersion Include="Shiny.Obd" Version="2.0.0" />
+    <PackageVersion Include="Shiny.Obd.Ble" Version="2.0.0" />
+    <PackageVersion Include="Shiny.Obd.Bluetooth" Version="2.0.0" />
+    <PackageVersion Include="Shiny.Obd.Emulator" Version="2.0.0" />
+    <PackageVersion Include="Shiny.Obd.Wifi" Version="2.0.0" />
+    <PackageVersion Include="Shiny.Speech.Cloud" Version="2.1.0" />
+    <PackageVersion Include="Shiny.UniversalHubs.Nearby" Version="3.1.0" />
+    <PackageVersion Include="Shouldly" Version="4.3.0" />
+    <PackageVersion Include="SkiaSharp.HarfBuzz" Version="4.151.1" />
+    <PackageVersion Include="SkiaSharp.NativeAssets.Linux" Version="4.158.0" />
+    <PackageVersion Include="SkiaSharp.Views.Blazor" Version="4.151.1" />
+    <PackageVersion Include="SkiaSharp.Views.Maui.Controls" Version="4.151.1" />
+    <PackageVersion Include="sqlite-net-pcl" Version="1.11.285" />
+    <PackageVersion Include="SQLite3MC.PCLRaw.bundle" Version="2.7.1" />
+    <PackageVersion Include="SQLitePCLRaw.bundle_e_sqlite3" Version="2.1.14" />
+    <PackageVersion Include="SQLitePCLRaw.lib.e_sqlite3" Version="2.1.13" />
+    <PackageVersion Include="SSH.NET" Version="2026.0.0" />
+    <PackageVersion Include="System.Drawing.Common" Version="11.0.0" />
+    <PackageVersion Include="System.IO.Ports" Version="11.0.0" />
+    <PackageVersion Include="System.Reactive" Version="7.0.0" />
+    <PackageVersion Include="typecast-csharp" Version="0.3.7" />
+    <PackageVersion Include="UXDivers.Popups.Maui" Version="0.9.4" />
+    <PackageVersion Include="Verify.SourceGenerators" Version="2.5.0" />
+    <PackageVersion Include="Verify.Xunit" Version="31.12.5" />
+    <PackageVersion Include="Whisper.net" Version="1.9.1" />
+    <PackageVersion Include="Whisper.net.Runtime" Version="1.9.1" />
+    <PackageVersion Include="Xamarin.AndroidX.Annotation" Version="1.10.0.1" />
+    <PackageVersion Include="Xamarin.AndroidX.Camera.Camera2" Version="1.6.1" />
+    <PackageVersion Include="Xamarin.AndroidX.Camera.Core" Version="1.6.1" />
+    <PackageVersion Include="Xamarin.AndroidX.Camera.Effects" Version="1.6.1" />
+    <PackageVersion Include="Xamarin.AndroidX.Camera.Lifecycle" Version="1.6.1" />
+    <PackageVersion Include="Xamarin.AndroidX.Camera.Video" Version="1.6.1" />
+    <PackageVersion Include="Xamarin.AndroidX.Camera.View" Version="1.6.1" />
+    <PackageVersion Include="Xamarin.AndroidX.Collection" Version="1.6.0.1" />
+    <PackageVersion Include="Xamarin.AndroidX.DataStore.Preferences" Version="1.2.1.1" />
+    <PackageVersion Include="Xamarin.AndroidX.DataStore.Preferences.Core" Version="1.2.1.1" />
+    <PackageVersion Include="Xamarin.AndroidX.DocumentFile" Version="1.1.0.4" />
+    <PackageVersion Include="Xamarin.AndroidX.Fragment" Version="1.8.8.1" />
+    <PackageVersion Include="Xamarin.AndroidX.Fragment.Ktx" Version="1.9.1" />
+    <PackageVersion Include="Xamarin.AndroidX.Health.Connect.ConnectClient" Version="1.1.0.4" />
+    <PackageVersion Include="Xamarin.AndroidX.Lifecycle.LiveData.Core" Version="2.11.0.1" />
+    <PackageVersion Include="Xamarin.AndroidX.Lifecycle.Process" Version="2.11.0.1" />
+    <PackageVersion Include="Xamarin.AndroidX.Media3.Common" Version="1.10.1.1" />
+    <PackageVersion Include="Xamarin.AndroidX.Media3.Effect" Version="1.10.1.1" />
+    <PackageVersion Include="Xamarin.AndroidX.Media3.ExoPlayer" Version="1.10.1.1" />
+    <PackageVersion Include="Xamarin.AndroidX.Media3.ExoPlayer.Dash" Version="1.10.1.1" />
+    <PackageVersion Include="Xamarin.AndroidX.Media3.ExoPlayer.Hls" Version="1.10.1.1" />
+    <PackageVersion Include="Xamarin.AndroidX.Media3.Session" Version="1.10.1.2" />
+    <PackageVersion Include="Xamarin.AndroidX.Media3.UI" Version="1.10.1.1" />
+    <PackageVersion Include="Xamarin.AndroidX.Window.WindowJava" Version="1.5.1.3" />
+    <PackageVersion Include="Xamarin.Google.Guava" Version="33.6.0.1" />
+    <PackageVersion Include="Xamarin.Google.MLKit.BarcodeScanning" Version="117.3.0.7" />
+    <PackageVersion Include="Xamarin.Google.MLKit.FaceDetection" Version="116.1.7.7" />
+    <PackageVersion Include="Xamarin.Google.MLKit.TextRecognition" Version="116.0.1.7" />
+    <PackageVersion Include="Xamarin.GooglePlayServices.MLKit.BarcodeScanning" Version="118.3.1.9" />
+    <PackageVersion Include="Xamarin.GooglePlayServices.MLKit.DocumentScanner" Version="116.0.0.4" />
+    <PackageVersion Include="Xamarin.GooglePlayServices.MLKit.Text.Recognition" Version="119.0.1.9" />
+    <PackageVersion Include="Xamarin.GooglePlayServices.Nearby" Version="119.5.0" />
+    <PackageVersion Include="XenoAtom.Terminal.UI" Version="3.12.0" />
+    <PackageVersion Include="XenoAtom.Terminal.UI.Extensions.Screenshot" Version="3.12.0" />
+    <PackageVersion Include="xunit" Version="2.9.3" />
+    <PackageVersion Include="ZXing.Net" Version="0.16.11" />
+  </ItemGroup>
+</Project>

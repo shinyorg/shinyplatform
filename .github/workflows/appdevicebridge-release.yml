@@ -160,14 +160,3 @@ jobs:
         --generate-notes
         --target "$GITHUB_SHA"
         ${{ needs.version.outputs.prerelease }}
-
-  # only after the packages and the GitHub release are out, so the published skills match a shipped version
-  skills:
-    needs: publish
-    uses: ./.github/workflows/_sync-skills.yml
-    with:
-      library: appdevicebridge
-    permissions:
-      contents: write
-      pull-requests: write
-    secrets: inherit

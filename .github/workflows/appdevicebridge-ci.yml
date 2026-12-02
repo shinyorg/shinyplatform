@@ -12,7 +12,6 @@ on:
       - 'libs/appdevicebridge/**'
       - 'Directory.Build.props'
       - '.github/workflows/appdevicebridge-ci.yml'
-      - '!libs/appdevicebridge/skills/**'
   pull_request:
     branches:
       - 'main'

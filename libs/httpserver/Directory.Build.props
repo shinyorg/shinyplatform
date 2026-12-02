@@ -3,29 +3,20 @@
   <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
 
   <PropertyGroup>
-    <LangVersion>latest</LangVersion>
-    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- this library pins packages transitively, so it keeps its full pin list and skips the root pins (see the root Directory.Packages.props) -->
+    <ShinyUseRootPackagePins>false</ShinyUseRootPackagePins>
+  </PropertyGroup>
+
+  <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <NoWarn>$(NoWarn);CS1591</NoWarn>
     <Product>Shiny.Net.HttpServer</Product>
 
-
-    <PackageIcon>icon.png</PackageIcon>
-    <PackageReadmeFile>readme.md</PackageReadmeFile>
     <PackageReleaseNotes>https://shinylib.net/release-notes</PackageReleaseNotes>
     <PackageTags>http httpserver webserver maui aot mcp ssh azure-relay jwt oauth shiny</PackageTags>
 
     <!-- local / CI builds only - release.yml stamps the real version from the v* tag with -p:Version -->
     <Version Condition="'$(Version)' == ''">0.0.0-dev</Version>
-  </PropertyGroup>
-
-  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
-    <IncludeSource>True</IncludeSource>
-    <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
-    <GenerateDocumentationFile>true</GenerateDocumentationFile>
-    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
-    <PublishRepositoryUrl>True</PublishRepositoryUrl>
-    <EmbedUntrackedSources>True</EmbedUntrackedSources>
   </PropertyGroup>
 
   <ItemGroup>

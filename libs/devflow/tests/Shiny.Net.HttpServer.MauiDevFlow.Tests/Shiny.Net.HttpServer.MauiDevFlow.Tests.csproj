@@ -1,8 +1,0 @@
-<Project Sdk="Microsoft.NET.Sdk">
-
-  <ItemGroup>
-    <ProjectReference Include="..\..\src\Shiny.Net.HttpServer.MauiDevFlow\Shiny.Net.HttpServer.MauiDevFlow.csproj" />
-  </ItemGroup>
-
-
-</Project>

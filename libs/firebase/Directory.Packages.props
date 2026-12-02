@@ -3,6 +3,9 @@
         <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     </PropertyGroup>
 
+  <!-- pins that are the same in every library (repo root Directory.Packages.props); the pins below are this library's own -->
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Packages.props', '$(MSBuildThisFileDirectory)../'))" />
+
     <ItemGroup>
         <PackageVersion Include="Shiny.Push" Version="7.0.0"/>
         <PackageVersion Include="Shiny.DocumentDb" Version="14.4.0"/>
@@ -11,13 +14,7 @@
     </ItemGroup>
 
     <ItemGroup Label="Android binding — the transitive native runtime closure Firestore needs">
-        <PackageVersion Include="Xamarin.AndroidX.Annotation" Version="1.10.0.1"/>
-        <PackageVersion Include="Xamarin.AndroidX.Collection" Version="1.6.0.1"/>
         <PackageVersion Include="Xamarin.AndroidX.Core" Version="1.19.0.1"/>
-        <PackageVersion Include="Xamarin.AndroidX.DataStore.Preferences" Version="1.2.1.1"/>
-        <PackageVersion Include="Xamarin.AndroidX.DataStore.Preferences.Core" Version="1.2.1.1"/>
-        <PackageVersion Include="Xamarin.AndroidX.Lifecycle.Process" Version="2.11.0.1"/>
-        <PackageVersion Include="Xamarin.Google.Guava" Version="33.6.0.1"/>
     </ItemGroup>
 
     <ItemGroup Label="Testing">

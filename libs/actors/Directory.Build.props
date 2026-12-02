@@ -1,29 +1,21 @@
 <Project>
   <!-- shared defaults for every library (repo root Directory.Build.props); everything below overrides them -->
   <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <GeneratePackageOnBuild></GeneratePackageOnBuild>
+    <GenerateDocumentationFile></GenerateDocumentationFile>
+  </PropertyGroup>
 
     <PropertyGroup>
-        <LangVersion>latest</LangVersion>
-        <ImplicitUsings>enable</ImplicitUsings>
         <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
         <Product>Shiny.Actors</Product>
 
-
-        <PackageIcon>icon.png</PackageIcon>
-        <PackageReadmeFile>readme.md</PackageReadmeFile>
         <PackageReleaseNotes>https://shinylib.net/actors/release-notes</PackageReleaseNotes>
         <PackageProjectUrl>https://shinylib.net/actors</PackageProjectUrl>
 
         <!-- local / CI builds only - release.yml stamps the real version from the v* tag with -p:Version -->
         <Version Condition="'$(Version)' == ''">0.0.0-dev</Version>
         <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
-    </PropertyGroup>
-
-    <PropertyGroup Condition="'$(Configuration)' == 'Release'">
-        <IncludeSource>True</IncludeSource>
-        <SymbolPackageFormat>snupkg</SymbolPackageFormat>
-        <PublishRepositoryUrl>True</PublishRepositoryUrl>
-        <EmbedUntrackedSources>True</EmbedUntrackedSources>
     </PropertyGroup>
 
     <ItemGroup>

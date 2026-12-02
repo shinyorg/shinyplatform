@@ -9,13 +9,11 @@ GitHub only runs workflows from the root `.github/workflows/`, so each library's
 | File | What it is |
 |---|---|
 | `<library>-ci.yml` / `<library>-build.yml` | Build + test on PRs and on pushes to main. For "push to main" libraries, `build.yml` also publishes to NuGet. |
-| `<library>-release.yml` | Tag-driven release: build, test, push to NuGet, GitHub release, then skills sync. |
+| `<library>-release.yml` | Tag-driven release: build, test, push to NuGet, GitHub release. |
 | `<library>-deploy-blazor-sample.yml` | Publishes the library's Blazor sample to `samples/<library>/` on gh-pages. |
 | `documentdb-admin-image.yml`, `documentdb-admin-extension.yml` | Docker images, called by `documentdb-release.yml` (or run by hand). |
 | `docs.yml` | Builds `docs/` on PRs. On main (and daily, for scheduled blog posts) it publishes to the gh-pages root. |
-| `skills-sync.yml` | For the libraries that sync skills on every change (listed in the file): calls `_sync-skills.yml`. |
 | `skills-mirror.yml` | Mirrors `skills/` to shinyorg/skills on every change to `skills/`. |
-| `_sync-skills.yml` | Reusable: copy `libs/<library>/skills/*` into `skills/plugins/shiny/skills/` and open a PR. |
 | `_pages-publish.yml` | Reusable: replace one folder of gh-pages (the root for docs, `samples/<library>` for a sample). |
 
 Conventions every library workflow follows (keep them when editing or adding one):
@@ -57,26 +55,23 @@ NuGet version only appears when the computed version changes:
 
 ### mauiplatforms
 
-Every push to main publishes `<NextVersion>-preview.<run>` (`NextVersion` in `libs/mauiplatforms/Directory.build.props`).
+Every push to main publishes `<NextVersion>-preview.<run>` (`NextVersion` in `libs/mauiplatforms/Directory.Build.props`).
 Tag `mauiplatforms/vX.Y.Z` publishes that exact version and creates a GitHub release.
-
-### devflow
-
-No CI yet (the old repo had none).
 
 ## Skills
 
-The library owns its skills: edit `libs/<library>/skills/<skill>/`, never `skills/plugins/shiny/skills/` (the next
-sync overwrites it).
+Every skill lives in exactly one place: `skills/plugins/shiny/skills/<skill>/` (`SKILL.md` plus `reference/`). There
+are no per-library copies and no sync step. Edit the skill in the same PR as the code it describes.
 
-1. `_sync-skills.yml` copies the library's skills into the plugin and opens (or updates) the PR
-   `skills/sync-<library>`. It runs:
-   - as the last job of a **tag-driven** library's release, so published skills always describe a shipped version;
-   - from `skills-sync.yml` for the libraries listed there, on any change to their skills on main;
-   - by hand: Actions → `skills: Sync from library` → library name.
-2. Merging the PR changes `skills/`, and `skills-mirror.yml` copies `skills/` over shinyorg/skills `main` as one
-   normal commit. shinyorg/skills stays where `claude plugin marketplace add shinyorg/skills` points, but it's
-   read-only from now on.
+On every push to `main` that touches `skills/`, `skills-mirror.yml` copies `skills/` (plus the root `LICENSE`) over
+shinyorg/skills `main` as one normal commit. shinyorg/skills stays where `claude plugin marketplace add
+shinyorg/skills` points, but it's read-only: changes are made here, never in the mirror.
+
+Because merging publishes, a skill can describe API that hasn't shipped to NuGet yet. If that matters for a change,
+land the skill update with (or after) the release.
+
+Claude Code skills for working *on* this repo (MAUI DevFlow debugging, `run-appdevicebridge`) are a different thing:
+they live in `.claude/skills/` and are never published.
 
 ## Pages (one site)
 
@@ -108,18 +103,15 @@ The repo serves one GitHub Pages site from the `gh-pages` branch:
 | msbuildpermissions publishing | `NUGETAPIKEY` secret (it never moved to trusted publishing) |
 | skills mirror | `SKILLS_REPO_TOKEN`: a token with contents write on shinyorg/skills |
 | documentdb admin images | `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN` (GHCR uses `GITHUB_TOKEN`) |
-| skills / release-notes PRs | Settings → Actions → General → "Allow GitHub Actions to create and approve pull requests" |
 | Pages | Settings → Pages → Source: Deploy from a branch → `gh-pages` / root; custom domain `www.shinylib.net` |
 | `xcode-27` runner | the org-level larger runner with Xcode 27 (same as before) |
 
-PRs opened with `GITHUB_TOKEN` don't trigger other workflows. That's fine for the skills and release-notes PRs,
-which have no CI of their own.
-
 ## Adding a library
 
-1. `libs/<library>/` with its own `global.json`, `Directory.Packages.props`, `nuget.config` and a
-   `Directory.Build.props` that starts by importing the root one (copy the `<Import>` line from any library).
-   Optional: `skills/`, a `CLAUDE.md` with library-specific notes.
+1. `libs/<library>/` with its own `global.json` and `nuget.config`, plus a `Directory.Build.props` and a
+   `Directory.Packages.props` that each start by importing the root one (copy the `<Import>` lines from any
+   library). Put only what differs from the root in them. Notes go in `.agents/libraries/<library>.md`, skills in
+   `skills/plugins/shiny/skills/<skill>/`.
 2. Add its projects to `shinyplatform.slnx` under a `/<library>/` solution folder, and write
    `libs/<library>/<library>.slnf` (all of them) and `build.slnf` (what CI builds), both with
    `"path": "../../shinyplatform.slnx"`.

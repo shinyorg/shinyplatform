@@ -1,0 +1,220 @@
+# Shiny.UniversalHubs — Working Notes
+
+> Notes for `libs/hubs/` (the hubs library). Read the root [AGENTS.md](../../AGENTS.md) first; this file adds what's specific here.
+> Paths are relative to `libs/hubs/` unless they start with `docs/`, `skills/`, `libs/` or `.github/` (repo root).
+
+**SignalR-style hubs over transports.** A hub is written once and served over the transports it picks - Bluetooth LE,
+HTTP (a WebSocket per hub connection, mDNS, tunnels), Apple's MultipeerConnectivity, Google's Nearby Connections, or a
+transport someone writes. Every client shares the hub's groups and pushes, whichever way it connected.
+
+Shiny.BluetoothLE.Hubs (the BLE-only product, once a separate repo - its history is in `~/Desktop/dev/blehubs`) no longer
+exists on its own: its hubs, generator, files and media channels are the core here, and BLE is one transport package.
+
+- **Related repos:** httpserver (`libs/httpserver`), consumed from NuGet. Versions are in
+  `Directory.Packages.props`.
+- **Docs:** `README.md` is every package's NuGet readme. The design detail lives on the docs site
+  (https://shinylib.net/universalhubs/).
+
+## Layout
+
+- `src/Shiny.UniversalHubs` (net11.0, no platform code): the core.
+  - `Core/`: arguments, serializer (`IHubSerializer`, `JsonHubSerializer`), exceptions, `HubDisconnect`, protocol
+    options, file types, `Protocol/` (BLE frame codec, chunking, handshake records).
+  - `Host/`: `HubRuntime` (the transport-free hub core), `HubContext`, `IHubEndpoint` / `IHubPeerChannel`, dispatchers.
+  - `Client/`: `HubProxy` (base of the generated proxies), `HubClientProtocol`, `IHubConnectionTransport`.
+  - `Universal/Host/`: `UniversalHubHost`, `IHubTransport`, `AddUniversalServer` builders, `UniversalHub<T>`,
+    `HubConnection`, dynamic hubs, `PeerHostSession` (the peer-link session HTTP, Multipeer and Nearby share).
+  - `Universal/Client/`: `UniversalHubClient`, `IHubClientTransport`, priority / prefer / allow, runtime enable/disable,
+    dynamic hub clients, `PeerHubTransport`.
+  - Root: `PeerProtocol`, `PeerLink` (`IPeerConnection`), `PeerMediaChannel`, `UniversalHubProtocol`,
+    `WebSocketPeerConnection` (the peer link over any message pipe: a WebSocket, or a channel of the Bluetooth L2CAP link;
+    files chunked in-band).
+  - Packs the generator into `analyzers/dotnet/cs`.
+- `src/Shiny.UniversalHubs.SourceGenerators` (netstandard2.0, not packed on its own): proxies, dispatchers, pushes.
+- `src/Shiny.UniversalHubs.BluetoothLE` (`PlatformTargetFrameworks`): `BleHostTransport` (a GATT service per service
+  UUID, advertising, the L2CAP link, and L2CAP files and media for GATT-frame clients), `FrameHostSession`,
+  `BleClientTransport` / `FrameClientTransport` (scanning, GATT link), `Link/BleLink.cs` (the L2CAP link: one L2CAP channel
+  per device, a logical channel per hub connection, each a `WebSocketPeerConnection` carrying the peer-link session),
+  `BleUuid` / `BleAdvertisement` (short UUIDs, the 31-byte budget), the platform `#if` registrations.
+- `src/Shiny.UniversalHubs.Http` (`PlatformTargetFrameworks`): `HttpHostTransport` / `HttpClientTransport` (a WebSocket
+  per hub connection) and `HttpSseHostTransport` / `HttpSseClientTransport` (no WebSockets: Server-Sent Events down,
+  POSTs up), all over the core's `WebSocketPeerConnection`. `HttpHubServer` is what the two host transports share (the
+  HttpServer's routes and lifetime, one mDNS advertisement per service type), `HttpHubDialer` what the clients share.
+  The WebSocket client falls back to SSE with `FallbackToServerSentEvents`. This replaces the HttpServer Switchboard.
+- `src/Shiny.UniversalHubs.Multipeer`: Multipeer, host and client. Everything but `Platforms/Apple/AppleMultipeerLink.cs`
+  is plain .NET behind `IMultipeerLink`.
+- `src/Shiny.UniversalHubs.Nearby`: Nearby. `NearbyLink` (channels, framing, files) is plain .NET behind `INearbyRadio`;
+  the radios are `Platforms/Android` (Google Play services) and `Platforms/Apple` (`[LibraryImport]` into the bridge).
+- `native/ShinyNearbyBridge`: Google's NearbyConnections Swift package behind `@_cdecl` C functions. `build.sh` makes
+  `build/ios` and `build/macos` xcframeworks; run it before building the Nearby package or a sample for iOS / macOS.
+  Its folder must not be named `nearby` (SwiftPM takes it for Google's package and reports a cycle).
+- `tests/Shiny.UniversalHubs.BluetoothLE.Tests`: the hub core and the BLE transport - the generated proxy against a real
+  `HubRuntime` through an in-memory frame link, the real `BleHostTransport` against `FakeHostingManager`, per-hub
+  services and advertising, codecs and generator diagnostics.
+- `tests/Shiny.UniversalHubs.Tests`: the real host and client over `Shiny.Net.HttpServer.Testing`'s in-memory transport
+  (HTTP / WebSocket), over `FakeMultipeerNetwork` and `FakeNearbyNetwork`, custom transports, priority, serializers,
+  dynamic hubs, and `ScenarioTests` (every shared scenario against each transport's fake - Bluetooth too, through the
+  BLE tests' `FakeHostingManager` and `FakeBlePeripheral`, linked in).
+- `tests/Shiny.UniversalHubs.Scenarios`: the transport-agnostic scenarios - `ScenarioHub` and the client checks in
+  `ScenarioCatalog` - run in CI against the fakes and on devices by the device tests.
+- `tests/Shiny.UniversalHubs.DeviceTests` (iOS, Android), `.MacOS` (AppKit), `.Runner`, `.Shared`: the device-test app
+  and its runner, driven through MAUI DevFlow - the scenario matrix over real radios
+  (`tests/Shiny.UniversalHubs.DeviceTests/readme.md`). Not in `Build.slnf`.
+- `skills/plugins/shiny/skills/shiny-universal-hubs`: the published Claude Code skill. `skills/plugins/shiny/skills/shiny-ble-hubs` is a short migration pointer
+  for people with old Shiny.BluetoothLE.Hubs code.
+- `samples/Sample`: MAUI, iOS and Android - a game, a chat, calls (`samples/Sample/Calls`, app code over media
+  channels), and the **Transports** page (`Services/TransportDriver.cs`): host and client switches per transport and
+  Solo, so each transport can be tested on its own.
+- `samples/Sample.MacOS`: the same app on macOS (maui-labs AppKit). It links all of `samples/Sample`, so code there must
+  compile for macOS too: no MAUI `MainThread` (inject Shiny's `IPlatform`). Only `MauiProgram` and the app delegate are
+  Mac-only, and it registers Shiny's macOS BLE stacks itself. Build it with `--no-incremental` after editing
+  `samples/Sample`: incremental builds can skip the linked files.
+
+## Rules
+
+- **Hub logic lives in the core; transports carry it.** A transport reaches a hub only through the seams
+  (`IHubBinding.Endpoint` / `IHubEndpoint`, `IHubPeerChannel` on the host; `HubClientContext.Connect` /
+  `IHubConnectionTransport` on the client). A feature that needs hub behavior goes into the core, with its tests.
+- **A transport's type is its identity.** Hubs pick transports by type, the host starts and stops them by type, clients
+  order and filter them by type. No transport registry, no names-as-keys. Transports a platform lacks report
+  `IsSupported = false` and are skipped quietly, so one registration works in a cross-platform app. First-party
+  transports use the core's internals through `InternalsVisibleTo`; anything a third-party transport needs must be public.
+- **A hub's name is its key on every transport** (HTTP path, mDNS / Multipeer / Nearby lists, peer handshake). BLE keys
+  by characteristic. Dynamic hubs are keyed by name too.
+- **AOT/trim safe, no reflection.** Dispatch, proxies and pushes come from the generator; arguments are serialized one
+  by one with their static type through `IHubSerializer`. New public generics that DI constructs need
+  `[DynamicallyAccessedMembers]`.
+- **Targets.** The core is `net11.0`. `.BluetoothLE` and `.Http` multi-target `PlatformTargetFrameworks` (`net11.0`,
+  `-android`, `-ios`, `-maccatalyst`); BLE keeps platform code to its `#if` registration blocks. Multipeer targets
+  `net11.0`, `-ios`, `-maccatalyst`, `-macos` (CI installs the `macos` workload); its only platform code is the Apple
+  link. Nearby targets `net11.0`, `-android`, `-ios`, `-macos`; its iOS / macOS builds are binding projects (an empty
+  `ApiDefinition.cs`) so the SDK packs the xcframework; Android references Shiny.Core and lifts
+  `Xamarin.AndroidX.Fragment.Ktx` to 1.9 (Google Play services' `androidx.fragment` 1.9 absorbed it).
+- **Registration is one call per side.** `AddUniversalServer(server => ...)` once, `AddUniversalHubClient<T>("name", ...)`
+  per contract. New settings go on the builders or options. Registration mistakes throw at registration.
+- **BLE advertisement budget.** Hubs may have their own service UUIDs, but every `advertise: true` service must fit one
+  31-byte advertisement (3 bytes of flags, a field per UUID size). Registration throws when it doesn't; never let it
+  silently truncate.
+- **Hubs are foreground only.** No background BLE: no auto-connect, no state restoration.
+- **Four versioned wires.** A breaking change bumps the version and the handshake refuses mismatches; additive optional
+  fields don't bump. Hub methods and events travel by name, so renaming one breaks deployed clients.
+  - BLE: `FrameCodec.ProtocolVersion` and the `FrameKind` values. Never renumber a `FrameKind`.
+  - Peer links (HTTP, Multipeer, Nearby, the Bluetooth L2CAP link): `PeerProtocol.Version` - the message layout,
+    `PeerMessageKind` values (never renumber), the control records, Multipeer's advertisement keys, Nearby's endpoint
+    info and frames (`NearbyFrameKind`, never renumber), and `WebSocketPeerConnection`'s frame kinds. The L2CAP link's
+    own framing (`BleLinkFrameKind`, never renumber) and its GATT record (`BleLinkProtocol.CharacteristicUuid`) carry
+    `BleLinkProtocol.Version`: a client only uses a link record of its version, and the host refuses an `Open` of
+    another with `Close`.
+  - Additive handshake flags (`HandshakeAck.Ping`, `PeerHandshakeReply.Ping`) say what an older host can't do; a client
+    never sends what the host didn't announce. The other way round, `HandshakeInfo.ClientCalls` / `HubHandshake.ClientCalls`
+    say the client answers client calls; the host never calls a client that didn't.
+  - HTTP: `UniversalHubProtocol.Version` - the WebSocket and SSE routes and the mDNS TXT keys (`sse` lists the SSE hubs).
+  - Serializers: `IHubSerializer.Name` travels in the handshake; a mismatch is refused.
+- **Transport-free cores.** `HubRuntime` (host) and `HubClientProtocol` / `HubProxy.ConnectExternal` (client) don't know
+  about any transport. Keep logic in the cores, testable without hardware.
+- **Disconnect is cooperative** (iOS peripherals can't drop a central). Host-side disconnects send a `Disconnect` frame
+  over BLE and a `Disconnect` message over the peer link (HTTP, Multipeer, Nearby).
+- **Ordering:** whole messages per peer under a lock; client pushes raised one at a time in order; a client is
+  registered and `OnConnectedAsync` has run before the handshake reply; `Context.Abort()` takes effect after the reply;
+  a client call goes out under the peer's send lock, after the pushes made before it, and is never replayed on resume.
+- **Code style:** no `continue` (filter with `Where`, or nest), no `goto`, no object construction inside an `if`
+  condition.
+
+### Source generator
+
+- Incremental, with equatable models (`EquatableArray`, records only, no symbols in models).
+- Projects inside this repo that declare hubs or contracts (tests, samples) reference it with
+  `OutputItemType="Analyzer" ReferenceOutputAssembly="false"`: project references don't carry analyzers the way the
+  package does.
+- It looks for `[UniversalHubContract]` and `UniversalHub<T>`, and skips referenced contracts whose assembly already has
+  its proxy.
+- New user-facing mistakes get an `SUH0xx` diagnostic plus a `GeneratorTests` case, documented in the
+  `shiny-universal-hubs` skill and the docs site's contracts page.
+
+## Required updates for EVERY fix & feature
+
+A change is not "done" until these are in sync:
+
+1. **Readme**: `README.md` is every package's NuGet readme.
+2. **Tests**: every behavior change gets a test in `tests/Shiny.UniversalHubs.BluetoothLE.Tests` (core, BLE) or
+   `tests/Shiny.UniversalHubs.Tests` (HTTP, peer links, transports, client).
+3. **Skills** (`skills/plugins/shiny/skills/shiny-universal-hubs/SKILL.md` + `reference/api-reference.md`): update the trigger keywords when
+   a new public API is introduced. Merging to `main` publishes them to
+   shinyorg/skills (`skills-mirror.yml`). The docs site lists them in
+   `src/content/docs/foundation/ai-skills.mdx` and `src/components/AiSkill.astro`.
+4. **Docs site** (`docs`, Astro / Starlight):
+   - **Universal Hubs** (https://shinylib.net/universalhubs/): `src/content/docs/universalhubs/*.mdx`.
+   - **Release notes**: `universalhubs/release-notes.mdx`, with `<RN type="feature|enhancement|fix|chore">`
+     (optional `breaking`, `platform`), grouped `## v<major>` → `### <version> - <date>`. Use `### <version> - TBD` for
+     unreleased work.
+   - **Menu**: the **Universal Hubs** node in `src/sidebar-topics.mjs`; the homepage entry in
+     `src/data/libraryCatalog.ts` (its `label` must match the sidebar).
+   - The old `/blehubs/` pages redirect to Universal Hubs in `astro.config.mjs`; moving or renaming a page needs a
+     redirect there too.
+   - Run `npm run build` in the docs site (`docs/`) after changes, because MDX errors only surface at build time.
+
+**Never write a release note for a sample-app fix.** Release notes describe the shipped libraries. Changes confined to
+`samples/` get no note.
+
+## Tests
+
+Both must stay green, and run without hardware or a network:
+
+```
+dotnet test --project tests/Shiny.UniversalHubs.BluetoothLE.Tests
+dotnet test --project tests/Shiny.UniversalHubs.Tests
+```
+
+xunit v3 4.x runs on Microsoft.Testing.Platform: `global.json` opts `dotnet test` into it, so a project is named with
+`--project` (a bare path is refused), and options go straight after it (`-c Release --no-build`).
+
+Run timing-sensitive tests a few times before calling them done (`--no-build` loop). Use `WaitFor` polling, never
+fixed sleeps.
+
+A check every transport should pass goes in `ScenarioCatalog` (`tests/Shiny.UniversalHubs.Scenarios`): it then runs
+against every fake in CI and on every cell of the device matrix.
+
+## Verifying on hardware
+
+Unit tests prove nothing about radios or real networks. BLE needs **two physical devices**: the iOS simulator has no
+Bluetooth and Android emulators are unreliable.
+
+- **The device matrix** (`tests/device-tests.sh`, see `tests/Shiny.UniversalHubs.DeviceTests/readme.md`): every shared
+  scenario over every transport, iPhone ↔ Android ↔ Mac, both directions. It fails when a device it needs isn't
+  attached; narrow it on purpose with `--devices` / `--pairs` / `--transports` / `--filter`. **A release needs a
+  full-matrix run.**
+- **By hand:** run the sample on two devices and use its Transports page to Solo each transport in turn, in both
+  directions.
+
+When BLE misbehaves, compare against a generic tool (nRF Connect) to separate "the OS can't" from "the library
+doesn't".
+
+## Build & release
+
+- **Branches and versions**: `main` is the only working branch (`v1` is left as it is). Versions come from git tags,
+  not the repo: there is no `version.json` / Nerdbank.GitVersioning. Untagged builds are `0.0.0-dev`
+  (`Directory.Build.props`); every package shares every version. **A version never carries the git commit hash**: no
+  `-g<hash>` package suffix and no `+<hash>` metadata (`IncludeSourceRevisionInInformationalVersion=false`). Keep it
+  that way.
+- **Releasing**: push a `vX.Y.Z` (or `vX.Y.Z-beta.1`) tag on a `main` commit, or run the **Release** workflow by hand
+  with a version (it creates the tag). `release.yml` builds the Nearby bridge, builds `Build.slnf` with
+  `-p:Version=<tag>`, runs both test suites, pushes every package to NuGet (trusted publishing through OIDC) and creates
+  a GitHub release with generated notes. A `-suffix` makes it a prerelease. nuget.org's trusted-publishing policy must
+  list this repo for every package, including the new `Shiny.UniversalHubs.BluetoothLE` and `Shiny.UniversalHubs.Http`.
+  When you tag a stable version, promote the `### <version> - TBD` heading in the release notes to the release date.
+  Betas never appear in the release notes: a beta tag leaves the heading at `### X.Y.Z - TBD`.
+- **Retired packages**: `Shiny.BluetoothLE.Hubs`, `.Host`, `.Client` and `Shiny.UniversalHubs.Host`, `.Client` are no
+  longer built. Deprecate them on nuget.org, pointing at `Shiny.UniversalHubs` (a manual step).
+- **CI**: `ci.yml` builds and tests every push / PR to `main` the way a release does (macOS runner, Nearby bridge
+  cached on its sources, `Build.slnf` in Release packing to `artifacts/`, both test suites) and publishes nothing. Its
+  runner and toolchain pins (.NET SDK, Xcode) match `release.yml`: bump them together. **The samples are not built in
+  CI**, so build them locally after API changes (`-f net11.0-ios`, `-f net11.0-android`, and `Sample.MacOS`). Every
+  package the libraries and tests use must be on nuget.org, or restore fails.
+- **Package icon**: `nuget.png` packs as `icon.png` for every package.
+- Skills live in the repo-root `skills/plugins/shiny/skills/` - edit them there. Merging to `main` publishes them to
+  shinyorg/skills (`skills-mirror.yml`); there is no per-release skills sync.
+
+## Blog posts (only when explicitly requested)
+
+Follow [.agents/blog-posts.md](../blog-posts.md). Use `<NugetBadge name="..." />` for this library.
+

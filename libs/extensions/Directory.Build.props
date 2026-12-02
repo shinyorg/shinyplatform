@@ -2,11 +2,20 @@
   <!-- shared defaults for every library (repo root Directory.Build.props); everything below overrides them -->
   <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
 
+  <!-- root defaults this library doesn't use (left unset, as before) -->
+  <PropertyGroup>
+    <LangVersion></LangVersion>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <GenerateDocumentationFile></GenerateDocumentationFile>
+    <IncludeSource></IncludeSource>
+    <PublishRepositoryUrl></PublishRepositoryUrl>
+    <EmbedUntrackedSources></EmbedUntrackedSources>
+    <SymbolPackageFormat></SymbolPackageFormat>
+  </PropertyGroup>
+
     <PropertyGroup>
         <BaseTargetFramework>net10.0</BaseTargetFramework>
-        <ImplicitUsings>enable</ImplicitUsings>
-        <PackageReadmeFile>readme.md</PackageReadmeFile>
-        <PackageIcon>icon.png</PackageIcon>
 
         <MauiVersion>10.0.41</MauiVersion>
         <!-- dotnet/maui-labs backends (macOS AppKit, Linux GTK4). Experimental preview packages. -->
@@ -34,7 +43,4 @@
         <IsAotCompatible>true</IsAotCompatible>
     </PropertyGroup>
 
-    <PropertyGroup Condition="'$(Configuration)' == 'Release'">
-        <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
-    </PropertyGroup>
 </Project>

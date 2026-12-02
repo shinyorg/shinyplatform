@@ -66,7 +66,6 @@ jobs:
       if: ${{ github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/v') }}
       run: dotnet nuget push "**/*.nupkg" --source https://api.nuget.org/v3/index.json --api-key ${{ steps.nuget-login.outputs.NUGET_API_KEY }} --skip-duplicate
 
-
   # Hardening: native-AOT publish of the smoke test. TreatWarningsAsErrors in the project makes any
   # trim/AOT (ILxxxx) warning across the libraries fail the build. Then run the native binary.
   aot-smoke:

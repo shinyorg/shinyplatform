@@ -1,34 +1,59 @@
-# Shiny Platform (shinyorg/shinyplatform) - trial
+# Shiny Platform
 
-Every shinyorg library, the shinylib.net docs and the `shiny` AI skills plugin in one repo. Each library keeps its own
-versioning and releases on its own.
+Every Shiny library, the [shinylib.net](https://www.shinylib.net) docs and the Shiny AI skills, in one repo. Each library
+has its own readme in its folder, and versions and releases on its own.
 
-```
-shinyplatform.slnx    one solution for everything; libs/<library>/<library>.slnf filters it per library
-Directory.Build.props shared build defaults; each library's own props imports it and overrides
-libs/<library>/       each former repo, with its full history (src, tests, samples, notes)
-docs/                 shinylib.net (formerly shinyorg/documentation)
-skills/               the shiny plugin (formerly shinyorg/skills, now mirrored there)
-.github/workflows/    all CI - <library>-*.yml, docs.yml, skills-*.yml, shared _*.yml
-```
+**[Documentation](https://www.shinylib.net)** · **[Blog](https://www.shinylib.net/blog/)** ·
+**[AI skills](skills/README.md)** · **[Contributing / agents](AGENTS.md)**
 
-- Built with `git filter-repo --to-subdirectory-filter`, so `git log -- libs/<library>` and `git blame` still show
-  the original history. Tags were renamed `<library>/<tag>` (e.g. `httpserver/v3.2.0`).
-- Each library still builds on its own (its own `global.json`, `Directory.Build.props`, `Directory.Packages.props`).
-- Agents (and people): start at [AGENTS.md](AGENTS.md).
+## Libraries
 
-## Status
+| Library | Code | Docs |
+|---|---|---|
+| Shiny (BLE, GPS, push, jobs, notifications, …) | [`libs/shiny`](libs/shiny) | [docs](https://www.shinylib.net/client/core/) |
+| Actors | [`libs/actors`](libs/actors) | [docs](https://www.shinylib.net/actors/) |
+| AppDeviceBridge | [`libs/appdevicebridge`](libs/appdevicebridge) | [docs](https://www.shinylib.net/appdevicebridge/) |
+| Aspire (Orleans, Gluetun, tunnels) | [`libs/aspire`](libs/aspire) | [docs](https://www.shinylib.net/aspire/orleans/) |
+| ASP.NET | [`libs/aspnet`](libs/aspnet) | [docs](https://www.shinylib.net/aspnet/) |
+| Controls (MAUI + Blazor) | [`libs/controls`](libs/controls) | [docs](https://www.shinylib.net/controls/) |
+| DocumentDb | [`libs/documentdb`](libs/documentdb) | [docs](https://www.shinylib.net/documentdb/) |
+| EF Core extensions | [`libs/efcore`](libs/efcore) | [docs](https://www.shinylib.net/efcore/) |
+| Extensions (DI, reflector, serialization, stores) | [`libs/extensions`](libs/extensions) | [DI](https://www.shinylib.net/di/) · [reflector](https://www.shinylib.net/reflector/) · [serialization](https://www.shinylib.net/serialization/) · [stores](https://www.shinylib.net/stores/) |
+| Firebase (push, Firestore) | [`libs/firebase`](libs/firebase) | [push](https://www.shinylib.net/client/push/) · [Firestore](https://www.shinylib.net/documentdb/firestore-mobile/) |
+| Health | [`libs/health`](libs/health) | [docs](https://www.shinylib.net/health/) |
+| HTTP server | [`libs/httpserver`](libs/httpserver) | [docs](https://www.shinylib.net/httpserver/) |
+| Hubs (BLE + Universal) | [`libs/hubs`](libs/hubs) | [docs](https://www.shinylib.net/universalhubs/) |
+| Localization generator | [`libs/localizegen`](libs/localizegen) | [docs](https://www.shinylib.net/localizegen/) |
+| MAUI platforms (tvOS, web) | [`libs/mauiplatforms`](libs/mauiplatforms) | [docs](https://www.shinylib.net/mauiplatforms/) |
+| MAUI Shell | [`libs/mauishell`](libs/mauishell) | [docs](https://www.shinylib.net/mauishell/) |
+| Mediator | [`libs/mediator`](libs/mediator) | [docs](https://www.shinylib.net/mediator/) |
+| MSBuild permissions | [`libs/msbuildpermissions`](libs/msbuildpermissions) | [docs](https://www.shinylib.net/permissions/) |
+| Music | [`libs/music`](libs/music) | [docs](https://www.shinylib.net/music/) |
+| OBD | [`libs/obd`](libs/obd) | [docs](https://www.shinylib.net/obd/) |
+| Push extensions (server) | [`libs/pushextensions`](libs/pushextensions) | [docs](https://www.shinylib.net/extensions-push/) |
+| Recognition intelligence (face, voice, documents) | [`libs/recogintelligence`](libs/recogintelligence) | [face](https://www.shinylib.net/faceintelligence/) · [voice](https://www.shinylib.net/voiceintelligence/) · [documents](https://www.shinylib.net/documentintelligence/) |
+| Speech, AI conversation, audio | [`libs/speech`](libs/speech) | [speech](https://www.shinylib.net/speech/) · [AI conversation](https://www.shinylib.net/aiconversation/) · [audio](https://www.shinylib.net/audio/) |
 
-- [x] Import every repo + docs with history
-- [x] CI: per-library workflows at the root with path filters and `<library>/v*` release tags
-- [x] Skills: release-gated sync into `skills/`, and the mirror to shinyorg/skills
-- [x] Pages: docs at the root of gh-pages, web samples under `/samples/<library>/`
-- [x] Root AGENTS.md + references in `.agents/`
-- [ ] Repo settings and secrets before CI can run (see [.agents/ci-and-releases.md](.agents/ci-and-releases.md#secrets-permissions-and-repo-settings)),
-      including a NuGet trusted publishing policy per release workflow
-- [x] Root `.github` community files: one FUNDING, CODE_OF_CONDUCT and PR template; issue forms per library; one MIT LICENSE
-- [x] One `shinyplatform.slnx`, a solution filter per library, and a root `Directory.Build.props`
-- [x] Links to the old repos point at shinyorg/shinyplatform (numbered issues/PRs and blog posts left as they were)
-- [ ] Per-library version files + `ProjectReference` between libraries (pilot: httpserver + documentdb)
-- [ ] Central package versions at the root (each library still pins its own in `Directory.Packages.props`)
-- [ ] Create the `lib:<library>` labels the issue forms apply
+## Playgrounds
+
+Live samples running in the browser:
+
+- [Controls](https://www.shinylib.net/samples/controls/)
+- [Shiny](https://www.shinylib.net/samples/shiny/) (BLE, GPS, push, HTTP transfers)
+- [Mediator](https://www.shinylib.net/samples/mediator/)
+- [Speech and AI conversation](https://www.shinylib.net/samples/speech/)
+- [MAUI on the web](https://www.shinylib.net/samples/mauiplatforms/)
+
+## Elsewhere in the repo
+
+| Path | What |
+|---|---|
+| [`docs/`](docs) | The shinylib.net site |
+| [`skills/`](skills) | The `shiny` AI skills plugin, mirrored to [shinyorg/skills](https://github.com/shinyorg/skills) |
+| [`shinyplatform.slnx`](shinyplatform.slnx) | One solution for everything; `libs/<library>/<library>.slnf` filters it to one library |
+| [`.agents/`](.agents) | Library notes, CI and release guide, blog post rules |
+| [`.github/workflows/`](.github/workflows) | CI for every library, the docs and the skills |
+
+## License
+
+[MIT](LICENSE)

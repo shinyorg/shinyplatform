@@ -15,7 +15,6 @@ on:
       - 'Directory.Build.props'
       - '.github/workflows/recogintelligence-build.yml'
       - '!libs/recogintelligence/Sample/**'
-      - '!libs/recogintelligence/CLAUDE.md'
       - '!libs/recogintelligence/README.md'
 
 concurrency:

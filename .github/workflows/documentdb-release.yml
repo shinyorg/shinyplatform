@@ -148,14 +148,3 @@ jobs:
     with:
       version: ${{ needs.release.outputs.version }}
     secrets: inherit
-
-  # only after the packages and the GitHub release are out, so the published skills match a shipped version
-  skills:
-    needs: release
-    uses: ./.github/workflows/_sync-skills.yml
-    with:
-      library: documentdb
-    permissions:
-      contents: write
-      pull-requests: write
-    secrets: inherit

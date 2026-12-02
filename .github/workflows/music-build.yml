@@ -14,8 +14,6 @@ on:
       - 'libs/music/**'
       - 'Directory.Build.props'
       - '.github/workflows/music-build.yml'
-      - '!libs/music/.claude-plugins/**'
-      - '!libs/music/skills/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}

@@ -11,7 +11,6 @@ on:
       - 'libs/obd/**'
       - 'Directory.Build.props'
       - '.github/workflows/obd-ci.yml'
-      - '!libs/obd/skills/**'
   pull_request:
     branches:
       - 'main'

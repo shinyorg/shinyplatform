@@ -3,11 +3,8 @@
   <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
 
     <PropertyGroup>
-        <LangVersion>latest</LangVersion>
-        <ImplicitUsings>enable</ImplicitUsings>
         <Authors>Allan Ritchie</Authors>
         <Product>Shiny.UniversalHubs</Product>
-        <PackageIcon>icon.png</PackageIcon>
         <PackageReadmeFile>README.md</PackageReadmeFile>
         <PackageReadmeSource Condition="'$(PackageReadmeSource)' == ''">README.md</PackageReadmeSource>
         <PackageTags>hub hubs signalr realtime ble bluetooth http websocket mdns multipeer nearby ios android maui</PackageTags>
@@ -25,12 +22,6 @@
     </PropertyGroup>
 
     <PropertyGroup Condition="'$(Configuration)' == 'Release'">
-        <IncludeSource>True</IncludeSource>
-        <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
-        <GenerateDocumentationFile>true</GenerateDocumentationFile>
-        <SymbolPackageFormat>snupkg</SymbolPackageFormat>
-        <PublishRepositoryUrl>True</PublishRepositoryUrl>
-        <EmbedUntrackedSources>True</EmbedUntrackedSources>
         <PackageOutputPath>$(MSBuildThisFileDirectory)artifacts</PackageOutputPath>
         <!-- missing XML docs on public API are not worth failing a pack over -->
         <NoWarn>$(NoWarn);CS1591</NoWarn>

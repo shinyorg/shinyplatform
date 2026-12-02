@@ -1,0 +1,22 @@
+<Project>
+    <PropertyGroup>
+        <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    </PropertyGroup>
+
+  <!-- pins that are the same in every library (repo root Directory.Packages.props); the pins below are this library's own -->
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Packages.props', '$(MSBuildThisFileDirectory)../'))" />
+    <ItemGroup>
+        <PackageVersion Include="Shiny.Hosting.Maui" Version="5.3.0"/>
+        <PackageVersion Include="Shiny.Maui.Controls" Version="1.0.1-beta-0148"/>
+        <PackageVersion Include="Shiny.Maui.Shell" Version="6.3.2"/>
+    </ItemGroup>
+    <ItemGroup>
+        <PackageVersion Include="Microsoft.Maui.Controls" Version="$(MauiVersion)"/>
+        <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.5"/>
+        <PackageVersion Include="Shiny.Core" Version="5.3.0"/>
+        <PackageVersion Include="Microsoft.Extensions.AI.Abstractions" Version="10.8.1"/>
+        <PackageVersion Include="Microsoft.Extensions.AI" Version="10.8.1"/>
+        <PackageVersion Include="Microsoft.Extensions.AI.OpenAI" Version="10.8.1"/>
+        <PackageVersion Include="Nerdbank.GitVersioning" Version="3.10.91"/>
+    </ItemGroup>
+</Project>

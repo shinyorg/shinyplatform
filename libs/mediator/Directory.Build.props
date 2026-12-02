@@ -2,13 +2,17 @@
   <!-- shared defaults for every library (repo root Directory.Build.props); everything below overrides them -->
   <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
 
+  <!-- root defaults this library doesn't use (left unset, as before) -->
+  <PropertyGroup>
+    <ImplicitUsings></ImplicitUsings>
+  </PropertyGroup>
+
     <PropertyGroup>
         <!-- apps, tests, samples and the MAUI / Blazor libraries are net11 only -->
         <BaseTargetFramework>net11.0</BaseTargetFramework>
         <!-- every other library also keeps a net10 build -->
         <LibraryTargetFrameworks>net10.0;$(BaseTargetFramework)</LibraryTargetFrameworks>
         <Authors>Allan Ritchie</Authors>
-        <LangVersion>latest</LangVersion>
         <DisableExtraReferences>False</DisableExtraReferences>
         <EnableDefaultCompileItems>true</EnableDefaultCompileItems>
         
@@ -16,8 +20,6 @@
         <Version Condition="'$(Version)' == ''">0.0.0-dev</Version>
         <Description>Shiny Mediator - A mediator pattern for all .NET Apps</Description>
         <PackageProjectUrl>https://shinylib.net/mediator</PackageProjectUrl>
-        <PackageIcon>icon.png</PackageIcon>
-        <PackageReadmeFile>readme.md</PackageReadmeFile>
         <PackageReleaseNotes>https://shinylib.net/release-notes/mediator</PackageReleaseNotes>
         <PackageTags>mediator shiny aspnet maui blazor</PackageTags>
         <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
@@ -30,15 +32,6 @@
         <EnableAotAnalyzer>true</EnableAotAnalyzer>
         <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
         <EnableSingleFileAnalyzer>true</EnableSingleFileAnalyzer>
-    </PropertyGroup>
-
-    <PropertyGroup Condition="'$(Configuration)' == 'Release'">
-        <IncludeSource>True</IncludeSource>
-        <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
-        <GenerateDocumentationFile>true</GenerateDocumentationFile>
-        <SymbolPackageFormat>snupkg</SymbolPackageFormat>
-        <PublishRepositoryUrl>True</PublishRepositoryUrl>
-        <EmbedUntrackedSources>True</EmbedUntrackedSources>
     </PropertyGroup>
 
     <ItemGroup>

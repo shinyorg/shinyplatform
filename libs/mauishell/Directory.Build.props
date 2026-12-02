@@ -5,28 +5,16 @@
     <PropertyGroup>
         <BaseTargetFramework>net11.0</BaseTargetFramework>
         <Authors>Allan Ritchie</Authors>
-        <LangVersion>latest</LangVersion>
-        <ImplicitUsings>enable</ImplicitUsings>
         <DisableExtraReferences>False</DisableExtraReferences>
         <EnableDefaultCompileItems>true</EnableDefaultCompileItems>
         <!-- local builds only - CI stamps the real version from the v* tag (see .github/workflows/release.yml) -->
         <Version>0.0.1-local</Version>
         <Description>Shiny MAUI Shell - Make .NET MAUI shell a pleasant experience</Description>
         <PackageProjectUrl>https://shinylib.net/maui/shell</PackageProjectUrl>
-        <PackageIcon>icon.png</PackageIcon>
-        <PackageReadmeFile>readme.md</PackageReadmeFile>
         <PackageReleaseNotes>https://shinylib.net/maui/shell/release-notes/</PackageReleaseNotes>
         <PackageTags>maui shell shiny navigation</PackageTags>
         <CI Condition="'$(GITHUB_ACTIONS)' == 'true'">true</CI>
         <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
     </PropertyGroup>
 
-    <PropertyGroup Condition="'$(Configuration)' == 'Release'">
-        <IncludeSource>True</IncludeSource>
-        <GeneratePackageOnBuild>true</GeneratePackageOnBuild>
-        <GenerateDocumentationFile>true</GenerateDocumentationFile>
-        <SymbolPackageFormat>snupkg</SymbolPackageFormat>
-        <PublishRepositoryUrl>True</PublishRepositoryUrl>
-        <EmbedUntrackedSources>True</EmbedUntrackedSources>
-    </PropertyGroup>
 </Project>

@@ -11,8 +11,6 @@ on:
       - 'libs/mediator/**'
       - 'Directory.Build.props'
       - '.github/workflows/mediator-ci.yml'
-      - '!libs/mediator/skills/**'
-      - '!libs/mediator/.claude-plugin/**'
   pull_request:
     branches:
       - 'main'
