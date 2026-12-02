@@ -139,8 +139,8 @@ A change is not "done" until these are in sync:
 2. **Tests**: every behavior change gets a test in `tests/Shiny.UniversalHubs.BluetoothLE.Tests` (core, BLE) or
    `tests/Shiny.UniversalHubs.Tests` (HTTP, peer links, transports, client).
 3. **Skills** (`skills/plugins/shiny/skills/shiny-universal-hubs/SKILL.md` + `reference/api-reference.md`): update the trigger keywords when
-   a new public API is introduced. Merging to `main` publishes them to
-   shinyorg/skills (`skills-mirror.yml`). The docs site lists them in
+   a new public API is introduced. Merging to `main` publishes them
+   (users install the plugin from this repo). The docs site lists them in
    `src/content/docs/foundation/ai-skills.mdx` and `src/components/AiSkill.astro`.
 4. **Docs site** (`docs`, Astro / Starlight):
    - **Universal Hubs** (https://shinylib.net/universalhubs/): `src/content/docs/universalhubs/*.mdx`.
@@ -211,8 +211,8 @@ doesn't".
   CI**, so build them locally after API changes (`-f net11.0-ios`, `-f net11.0-android`, and `Sample.MacOS`). Every
   package the libraries and tests use must be on nuget.org, or restore fails.
 - **Package icon**: `nuget.png` packs as `icon.png` for every package.
-- Skills live in the repo-root `skills/plugins/shiny/skills/` - edit them there. Merging to `main` publishes them to
-  shinyorg/skills (`skills-mirror.yml`); there is no per-release skills sync.
+- Skills live in the repo-root `skills/plugins/shiny/skills/` - edit them there. Merging to `main` publishes them
+  (users install the plugin from this repo); there is no per-release skills sync.
 
 ## Blog posts (only when explicitly requested)
 

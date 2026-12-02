@@ -49,7 +49,7 @@ Live samples running in the browser:
 | Path | What |
 |---|---|
 | [`docs/`](docs) | The shinylib.net site |
-| [`skills/`](skills) | The `shiny` AI skills plugin, mirrored to [shinyorg/skills](https://github.com/shinyorg/skills) |
+| [`skills/`](skills) | The `shiny` AI skills plugin; install it with `claude plugin marketplace add shinyorg/shinyplatform` |
 | [`shinyplatform.slnx`](shinyplatform.slnx) | One solution for everything; `libs/<library>/<library>.slnf` filters it to one library |
 | [`.agents/`](.agents) | Library notes, CI and release guide, blog post rules |
 | [`.github/workflows/`](.github/workflows) | CI for every library, the docs and the skills |

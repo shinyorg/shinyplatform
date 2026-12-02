@@ -18,7 +18,7 @@ Every shipping package is trim and Native AOT clean. Repo: https://github.com/sh
 - `tests/Shiny.AspNet.<Name>.Tests/` — one xunit.v3 project per library
 - `samples/Sample.Web` — runnable sample; `samples/Sample.Aot` — published with Native AOT in CI, never run
 - `skills/plugins/shiny/skills/` (repo root) — Claude Code skills (`shiny-aspnet`, `shiny-web-hosting`), part of the
-  `shiny` plugin and mirrored to shinyorg/skills
+  `shiny` plugin, which users install from this repo
 - `readme.md` — the GitHub readme, also packed into every package; `nuget.txt` is packed as `readme.txt`
 
 ## Build & test
@@ -59,7 +59,7 @@ there's a reason not to.
 3. **Skill** (`skills/plugins/shiny/skills/<skill>/SKILL.md`, repo root)
    - The agent-facing "how to generate correct code" doc. Keep it aligned with the code, and update the
      `triggers:` list when a new public type, method or package is introduced. Merging to `main`
-     publishes it to shinyorg/skills (`skills-mirror.yml`).
+     publishes it (users install the plugin from this repo).
 
 4. **readme.md** (repo root)
    - Packed into every NuGet package. Update the package table and the library's section.
@@ -131,8 +131,8 @@ Nerdbank.GitVersioning, configured by `version.json`:
   build `Build.slnf` → test `aspnet.slnf` (trx uploaded as `test-results`, failures surfaced inline) → Native AOT
   publish of `Sample.Aot` → upload packages → publish to nuget.org through trusted publishing (OIDC, user
   `aritchie`, no API key secret).
-- Skills live in the repo-root `skills/plugins/shiny/skills/` - edit them there. Merging to `main` publishes them to
-  shinyorg/skills (`skills-mirror.yml`); there is no per-release skills sync.
+- Skills live in the repo-root `skills/plugins/shiny/skills/` - edit them there. Merging to `main` publishes them
+  (users install the plugin from this repo); there is no per-release skills sync.
 
 ## Release notes
 

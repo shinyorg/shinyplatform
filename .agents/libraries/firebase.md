@@ -135,7 +135,7 @@ change unless there's a reason not to.
 
 3. **Skill** (`skills/plugins/shiny/skills/shiny-firebase/SKILL.md`)
    - This is the source of the published `shiny-firebase` Claude Code skill — the agent-facing
-     "how to generate correct code" doc; edit it in the repo-root `skills/plugins/shiny/skills/`; merging to `main` publishes it to shinyorg/skills (`skills-mirror.yml`).
+     "how to generate correct code" doc; edit it in the repo-root `skills/plugins/shiny/skills/`; merging to `main` publishes it (users install the plugin from this repo).
    - Keep `SKILL.md` aligned with the code. Update the `triggers:` keyword list in the frontmatter
      when a new public type / API is introduced.
    - If the default or recommended pattern changes, the skill's default guidance must change too.

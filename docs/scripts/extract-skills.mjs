@@ -1,22 +1,20 @@
 #!/usr/bin/env node
 /**
- * Generates src/data/skills.json from the sibling skills repo
- * (~/Desktop/dev/shinyorg/skills by default, or the path passed as the first
- * argument). Reads each plugins/shiny/skills/<name>/SKILL.md frontmatter:
+ * Generates src/data/skills.json from the repo-root skills/ folder (or the path
+ * passed as the first argument). Reads each plugins/shiny/skills/<name>/SKILL.md frontmatter:
  * name, description and triggers.
  *
  * The WebMCP catalog (`src/pages/webmcp/index.json.ts`) joins this with the
  * tables on /foundation/ai-skills/ for category and docs links.
  *
- *   node scripts/extract-skills.mjs [path-to-skills-repo]
+ *   node scripts/extract-skills.mjs [path-to-skills-folder]
  */
 import { readdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
-import { homedir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const repo = process.argv[2] ?? join(homedir(), 'Desktop/dev/shinyorg/skills');
+const repo = process.argv[2] ?? join(here, '../../skills');
 const skillsDir = join(repo, 'plugins/shiny/skills');
 const out = join(here, '../src/data/skills.json');
 

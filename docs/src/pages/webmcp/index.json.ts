@@ -5,7 +5,7 @@
  *
  * - pages:     every published doc page and blog post (embargoed posts are
  *              already gone from the collection in production builds)
- * - skills:    src/data/skills.json (generated from shinyorg/skills by
+ * - skills:    src/data/skills.json (generated from the repo-root skills/ folder by
  *              scripts/extract-skills.mjs), joined with the tables on
  *              /foundation/ai-skills/ for category, library and docs link
  * - libraries: src/data/libraryCatalog.ts
@@ -16,7 +16,7 @@ import { getCatalog } from '../../data/libraryCatalog';
 import skills from '../../data/skills.json';
 import aiSkillsPage from '../../content/docs/foundation/ai-skills.mdx?raw';
 
-const SKILLS_REPO = 'https://github.com/shinyorg/skills';
+const SKILLS_REPO = 'https://github.com/shinyorg/shinyplatform';
 
 const plain = (text = '', max = 300) => {
   const t = text
@@ -72,7 +72,7 @@ export const GET: APIRoute = async () => {
       category: row?.category ?? 'Other',
       ...(row ? { library: row.library, docs: row.docs, helpsWith: plain(row.helpsWith) } : {}),
       skillUrl: `${SKILLS_REPO}/blob/main/plugins/shiny/skills/${s.folder}/SKILL.md`,
-      rawUrl: `https://raw.githubusercontent.com/shinyorg/skills/main/plugins/shiny/skills/${s.folder}/SKILL.md`,
+      rawUrl: `https://raw.githubusercontent.com/shinyorg/shinyplatform/main/skills/plugins/shiny/skills/${s.folder}/SKILL.md`,
       keywords: s.triggers.slice(0, 20),
     };
   });
@@ -93,8 +93,8 @@ export const GET: APIRoute = async () => {
     generated: new Date().toISOString(),
     install: {
       note: 'One plugin installs every Shiny skill; the agent loads only the skill relevant to the task.',
-      claudeCode: ['claude plugin marketplace add shinyorg/skills', 'claude plugin install shiny@shiny'],
-      githubCopilot: ['copilot plugin marketplace add https://github.com/shinyorg/skills', 'copilot plugin install shiny@shiny'],
+      claudeCode: ['claude plugin marketplace add shinyorg/shinyplatform', 'claude plugin install shiny@shiny'],
+      githubCopilot: ['copilot plugin marketplace add https://github.com/shinyorg/shinyplatform', 'copilot plugin install shiny@shiny'],
       docs: '/foundation/ai-skills/',
     },
     skills: skillList,

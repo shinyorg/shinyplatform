@@ -332,8 +332,8 @@ Two workflows in `.github/workflows/` (brought over from `shinyorg/extensions` a
   `main`/`v*`. **Requires repo secret `NUGETAPIKEY`.** A second job **`aot-smoke`** native-AOT-publishes
   `samples/AotSmokeTest` (installs clang) and runs the binary — `TreatWarningsAsErrors` there makes any
   trim/AOT (ILxxxx) regression fail CI.
-- Skills live in the repo-root `skills/plugins/shiny/skills/` - edit them there. Merging to `main` publishes them to
-  shinyorg/skills (`skills-mirror.yml`); there is no per-release skills sync.
+- Skills live in the repo-root `skills/plugins/shiny/skills/` - edit them there. Merging to `main` publishes them
+  (users install the plugin from this repo); there is no per-release skills sync.
 
 > The repo has no git remote yet. Set the GitHub remote before these run; the GitHub repo name is
 > inferred at runtime, so nothing in the workflows hard-codes it.
@@ -352,7 +352,7 @@ Two workflows in `.github/workflows/` (brought over from `shinyorg/extensions` a
 ## The local skill (`skills/plugins/shiny/skills/shiny-extensions-push/SKILL.md`)
 
 This is the agent-facing "how to generate correct code" doc, and the source of the published
-`shiny-extensions-push` Claude Code skill; edit it in the repo-root `skills/plugins/shiny/skills/`; merging to `main` publishes it to shinyorg/skills (`skills-mirror.yml`).
+`shiny-extensions-push` Claude Code skill; edit it in the repo-root `skills/plugins/shiny/skills/`; merging to `main` publishes it (users install the plugin from this repo).
 - One folder per skill under `skills/plugins/shiny/skills/` (repo root); each holds a `SKILL.md` with YAML frontmatter
   (`name`, `description`, `auto_invoke: true`, `triggers:` keyword list) followed by the guidance body.
 - Keep it aligned with the code. **Update the `triggers:` list whenever a new public type / provider /

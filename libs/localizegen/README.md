@@ -148,4 +148,4 @@ This makes both the generated localized classes and the `AddStronglyTypedLocaliz
 
 ## AI Skill
 
-A skill for AI coding assistants (Claude Code, etc.) is available in the [skills](skills/localizegen) folder and is also published to [shinyorg/skills](https://github.com/shinyorg/skills).
+A skill for AI coding assistants (Claude Code, etc.) is part of the `shiny` plugin, in [skills/plugins/shiny/skills/localizegen](../../skills/plugins/shiny/skills/localizegen).

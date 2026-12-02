@@ -50,7 +50,7 @@ unless there's a reason not to.
 
 3. **Skill** (`skills/plugins/shiny/skills/shiny-actors/SKILL.md`)
    - This is the source of the published `shiny-actors` Claude Code skill: the agent-facing "how to
-     generate correct code" doc; edit it in the repo-root `skills/plugins/shiny/skills/`; merging to `main` publishes it to shinyorg/skills (`skills-mirror.yml`).
+     generate correct code" doc; edit it in the repo-root `skills/plugins/shiny/skills/`; merging to `main` publishes it (users install the plugin from this repo).
    - Keep it aligned with the code. Update the `triggers:` list when a new public type, attribute,
      builder method or package appears. If the recommended pattern changes, the skill's guidance changes
      too. Don't let the skill document APIs that were removed.
@@ -86,8 +86,8 @@ Nerdbank.GitVersioning.
   notes. A `-suffix` makes both prerelease.
 - **CI** (`ci.yml`) builds, tests and packs every push / PR to `main` the way a release does, and publishes nothing.
   Its runner and toolchain pins match `release.yml`, so bump them together.
-- Skills live in the repo-root `skills/plugins/shiny/skills/` - edit them there. Merging to `main` publishes them to
-  shinyorg/skills (`skills-mirror.yml`); there is no per-release skills sync.
+- Skills live in the repo-root `skills/plugins/shiny/skills/` - edit them there. Merging to `main` publishes them
+  (users install the plugin from this repo); there is no per-release skills sync.
 - Untagged builds are `0.0.0-dev` (`Directory.Build.props`).
 - Package versions are central (`Directory.Packages.props`): a `<PackageReference>` never carries a `Version`. Add a
   `<PackageVersion>` there instead, under shipping packages or tests and samples.

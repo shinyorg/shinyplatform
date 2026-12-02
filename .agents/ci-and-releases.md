@@ -13,7 +13,6 @@ GitHub only runs workflows from the root `.github/workflows/`, so each library's
 | `<library>-deploy-blazor-sample.yml` | Publishes the library's Blazor sample to `samples/<library>/` on gh-pages. |
 | `documentdb-admin-image.yml`, `documentdb-admin-extension.yml` | Docker images, called by `documentdb-release.yml` (or run by hand). |
 | `docs.yml` | Builds `docs/` on PRs. On main (and daily, for scheduled blog posts) it publishes to the gh-pages root. |
-| `skills-mirror.yml` | Mirrors `skills/` to shinyorg/skills on every change to `skills/`. |
 | `_pages-publish.yml` | Reusable: replace one folder of gh-pages (the root for docs, `samples/<library>` for a sample). |
 
 Conventions every library workflow follows (keep them when editing or adding one):
@@ -63,9 +62,10 @@ Tag `mauiplatforms/vX.Y.Z` publishes that exact version and creates a GitHub rel
 Every skill lives in exactly one place: `skills/plugins/shiny/skills/<skill>/` (`SKILL.md` plus `reference/`). There
 are no per-library copies and no sync step. Edit the skill in the same PR as the code it describes.
 
-On every push to `main` that touches `skills/`, `skills-mirror.yml` copies `skills/` (plus the root `LICENSE`) over
-shinyorg/skills `main` as one normal commit. shinyorg/skills stays where `claude plugin marketplace add
-shinyorg/skills` points, but it's read-only: changes are made here, never in the mirror.
+Users install the plugin straight from this repo: `claude plugin marketplace add shinyorg/shinyplatform`, then
+`claude plugin install shiny@shiny`. The marketplace manifests are at the repo root (`.claude-plugin/marketplace.json`
+and `.github/plugin/marketplace.json`, source `./skills/plugins/shiny`), because a marketplace has to sit at the root of
+the repo it's added from. There is no mirror; whatever is on `main` is what users get.
 
 Because merging publishes, a skill can describe API that hasn't shipped to NuGet yet. If that matters for a change,
 land the skill update with (or after) the release.
@@ -101,7 +101,6 @@ The repo serves one GitHub Pages site from the `gh-pages` branch:
 |---|---|
 | NuGet publishing (every release/build workflow except msbuildpermissions) | NuGet **trusted publishing** (`NuGet/login@v1`, user `aritchie`). A trusted publishing policy names the repo **and the workflow file**, so each `<library>-release.yml` / `<library>-build.yml` needs its own policy on nuget.org for this repo. The old repos' policies don't carry over. |
 | msbuildpermissions publishing | `NUGETAPIKEY` secret (it never moved to trusted publishing) |
-| skills mirror | `SKILLS_REPO_TOKEN`: a token with contents write on shinyorg/skills |
 | documentdb admin images | `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN` (GHCR uses `GITHUB_TOKEN`) |
 | Pages | Settings → Pages → Source: Deploy from a branch → `gh-pages` / root; custom domain `www.shinylib.net` |
 | `xcode-27` runner | the org-level larger runner with Xcode 27 (same as before) |

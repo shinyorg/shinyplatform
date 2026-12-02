@@ -68,15 +68,15 @@ const {
     skillName,
     skill,
     name,
-    repoUrl = 'https://github.com/shinyorg/skills',
+    repoUrl = 'https://github.com/shinyorg/shinyplatform',
 } = Astro.props as Props;
 
 const requested = skillName || skill || name;
 const activeSkill = requested && skills.includes(requested) ? requested : undefined;
 
-const claudeMarketplaceAdd = 'claude plugin marketplace add shinyorg/skills';
+const claudeMarketplaceAdd = 'claude plugin marketplace add shinyorg/shinyplatform';
 const claudeInstallPlugin = 'claude plugin install shiny@shiny';
-const copilotMarketplaceAdd = 'copilot plugin marketplace add https://github.com/shinyorg/skills';
+const copilotMarketplaceAdd = 'copilot plugin marketplace add https://github.com/shinyorg/shinyplatform';
 const copilotInstallPlugin = 'copilot plugin install shiny@shiny';
 
 const skillUrl = activeSkill

@@ -8,11 +8,11 @@ Everything ships as **one plugin** — `shiny`. Install it once and every Shiny 
 
 ```bash
 # Claude Code
-claude plugin marketplace add shinyorg/skills
+claude plugin marketplace add shinyorg/shinyplatform
 claude plugin install shiny@shiny
 
 # GitHub Copilot CLI
-copilot plugin marketplace add https://github.com/shinyorg/skills
+copilot plugin marketplace add https://github.com/shinyorg/shinyplatform
 copilot plugin install shiny@shiny
 ```
 
@@ -119,17 +119,17 @@ Each skill is a self-contained `SKILL.md` with trigger conditions, code generati
 
 ## Installation
 
-All skills in this repository are hosted on [GitHub](https://github.com/shinyorg/skills). For full installation instructions for both **Claude Code** and **GitHub Copilot**, see the [AI Skills documentation](https://shinylib.net/foundation/ai-skills/).
+The skills live in the `skills/` folder of [shinyorg/shinyplatform](https://github.com/shinyorg/shinyplatform), next to the libraries they describe, and the marketplace installs straight from that repo. For full installation instructions for both **Claude Code** and **GitHub Copilot**, see the [AI Skills documentation](https://shinylib.net/foundation/ai-skills/).
 
 ## Repository Layout
 
 ```
-.claude-plugin/
-  marketplace.json              # Claude marketplace manifest
-.github/
+<repo root>/.claude-plugin/
+  marketplace.json              # Claude marketplace manifest (source: ./skills/plugins/shiny)
+<repo root>/.github/
   plugin/
     marketplace.json            # Copilot marketplace manifest
-plugins/
+skills/plugins/
   shiny/
     .claude-plugin/
       plugin.json               # Claude plugin manifest
@@ -142,8 +142,8 @@ plugins/
 
 ### Key Files
 
-- **`.claude-plugin/marketplace.json`** and **`.github/plugin/marketplace.json`** — Marketplace manifests for Claude Code and GitHub Copilot CLI, each declaring the single `shiny` plugin. Copilot CLI accepts either location; both are included for explicit discoverability.
-- **`plugins/shiny/.claude-plugin/plugin.json`** (Claude Code) and **`plugins/shiny/plugin.json`** (GitHub Copilot CLI) — The plugin manifests containing name, version, description, keywords, and the relative path to the skills directory. Claude Code requires the manifest under `.claude-plugin/`; Copilot CLI requires it at the plugin root. Keep the two files identical.
+- **`.claude-plugin/marketplace.json`** and **`.github/plugin/marketplace.json`** at the **repo root** — Marketplace manifests for Claude Code and GitHub Copilot CLI, each declaring the single `shiny` plugin with source `./skills/plugins/shiny`. A marketplace has to sit at the root of the repo it's added from. Copilot CLI accepts either location; both are included for explicit discoverability.
+- **`skills/plugins/shiny/.claude-plugin/plugin.json`** (Claude Code) and **`skills/plugins/shiny/plugin.json`** (GitHub Copilot CLI) — The plugin manifests containing name, version, description, keywords, and the relative path to the skills directory. Claude Code requires the manifest under `.claude-plugin/`; Copilot CLI requires it at the plugin root. Keep the two files identical.
 - **`SKILL.md`** — The skill itself: YAML front matter with the shared Agent Skills fields `name` and `description`, followed by usage guidance, code generation instructions, and best practices. Copilot selects skills using their names and descriptions; custom fields such as `auto_invoke`, `triggers`, `when_to_use`, and `references` are not portable discovery requirements. Retain existing custom metadata for consumers that use it, but include essential invocation cues in `description` and reference supporting docs from the Markdown body using paths relative to the skill directory.
 
 ### Claude and Copilot Compatibility

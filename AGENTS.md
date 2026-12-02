@@ -23,9 +23,9 @@ libs/<library>/          one former repo each: src/, tests/, samples/, global.js
   build.slnf             what CI builds and packs (where the library has one)
 docs/                    shinylib.net (Astro + Starlight); notes: .agents/docs.md
 skills/                  the `shiny` plugin, the ONLY copy of every skill (skills/plugins/shiny/skills/<skill>/);
-                         mirrored to shinyorg/skills, the marketplace URL users install from
+                         users install it from this repo (marketplace manifests in the root .claude-plugin/ and .github/plugin/)
 .claude/skills/          Claude Code skills for working on the repo itself (MAUI DevFlow debugging, run-appdevicebridge)
-.github/                 CI (workflows/<library>-*.yml, docs.yml, skills-mirror.yml, shared _*.yml), scripts/,
+.github/                 CI (workflows/<library>-*.yml, docs.yml, shared _*.yml), scripts/,
                          issue forms (one bug + feature form per library), PR template, FUNDING, CODE_OF_CONDUCT
 .agents/                 reference docs this file links to; libraries/<library>.md holds each library's notes
 ```
@@ -104,8 +104,8 @@ lives and add library-specific steps):
    code fence needs its tags on their own lines.
 4. **Skill** in `skills/plugins/shiny/skills/<skill>/SKILL.md` (+ `reference/`), the only copy there is. It's the
    agent-facing "how to generate correct code" doc: keep it aligned with the API, and update its trigger keywords
-   when public API is added. Merging to `main` publishes it (`skills-mirror.yml` copies `skills/` to
-   shinyorg/skills), so keep skill changes in the same PR as the code they describe.
+   when public API is added. Merging to `main` publishes it (the plugin marketplace installs from this
+   repo's `main`), so keep skill changes in the same PR as the code they describe.
 5. **`libs/<library>/readme.md`**, which is packed into the NuGet package (`PackageReadmeFile`).
 
 A change that crosses libraries (say, an httpserver change that hubs then uses) is still a change per library: each
@@ -138,8 +138,8 @@ Full detail: [.agents/ci-and-releases.md](.agents/ci-and-releases.md).
   workflow file) changes, with `working-directory: libs/<library>`.
 - Tags are prefixed with the library: `httpserver/v3.3.0`. Pushing one releases **that library only**. The old
   repos' tags were imported with the same prefix.
-- Skills: edited directly in `skills/plugins/shiny/skills/`; every merge to `main` that touches `skills/` mirrors it
-  to shinyorg/skills. There is no per-library or per-release skills sync any more.
+- Skills: edited directly in `skills/plugins/shiny/skills/`; users install from this repo's `main`, so merging
+  publishes. There is no mirror and no per-library or per-release skills sync.
 - Pages: one `gh-pages` branch. The docs are at the root and each web sample is under `samples/<library>/`. Each
   workflow replaces only its own folder.
 
@@ -153,7 +153,7 @@ The library notes describe the library as if it were its own repo. Read them lik
 | `skills/<skill>/`, "the local skill", `.claude-plugin/` | `skills/plugins/shiny/skills/<skill>/` at the repo root; per-library plugin manifests are gone |
 | `.github/workflows/release.yml`, `ci.yml`, `build.yml`, `deploy-blazor-sample.yml` | `.github/workflows/<library>-release.yml`, etc., at the repo root |
 | tag `vX.Y.Z` (or `firestore-vX.Y.Z`) | tag `<library>/vX.Y.Z` (`firebase/firestore-vX.Y.Z`) |
-| `sync-skills.yml` / "Sync Skills" / skills sync on release | gone: edit `skills/plugins/shiny/skills/` directly; `skills-mirror.yml` updates shinyorg/skills on merge |
+| `sync-skills.yml` / "Sync Skills" / skills sync on release | gone: edit `skills/plugins/shiny/skills/` directly; merging to `main` publishes it |
 | `CLAUDE.md` / `AGENTS.md` of the library | `.agents/libraries/<library>.md` |
 | `Directory.build.props` (lowercase) | `Directory.Build.props` (renamed for Linux) |
 | the documentation repo / `docs` | the `docs/` folder at the repo root |

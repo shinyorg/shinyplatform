@@ -69,8 +69,8 @@ not the repo - there is no `<PackageVersion>` to bump:
   generated notes. A `-suffix` makes both prerelease.
 - **CI** (`ci.yml`) builds and tests every push / PR to `main` the way a release does and publishes
   nothing. Its runner and toolchain pins match `release.yml` - bump them together.
-- Skills live in the repo-root `skills/plugins/shiny/skills/` - edit them there. Merging to `main` publishes them to
-  shinyorg/skills (`skills-mirror.yml`); there is no per-release skills sync.
+- Skills live in the repo-root `skills/plugins/shiny/skills/` - edit them there. Merging to `main` publishes them
+  (users install the plugin from this repo); there is no per-release skills sync.
 - Untagged builds are `0.0.0-dev` (`Directory.Build.props`).
 
 ## Target frameworks
