@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Shiny Sample</title>
+    <base href="/samples/shiny/" />
+    <link href="_framework/dotnet.6y9qxh63m0.js" rel="preload" as="script" fetchpriority="high" crossorigin="anonymous" integrity="sha256-IoavW5WuqX6b/ozgHpoR1QIHFPpprtgWtE7dx/BUA5Q=" />
+    <link href="css/app.css" rel="stylesheet" />
+    <script type="importmap">{
+  "imports": {
+    "./_framework/dotnet.js": "./_framework/dotnet.6y9qxh63m0.js",
+    "./_framework/dotnet.native.js": "./_framework/dotnet.native.gyn70opcq7.js",
+    "./_framework/dotnet.runtime.js": "./_framework/dotnet.runtime.uyfhwbfd13.js"
+  },
+  "scopes": {},
+  "integrity": {
+    "./_framework/dotnet.6y9qxh63m0.js": "sha256-IoavW5WuqX6b/ozgHpoR1QIHFPpprtgWtE7dx/BUA5Q=",
+    "./_framework/dotnet.js": "sha256-IoavW5WuqX6b/ozgHpoR1QIHFPpprtgWtE7dx/BUA5Q=",
+    "./_framework/dotnet.native.gyn70opcq7.js": "sha256-CGXO5wJDgp4QyoSfSYv0JaZ1uC6L0dqruBFTPjXyxRc=",
+    "./_framework/dotnet.native.js": "sha256-CGXO5wJDgp4QyoSfSYv0JaZ1uC6L0dqruBFTPjXyxRc=",
+    "./_framework/dotnet.runtime.js": "sha256-FsddKLA9kAdfVKI0lZFago0rrc/gNe0yrVtP7+D/qN0=",
+    "./_framework/dotnet.runtime.uyfhwbfd13.js": "sha256-FsddKLA9kAdfVKI0lZFago0rrc/gNe0yrVtP7+D/qN0="
+  }
+}</script>
+    <!-- Hosted in a shinylib.net docs page (?embed=1, see Layout/EmbedLayout.razor): mark it before the
+         first paint, so the page starts the way the embed shows it. -->
+    <script>
+        if (/[?&]embed(=(1|true))?(&|$)/i.test(location.search))
+            document.documentElement.classList.add('shiny-embed');
+    </script>
+</head>
+<body>
+    <div id="app">
+        <svg class="loading-progress">
+            <circle r="40%" cx="50%" cy="50%" />
+            <circle r="40%" cx="50%" cy="50%" />
+        </svg>
+        <div class="loading-progress-text"></div>
+    </div>
+
+    <div id="blazor-error-ui">
+        An unhandled error has occurred.
+        <a href="." class="reload">Reload</a>
+        <a class="dismiss">X</a>
+    </div>
+    <script src="_framework/blazor.webassembly.js"></script>
+    <script>
+        // Sample helper: trigger a browser download for bytes returned from
+        // IHttpTransferManager.GetDownloadBytes (passed in as a base64 string)
+        window.sampleDownload = {
+            saveBase64: function (base64, filename, contentType) {
+                const binary = atob(base64);
+                const len = binary.length;
+                const bytes = new Uint8Array(len);
+                for (let i = 0; i < len; i++) bytes[i] = binary.charCodeAt(i);
+                const blob = new Blob([bytes], { type: contentType || 'application/octet-stream' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = filename || 'download.bin';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+            }
+        };
+    </script>
+</body>
+</html>
