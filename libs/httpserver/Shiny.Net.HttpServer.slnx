@@ -1,0 +1,60 @@
+<Solution>
+
+    <Folder Name="/.Solution/">
+        <File Path=".github\FUNDING.yml" />
+        <File Path=".github\ISSUE_TEMPLATE\bug_report.yml" />
+        <File Path=".github\ISSUE_TEMPLATE\config.yml" />
+        <File Path=".github\ISSUE_TEMPLATE\feature_request.yml" />
+        <File Path=".github\PULL_REQUEST_TEMPLATE.md" />
+        <File Path=".github\workflows\ci.yml" />
+        <File Path=".github\workflows\release.yml" />
+        <File Path=".github\workflows\sync-skills.yml" />
+        <File Path="build.slnf" />
+        <File Path="CLAUDE.md" />
+        <File Path="Directory.Build.props" />
+        <File Path="Directory.Packages.props" />
+        <File Path="readme.md" />
+    </Folder>
+
+    <Folder Name="/Samples/">
+        <Project Path="samples/Sample.Api/Sample.Api.csproj" />
+        <Project Path="samples/Sample.Relay/Sample.Relay.csproj" />
+        <Project Path="samples/Sample.Maui/Sample.Maui.csproj" />
+        <Project Path="samples/Sample.Mcp/Sample.Mcp.csproj" />
+        <Project Path="samples/Sample.TvOS/Sample.TvOS.csproj" />
+        <Project Path="samples/Sample.Switchboard/Sample.Switchboard.csproj" />
+        <Project Path="samples/Sample.Switchboard.Client/Sample.Switchboard.Client.csproj" />
+    </Folder>
+
+    <Project Path="src/Shiny.Net.HttpServer.Acme/Shiny.Net.HttpServer.Acme.csproj" />
+    <Project Path="src/Shiny.Net.HttpServer.AzureRelay/Shiny.Net.HttpServer.AzureRelay.csproj" />
+    <Project Path="src/Shiny.Net.HttpServer.CalDav/Shiny.Net.HttpServer.CalDav.csproj" />
+    <Project Path="src/Shiny.Net.HttpServer.CommandLine/Shiny.Net.HttpServer.CommandLine.csproj" />
+    <Project Path="src/Shiny.Net.HttpServer.Discovery/Shiny.Net.HttpServer.Discovery.csproj" />
+    <Project Path="src/Shiny.Net.HttpServer.DocumentDb/Shiny.Net.HttpServer.DocumentDb.csproj" />
+    <Project Path="src/Shiny.Net.HttpServer.FileSync/Shiny.Net.HttpServer.FileSync.csproj" />
+    <Project Path="src/Shiny.Net.HttpServer.FileSync.Client/Shiny.Net.HttpServer.FileSync.Client.csproj" />
+    <Project Path="src/Shiny.Net.HttpServer.Grpc/Shiny.Net.HttpServer.Grpc.csproj" />
+    <Project Path="src/Shiny.Net.HttpServer.Jwt/Shiny.Net.HttpServer.Jwt.csproj" />
+    <Project Path="src/Shiny.Net.HttpServer.Mcp/Shiny.Net.HttpServer.Mcp.csproj" />
+    <Project Path="src/Shiny.Net.HttpServer.Mediator/Shiny.Net.HttpServer.Mediator.csproj" />
+    <Project Path="src/Shiny.Net.HttpServer.Mediator.SourceGenerators/Shiny.Net.HttpServer.Mediator.SourceGenerators.csproj" />
+    <Project Path="src/Shiny.Net.HttpServer.Mobile/Shiny.Net.HttpServer.Mobile.csproj" />
+    <Project Path="src/Shiny.Net.HttpServer.Npm/Shiny.Net.HttpServer.Npm.csproj" />
+    <Project Path="src/Shiny.Net.HttpServer.NuGet/Shiny.Net.HttpServer.NuGet.csproj" />
+    <Project Path="src/Shiny.Net.HttpServer.OAuthLoopback/Shiny.Net.HttpServer.OAuthLoopback.csproj" />
+    <Project Path="src/Shiny.Net.HttpServer.Proxy/Shiny.Net.HttpServer.Proxy.csproj" />
+    <Project Path="src/Shiny.Net.HttpServer.SourceGenerators/Shiny.Net.HttpServer.SourceGenerators.csproj" />
+    <Project Path="src/Shiny.Net.HttpServer.Ssh/Shiny.Net.HttpServer.Ssh.csproj" />
+    <Project Path="src/Shiny.Net.HttpServer.Switchboard/Shiny.Net.HttpServer.Switchboard.csproj" />
+    <Project Path="src/Shiny.Net.HttpServer.Switchboard.SourceGenerators/Shiny.Net.HttpServer.Switchboard.SourceGenerators.csproj" />
+    <Project Path="src/Shiny.Net.HttpServer.Switchboard.Client/Shiny.Net.HttpServer.Switchboard.Client.csproj" />
+    <Project Path="src/Shiny.Net.HttpServer.Switchboard.Client.SourceGenerators/Shiny.Net.HttpServer.Switchboard.Client.SourceGenerators.csproj" />
+    <Project Path="src/Shiny.Net.HttpServer.Testing/Shiny.Net.HttpServer.Testing.csproj" />
+    <Project Path="src/Shiny.Net.HttpServer.Tunnels/Shiny.Net.HttpServer.Tunnels.csproj" />
+    <Project Path="src/Shiny.Net.HttpServer.Tus/Shiny.Net.HttpServer.Tus.csproj" />
+    <Project Path="src/Shiny.Net.HttpServer.WebDav/Shiny.Net.HttpServer.WebDav.csproj" />
+    <Project Path="src/Shiny.Net.HttpServer/Shiny.Net.HttpServer.csproj" />
+    <Project Path="tests/Shiny.Net.HttpServer.Tests/Shiny.Net.HttpServer.Tests.csproj" />
+
+</Solution>

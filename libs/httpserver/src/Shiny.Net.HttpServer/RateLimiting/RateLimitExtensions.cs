@@ -1,0 +1,111 @@
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
+using Microsoft.Extensions.Logging;
+using Shiny.Net.HttpServer.Routing;
+
+namespace Shiny.Net.HttpServer.RateLimiting;
+
+/// <summary>Registering rate limit policies.</summary>
+public static class RateLimitServiceCollectionExtensions
+{
+    /// <summary>Registers the rate limiter's options and any named policies.</summary>
+    public static ShinyHttpServerBuilder AddRateLimiter(
+        this ShinyHttpServerBuilder builder,
+        Action<RateLimitOptions>? configure = null
+    )
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+
+        OptionsRegistration.Configure<RateLimitOptions>(builder.Services, configure);
+
+        return builder;
+    }
+}
+
+/// <summary>Putting the rate limiter in the pipeline.</summary>
+public static class HttpServerRateLimitExtensions
+{
+    /// <summary>
+    /// Applies <see cref="RateLimitOptions.GlobalPolicy"/> and whatever individual endpoints asked
+    /// for with <see cref="RequireRateLimiting"/>.
+    /// <para>
+    /// Add it early. Its whole value is in the work it prevents, and everything registered before it
+    /// is work a throttled request still costs.
+    /// </para>
+    /// </summary>
+    public static HttpServer UseRateLimiter(this HttpServer server)
+    {
+        ArgumentNullException.ThrowIfNull(server);
+        return server.UseRateLimiter(policy: null);
+    }
+
+    /// <summary>Applies a named policy to every request that does not name its own.</summary>
+    public static HttpServer UseRateLimiter(this HttpServer server, string policyName)
+    {
+        ArgumentNullException.ThrowIfNull(server);
+        ArgumentException.ThrowIfNullOrEmpty(policyName);
+
+        return server.UseRateLimiter(Options(server).GetPolicy(policyName));
+    }
+
+    /// <summary>
+    /// Applies a policy built right here — no container, no registration.
+    /// <code>
+    /// app.UseRateLimiter(new FixedWindowRateLimitPolicy(100, TimeSpan.FromMinutes(1)));
+    /// </code>
+    /// </summary>
+    public static HttpServer UseRateLimiter(this HttpServer server, RateLimitPolicy? policy)
+    {
+        ArgumentNullException.ThrowIfNull(server);
+
+        var options = server.Services?.GetService<RateLimitOptions>()
+            ?? (policy is not null
+                ? new RateLimitOptions()
+                : throw new InvalidOperationException(
+                    "UseRateLimiter has no policy to apply. Either pass one inline — " +
+                    "app.UseRateLimiter(new FixedWindowRateLimitPolicy(100, TimeSpan.FromMinutes(1))) — " +
+                    "or register them with builder.AddRateLimiter(o => ...)."
+                ));
+
+        var logger = server.Services
+            ?.GetService<ILoggerFactory>()
+            ?.CreateLogger<RateLimitMiddleware>();
+
+        return server.Use(new RateLimitMiddleware(server.Router, options, policy, logger));
+    }
+
+    /// <summary>
+    /// Applies a named policy to every route the preceding call mapped.
+    /// <code>
+    /// app.MapPost("/upload", Handler).RequireRateLimiting("uploads");
+    /// </code>
+    /// </summary>
+    public static HttpServer RequireRateLimiting(this HttpServer server, string policyName)
+    {
+        ArgumentNullException.ThrowIfNull(server);
+        ArgumentException.ThrowIfNullOrEmpty(policyName);
+
+        LastMappedConventions.Apply<RateLimitMetadata>(server, "RequireRateLimiting", m => m.PolicyName = policyName);
+        return server;
+    }
+
+    /// <summary>
+    /// Exempts every route the preceding call mapped from rate limiting, including from the global policy —
+    /// a health check that a monitor hits every second, say.
+    /// </summary>
+    public static HttpServer DisableRateLimiting(this HttpServer server)
+    {
+        ArgumentNullException.ThrowIfNull(server);
+
+        LastMappedConventions.Apply<RateLimitMetadata>(server, "RequireRateLimiting", m => m.Disabled = true);
+        return server;
+    }
+
+    static RateLimitOptions Options(HttpServer server)
+        => server.Services?.GetService<RateLimitOptions>()
+            ?? throw new InvalidOperationException(
+                "Named rate limit policies live in RateLimitOptions. Register them with " +
+                "builder.AddRateLimiter(o => o.AddFixedWindow(\"name\", 100, TimeSpan.FromMinutes(1))), " +
+                "or pass a policy inline to UseRateLimiter."
+            );
+}
