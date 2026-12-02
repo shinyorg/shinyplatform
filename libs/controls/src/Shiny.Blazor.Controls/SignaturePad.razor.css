@@ -1,0 +1,64 @@
+.shiny-sigpad {
+    display: flex;
+    flex-direction: column;
+    gap: var(--shiny-spacing-3, 12px);
+    padding: 0;
+    max-height: calc(var(--sheet-visible-height, 50vh) - 62px);
+}
+
+.shiny-sigpad-title {
+    text-align: center;
+    font-size: var(--shiny-type-body-medium-size, 14px);
+    color: var(--shiny-color-on-surface-variant, #3B475B);
+    padding: var(--shiny-spacing-1, 4px) 0 0;
+}
+
+.shiny-sigpad-canvas-host {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 120px;
+}
+
+.shiny-sigpad-buttons {
+    display: flex;
+    gap: calc(10px * var(--shiny-density-scale, 1));
+    flex: 0 0 auto;
+    padding-bottom: var(--shiny-spacing-2, 8px);
+}
+
+.shiny-sigpad-btn {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--shiny-spacing-3, 12px) 0;
+    border: none;
+    border-radius: var(--shiny-shape-corner-small, 8px);
+    font-size: var(--shiny-type-body-large-size, 16px);
+    font-weight: 600;
+    color: var(--shiny-color-on-primary, #FFFFFF);
+    cursor: pointer;
+}
+
+.shiny-sigpad-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+/* The button paints live here so an app rule can beat them; SignaturePad.razor inlines a colour only
+   where the caller chose one. */
+.shiny-sigpad-btn-cancel {
+    background: var(--shiny-color-on-surface-variant, #3B475B);
+}
+
+.shiny-sigpad-btn-sign {
+    background: var(--shiny-color-primary, #0055D9);
+}
+
+.shiny-sigpad-btn-cancel:hover {
+    filter: brightness(0.9);
+}
+
+.shiny-sigpad-btn-sign:not(:disabled):hover {
+    filter: brightness(0.9);
+}

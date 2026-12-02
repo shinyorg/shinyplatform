@@ -1,0 +1,193 @@
+.shiny-te {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+}
+
+/* The parameter defaults, mirrored so an app rule can beat them. */
+.shiny-te-border {
+    border-radius: var(--shiny-shape-corner-small, 8px);
+    display: flex;
+    align-items: stretch;
+    min-height: var(--shiny-density-control-height, 44px);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    cursor: text;
+    box-sizing: border-box;
+    /* Not clipped: the floating label has to be able to sit on top of the border stroke. The addon
+       rails clip their own corners instead - see .shiny-te-tools--addon below. */
+    overflow: visible;
+}
+
+/* The floated label pokes half its height above the border, so the control reserves room for it
+   rather than overlapping whatever sits above. */
+.shiny-te--floating {
+    padding-top: 0.5em;
+}
+
+.shiny-te-field {
+    flex: 1;
+    position: relative;
+    padding: var(--shiny-spacing-2, 8px) var(--shiny-spacing-3, 12px);
+    min-height: 40px;
+    display: flex;
+    align-items: center;
+    min-width: 0;
+}
+
+.shiny-te-placeholder {
+    position: absolute;
+    left: 8px;
+    top: 50%;
+    padding: 0 var(--shiny-spacing-1, 4px);
+    max-width: calc(100% - 16px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    transform: translateY(-50%);
+    /* Fixed origin. Switching transform-origin between states (as this used to) makes the label
+       jump sideways mid-animation instead of gliding. */
+    transform-origin: left center;
+    font-size: inherit;
+    pointer-events: none;
+    transition: top 0.15s cubic-bezier(0.4, 0, 0.2, 1),
+                transform 0.15s cubic-bezier(0.4, 0, 0.2, 1),
+                color 0.15s ease;
+}
+
+/* M3 outlined notch: centred on the top border line, painting the field colour behind itself so the
+   stroke is cut rather than crossed out. */
+.shiny-te-placeholder--up {
+    top: 0;
+    transform: translateY(-50%) scale(0.75);
+    background: var(--shiny-te-notch-bg, var(--shiny-color-surface, #F6FAFE));
+}
+
+.shiny-te-input {
+    font-family: var(--shiny-type-font-family, inherit);
+    width: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    font: inherit;
+    padding: 0;
+    margin: 0;
+    color: inherit;
+}
+
+.shiny-te-input:read-only {
+    cursor: default;
+    opacity: 0.7;
+}
+
+.shiny-te-tools {
+    display: flex;
+    align-items: stretch;
+    flex-shrink: 0;
+}
+
+.shiny-te-tool-btn {
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-size: var(--shiny-type-body-medium-size, 14px);
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--shiny-spacing-1, 4px);
+    white-space: nowrap;
+    color: var(--shiny-color-on-surface-variant, #3B475B);
+    transition: background 0.15s, color 0.15s;
+}
+
+/* ---- Inline tools (default): a bare tinted glyph on the field, no rail, no separator ---- */
+.shiny-te--tools-inline .shiny-te-tools {
+    align-items: center;
+    padding: 0 var(--shiny-spacing-1, 4px);
+}
+
+.shiny-te--tools-inline .shiny-te-tool-btn {
+    min-width: 32px;
+    height: 32px;
+    padding: 0 var(--shiny-spacing-2, 8px);
+    border-radius: var(--shiny-shape-corner-small, 8px);
+}
+
+.shiny-te--tools-inline .shiny-te-tool-btn:hover {
+    background: var(--shiny-color-surface-container-high, #E2E6EA);
+}
+
+.shiny-te--tools-inline .shiny-te-tool-btn:active {
+    background: var(--shiny-color-surface-container-highest, #D7DCE1);
+}
+
+/* ---- Addon tools: the Bootstrap input-group block, opt-in ---- */
+.shiny-te--tools-addon .shiny-te-tools {
+    background: var(--shiny-te-addon-bg, var(--shiny-color-surface-container-high, #E2E6EA));
+    /* Clips its own corners against the rounded border instead of the whole control clipping, which
+       would eat the notch. */
+    overflow: hidden;
+}
+
+.shiny-te--tools-addon .shiny-te-tools--left {
+    border-right: var(--shiny-border-thin, 1px) solid var(--shiny-te-border-color, var(--shiny-color-outline-variant, #BBC7DF));
+    border-top-left-radius: inherit;
+    border-bottom-left-radius: inherit;
+}
+
+.shiny-te--tools-addon .shiny-te-tools--right {
+    border-left: var(--shiny-border-thin, 1px) solid var(--shiny-te-border-color, var(--shiny-color-outline-variant, #BBC7DF));
+    border-top-right-radius: inherit;
+    border-bottom-right-radius: inherit;
+}
+
+.shiny-te--tools-addon .shiny-te-tool-btn {
+    padding: 0 var(--shiny-spacing-3, 12px);
+    min-width: 40px;
+}
+
+.shiny-te--tools-addon .shiny-te-tool-btn + .shiny-te-tool-btn {
+    border-left: var(--shiny-border-thin, 1px) solid var(--shiny-te-border-color, var(--shiny-color-outline-variant, #BBC7DF));
+}
+
+.shiny-te--tools-addon .shiny-te-tool-btn:hover {
+    background: var(--shiny-te-addon-hover-bg, var(--shiny-color-surface-container-highest, #D7DCE1));
+}
+
+.shiny-te--tools-addon .shiny-te-tool-btn:active {
+    background: var(--shiny-te-addon-active-bg, var(--shiny-color-surface-container-highest, #D7DCE1));
+}
+
+.shiny-te-hint {
+    font-size: var(--shiny-type-body-small-size, 12px);
+    margin: 4px 12px 0;
+    min-height: 18px;
+}
+
+/* Focus state */
+.shiny-te--focused .shiny-te-border {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--shiny-color-primary, #0055D9) 25%, transparent);
+}
+
+.shiny-te--error .shiny-te-border {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--shiny-color-error, #C20014) 25%, transparent);
+}
+
+.shiny-te-tool-icon {
+    font-size: var(--shiny-type-body-large-size, 16px);
+    line-height: 1;
+}
+
+.shiny-te-tool-text {
+    font-size: calc(13px * var(--shiny-type-scale, 1));
+    line-height: 1;
+    font-weight: 500;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .shiny-te-placeholder,
+    .shiny-te-border,
+    .shiny-te-tool-btn {
+        transition: none;
+    }
+}

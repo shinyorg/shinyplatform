@@ -1,0 +1,270 @@
+.shiny-carousel {
+    position: relative;
+    width: 100%;
+    outline: none;
+}
+
+.shiny-carousel:focus-visible {
+    outline: var(--shiny-border-medium, 2px) solid var(--shiny-color-primary, #0055D9);
+    outline-offset: 2px;
+    border-radius: var(--shiny-shape-corner-medium, 12px);
+}
+
+.shiny-carousel-empty {
+    padding: var(--shiny-spacing-5, 24px);
+    text-align: center;
+    color: var(--shiny-color-on-surface-variant, #3B475B);
+}
+
+/* ===== Viewport & container ===== */
+
+.shiny-carousel-viewport {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    touch-action: pan-y;
+}
+
+.shiny-carousel.orient-v .shiny-carousel-viewport {
+    height: var(--carousel-viewport-h, 320px);
+    touch-action: pan-x;
+}
+
+.shiny-carousel.is-draggable .shiny-carousel-viewport { cursor: grab; }
+.shiny-carousel-viewport.is-dragging { cursor: grabbing; }
+
+.shiny-carousel-container {
+    display: flex;
+    gap: var(--carousel-spacing, 16px);
+    will-change: transform;
+    align-items: stretch;
+}
+
+.shiny-carousel.orient-v .shiny-carousel-container {
+    flex-direction: column;
+    height: 100%;
+}
+
+.shiny-carousel.is-rtl .shiny-carousel-container { direction: rtl; }
+
+/* ===== Slides ===== */
+
+.shiny-carousel-slide {
+    flex: 0 0 auto;
+    box-sizing: border-box;
+    position: relative;
+    min-width: 0;
+}
+
+.shiny-carousel-slide-tween {
+    width: 100%;
+    height: 100%;
+    border-radius: var(--shiny-shape-corner-medium, 12px);
+    overflow: hidden;
+    transform-origin: center center;
+}
+
+/* Sizing modes (horizontal) */
+.orient-h.size-fixed .shiny-carousel-slide {
+    flex-basis: var(--carousel-item-width, 280px);
+    height: var(--carousel-item-height, 320px);
+}
+
+.orient-h.size-spv .shiny-carousel-slide {
+    flex-basis: calc((100% - var(--carousel-spacing, 16px) * (var(--carousel-spv, 1) - 1)) / var(--carousel-spv, 1));
+    height: var(--carousel-item-height, 320px);
+}
+
+.orient-h.size-var .shiny-carousel-slide {
+    flex-basis: auto;
+    width: max-content;
+    height: var(--carousel-item-height, 320px);
+}
+
+/* Sizing modes (vertical) — slides fill width, height varies */
+.orient-v .shiny-carousel-slide { width: 100%; }
+
+.orient-v.size-fixed .shiny-carousel-slide { flex-basis: var(--carousel-item-height, 320px); }
+
+.orient-v.size-spv .shiny-carousel-slide {
+    flex-basis: calc((100% - var(--carousel-spacing, 16px) * (var(--carousel-spv, 1) - 1)) / var(--carousel-spv, 1));
+}
+
+.orient-v.size-var .shiny-carousel-slide { flex-basis: auto; height: auto; }
+
+/* ===== Fade effect (stacked, container does not translate) ===== */
+
+.shiny-carousel.fx-fade .shiny-carousel-container {
+    display: block;
+    position: relative;
+    transform: none !important;
+}
+
+.shiny-carousel.fx-fade .shiny-carousel-slide {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.shiny-carousel.fx-fade.orient-h .shiny-carousel-slide { height: var(--carousel-item-height, 320px); }
+
+/* ===== Placeholder shimmer ===== */
+
+.shiny-carousel-placeholder {
+    width: 100%;
+    height: 100%;
+    min-height: 80px;
+    border-radius: inherit;
+    background: linear-gradient(100deg,
+        var(--shiny-color-surface-variant, #E8EEF6) 30%,
+        var(--shiny-color-surface, #F6FAFE) 50%,
+        var(--shiny-color-surface-variant, #E8EEF6) 70%);
+    background-size: 200% 100%;
+    animation: shiny-carousel-shimmer 1.2s ease-in-out infinite;
+}
+
+@keyframes shiny-carousel-shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+/* ===== Arrows ===== */
+
+.shiny-carousel-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: var(--shiny-shape-corner-full, 9999px);
+    background: var(--shiny-color-surface, #F6FAFE);
+    color: var(--shiny-color-on-surface, #161C23);
+    font-size: var(--shiny-type-headline-small-size, 24px);
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: var(--shiny-elevation-2, 0 2px 8px rgba(0, 0, 0, 0.18));
+    transition: opacity 0.2s ease, transform 0.2s ease, background 0.2s ease;
+    z-index: 3;
+}
+
+.shiny-carousel-arrow:hover:not(:disabled) {
+    background: var(--shiny-color-primary-container, #C2D8FA);
+}
+
+.shiny-carousel-arrow:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+
+.shiny-carousel-arrow.prev { left: 8px; }
+.shiny-carousel-arrow.next { right: 8px; }
+
+.is-rtl .shiny-carousel-arrow.prev { left: auto; right: 8px; }
+.is-rtl .shiny-carousel-arrow.next { right: auto; left: 8px; }
+
+.orient-v .shiny-carousel-arrow {
+    top: auto;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.orient-v .shiny-carousel-arrow.prev { top: 8px; }
+.orient-v .shiny-carousel-arrow.next { top: auto; bottom: 8px; }
+
+/* ===== Scroll progress bar ===== */
+
+.shiny-carousel-progress {
+    position: relative;
+    height: 4px;
+    margin-top: 10px;
+    border-radius: var(--shiny-shape-corner-full, 9999px);
+    background: var(--shiny-color-surface-variant, #E8EEF6);
+    overflow: hidden;
+}
+
+.shiny-carousel-progress .bar {
+    position: absolute;
+    inset: 0;
+    transform-origin: left center;
+    transform: scaleX(0);
+    background: var(--shiny-color-primary, #0055D9);
+}
+
+.is-rtl .shiny-carousel-progress .bar { transform-origin: right center; }
+
+/* ===== Footer (indicators + counter) ===== */
+
+.shiny-carousel-footer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--shiny-spacing-4, 16px);
+    padding: var(--shiny-spacing-3, 12px) 0 var(--shiny-spacing-1, 4px);
+}
+
+.shiny-carousel-indicators {
+    display: flex;
+    justify-content: center;
+    gap: var(--shiny-spacing-2, 8px);
+}
+
+.shiny-carousel-dot {
+    width: 10px;
+    height: 10px;
+    padding: 0;
+    border: none;
+    border-radius: var(--shiny-shape-corner-full, 9999px);
+    background: var(--shiny-color-outline-variant, #BBC7DF);
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.shiny-carousel-dot.active {
+    background: var(--shiny-color-primary, #0055D9);
+    transform: scale(1.3);
+}
+
+.shiny-carousel-counter {
+    font-size: calc(13px * var(--shiny-type-scale, 1));
+    font-variant-numeric: tabular-nums;
+    color: var(--shiny-color-on-surface-variant, #3B475B);
+}
+
+/* ===== Thumbnails ===== */
+
+.shiny-carousel-thumbs {
+    display: flex;
+    gap: var(--shiny-spacing-2, 8px);
+    overflow-x: auto;
+    padding: var(--shiny-spacing-3, 12px) calc(2px * var(--shiny-density-scale, 1)) var(--shiny-spacing-1, 4px);
+    scrollbar-width: thin;
+}
+
+.shiny-carousel-thumb {
+    flex: 0 0 auto;
+    width: 64px;
+    height: 44px;
+    padding: 0;
+    border: var(--shiny-border-medium, 2px) solid transparent;
+    border-radius: var(--shiny-shape-corner-small, 8px);
+    background: var(--shiny-color-surface-variant, #E8EEF6);
+    color: var(--shiny-color-on-surface-variant, #3B475B);
+    cursor: pointer;
+    overflow: hidden;
+    opacity: 0.55;
+    transition: opacity 0.2s ease, border-color 0.2s ease;
+}
+
+.shiny-carousel-thumb > * { width: 100%; height: 100%; object-fit: cover; }
+
+.shiny-carousel-thumb:hover { opacity: 0.85; }
+
+.shiny-carousel-thumb.active {
+    opacity: 1;
+    border-color: var(--shiny-color-primary, #0055D9);
+}

@@ -1,0 +1,1492 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<shiny:ShinyShell x:Class="Sample.AppShell"
+                  xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                  xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+                  xmlns:agents="clr-namespace:Sample.Features.Agents"
+                  xmlns:shiny="clr-namespace:Shiny;assembly=Shiny.Maui.Shell"
+                  xmlns:home="clr-namespace:Sample.Features.Home"
+                  xmlns:fp="clr-namespace:Sample.Features.FloatingPanel"
+                  xmlns:flyout="clr-namespace:Sample.Features.Flyout"
+                  xmlns:foldables="clr-namespace:Sample.Features.Foldables"
+                  xmlns:tabs="clr-namespace:Sample.Features.Tabs"
+                  xmlns:navpage="clr-namespace:Sample.Features.Navigation"
+                  xmlns:transitions="clr-namespace:Sample.Features.Transitions"
+                  xmlns:pills="clr-namespace:Sample.Features.Pills"
+                  xmlns:tv="clr-namespace:Sample.Features.TableView"
+                  xmlns:scheduler="clr-namespace:Sample.Features.Scheduler"
+                  xmlns:diagrams="clr-namespace:Sample.Features.Diagrams"
+                  xmlns:imgviewer="clr-namespace:Sample.Features.ImageViewer"
+                  xmlns:zoompan="clr-namespace:Sample.Features.ZoomPan"
+                  xmlns:fbar="clr-namespace:Sample.Features.FloatingToolbar"
+                  xmlns:images="clr-namespace:Sample.Features.Images"
+                  xmlns:imgeditor="clr-namespace:Sample.Features.ImageEditor"
+                  xmlns:mediapicker="clr-namespace:Sample.Features.Media"
+                  xmlns:chat="clr-namespace:Sample.Features.Chat"
+                  xmlns:markdown="clr-namespace:Sample.Features.Markdown"
+                  xmlns:securitypin="clr-namespace:Sample.Features.SecurityPin"
+                  xmlns:pwstrength="clr-namespace:Sample.Features.PasswordStrength"
+                  xmlns:fab="clr-namespace:Sample.Features.Fab"
+                  xmlns:buttons="clr-namespace:Sample.Features.Buttons"
+                  xmlns:btngroup="clr-namespace:Sample.Features.ButtonGroups"
+                  xmlns:tags="clr-namespace:Sample.Features.Tags"
+                  xmlns:chips="clr-namespace:Sample.Features.Chips"
+                  xmlns:colorpicker="clr-namespace:Sample.Features.ColorPicker"
+                  xmlns:autocomplete="clr-namespace:Sample.Features.AutoComplete"
+                  xmlns:countryaddress="clr-namespace:Sample.Features.CountryAddress"
+                  xmlns:sigpad="clr-namespace:Sample.Features.SignaturePad"
+                  xmlns:gamepad="clr-namespace:Sample.Features.Gamepad"
+                  xmlns:pickers="clr-namespace:Sample.Features.Pickers"
+                  xmlns:glass="clr-namespace:Sample.Features.FrostedGlass"
+                  xmlns:toast="clr-namespace:Sample.Features.Toast"
+                  xmlns:dialogs="clr-namespace:Sample.Features.Dialogs"
+                  xmlns:datagrid="clr-namespace:Sample.Features.DataGrid"
+                  xmlns:gantt="clr-namespace:Sample.Features.Gantt"
+                  xmlns:kanban="clr-namespace:Sample.Features.Kanban"
+                  xmlns:diagram="clr-namespace:Sample.Features.Diagram"
+                  xmlns:floorplan="clr-namespace:Sample.Features.FloorPlan"
+                  xmlns:office="clr-namespace:Sample.Features.Office"
+                  xmlns:timeline="clr-namespace:Sample.Features.Timeline"
+                  xmlns:feedback="clr-namespace:Sample.Features.Feedback"
+                  xmlns:textentry="clr-namespace:Sample.Features.TextEntry"
+                  xmlns:overlay="clr-namespace:Sample.Features.Overlay"
+                  xmlns:skeleton="clr-namespace:Sample.Features.Skeleton"
+                  xmlns:wizard="clr-namespace:Sample.Features.Wizard"
+                  xmlns:walkthrough="clr-namespace:Sample.Features.Walkthrough"
+                  xmlns:keyframe="clr-namespace:Sample.Features.Keyframe"
+                  xmlns:motionicons="clr-namespace:Sample.Features.MotionIcons"
+                  xmlns:badge="clr-namespace:Sample.Features.Badge"
+                  xmlns:avatars="clr-namespace:Sample.Features.Avatars"
+                  xmlns:trayicon="clr-namespace:Sample.Features.TrayIcon"
+                  xmlns:filedrop="clr-namespace:Sample.Features.FileDrop"
+                  xmlns:quickentry="clr-namespace:Sample.Features.QuickEntry"
+                  xmlns:osk="clr-namespace:Sample.Features.OnScreenKeyboard"
+                  xmlns:kbshortcuts="clr-namespace:Sample.Features.KeyboardShortcuts"
+                  xmlns:progressbar="clr-namespace:Sample.Features.ProgressBar"
+                  xmlns:gauges="clr-namespace:Sample.Features.Gauges"
+                  xmlns:progressline="clr-namespace:Sample.Features.ProgressLine"
+                  xmlns:notch="clr-namespace:Sample.Features.Notch"
+                  xmlns:marquee="clr-namespace:Sample.Features.Marquee"
+                  xmlns:borderanimations="clr-namespace:Sample.Features.BorderAnimations"
+                  xmlns:scratchcard="clr-namespace:Sample.Features.ScratchCard"
+                  xmlns:animatedbackgrounds="clr-namespace:Sample.Features.AnimatedBackgrounds"
+                  xmlns:confetti="clr-namespace:Sample.Features.Confetti"
+                  xmlns:rangepickers="clr-namespace:Sample.Features.RangePickers"
+                  xmlns:slider="clr-namespace:Sample.Features.Slider"
+                  xmlns:expanders="clr-namespace:Sample.Features.Expanders"
+                  xmlns:carouselgallery="clr-namespace:Sample.Features.CarouselGallery"
+                  xmlns:coverflow="clr-namespace:Sample.Features.CoverFlow"
+                  xmlns:staggeredgrid="clr-namespace:Sample.Features.StaggeredGrid"
+                  xmlns:flex="clr-namespace:Sample.Features.Flex"
+                  xmlns:yoga="clr-namespace:Sample.Features.Yoga"
+                  xmlns:virtualizedgrid="clr-namespace:Sample.Features.VirtualizedGrid"
+                  xmlns:parallax="clr-namespace:Sample.Features.ParallaxCollectionView"
+                  xmlns:treeview="clr-namespace:Sample.Features.TreeView"
+                  xmlns:barcodes="clr-namespace:Sample.Features.Barcodes"
+                  xmlns:camera="clr-namespace:Sample.Features.Camera"
+                  xmlns:mediaelement="clr-namespace:Sample.Features.Media"
+                  xmlns:docking="clr-namespace:Sample.Features.Docking"
+                  xmlns:resizable="clr-namespace:Sample.Features.Resizable"
+                  xmlns:ribbon="clr-namespace:Sample.Features.Ribbon"
+                  Title="Shiny Controls"
+                  FlyoutBackgroundColor="{AppThemeBinding Light=#F5F3FF, Dark=#0F0D1A}"
+                  FlyoutWidth="310"
+                  Shell.BackgroundColor="{AppThemeBinding Light=#7C3AED, Dark=#2D1B69}"
+                  Shell.ForegroundColor="White"
+                  Shell.TitleColor="White"
+                  Shell.UnselectedColor="#C4B5FD"
+                  FlyoutHeaderBehavior="CollapseOnScroll">
+
+    <!-- ============================================================ -->
+    <!-- FLYOUT HEADER — Logo + gradient hero -->
+    <!-- ============================================================ -->
+    <Shell.FlyoutHeader>
+        <Grid HeightRequest="200">
+            <!-- Gradient background -->
+            <BoxView>
+                <BoxView.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#7C3AED" Offset="0.0" />
+                        <GradientStop Color="#4F46E5" Offset="0.5" />
+                        <GradientStop Color="#2563EB" Offset="1.0" />
+                    </LinearGradientBrush>
+                </BoxView.Background>
+            </BoxView>
+
+            <!-- Decorative circles for depth -->
+            <BoxView CornerRadius="80"
+                     WidthRequest="160" HeightRequest="160"
+                     Color="#FFFFFF" Opacity="0.06"
+                     HorizontalOptions="End" VerticalOptions="Start"
+                     Margin="0,-30,-40,0" />
+            <BoxView CornerRadius="50"
+                     WidthRequest="100" HeightRequest="100"
+                     Color="#FFFFFF" Opacity="0.04"
+                     HorizontalOptions="Start" VerticalOptions="End"
+                     Margin="-20,0,0,-20" />
+
+            <!-- Logo + text -->
+            <VerticalStackLayout VerticalOptions="Center"
+                                 HorizontalOptions="Center"
+                                 Spacing="8"
+                                 Padding="24,52,24,24">
+                <!-- Logo with glow shadow -->
+                <Border StrokeThickness="0"
+                        BackgroundColor="Transparent"
+                        HorizontalOptions="Center"
+                        WidthRequest="72" HeightRequest="72">
+                    <Border.Shadow>
+                        <Shadow Brush="#8B5CF6"
+                                Offset="0,4"
+                                Radius="20"
+                                Opacity="0.6" />
+                    </Border.Shadow>
+                    <Image Source="shiny_logo.png"
+                           HeightRequest="72"
+                           WidthRequest="72" />
+                </Border>
+
+                <Label Text="Shiny Controls"
+                       FontSize="22"
+                       FontAttributes="Bold"
+                       TextColor="White"
+                       HorizontalTextAlignment="Center">
+                    <Label.Shadow>
+                        <Shadow Brush="#000000"
+                                Offset="0,2"
+                                Radius="8"
+                                Opacity="0.3" />
+                    </Label.Shadow>
+                </Label>
+
+                <Border BackgroundColor="#FFFFFF"
+                        Opacity="0.2"
+                        StrokeThickness="0"
+                        HeightRequest="2"
+                        WidthRequest="60"
+                        HorizontalOptions="Center">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="1" />
+                    </Border.StrokeShape>
+                </Border>
+
+                <Label Text="MAUI &amp; Blazor Component Gallery"
+                       FontSize="11"
+                       TextColor="#DDD6FE"
+                       HorizontalTextAlignment="Center"
+                       CharacterSpacing="0.5" />
+            </VerticalStackLayout>
+        </Grid>
+    </Shell.FlyoutHeader>
+
+    <!-- ============================================================ -->
+    <!-- ITEM TEMPLATE — Icon + Title with accent styling -->
+    <!-- ============================================================ -->
+    <Shell.ItemTemplate>
+        <DataTemplate>
+            <Grid Padding="8,2" HeightRequest="42">
+                <Border Padding="10,6"
+                        StrokeThickness="0"
+                        BackgroundColor="Transparent">
+                    <Border.StrokeShape>
+                        <RoundRectangle CornerRadius="10" />
+                    </Border.StrokeShape>
+                    <Grid ColumnDefinitions="28,*" ColumnSpacing="10">
+                        <Image Source="{Binding FlyoutIcon}"
+                               HeightRequest="18" WidthRequest="18"
+                               VerticalOptions="Center"
+                               HorizontalOptions="Center" />
+                        <Label Grid.Column="1"
+                               Text="{Binding Title}"
+                               FontSize="14"
+                               TextColor="{AppThemeBinding Light=#1E1B4B, Dark=#E0E7FF}"
+                               VerticalTextAlignment="Center" />
+                    </Grid>
+                </Border>
+            </Grid>
+        </DataTemplate>
+    </Shell.ItemTemplate>
+
+    <!-- ============================================================ -->
+    <!-- SECTION HEADER TEMPLATE — Category labels -->
+    <!-- ============================================================ -->
+    <Shell.MenuItemTemplate>
+        <DataTemplate>
+            <Grid Padding="20,14,20,4" HeightRequest="36">
+                <Label Text="{Binding Text}"
+                       FontSize="11"
+                       FontAttributes="Bold"
+                       TextColor="{AppThemeBinding Light=#7C3AED, Dark=#6D28D9}"
+                       VerticalTextAlignment="End"
+                       CharacterSpacing="1.5" />
+            </Grid>
+        </DataTemplate>
+    </Shell.MenuItemTemplate>
+
+    <!-- ============================================================ -->
+    <!-- FLYOUT FOOTER — Branding -->
+    <!-- ============================================================ -->
+    <Shell.FlyoutFooter>
+        <Grid Padding="16,8,16,12" RowDefinitions="Auto,Auto,Auto" RowSpacing="4"
+              BackgroundColor="{AppThemeBinding Light=#F5F3FF, Dark=#0F0D1A}">
+            <!-- Accent line -->
+            <BoxView HeightRequest="1" Margin="20,0,20,2">
+                <BoxView.Background>
+                    <LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
+                        <GradientStop Color="Transparent" Offset="0.0" />
+                        <GradientStop Color="{AppThemeBinding Light=#7C3AED, Dark=#6D28D9}" Offset="0.5" />
+                        <GradientStop Color="Transparent" Offset="1.0" />
+                    </LinearGradientBrush>
+                </BoxView.Background>
+            </BoxView>
+
+            <!-- Global theme switcher (Shiny theme packs) -->
+            <VerticalStackLayout Grid.Row="1" Spacing="6" Margin="0,2,0,6">
+                <Label Text="THEME"
+                       FontSize="10"
+                       FontAttributes="Bold"
+                       CharacterSpacing="1"
+                       HorizontalTextAlignment="Center"
+                       TextColor="{AppThemeBinding Light=#9CA3AF, Dark=#6B7280}" />
+                <HorizontalStackLayout Spacing="6" HorizontalOptions="Center">
+                    <Button x:Name="basicThemeButton" Text="Basic" FontSize="11" Padding="10,4" HeightRequest="32" Clicked="OnBasicTheme" AutomationId="theme-basic" />
+                    <Button x:Name="oceanThemeButton" Text="Ocean" FontSize="11" Padding="10,4" HeightRequest="32" Clicked="OnOceanTheme" AutomationId="theme-ocean" />
+                    <Button x:Name="materialThemeButton" Text="Material" FontSize="11" Padding="10,4" HeightRequest="32" Clicked="OnMaterialTheme" AutomationId="theme-material" />
+                </HorizontalStackLayout>
+                <HorizontalStackLayout Spacing="6" HorizontalOptions="Center">
+                    <Button x:Name="terminalThemeButton" Text="Terminal" FontSize="11" Padding="10,4" HeightRequest="32" Clicked="OnTerminalTheme" AutomationId="theme-terminal" />
+                    <Button x:Name="auroraThemeButton" Text="Aurora" FontSize="11" Padding="10,4" HeightRequest="32" Clicked="OnAuroraTheme" AutomationId="theme-aurora" />
+                </HorizontalStackLayout>
+                <HorizontalStackLayout Spacing="8" HorizontalOptions="Center">
+                    <Label Text="Dark mode"
+                           VerticalOptions="Center"
+                           FontSize="12"
+                           TextColor="{AppThemeBinding Light=#6B7280, Dark=#9CA3AF}" />
+                    <Switch x:Name="darkSwitch" AutomationId="DarkModeSwitch" Toggled="OnDarkToggled" />
+                </HorizontalStackLayout>
+            </VerticalStackLayout>
+
+            <!-- Tappable badge — opens shinylib.net -->
+            <Border x:Name="footerBadge"
+                    Grid.Row="2"
+                    BackgroundColor="{AppThemeBinding Light=#EDE9FE, Dark=#1E1B4B}"
+                    StrokeThickness="0"
+                    Padding="12,6"
+                    HorizontalOptions="Center">
+                <Border.StrokeShape>
+                    <RoundRectangle CornerRadius="12" />
+                </Border.StrokeShape>
+                <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnFooterTapped" />
+                </Border.GestureRecognizers>
+                <HorizontalStackLayout Spacing="6" HorizontalOptions="Center">
+                    <Label Text="shinylib.net"
+                           FontSize="11"
+                           FontAttributes="Bold"
+                           TextColor="{AppThemeBinding Light=#6D28D9, Dark=#A78BFA}"
+                           VerticalTextAlignment="Center"
+                           TextDecorations="Underline" />
+                    <BoxView WidthRequest="3" HeightRequest="3" CornerRadius="2"
+                             Color="{AppThemeBinding Light=#6D28D9, Dark=#A78BFA}"
+                             VerticalOptions="Center" />
+                    <Label Text=".NET MAUI &amp; Blazor"
+                           FontSize="11"
+                           TextColor="{AppThemeBinding Light=#7C3AED, Dark=#8B5CF6}"
+                           VerticalTextAlignment="Center" />
+                </HorizontalStackLayout>
+            </Border>
+        </Grid>
+    </Shell.FlyoutFooter>
+
+    <!-- ============================================================ -->
+    <!--  GET STARTED -->
+    <!-- ============================================================ -->
+    <MenuItem Text="GET STARTED"
+              StyleClass="SectionHeader"
+              IsEnabled="False">
+        <MenuItem.IconImageSource>
+            <FontImageSource Glyph=" " Size="1" Color="Transparent" />
+        </MenuItem.IconImageSource>
+    </MenuItem>
+
+    <FlyoutItem Title="Home">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x2302;" Size="20"
+                             Color="{AppThemeBinding Light=#7C3AED, Dark=#A78BFA}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate home:HomePage}" Route="home" />
+    </FlyoutItem>
+
+    <!-- ============================================================ -->
+    <!--  LAYOUT &amp; COLLECTIONS -->
+    <!-- ============================================================ -->
+    <MenuItem Text="LAYOUT &amp; COLLECTIONS"
+              StyleClass="SectionHeader"
+              IsEnabled="False">
+        <MenuItem.IconImageSource>
+            <FontImageSource Glyph=" " Size="1" Color="Transparent" />
+        </MenuItem.IconImageSource>
+    </MenuItem>
+
+    <FlyoutItem Title="Expander">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x25BE;" Size="20"
+                             Color="{AppThemeBinding Light=#0284C7, Dark=#60A5FA}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate expanders:ExpanderPage}" Route="expander" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Carousel Gallery">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x25C0;" Size="20"
+                             Color="{AppThemeBinding Light=#0284C7, Dark=#60A5FA}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate carouselgallery:CarouselGalleryPage}" Route="carouselgallery" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Cover Flow">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x25EB;" Size="20"
+                             Color="{AppThemeBinding Light=#0284C7, Dark=#60A5FA}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate coverflow:CoverFlowPage}" Route="coverflow" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Flex Layout">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x25A4;" Size="20"
+                             Color="{AppThemeBinding Light=#0284C7, Dark=#60A5FA}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate flex:FlexLayoutPage}" Route="flexlayout" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Yoga Layout">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x25A5;" Size="20"
+                             Color="{AppThemeBinding Light=#0284C7, Dark=#60A5FA}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate yoga:YogaLayoutPage}" Route="yogalayout" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Staggered Grid">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x25A6;" Size="20"
+                             Color="{AppThemeBinding Light=#0284C7, Dark=#60A5FA}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate staggeredgrid:StaggeredGridPage}" Route="staggeredgrid" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Virtualized Grid">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x25A3;" Size="20"
+                             Color="{AppThemeBinding Light=#0284C7, Dark=#60A5FA}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate virtualizedgrid:VirtualizedGridPage}" Route="virtualizedgrid" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Parallax Collection">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x25B0;" Size="20"
+                             Color="{AppThemeBinding Light=#0284C7, Dark=#60A5FA}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate parallax:ParallaxCollectionViewPage}" Route="parallaxcollectionview" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Tree View">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x2387;" Size="20"
+                             Color="{AppThemeBinding Light=#0284C7, Dark=#60A5FA}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate treeview:TreeViewPage}" Route="treeview" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Tree View · Virtualized">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x2387;" Size="20"
+                             Color="{AppThemeBinding Light=#0284C7, Dark=#60A5FA}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate treeview:TreeViewVirtualPage}" Route="treeview-virtual" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Data Grid">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x25A6;" Size="20"
+                             Color="{AppThemeBinding Light=#0284C7, Dark=#60A5FA}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent Title="Grid" ContentTemplate="{DataTemplate datagrid:DataGridPage}" Route="datagrid" />
+        <ShellContent Title="Tree" ContentTemplate="{DataTemplate datagrid:TreeDataGridPage}" Route="treedatagrid" />
+        <ShellContent Title="Formatting" ContentTemplate="{DataTemplate datagrid:DataGridFormattingPage}" Route="datagridformatting" />
+        <ShellContent Title="Grouping" ContentTemplate="{DataTemplate datagrid:DataGridGroupingPage}" Route="datagridgrouping" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Gantt">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x25AD;" Size="20"
+                             Color="{AppThemeBinding Light=#0284C7, Dark=#60A5FA}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate gantt:GanttPage}" Route="gantt" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Kanban">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x25EB;" Size="20"
+                             Color="{AppThemeBinding Light=#0284C7, Dark=#60A5FA}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate kanban:KanbanPage}" Route="kanban" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Diagram">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x25C7;" Size="20"
+                             Color="{AppThemeBinding Light=#7C3AED, Dark=#A78BFA}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate diagram:DiagramPage}" Route="diagram" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Floor Plan">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x229E;" Size="20"
+                             Color="{AppThemeBinding Light=#0284C7, Dark=#60A5FA}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent Title="Editor" ContentTemplate="{DataTemplate floorplan:FloorPlanPage}" Route="floorplan" />
+        <ShellContent Title="Seating" ContentTemplate="{DataTemplate floorplan:SeatingChartPage}" Route="seatingchart" />
+    </FlyoutItem>
+
+    <!-- The Office pages used to hang off the Data Grid item, which put nine tabs in one bar: only
+         four fit, so every one of these lived behind the "More" overflow and "Slide Editor" was filed
+         under "Data Grid". They get their own item, matching the Blazor gallery's Office section. -->
+    <FlyoutItem Title="Docking">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x25A8;" Size="20"
+                             Color="{AppThemeBinding Light=#0284C7, Dark=#60A5FA}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate docking:DockingPage}" Route="docking" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Resizable">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x21F9;" Size="20"
+                             Color="{AppThemeBinding Light=#0284C7, Dark=#60A5FA}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate resizable:ResizablePage}" Route="resizable" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Ribbon">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x2637;" Size="20"
+                             Color="{AppThemeBinding Light=#0284C7, Dark=#60A5FA}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate ribbon:RibbonPage}" Route="ribbon" />
+    </FlyoutItem>
+
+    <!--  OFFICE DOCUMENTS -->
+    <MenuItem Text="OFFICE DOCUMENTS"
+              StyleClass="SectionHeader"
+              IsEnabled="False">
+        <MenuItem.IconImageSource>
+            <FontImageSource Glyph=" " Size="1" Color="Transparent" />
+        </MenuItem.IconImageSource>
+    </MenuItem>
+
+    <!-- One flyout entry per Office control, rather than one "Office" item with five tabs. These are
+         five separate controls, not five views of one - a viewer and an editor per format, plus the
+         spreadsheet - and the Blazor gallery lists them the same way, under this same heading. -->
+    <FlyoutItem Title="Spreadsheet">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x1F4CA;" Size="20"
+                             Color="{AppThemeBinding Light=#0284C7, Dark=#60A5FA}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate office:SpreadsheetPage}" Route="spreadsheet" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Document Viewer">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x1F4C4;" Size="20"
+                             Color="{AppThemeBinding Light=#0284C7, Dark=#60A5FA}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate office:DocumentViewerPage}" Route="documentviewer" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Document Editor">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x1F4DD;" Size="20"
+                             Color="{AppThemeBinding Light=#0284C7, Dark=#60A5FA}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate office:DocumentEditorPage}" Route="documenteditor" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Slide Viewer">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x1F4FD;" Size="20"
+                             Color="{AppThemeBinding Light=#0284C7, Dark=#60A5FA}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate office:SlideViewerPage}" Route="slideviewer" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Slide Editor">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x2728;" Size="20"
+                             Color="{AppThemeBinding Light=#0284C7, Dark=#60A5FA}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate office:SlideEditorPage}" Route="slideeditor" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Notebook">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x1F4D3;" Size="20"
+                             Color="{AppThemeBinding Light=#0284C7, Dark=#60A5FA}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate office:NotebookEditorPage}" Route="notebook" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Timeline">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x22EE;" Size="20"
+                             Color="{AppThemeBinding Light=#0284C7, Dark=#60A5FA}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate timeline:TimelinePage}" Route="timeline" />
+    </FlyoutItem>
+
+    <!-- ============================================================ -->
+    <!--  TABLE VIEW -->
+    <!-- ============================================================ -->
+    <MenuItem Text="TABLE VIEW"
+              StyleClass="SectionHeader"
+              IsEnabled="False">
+        <MenuItem.IconImageSource>
+            <FontImageSource Glyph=" " Size="1" Color="Transparent" />
+        </MenuItem.IconImageSource>
+    </MenuItem>
+
+    <FlyoutItem Title="Basic">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x2630;" Size="20"
+                             Color="{AppThemeBinding Light=#D97706, Dark=#FBBF24}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate tv:BasicSettingsPage}" Route="basic" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Dynamic">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x2637;" Size="20"
+                             Color="{AppThemeBinding Light=#D97706, Dark=#FBBF24}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate tv:DynamicSectionsPage}" Route="dynamic" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Drag &amp; Sort">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x2195;" Size="20"
+                             Color="{AppThemeBinding Light=#D97706, Dark=#FBBF24}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate tv:DragSortPage}" Route="dragsort" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Picker">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x25BE;" Size="20"
+                             Color="{AppThemeBinding Light=#D97706, Dark=#FBBF24}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate tv:PickerDemoPage}" Route="picker" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Styling">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x2726;" Size="20"
+                             Color="{AppThemeBinding Light=#D97706, Dark=#FBBF24}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate tv:StylingPage}" Route="styling" />
+    </FlyoutItem>
+
+    <!-- ============================================================ -->
+    <!--  PANELS &amp; OVERLAYS -->
+    <!-- ============================================================ -->
+    <MenuItem Text="PANELS &amp; OVERLAYS"
+              StyleClass="SectionHeader"
+              IsEnabled="False">
+        <MenuItem.IconImageSource>
+            <FontImageSource Glyph=" " Size="1" Color="Transparent" />
+        </MenuItem.IconImageSource>
+    </MenuItem>
+
+    <FlyoutItem Title="Flyout">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x25E7;" Size="20"
+                             Color="{AppThemeBinding Light=#0891B2, Dark=#22D3EE}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate flyout:FlyoutDemoPage}" Route="flyout" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Flyout Drawer">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x25E8;" Size="20"
+                             Color="{AppThemeBinding Light=#0891B2, Dark=#22D3EE}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate flyout:FlyoutDrawerPage}" Route="flyoutdrawer" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Foldables">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x25EB;" Size="20"
+                             Color="{AppThemeBinding Light=#0891B2, Dark=#22D3EE}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate foldables:FoldablesPage}" Route="foldables" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Tabbed Page">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x25A4;" Size="20"
+                             Color="{AppThemeBinding Light=#0891B2, Dark=#22D3EE}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate tabs:TabsDemoPage}" Route="tabbedpage" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Navigation Page">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x25A2;" Size="20"
+                             Color="{AppThemeBinding Light=#0891B2, Dark=#22D3EE}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate navpage:NavigationDemoPage}" Route="navigationpage" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Page Transitions">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x21C4;" Size="20"
+                             Color="{AppThemeBinding Light=#0891B2, Dark=#22D3EE}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate transitions:PageTransitionsPage}" Route="pagetransitions" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Floating Panel">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x25A3;" Size="20"
+                             Color="{AppThemeBinding Light=#0891B2, Dark=#22D3EE}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate fp:SheetPage}" Route="sheet" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Header Peek">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x25A5;" Size="20"
+                             Color="{AppThemeBinding Light=#0891B2, Dark=#22D3EE}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate fp:MinimizedSheetStandalonePage}" Route="minimizedsheetstandalone" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Bottom Tabs">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x25A7;" Size="20"
+                             Color="{AppThemeBinding Light=#0891B2, Dark=#22D3EE}" />
+        </FlyoutItem.FlyoutIcon>
+        <Tab Title="Now Playing">
+            <ShellContent ContentTemplate="{DataTemplate fp:MinimizedSheetPage}" Route="minimizedsheet" />
+        </Tab>
+        <Tab Title="Browse">
+            <ShellContent ContentTemplate="{DataTemplate fp:MusicBrowsePage}" Route="musicbrowse" />
+        </Tab>
+        <Tab Title="Library">
+            <ShellContent ContentTemplate="{DataTemplate fp:MusicLibraryPage}" Route="musiclibrary" />
+        </Tab>
+    </FlyoutItem>
+
+    <FlyoutItem Title="Top Panel">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x25A4;" Size="20"
+                             Color="{AppThemeBinding Light=#0891B2, Dark=#22D3EE}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate fp:TopSheetPage}" Route="topsheet" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Dual Panels">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x25A8;" Size="20"
+                             Color="{AppThemeBinding Light=#0891B2, Dark=#22D3EE}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate fp:DualPanelPage}" Route="dualpanel" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Overlay">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x25A6;" Size="20"
+                             Color="{AppThemeBinding Light=#0891B2, Dark=#22D3EE}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate overlay:OverlayPage}" Route="overlay" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Frosted Glass">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x25C7;" Size="20"
+                             Color="{AppThemeBinding Light=#0891B2, Dark=#22D3EE}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate glass:FrostedGlassPage}" Route="frostedglass" />
+    </FlyoutItem>
+
+    <!-- ============================================================ -->
+    <!--  INPUT -->
+    <!-- ============================================================ -->
+    <MenuItem Text="INPUT"
+              StyleClass="SectionHeader"
+              IsEnabled="False">
+        <MenuItem.IconImageSource>
+            <FontImageSource Glyph=" " Size="1" Color="Transparent" />
+        </MenuItem.IconImageSource>
+    </MenuItem>
+
+    <FlyoutItem Title="Text Entry">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x270F;" Size="20"
+                             Color="{AppThemeBinding Light=#059669, Dark=#34D399}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate textentry:TextEntryPage}" Route="textentry" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="AutoComplete">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x2263;" Size="20"
+                             Color="{AppThemeBinding Light=#059669, Dark=#34D399}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate autocomplete:AutoCompletePage}" Route="autocomplete" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Color Picker">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x25C9;" Size="20"
+                             Color="{AppThemeBinding Light=#059669, Dark=#34D399}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate colorpicker:ColorPickerPage}" Route="colorpicker" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Country &amp; Address">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x2691;" Size="20"
+                             Color="{AppThemeBinding Light=#059669, Dark=#34D399}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate countryaddress:CountryAddressPage}" Route="countryaddress" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Duration Picker">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x23F1;" Size="20"
+                             Color="{AppThemeBinding Light=#059669, Dark=#34D399}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate pickers:DurationPickerPage}" Route="durationpicker" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Font Picker">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x1D538;" Size="20"
+                             Color="{AppThemeBinding Light=#059669, Dark=#34D399}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate pickers:FontPickerPage}" Route="fontpicker" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Slider">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x2501;" Size="20"
+                             Color="{AppThemeBinding Light=#059669, Dark=#34D399}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate slider:SliderPage}" Route="slider" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Range Slider">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x2261;" Size="20"
+                             Color="{AppThemeBinding Light=#059669, Dark=#34D399}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate slider:RangeSliderPage}" Route="rangeslider" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Tag Entry">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x1F3F7;" Size="20"
+                             Color="{AppThemeBinding Light=#059669, Dark=#34D399}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate tags:TagEntryPage}" Route="tagentry" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Chip Group">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x25CD;" Size="20"
+                             Color="{AppThemeBinding Light=#059669, Dark=#34D399}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate chips:ChipGroupPage}" Route="chipgroup" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Security Pin">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x2731;" Size="20"
+                             Color="{AppThemeBinding Light=#059669, Dark=#34D399}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate securitypin:SecurityPinPage}" Route="securitypin" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Password Strength">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x2593;" Size="20"
+                             Color="{AppThemeBinding Light=#059669, Dark=#34D399}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate pwstrength:PasswordStrengthPage}" Route="passwordstrength" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Signature Pad">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x270D;" Size="20"
+                             Color="{AppThemeBinding Light=#059669, Dark=#34D399}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate sigpad:SignaturePadPage}" Route="signaturepad" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Signature View">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x2712;" Size="20"
+                             Color="{AppThemeBinding Light=#059669, Dark=#34D399}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate sigpad:SignatureViewPage}" Route="signatureview" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="On-Screen Keyboard">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x2328;" Size="20"
+                             Color="{AppThemeBinding Light=#059669, Dark=#34D399}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate osk:OnScreenKeyboardPage}" Route="onscreenkeyboard" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Keyboard Shortcuts">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x2318;" Size="20"
+                             Color="{AppThemeBinding Light=#059669, Dark=#34D399}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate kbshortcuts:KeyboardShortcutsPage}" Route="keyboardshortcuts" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Gamepad">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x271A;" Size="20"
+                             Color="{AppThemeBinding Light=#059669, Dark=#34D399}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate gamepad:GamepadPage}" Route="gamepad" />
+    </FlyoutItem>
+
+    <!-- ============================================================ -->
+    <!--  ACTIONS &amp; NAVIGATION -->
+    <!-- ============================================================ -->
+    <MenuItem Text="ACTIONS &amp; NAVIGATION"
+              StyleClass="SectionHeader"
+              IsEnabled="False">
+        <MenuItem.IconImageSource>
+            <FontImageSource Glyph=" " Size="1" Color="Transparent" />
+        </MenuItem.IconImageSource>
+    </MenuItem>
+
+    <FlyoutItem Title="ShinyButton">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x1F518;" Size="20"
+                             Color="{AppThemeBinding Light=#0D9488, Dark=#2DD4BF}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate buttons:ButtonsPage}" Route="buttons" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Button Group">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x25A4;" Size="20"
+                             Color="{AppThemeBinding Light=#0D9488, Dark=#2DD4BF}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate btngroup:ButtonGroupPage}" Route="buttongroup" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="FAB &amp; FabMenu">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x2795;" Size="20"
+                             Color="{AppThemeBinding Light=#0D9488, Dark=#2DD4BF}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate fab:FabPage}" Route="fab" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="State View">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x21C4;" Size="20"
+                             Color="{AppThemeBinding Light=#0D9488, Dark=#2DD4BF}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate wizard:StateViewPage}" Route="stateview" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Wizard">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x27A4;" Size="20"
+                             Color="{AppThemeBinding Light=#0D9488, Dark=#2DD4BF}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate wizard:WizardPage}" Route="wizard" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Walkthrough">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x263C;" Size="20"
+                             Color="{AppThemeBinding Light=#0D9488, Dark=#2DD4BF}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate walkthrough:WalkthroughPage}" Route="walkthrough" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Tooltip">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x1F4AC;" Size="20"
+                             Color="{AppThemeBinding Light=#0D9488, Dark=#2DD4BF}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate walkthrough:TooltipPage}" Route="tooltip" />
+    </FlyoutItem>
+
+    <!-- ============================================================ -->
+    <!--  STATUS &amp; FEEDBACK -->
+    <!-- ============================================================ -->
+    <MenuItem Text="STATUS &amp; FEEDBACK"
+              StyleClass="SectionHeader"
+              IsEnabled="False">
+        <MenuItem.IconImageSource>
+            <FontImageSource Glyph=" " Size="1" Color="Transparent" />
+        </MenuItem.IconImageSource>
+    </MenuItem>
+
+    <FlyoutItem Title="Pills">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x25CF;" Size="20"
+                             Color="{AppThemeBinding Light=#DB2777, Dark=#F472B6}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate pills:PillPage}" Route="pills" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Badge">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x25CF;" Size="20"
+                             Color="{AppThemeBinding Light=#DB2777, Dark=#F472B6}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate badge:BadgePage}" Route="badge" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Avatar">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x25CF;" Size="20"
+                             Color="{AppThemeBinding Light=#DB2777, Dark=#F472B6}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate avatars:AvatarPage}" Route="avatar" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Toast">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x25AC;" Size="20"
+                             Color="{AppThemeBinding Light=#DB2777, Dark=#F472B6}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate toast:ToastPage}" Route="toast" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Dialogs">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x2755;" Size="20"
+                             Color="{AppThemeBinding Light=#DB2777, Dark=#F472B6}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate dialogs:DialogsPage}" Route="dialogs" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Feedback">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x2606;" Size="20"
+                             Color="{AppThemeBinding Light=#DB2777, Dark=#F472B6}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate feedback:FeedbackPage}" Route="feedback" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Notch">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x25AC;" Size="20"
+                             Color="{AppThemeBinding Light=#DB2777, Dark=#F472B6}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate notch:NotchPage}" Route="notch" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Progress Bar">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x25A3;" Size="20"
+                             Color="{AppThemeBinding Light=#DB2777, Dark=#F472B6}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate progressbar:ProgressBarPage}" Route="progressbar" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Gauge">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x25D4;" Size="20"
+                             Color="{AppThemeBinding Light=#DB2777, Dark=#F472B6}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate gauges:GaugePage}" Route="gauge" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Progress Line">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x2501;" Size="20"
+                             Color="{AppThemeBinding Light=#DB2777, Dark=#F472B6}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate progressline:ProgressLinePage}" Route="progressline" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Confetti">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x2728;" Size="20"
+                             Color="{AppThemeBinding Light=#DB2777, Dark=#F472B6}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate confetti:ConfettiPage}" Route="confetti" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Range Pickers">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x1F4C5;" Size="20"
+                             Color="{AppThemeBinding Light=#059669, Dark=#34D399}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate rangepickers:RangePickersPage}" Route="rangepickers" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Marquee">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x21C6;" Size="20"
+                             Color="{AppThemeBinding Light=#DB2777, Dark=#F472B6}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate marquee:MarqueePage}" Route="marquee" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Scratch Card">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x2726;" Size="20"
+                             Color="{AppThemeBinding Light=#7C3AED, Dark=#A78BFA}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate scratchcard:ScratchCardPage}" Route="scratchcard" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Border Animations">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x25A2;" Size="20"
+                             Color="{AppThemeBinding Light=#7C3AED, Dark=#A78BFA}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate borderanimations:BorderAnimationsPage}" Route="borderanimations" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Animated Backgrounds">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x273A;" Size="20"
+                             Color="{AppThemeBinding Light=#7C3AED, Dark=#A78BFA}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate animatedbackgrounds:AnimatedBackgroundsPage}" Route="animatedbackgrounds" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Skeleton">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x2630;" Size="20"
+                             Color="{AppThemeBinding Light=#DB2777, Dark=#F472B6}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate skeleton:SkeletonPage}" Route="skeleton" />
+    </FlyoutItem>
+
+    <!-- ============================================================ -->
+    <!--  ANIMATION -->
+    <!-- ============================================================ -->
+    <MenuItem Text="ANIMATION"
+              StyleClass="SectionHeader"
+              IsEnabled="False">
+        <MenuItem.IconImageSource>
+            <FontImageSource Glyph=" " Size="1" Color="Transparent" />
+        </MenuItem.IconImageSource>
+    </MenuItem>
+
+    <FlyoutItem Title="Keyframe">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x25B7;" Size="20"
+                             Color="{AppThemeBinding Light=#DB2777, Dark=#F472B6}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent Title="Keyframes" ContentTemplate="{DataTemplate keyframe:KeyframePage}" Route="keyframe" />
+        <ShellContent Title="Motion" ContentTemplate="{DataTemplate keyframe:MotionPage}" Route="keyframe-motion" />
+        <ShellContent Title="Items" ContentTemplate="{DataTemplate keyframe:ItemTransitionsPage}" Route="keyframe-items" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Motion Icons">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x2726;" Size="20"
+                             Color="{AppThemeBinding Light=#0891B2, Dark=#22D3EE}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate motionicons:MotionIconsPage}" Route="motionicons" />
+    </FlyoutItem>
+
+    <!-- ============================================================ -->
+    <!--  MEDIA -->
+    <!-- ============================================================ -->
+    <MenuItem Text="MEDIA"
+              StyleClass="SectionHeader"
+              IsEnabled="False">
+        <MenuItem.IconImageSource>
+            <FontImageSource Glyph=" " Size="1" Color="Transparent" />
+        </MenuItem.IconImageSource>
+    </MenuItem>
+
+    <FlyoutItem Title="Camera">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x25C9;" Size="20"
+                             Color="{AppThemeBinding Light=#9333EA, Dark=#C084FC}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate camera:CameraPage}" Route="camera" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Long-Range Barcodes">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x2551;" Size="20"
+                             Color="{AppThemeBinding Light=#9333EA, Dark=#C084FC}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate camera:LongRangeBarcodePage}" Route="longrangebarcode" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Media Element">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x25B6;" Size="20"
+                             Color="{AppThemeBinding Light=#9333EA, Dark=#C084FC}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate mediaelement:MediaElementPage}" Route="mediaelement" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Media Analysis">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x2318;" Size="20"
+                             Color="{AppThemeBinding Light=#9333EA, Dark=#C084FC}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate mediaelement:MediaAnalysisPage}" Route="mediaanalysis" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Video Text">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x24C9;" Size="20"
+                             Color="{AppThemeBinding Light=#9333EA, Dark=#C084FC}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate mediaelement:VideoTextPage}" Route="videotext" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Live Video">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x25CE;" Size="20"
+                             Color="{AppThemeBinding Light=#9333EA, Dark=#C084FC}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate camera:LiveVideoPage}" Route="livevideo" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Media Service">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x2699;" Size="20"
+                             Color="{AppThemeBinding Light=#9333EA, Dark=#C084FC}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate camera:MediaServicePage}" Route="mediaservice" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Scanned Documents">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x2637;" Size="20"
+                             Color="{AppThemeBinding Light=#9333EA, Dark=#C084FC}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate camera:DocumentSessionPage}" Route="documentsession" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Shiny Image">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x1F5BC;" Size="20"
+                             Color="{AppThemeBinding Light=#9333EA, Dark=#C084FC}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate images:ImagesPage}" Route="shinyimage" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Image Viewer">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x25A3;" Size="20"
+                             Color="{AppThemeBinding Light=#9333EA, Dark=#C084FC}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate imgviewer:ImageViewerPage}" Route="imageviewer" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Floating Toolbar">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x2338;" Size="20"
+                             Color="{AppThemeBinding Light=#9333EA, Dark=#C084FC}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate fbar:FloatingToolbarPage}" Route="floatingtoolbar" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Zoom Pan View">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x2922;" Size="20"
+                             Color="{AppThemeBinding Light=#9333EA, Dark=#C084FC}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate zoompan:ZoomPanPage}" Route="zoompan" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Image Gallery">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x2B1A;" Size="20"
+                             Color="{AppThemeBinding Light=#9333EA, Dark=#C084FC}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate imgviewer:ImageGalleryPage}" Route="imagegallery" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Image Editor">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x270E;" Size="20"
+                             Color="{AppThemeBinding Light=#9333EA, Dark=#C084FC}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate imgeditor:ImageEditorPage}" Route="imageeditor" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Media Picker">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x1F4F7;" Size="20"
+                             Color="{AppThemeBinding Light=#9333EA, Dark=#C084FC}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate mediapicker:MediaPickerPage}" Route="mediapicker" />
+    </FlyoutItem>
+
+    <!-- ============================================================ -->
+    <!--  SCHEDULER -->
+    <!-- ============================================================ -->
+    <MenuItem Text="SCHEDULER"
+              StyleClass="SectionHeader"
+              IsEnabled="False">
+        <MenuItem.IconImageSource>
+            <FontImageSource Glyph=" " Size="1" Color="Transparent" />
+        </MenuItem.IconImageSource>
+    </MenuItem>
+
+    <FlyoutItem Title="Calendar">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x25A1;" Size="20"
+                             Color="{AppThemeBinding Light=#DC2626, Dark=#F87171}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate scheduler:CalendarPage}" Route="calendar" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Agenda">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x2261;" Size="20"
+                             Color="{AppThemeBinding Light=#DC2626, Dark=#F87171}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate scheduler:AgendaPage}" Route="agenda" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Calendar Picker">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x29C9;" Size="20"
+                             Color="{AppThemeBinding Light=#DC2626, Dark=#F87171}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate scheduler:AgendaCalendarPickerPage}" Route="agendacalendarpicker" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Event List">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x2637;" Size="20"
+                             Color="{AppThemeBinding Light=#DC2626, Dark=#F87171}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate scheduler:CalendarListPage}" Route="calendarlist" />
+    </FlyoutItem>
+
+    <!-- ============================================================ -->
+    <!--  COMMUNICATION -->
+    <!-- ============================================================ -->
+    <MenuItem Text="COMMUNICATION"
+              StyleClass="SectionHeader"
+              IsEnabled="False">
+        <MenuItem.IconImageSource>
+            <FontImageSource Glyph=" " Size="1" Color="Transparent" />
+        </MenuItem.IconImageSource>
+    </MenuItem>
+
+    <FlyoutItem Title="Chat" Shell.TabBarIsVisible="False">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x2709;" Size="20"
+                             Color="{AppThemeBinding Light=#0284C7, Dark=#38BDF8}" />
+        </FlyoutItem.FlyoutIcon>
+        <Tab>
+            <ShellContent ContentTemplate="{DataTemplate chat:ChatPage}" Route="chat" />
+        </Tab>
+    </FlyoutItem>
+
+    <FlyoutItem Title="Chat Templates" Shell.TabBarIsVisible="False">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x2709;" Size="20"
+                             Color="{AppThemeBinding Light=#0284C7, Dark=#38BDF8}" />
+        </FlyoutItem.FlyoutIcon>
+        <Tab>
+            <ShellContent ContentTemplate="{DataTemplate chat:ChatTemplatePage}" Route="chattemplates" />
+        </Tab>
+    </FlyoutItem>
+
+    <!-- ============================================================ -->
+    <!--  AI & AGENTS -->
+    <!-- ============================================================ -->
+    <MenuItem Text="AI &amp; AGENTS"
+              StyleClass="SectionHeader"
+              IsEnabled="False">
+        <MenuItem.IconImageSource>
+            <FontImageSource Glyph=" " Size="1" Color="Transparent" />
+        </MenuItem.IconImageSource>
+    </MenuItem>
+
+    <FlyoutItem Title="Agent View">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x2726;" Size="20"
+                             Color="{AppThemeBinding Light=#DB2777, Dark=#F472B6}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate agents:AgentViewPage}" Route="agent-view" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="A2UI Gallery">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x25E9;" Size="20"
+                             Color="{AppThemeBinding Light=#DB2777, Dark=#F472B6}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate agents:A2UIGalleryPage}" Route="a2ui-gallery" />
+    </FlyoutItem>
+
+    <!-- ============================================================ -->
+    <!--  CONTENT -->
+    <!-- ============================================================ -->
+    <MenuItem Text="CONTENT"
+              StyleClass="SectionHeader"
+              IsEnabled="False">
+        <MenuItem.IconImageSource>
+            <FontImageSource Glyph=" " Size="1" Color="Transparent" />
+        </MenuItem.IconImageSource>
+    </MenuItem>
+
+    <FlyoutItem Title="Markdown Viewer">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x2193;" Size="20"
+                             Color="{AppThemeBinding Light=#65A30D, Dark=#A3E635}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate markdown:MarkdownViewPage}" Route="markdownview" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Markdown Editor">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x270D;" Size="20"
+                             Color="{AppThemeBinding Light=#65A30D, Dark=#A3E635}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate markdown:MarkdownEditorPage}" Route="markdowneditor" />
+    </FlyoutItem>
+
+    <!-- ============================================================ -->
+    <!--  DIAGRAMS -->
+    <!-- ============================================================ -->
+    <MenuItem Text="DIAGRAMS"
+              StyleClass="SectionHeader"
+              IsEnabled="False">
+        <MenuItem.IconImageSource>
+            <FontImageSource Glyph=" " Size="1" Color="Transparent" />
+        </MenuItem.IconImageSource>
+    </MenuItem>
+
+    <FlyoutItem Title="Flowchart">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x2B13;" Size="20"
+                             Color="{AppThemeBinding Light=#E11D48, Dark=#FB7185}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate diagrams:BasicFlowchartPage}" Route="flowchart" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Directions">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x2794;" Size="20"
+                             Color="{AppThemeBinding Light=#E11D48, Dark=#FB7185}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate diagrams:DirectionsPage}" Route="directions" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Themes">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x2726;" Size="20"
+                             Color="{AppThemeBinding Light=#E11D48, Dark=#FB7185}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate diagrams:ThemesPage}" Route="themes" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Subgraphs">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x29C9;" Size="20"
+                             Color="{AppThemeBinding Light=#E11D48, Dark=#FB7185}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate diagrams:SubgraphsPage}" Route="subgraphs" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Editor">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x270E;" Size="20"
+                             Color="{AppThemeBinding Light=#E11D48, Dark=#FB7185}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate diagrams:InteractiveEditorPage}" Route="editor" />
+    </FlyoutItem>
+
+    <!-- ============================================================ -->
+    <!--  BARCODES -->
+    <!-- ============================================================ -->
+    <MenuItem Text="BARCODES"
+              StyleClass="SectionHeader"
+              IsEnabled="False">
+        <MenuItem.IconImageSource>
+            <FontImageSource Glyph=" " Size="1" Color="Transparent" />
+        </MenuItem.IconImageSource>
+    </MenuItem>
+
+    <FlyoutItem Title="QR Code">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x25A6;" Size="20"
+                             Color="{AppThemeBinding Light=#7C3AED, Dark=#A78BFA}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate barcodes:QRCodePage}" Route="qrcode" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Barcode Gallery">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x2630;" Size="20"
+                             Color="{AppThemeBinding Light=#7C3AED, Dark=#A78BFA}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate barcodes:BarcodeGalleryPage}" Route="barcodegallery" />
+    </FlyoutItem>
+
+    <!-- ============================================================ -->
+    <!--  DESKTOP -->
+    <!-- ============================================================ -->
+    <MenuItem Text="DESKTOP"
+              StyleClass="SectionHeader"
+              IsEnabled="False">
+        <MenuItem.IconImageSource>
+            <FontImageSource Glyph=" " Size="1" Color="Transparent" />
+        </MenuItem.IconImageSource>
+    </MenuItem>
+
+    <FlyoutItem Title="System Tray">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x25A3;" Size="20"
+                             Color="{AppThemeBinding Light=#475569, Dark=#94A3B8}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate trayicon:TrayIconPage}" Route="trayicon" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="File Drop">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x21E9;" Size="20"
+                             Color="{AppThemeBinding Light=#475569, Dark=#94A3B8}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate filedrop:FileDropPage}" Route="filedrop" />
+    </FlyoutItem>
+
+    <FlyoutItem Title="Quick Entry">
+        <FlyoutItem.FlyoutIcon>
+            <FontImageSource Glyph="&#x2727;" Size="20"
+                             Color="{AppThemeBinding Light=#475569, Dark=#94A3B8}" />
+        </FlyoutItem.FlyoutIcon>
+        <ShellContent ContentTemplate="{DataTemplate quickentry:QuickEntryPage}" Route="quickentry" />
+    </FlyoutItem>
+
+    <!-- Spacer so footer doesn't overlap last items -->
+    <MenuItem Text=" " IsEnabled="False">
+        <MenuItem.IconImageSource>
+            <FontImageSource Glyph=" " Size="1" Color="Transparent" />
+        </MenuItem.IconImageSource>
+    </MenuItem>
+
+</shiny:ShinyShell>

@@ -1,0 +1,675 @@
+@namespace Shiny.Blazor.Controls
+@using Shiny.Blazor.Controls.Theming
+@inject IJSRuntime JS
+@implements IAsyncDisposable
+
+@*
+    The scrim sits OUTSIDE the bar: backdrop-filter on a frosted toolbar would make it the containing
+    block for position:fixed children, so a scrim rendered inside it would only cover the bar itself.
+*@
+@if (AnyMenuOpen)
+{
+    <div class="shiny-toolbar-menu-backdrop"
+         popover="manual"
+         style="z-index:@(ZIndex - 1);"
+         @ref="backdropEl"
+         @onclick="CloseMenus"></div>
+}
+
+<div class="@RootClass" style="@RootStyle" @ref="rootEl" @onkeydown="OnKeyDown">
+    <div class="shiny-toolbar-inner">
+        @if (StartContent != null)
+        {
+            <div class="shiny-toolbar-start">@StartContent</div>
+        }
+        else if (!string.IsNullOrEmpty(Title))
+        {
+            <div class="shiny-toolbar-title">@Title</div>
+        }
+
+        @if (ChildContent != null)
+        {
+            <div class="shiny-toolbar-content">@ChildContent</div>
+        }
+
+        <div class="shiny-toolbar-trailing">
+            @if (BarItems.Count > 0)
+            {
+                <div class="shiny-toolbar-items">
+                    @foreach (var item in VisibleItems)
+                    {
+                        @ItemTemplate(item, false)
+                    }
+
+                    @if (HasOverflow)
+                    {
+                        <div class="shiny-toolbar-item-wrap">
+                            <button type="button"
+                                    class="shiny-toolbar-item shiny-toolbar-more"
+                                    aria-haspopup="true"
+                                    aria-expanded="@(overflowOpen ? "true" : "false")"
+                                    aria-label="@OverflowAriaLabel"
+                                    @onclick="ToggleOverflow"
+                                    @onclick:stopPropagation="true">
+                                <span class="shiny-toolbar-item-icon" style="@ItemStyle(null)">@((MarkupString)OverflowIcon)</span>
+                                @if (ShowItemLabels && !string.IsNullOrEmpty(OverflowText))
+                                {
+                                    <span class="shiny-toolbar-item-label">@OverflowText</span>
+                                }
+                            </button>
+
+                            @if (overflowOpen)
+                            {
+                                @MenuPanel(OverflowItems, 0, false)
+                            }
+                        </div>
+                    }
+
+                    @if (UseOverflow)
+                    {
+                        <div class="shiny-toolbar-measure" aria-hidden="true">
+                            @foreach (var item in BarItems)
+                            {
+                                <div data-measure-item>@ItemTemplate(item, true)</div>
+                            }
+                            <div data-measure-toggle>
+                                <button type="button" class="shiny-toolbar-item shiny-toolbar-more" tabindex="-1">
+                                    <span class="shiny-toolbar-item-icon" style="@ItemStyle(null)">@((MarkupString)OverflowIcon)</span>
+                                    @if (ShowItemLabels && !string.IsNullOrEmpty(OverflowText))
+                                    {
+                                        <span class="shiny-toolbar-item-label">@OverflowText</span>
+                                    }
+                                </button>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+
+            @if (EndContent != null)
+            {
+                <div class="shiny-toolbar-end">@EndContent</div>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public ToolbarDock Dock { get; set; } = ToolbarDock.Top;
+
+    /// <summary>When true (default) the bar pins via position:sticky so page content scrolls under it.</summary>
+    [Parameter] public bool Sticky { get; set; } = true;
+
+    [Parameter] public string? Title { get; set; }
+    [Parameter] public List<ToolbarItem>? Items { get; set; }
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public RenderFragment? StartContent { get; set; }
+
+    /// <summary>
+    /// Arbitrary markup pinned to the trailing edge. It sits outside the overflow calculation and is never
+    /// collapsed - <see cref="Items"/> given alongside it still fold into the dropdown as the bar narrows.
+    /// </summary>
+    [Parameter] public RenderFragment? EndContent { get; set; }
+
+    // Theme tokens, not literals - a bar is app chrome and has to follow light/dark. A literal
+    // white default painted a white bar (with near-black text) straight through dark mode.
+    // Mirrored in ShinyToolbar.razor.css; only a caller-chosen value inlines. See StyleDefaults.
+    internal const string DefaultBackgroundColor = "var(--shiny-color-surface-container-low, #EFF4FB)";
+    internal const string DefaultTextColor = "var(--shiny-color-on-surface, #161C23)";
+    internal const string DefaultMenuBackgroundColor = "var(--shiny-color-surface-container-high, #E2E6EA)";
+    internal const string DefaultMenuTextColor = "var(--shiny-color-on-surface, #161C23)";
+    internal const string DefaultTintColor = "color-mix(in srgb, var(--shiny-color-surface-container-low, #EFF4FB) 70%, transparent)";
+
+    [Parameter] public string BackgroundColor { get; set; } = DefaultBackgroundColor;
+    [Parameter] public string TextColor { get; set; } = DefaultTextColor;
+    [Parameter] public double Height { get; set; } = 56;
+    [Parameter] public double IconSize { get; set; } = 22;
+    [Parameter] public bool ShowItemLabels { get; set; }
+
+    /// <summary>
+    /// When true a themed <see cref="Tooltip"/> bubble appears on hover over each item - the way to
+    /// name an icon-only button that would otherwise mean nothing to a first-time user. The
+    /// default <see cref="TooltipTrigger.HoverOrFocus"/> trigger never fires on touch, so nothing
+    /// appears on a phone regardless of the setting; switch <see cref="TooltipTrigger"/> only when
+    /// touch access is deliberate (long-press for accessibility, for example).
+    /// </summary>
+    [Parameter] public bool ShowTooltips { get; set; } = true;
+
+    /// <summary>Which side of the button the themed tooltip sits on.</summary>
+    [Parameter] public TooltipPlacement TooltipPlacement { get; set; } = TooltipPlacement.Bottom;
+
+    /// <summary>
+    /// What opens the tooltip. <see cref="TooltipTrigger.HoverOrFocus"/> (the default) is the
+    /// "tablet-and-desktop only" mode - a touch tap never counts as hover, so the bubble stays out
+    /// of the way on phones. Set to <see cref="TooltipTrigger.LongPress"/> to opt in for touch, or
+    /// <see cref="TooltipTrigger.Manual"/> to drive it from your own state.
+    /// </summary>
+    [Parameter] public TooltipTrigger TooltipTrigger { get; set; } = TooltipTrigger.HoverOrFocus;
+
+    /// <summary>
+    /// Milliseconds a hover has to persist before the bubble appears. Small enough that the tip is
+    /// there when the pointer stops moving, large enough that skimming across the bar does not
+    /// flash a tip on every button under it.
+    /// </summary>
+    [Parameter] public int TooltipShowDelay { get; set; } = 800;
+
+    /// <summary>Milliseconds before the bubble closes itself. Zero (default) leaves it up until the pointer leaves.</summary>
+    [Parameter] public int TooltipAutoDismissDelay { get; set; }
+
+    // overflow -> hamburger dropdown
+    /// <summary>When true (default) items that don't fit collapse into a dropdown menu behind the overflow button.</summary>
+    [Parameter] public bool OverflowEnabled { get; set; } = true;
+
+    /// <summary>Inline SVG/HTML for the overflow ("more") button. Defaults to a hamburger glyph.</summary>
+    [Parameter] public string OverflowIcon { get; set; } = HamburgerIcon;
+
+    /// <summary>Optional label shown under the overflow button when <see cref="ShowItemLabels"/> is on.</summary>
+    [Parameter] public string? OverflowText { get; set; } = "More";
+
+    /// <summary>Accessible label for the overflow button.</summary>
+    [Parameter] public string OverflowAriaLabel { get; set; } = "More actions";
+
+    // The dropdown is promoted into the top layer, where it inherits nothing from the bar, so it
+    // carries its own surface. Tokens for the same reason the bar's do.
+    [Parameter] public string MenuBackgroundColor { get; set; } = DefaultMenuBackgroundColor;
+    [Parameter] public string MenuTextColor { get; set; } = DefaultMenuTextColor;
+
+    /// <summary>Chevron drawn on items that open a dropdown. Set to an empty string to drop it.</summary>
+    [Parameter] public string DropdownIcon { get; set; } = ChevronDownIcon;
+
+    // frosted glass
+    [Parameter] public bool Frosted { get; set; }
+    [Parameter] public double BlurRadius { get; set; } = 20;
+    // Frosted glass tints the blurred backdrop; in dark mode a white veil washes it out, so the
+    // default is the themed surface at the same 70% and only the hue changes with the scheme.
+    [Parameter] public string TintColor { get; set; } = DefaultTintColor;
+
+    // chrome
+    [Parameter] public bool HasShadow { get; set; } = true;
+    [Parameter] public string? BorderColor { get; set; }
+    [Parameter] public double BorderThickness { get; set; }
+    [Parameter] public bool SafeArea { get; set; } = true;
+    [Parameter] public int ZIndex { get; set; } = 100;
+
+    [Parameter] public string? CssClass { get; set; }
+    [Parameter] public string? Style { get; set; }
+
+    /// <summary>Raised for the item that was actually invoked - a bar button, or a leaf inside a dropdown.</summary>
+    [Parameter] public EventCallback<ToolbarItem> ItemClicked { get; set; }
+
+    const string HamburgerIcon = "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round'><path d='M3 6h18M3 12h18M3 18h18'/></svg>";
+    const string ChevronDownIcon = "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M6 9l6 6 6-6'/></svg>";
+    const string ChevronRightIcon = "<svg viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M9 6l6 6-6 6'/></svg>";
+
+    ElementReference rootEl;
+    ElementReference backdropEl;
+    IJSObjectReference? module;
+    DotNetObjectReference<ShinyToolbar>? selfRef;
+    bool disposed;
+    bool loadingModule;
+    bool observerAttached;
+
+    bool overflowOpen;
+
+    // the chain of items whose dropdowns are currently open, outermost first. Index == menu depth, so a
+    // menu at depth d is open when openChain[d] is the item it hangs off.
+    readonly List<ToolbarItem> openChain = new();
+
+    // how many items currently fit; int.MaxValue == "show everything" until JS measures
+    int visibleCount = int.MaxValue;
+
+    bool IsTop => Dock == ToolbarDock.Top;
+
+    // separators only mean something inside a menu - one on the bar itself would just be a stray line
+    List<ToolbarItem> barItems = new();
+
+    List<ToolbarItem> BarItems => barItems;
+
+    protected override void OnParametersSet()
+        => barItems = Items?.Where(x => !x.IsSeparator).ToList() ?? new List<ToolbarItem>();
+
+    bool UseOverflow => OverflowEnabled && BarItems.Count > 0;
+
+    int VisibleItemCount => Math.Min(UseOverflow ? visibleCount : int.MaxValue, BarItems.Count);
+
+    bool HasOverflow => VisibleItemCount < BarItems.Count;
+
+    IEnumerable<ToolbarItem> VisibleItems => BarItems.Take(VisibleItemCount);
+
+    IEnumerable<ToolbarItem> OverflowItems => BarItems.Skip(VisibleItemCount);
+
+    bool AnyMenuOpen => overflowOpen || openChain.Count > 0;
+
+    string RootClass
+    {
+        get
+        {
+            var c = "shiny-toolbar";
+            c += IsTop ? " shiny-toolbar--top" : " shiny-toolbar--bottom";
+            if (Frosted) c += " shiny-toolbar--frosted";
+            if (HasShadow) c += " shiny-toolbar--shadow";
+            if (ShowItemLabels) c += " shiny-toolbar--labelled";
+            if (!string.IsNullOrEmpty(CssClass)) c += " " + CssClass;
+            return c;
+        }
+    }
+
+    string RootStyle
+    {
+        get
+        {
+            var sb = new System.Text.StringBuilder();
+            sb.Append("position:").Append(Sticky ? "sticky" : "relative").Append(';');
+            sb.Append(IsTop ? "top:0;" : "bottom:0;");
+            sb.Append("z-index:").Append(ZIndex).Append(';');
+            sb.Append(StyleDefaults.Override("color", TextColor, DefaultTextColor));
+            sb.Append("min-height:").Append(Height.ToInv()).Append("px;");
+
+            if (Frosted)
+            {
+                sb.Append(StyleDefaults.Override("background-color", TintColor, DefaultTintColor));
+                sb.Append("backdrop-filter:blur(").Append(BlurRadius.ToInv()).Append("px);");
+                sb.Append("-webkit-backdrop-filter:blur(").Append(BlurRadius.ToInv()).Append("px);");
+            }
+            else
+            {
+                sb.Append(StyleDefaults.Override("background-color", BackgroundColor, DefaultBackgroundColor));
+            }
+
+            if (BorderThickness > 0 && !string.IsNullOrEmpty(BorderColor))
+            {
+                var edge = IsTop ? "border-bottom" : "border-top";
+                sb.Append(edge).Append(':').Append(BorderThickness.ToInv()).Append("px solid ").Append(BorderColor).Append(';');
+            }
+
+            if (SafeArea)
+                sb.Append(IsTop ? "padding-top:env(safe-area-inset-top);" : "padding-bottom:env(safe-area-inset-bottom);");
+
+            if (!string.IsNullOrEmpty(Style)) sb.Append(Style);
+            return sb.ToString();
+        }
+    }
+
+    string ItemStyle(ToolbarItem? item)
+    {
+        var sb = new System.Text.StringBuilder();
+        sb.Append("--shiny-toolbar-icon-size:").Append(IconSize.ToInv()).Append("px;");
+        if (item != null && !string.IsNullOrEmpty(item.IconColor)) sb.Append("color:").Append(item.IconColor).Append(';');
+        return sb.ToString();
+    }
+
+    string MenuStyle =>
+        StyleDefaults.Override("background-color", MenuBackgroundColor, DefaultMenuBackgroundColor)
+        + StyleDefaults.Override("color", MenuTextColor, DefaultMenuTextColor);
+
+    /// <summary>
+    /// Whether the themed <see cref="Tooltip"/> wraps items. Gated only by <see cref="ShowTooltips"/>:
+    /// responsive CSS can hide the label at runtime (icon-only breakpoints) even when the toolbar
+    /// declares <see cref="ShowItemLabels"/>=true, so we can't rely on that flag to decide.
+    /// </summary>
+    bool UseTooltips => ShowTooltips;
+
+    // measuring == the off-screen mirror row, which wants the button's width and nothing else:
+    // no open dropdown, no click handlers, nothing focusable.
+    RenderFragment ItemTemplate(ToolbarItem item, bool measuring) =>
+        @<text>
+            @{
+                var tip = item.Tooltip ?? item.Text;
+                // Wrap only the real row - never the off-screen mirror (two Tooltips per item
+                // would fight over the popover slot and race their JS init) - and never a labelled
+                // button (a button that already reads "Save as" doesn't need a bubble that also
+                // says "Save as"). Icon-only items still get the tip either because the toolbar
+                // was declared icon-only or because a narrow breakpoint has collapsed the label
+                // and the item declares Tooltip explicitly.
+                var labelled = ShowItemLabels && !string.IsNullOrEmpty(item.Text);
+                var hasExplicitTip = !string.IsNullOrWhiteSpace(item.Tooltip);
+                var wrap = UseTooltips && !measuring && !string.IsNullOrWhiteSpace(tip)
+                           && (!labelled || hasExplicitTip);
+                // title stays on when nothing else is going to name the button - the native tip is
+                // the fallback for touch (LongPress via the platform) and for a browser without the
+                // popover API. Where the themed bubble is up, title would double it up. Where the
+                // button already renders its own text label, title would also double it up (the
+                // browser's native bubble on hover just repeats what the button says).
+                string? htmlTitle = wrap || labelled ? null : tip;
+            }
+            @if (wrap)
+            {
+                <Tooltip Text="@tip"
+                         Placement="TooltipPlacement"
+                         Trigger="TooltipTrigger"
+                         ShowDelay="TooltipShowDelay"
+                         AutoDismissDelay="TooltipAutoDismissDelay">
+                    @ItemMarkup(item, measuring, htmlTitle)
+                </Tooltip>
+            }
+            else
+            {
+                @ItemMarkup(item, measuring, htmlTitle)
+            }
+        </text>;
+
+    /// <summary>
+    /// The accessible name of an item that shows no text of its own. An icon-only item wrapped in a
+    /// themed Tooltip drops its title (the bubble would double it), and that left the button with
+    /// no name at all - a screen reader announced "button".
+    /// </summary>
+    string? IconOnlyName(ToolbarItem item)
+        => ShowItemLabels && !string.IsNullOrEmpty(item.Text) ? null : (item.Text ?? item.Tooltip);
+
+    RenderFragment ItemMarkup(ToolbarItem item, bool measuring, string? htmlTitle) =>
+        @<text>
+            @if (item.HasChildren)
+            {
+                <div class="shiny-toolbar-item-wrap">
+                    <button type="button"
+                            class="shiny-toolbar-item shiny-toolbar-item--menu"
+                            style="@ItemStyle(item)"
+                            title="@htmlTitle"
+                            aria-label="@IconOnlyName(item)"
+                            disabled="@item.IsDisabled"
+                            tabindex="@(measuring ? "-1" : null)"
+                            aria-haspopup="true"
+                            aria-expanded="@(!measuring && IsOpenAt(0, item) ? "true" : "false")"
+                            @onclick="@(_ => ToggleRootMenu(item))"
+                            @onclick:stopPropagation="true">
+                        @ItemBody(item)
+                        @if (!string.IsNullOrEmpty(DropdownIcon))
+                        {
+                            <span class="shiny-toolbar-item-caret">@((MarkupString)DropdownIcon)</span>
+                        }
+                    </button>
+
+                    @if (!measuring && IsOpenAt(0, item))
+                    {
+                        @MenuPanel(item.Children!, 1, false)
+                    }
+                </div>
+            }
+            else if (!string.IsNullOrEmpty(item.Href))
+            {
+                <a class="shiny-toolbar-item"
+                   href="@item.Href"
+                   target="@item.Target"
+                   style="@ItemStyle(item)"
+                   title="@htmlTitle"
+                            aria-label="@IconOnlyName(item)"
+                   tabindex="@(measuring ? "-1" : null)"
+                   @onclick="@(_ => OnItemClicked(item))">
+                    @ItemBody(item)
+                </a>
+            }
+            else
+            {
+                <button type="button"
+                        class="shiny-toolbar-item"
+                        style="@ItemStyle(item)"
+                        title="@htmlTitle"
+                            aria-label="@IconOnlyName(item)"
+                        disabled="@item.IsDisabled"
+                        tabindex="@(measuring ? "-1" : null)"
+                        @onclick="@(_ => OnItemClicked(item))"
+                        @onclick:stopPropagation="true">
+                    @ItemBody(item)
+                </button>
+            }
+        </text>;
+
+    RenderFragment ItemBody(ToolbarItem item) =>
+        @<text>
+            <span class="shiny-toolbar-item-icon">
+                @if (!string.IsNullOrEmpty(item.Icon))
+                {
+                    if (IsImageUrl(item.Icon!))
+                    {
+                        <img src="@item.Icon" alt="" />
+                    }
+                    else
+                    {
+                        @((MarkupString)item.Icon!)
+                    }
+                }
+            </span>
+            @if (ShowItemLabels && !string.IsNullOrEmpty(item.Text))
+            {
+                <span class="shiny-toolbar-item-label">@item.Text</span>
+            }
+            @if (item.Badge != null)
+            {
+                <span class="shiny-toolbar-item-badge">@item.Badge</span>
+            }
+        </text>;
+
+    /// <summary>One dropdown panel. <paramref name="depth"/> is its index in <c>openChain</c>.</summary>
+    RenderFragment MenuPanel(IEnumerable<ToolbarItem> items, int depth, bool submenu) =>
+        @*
+            The panel is a manual popover so it lands in the browser's top layer: a dropdown inside a
+            panel or scroller would otherwise be clipped by that ancestor's overflow. JS places it and
+            falls back to plain absolute positioning where the API is missing.
+        *@
+        @<div class="shiny-toolbar-menu @(submenu ? "shiny-toolbar-submenu" : null)"
+              role="menu"
+              popover="manual"
+              data-menu-depth="@depth"
+              style="@MenuStyle">
+            @foreach (var item in items)
+            {
+                if (item.IsSeparator)
+                {
+                    <div class="shiny-toolbar-menu-separator" role="separator"></div>
+                }
+                else if (item.HasChildren)
+                {
+                    <div class="shiny-toolbar-menu-item-wrap">
+                        <button type="button"
+                                class="shiny-toolbar-menu-item shiny-toolbar-menu-item--parent"
+                                role="menuitem"
+                                style="@ItemStyle(item)"
+                                disabled="@item.IsDisabled"
+                                aria-haspopup="true"
+                                aria-expanded="@(IsOpenAt(depth, item) ? "true" : "false")"
+                                @onclick="@(_ => ToggleSubmenu(item, depth))"
+                                @onclick:stopPropagation="true">
+                            @MenuItemBody(item)
+                            <span class="shiny-toolbar-menu-item-caret">@((MarkupString)ChevronRightIcon)</span>
+                        </button>
+
+                        @if (IsOpenAt(depth, item))
+                        {
+                            @MenuPanel(item.Children!, depth + 1, true)
+                        }
+                    </div>
+                }
+                else if (!string.IsNullOrEmpty(item.Href))
+                {
+                    <a class="shiny-toolbar-menu-item"
+                       role="menuitem"
+                       href="@item.Href"
+                       target="@item.Target"
+                       style="@ItemStyle(item)"
+                       @onclick="@(_ => OnMenuItemClicked(item))">
+                        @MenuItemBody(item)
+                    </a>
+                }
+                else
+                {
+                    <button type="button"
+                            class="shiny-toolbar-menu-item"
+                            role="menuitem"
+                            style="@ItemStyle(item)"
+                            disabled="@item.IsDisabled"
+                            @onclick="@(_ => OnMenuItemClicked(item))"
+                            @onclick:stopPropagation="true">
+                        @MenuItemBody(item)
+                    </button>
+                }
+            }
+        </div>;
+
+    RenderFragment MenuItemBody(ToolbarItem item) =>
+        @<text>
+            <span class="shiny-toolbar-item-icon">
+                @if (!string.IsNullOrEmpty(item.Icon))
+                {
+                    if (IsImageUrl(item.Icon!))
+                    {
+                        <img src="@item.Icon" alt="" />
+                    }
+                    else
+                    {
+                        @((MarkupString)item.Icon!)
+                    }
+                }
+            </span>
+            <span class="shiny-toolbar-menu-item-text">@(item.Text ?? string.Empty)</span>
+            @if (item.Badge != null)
+            {
+                <span class="shiny-toolbar-menu-item-badge">@item.Badge</span>
+            }
+        </text>;
+
+    bool IsOpenAt(int depth, ToolbarItem item) => openChain.Count > depth && ReferenceEquals(openChain[depth], item);
+
+    void ToggleOverflow()
+    {
+        var wasOpen = overflowOpen;
+        CloseMenus();
+        overflowOpen = !wasOpen;
+    }
+
+    void ToggleRootMenu(ToolbarItem item)
+    {
+        if (item.IsDisabled) return;
+
+        var wasOpen = IsOpenAt(0, item);
+        CloseMenus();
+        if (!wasOpen)
+            openChain.Add(item);
+    }
+
+    void ToggleSubmenu(ToolbarItem item, int depth)
+    {
+        if (item.IsDisabled) return;
+
+        var wasOpen = IsOpenAt(depth, item);
+
+        // anything deeper than this menu belongs to a sibling that is now closing
+        if (openChain.Count > depth)
+            openChain.RemoveRange(depth, openChain.Count - depth);
+
+        if (!wasOpen)
+            openChain.Add(item);
+    }
+
+    void CloseMenus()
+    {
+        overflowOpen = false;
+        openChain.Clear();
+    }
+
+    void OnKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape" && AnyMenuOpen)
+            CloseMenus();
+    }
+
+    async Task OnItemClicked(ToolbarItem item)
+    {
+        if (item.IsDisabled) return;
+        CloseMenus();
+        if (ItemClicked.HasDelegate)
+            await ItemClicked.InvokeAsync(item);
+    }
+
+    async Task OnMenuItemClicked(ToolbarItem item)
+    {
+        if (item.IsDisabled) return;
+        CloseMenus();
+        if (ItemClicked.HasDelegate)
+            await ItemClicked.InvokeAsync(item);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (disposed) return;
+        try
+        {
+            // the module is loaded on demand - a bar with no items and no dropdowns never needs JS at all,
+            // and one that gets its items later still picks it up
+            if (module == null && !loadingModule && (UseOverflow || AnyMenuOpen))
+            {
+                loadingModule = true;
+                selfRef ??= DotNetObjectReference.Create(this);
+                var loaded = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/Shiny.Blazor.Controls/toolbar.js");
+                loadingModule = false;
+                if (disposed) { await loaded.ReleaseLateAsync(); return; }
+                module = loaded;
+            }
+
+            if (module == null || disposed)
+                return;
+
+            if (UseOverflow && !observerAttached)
+            {
+                observerAttached = true;
+                await module.InvokeVoidAsync("init", rootEl, selfRef);
+            }
+            else if (UseOverflow)
+            {
+                await module.InvokeVoidAsync("remeasure", rootEl);
+            }
+
+            if (disposed) return;
+
+            // open dropdowns are raised into the top layer and placed against their button
+            if (AnyMenuOpen)
+                await module.InvokeVoidAsync("placeMenus", rootEl, backdropEl);
+        }
+        catch (ObjectDisposedException) { }
+        catch (JSDisconnectedException) { }
+        catch (TaskCanceledException) { }
+        catch (OperationCanceledException) { }
+        catch (Microsoft.JSInterop.JSException) { }
+    }
+
+    [JSInvokable]
+    public Task SetVisibleCount(int count)
+    {
+        if (disposed) return Task.CompletedTask;
+        if (count != visibleCount)
+        {
+            visibleCount = count;
+            // items just moved between the bar and the menu - whatever was open no longer points anywhere sane
+            CloseMenus();
+            StateHasChanged();
+        }
+        return Task.CompletedTask;
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        disposed = true;
+        try
+        {
+            if (module != null)
+            {
+                await module.InvokeVoidAsync("dispose", rootEl);
+                await module.DisposeAsync();
+            }
+        }
+        catch (JSDisconnectedException) { }
+        catch (ObjectDisposedException) { }
+        catch (TaskCanceledException) { }
+        catch (OperationCanceledException) { }
+        catch (Microsoft.JSInterop.JSException) { }
+        selfRef?.Dispose();
+    }
+
+    static bool IsImageUrl(string s)
+        => s.StartsWith("http", StringComparison.OrdinalIgnoreCase)
+           || s.StartsWith("/")
+           || s.EndsWith(".png", StringComparison.OrdinalIgnoreCase)
+           || s.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase)
+           || s.EndsWith(".svg", StringComparison.OrdinalIgnoreCase)
+           || s.EndsWith(".webp", StringComparison.OrdinalIgnoreCase);
+}

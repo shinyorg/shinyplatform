@@ -1,0 +1,229 @@
+/*
+    This bar hosts 30px pickers beside 24px icon buttons. The row height is set here, on the wrapper,
+    so every group in the ribbon is in step — left to each group, the picker would grow only its own
+    rows and the groups would stop lining up with one another. It goes on the ribbon element rather
+    than on this wrapper because the ribbon sets the same property on itself, which would win over an
+    inherited value.
+*/
+.notebook-toolbar ::deep .shiny-ribbon {
+    --shiny-ribbon-row-h: 32px;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.shiny-notebook-editor-view {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    background: var(--shiny-color-surface, #F6FAFE);
+    color: var(--shiny-color-on-surface, #161C23);
+}
+
+/*
+    The section tabs. A horizontal scroller rather than a wrapping row: a notebook with a dozen
+    sections would otherwise grow a second and third band of tabs and push the canvas off the bottom
+    of the viewport, which is a layout that gets worse the more the control is used.
+*/
+.notebook-sections {
+    flex: 0 0 auto;
+    display: flex;
+    gap: 2px;
+    padding: 0 6px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: thin;
+    border-bottom: 1px solid var(--shiny-color-outline-variant, #BBC7DF);
+    background: var(--shiny-color-surface-container-low, #EFF4FB);
+}
+
+.notebook-section {
+    flex: 0 0 auto;
+    appearance: none;
+    border: 0;
+
+    /* The colour bar that identifies the section; the inline style supplies the colour itself. */
+    border-bottom: 3px solid transparent;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: 13px;
+    padding: 8px 14px 6px;
+    cursor: pointer;
+    white-space: nowrap;
+    border-radius: 6px 6px 0 0;
+}
+
+.notebook-section:hover {
+    background: var(--shiny-color-surface-container, #E8EEF6);
+}
+
+.notebook-section.is-current {
+    font-weight: 600;
+    background: var(--shiny-color-surface, #F6FAFE);
+}
+
+.notebook-body {
+    flex: 1 1 auto;
+    display: flex;
+    min-height: 0;
+}
+
+/* min-height:0 matters: without it the flex child refuses to shrink and the canvas overflows. */
+.notebook-surface {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    position: relative;
+}
+
+.notebook-pages {
+    flex: 0 0 auto;
+    width: 190px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 6px;
+    overflow-y: auto;
+    border-left: 1px solid var(--shiny-color-outline-variant, #BBC7DF);
+    background: var(--shiny-color-surface-container-low, #EFF4FB);
+}
+
+.notebook-page {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    padding: 7px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+
+.notebook-page:hover {
+    background: var(--shiny-color-surface-container, #E8EEF6);
+}
+
+.notebook-page.is-current {
+    background: color-mix(in srgb, var(--shiny-color-primary, #0055D9) 15%, transparent);
+    font-weight: 600;
+}
+
+.notebook-page-title {
+    font-size: 13px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.notebook-page-when {
+    font-size: 11px;
+    opacity: .6;
+}
+
+.notebook-status {
+    flex: 0 0 auto;
+    padding: 4px 10px;
+    border-top: 1px solid var(--shiny-color-outline-variant, #BBC7DF);
+    color: var(--shiny-color-on-surface-variant, #3B475B);
+    font-size: 12px;
+}
+
+/*
+    The nib picker. Declared here in markup rather than reached through ::deep, because a scoped rule
+    only ever matches elements written in this file's own .razor - and this select is.
+*/
+.notebook-width {
+    height: 30px;
+    font: inherit;
+    font-size: 13px;
+    padding: 0 6px;
+    border-radius: 6px;
+    border: 1px solid var(--shiny-color-outline-variant, #BBC7DF);
+    background: var(--shiny-color-surface, #F6FAFE);
+    color: var(--shiny-color-on-surface, #161C23);
+}
+
+
+/*
+    The Office toolbar buttons, restated here.
+
+    The highlight picker, the colour picker and the insert menu are separate components, and Blazor
+    scopes a stylesheet to the markup written in its own file - so the `.shiny-office-btn` rules in the
+    document, slide and spreadsheet views compile to `.shiny-office-btn[that-view]` and cannot reach a
+    button this one rendered. This view never restated them, which left the highlight control with no
+    styling at all: a native <button> drawn as a solid slab beside 16px glyphs, with its chevron as a
+    second slab next to it. It looked like the wrong control in the wrong place; it was the right
+    control with no CSS.
+
+    ::deep moves the scope onto .notebook-toolbar, so the rules reach every descendant of the bar
+    whatever component drew it.
+*/
+.notebook-toolbar ::deep .shiny-office-btn {
+    /* inline-flex + centre is what centres the icon in the box. */
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+
+    /* Without border-box the 1px border is added to the height, so a button is 32px while a picker
+       next to it is 30 - a two-pixel step that reads as a slight misalignment. */
+    box-sizing: border-box;
+    min-width: 30px;
+    height: var(--shiny-picker-height, 30px);
+    padding: 0 7px;
+    border: 1px solid transparent;
+    border-radius: 5px;
+    background: transparent;
+    color: inherit;
+    font-size: 14px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.notebook-toolbar ::deep .shiny-office-btn:hover:not(:disabled) {
+    background: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+.notebook-toolbar ::deep .shiny-office-btn:disabled { opacity: 0.35; cursor: default; }
+
+/* The active state has to survive the hover background, hence the border as well as the fill. */
+.notebook-toolbar ::deep .shiny-office-btn.on {
+    background: color-mix(in srgb, var(--shiny-color-primary, #0055D9) 22%, transparent);
+    border-color: color-mix(in srgb, var(--shiny-color-primary, #0055D9) 55%, transparent);
+}
+
+/*
+    The icons are inline SVG injected as a MarkupString, so they carry no CSS-isolation scope attribute
+    of their own and are only reachable through ::deep. display:block matters: an inline svg sits on a
+    text baseline and leaves a few pixels of descender under it, which is enough to push the icon
+    off-centre in a 30px button.
+*/
+.notebook-toolbar ::deep .shiny-office-btn svg {
+    display: block;
+    flex: 0 0 auto;
+}
+
+/* The chevron half of a split picker is narrower than a command button and carries no padding of its
+   own, or the pair reads as two buttons rather than one control with a menu. */
+.notebook-toolbar ::deep .shiny-office-btn-chevron {
+    min-width: 20px;
+    padding: 0 2px;
+}
+
+/*
+    A pinned Theme puts .shiny-theme-dark / .shiny-theme-light on this root (OfficeScheme.ScopeClass),
+    which re-derives every --shiny-color-* token beneath it, so the ribbon, its pickers and the rest of
+    the chrome match the canvas instead of the page. The root also takes the scope's own ink and
+    ground: chrome whose text only inherits its colour would otherwise keep the page's ink - dark text
+    on the scoped dark surface.
+*/
+.shiny-notebook-editor-view.shiny-office-scoped {
+    color: var(--shiny-color-on-surface, #161C23);
+    background: var(--shiny-color-surface, #F6FAFE);
+}

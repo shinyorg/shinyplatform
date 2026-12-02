@@ -1,0 +1,71 @@
+<Project Sdk="Microsoft.NET.Sdk">
+	<PropertyGroup>
+        <TargetFrameworks>$(BaseTargetFramework);$(BaseTargetFramework)-ios;$(BaseTargetFramework)-android</TargetFrameworks>
+        <!--
+            Windows packaging (MakePri) only runs on Windows, so the Windows TFM is normally added
+            only there and the solution still builds on macOS/Linux. ForceWindowsTfm=true adds it
+            anyway, which is how Platforms/Windows gets *compile*-verified off Windows:
+
+                dotnet restore -p:ForceWindowsTfm=true
+                dotnet build -p:ForceWindowsTfm=true -f net11.0-windows10.0.19041.0 -t:Compile
+        -->
+        <TargetFrameworks Condition="'$(ForceWindowsTfm)' == 'true' Or $([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);$(BaseTargetFramework)-windows10.0.19041.0</TargetFrameworks>
+        <EnableWindowsTargeting>true</EnableWindowsTargeting>
+        <UseMaui>true</UseMaui>
+        <IsAotCompatible>true</IsAotCompatible>
+		<SingleProject>true</SingleProject>
+        <RootNamespace>Shiny.Maui.Controls</RootNamespace>
+	</PropertyGroup>
+
+	<ItemGroup>
+		<PackageReference Include="Microsoft.Maui.Controls"/>
+	</ItemGroup>
+
+	<ItemGroup>
+		<!-- The icon artwork and motion definitions, shared verbatim with the Blazor package so the
+		     two hosts cannot drift apart. Nothing in it touches a platform SDK or MAUI itself. -->
+		<ProjectReference Include="..\Shiny.Controls.MotionIcons.Shared\Shiny.Controls.MotionIcons.Shared.csproj" />
+		<!-- Motion icons run on the repo's one animation engine rather than carrying a second one:
+		     KeyframeScene draws them and Player owns playback. -->
+		<ProjectReference Include="..\Shiny.Controls.Keyframe.Shared\Shiny.Controls.Keyframe.Shared.csproj" />
+		<!-- The Gantt scheduling engine: working calendars, dependency cascades, critical path and
+		     the time-to-pixel geometry. Shared verbatim with the Blazor package, because a plan that
+		     schedules differently on two hosts is a bug neither host's code would ever reveal. -->
+		<ProjectReference Include="..\Shiny.Controls.Gantt.Shared\Shiny.Controls.Gantt.Shared.csproj" />
+		<!-- The keyboard shortcut engine: gesture parsing, layout-aware matching, scopes, chords and
+		     the native key-code tables. Shared verbatim with the Blazor package so a shortcut means
+		     the same keys on both hosts. -->
+		<ProjectReference Include="..\Shiny.Controls.Keyboard.Shared\Shiny.Controls.Keyboard.Shared.csproj" />
+		<!-- The range picker engine: selection rules, month grids, presets, time slots and range
+		     formatting. Shared verbatim with the Blazor package so a range picks the same on both hosts. -->
+		<ProjectReference Include="..\Shiny.Controls.RangePickers.Shared\Shiny.Controls.RangePickers.Shared.csproj" />
+		<!-- The gauge engine: scale mapping, ticks, fit-to-box layout and the needle physics. Shared
+		     verbatim with the Blazor package (whose gauge.js mirrors the physics) so a needle swings,
+		     overshoots and settles the same way on both hosts. -->
+		<ProjectReference Include="..\Shiny.Controls.Gauge.Shared\Shiny.Controls.Gauge.Shared.csproj" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<InternalsVisibleTo Include="Shiny.Maui.Controls.Tests" />
+		<!-- The Desktop add-on plugs its native-window presenter and AppKit/GTK entry polish into the
+		     quick entry infrastructure declared here. -->
+		<InternalsVisibleTo Include="Shiny.Maui.Controls.Desktop" />
+		<!-- ThemeProbe, for live theme colours inside an IDrawable, and DragTouchHook, for the native
+		     touch-down timing and scroller lock a node drag needs. -->
+		<InternalsVisibleTo Include="Shiny.Maui.Controls.Diagram" />
+		<InternalsVisibleTo Include="Shiny.Maui.Controls.Desktop.Tests" />
+		<!-- ThemedIconView, so the Office ribbons' drawn icons follow the theme token the same way the
+		     ImageEditor ribbon's do instead of each package keeping its own copy. -->
+		<InternalsVisibleTo Include="Shiny.Maui.Controls.Office" />
+		<!-- FoldPosture.SetSource(isDefault: true), so the Foldables add-on's built-in providers fill the
+		     posture slot without overriding a source the app registered itself. -->
+		<InternalsVisibleTo Include="Shiny.Maui.Controls.Foldables" />
+		<!-- KeyboardResizeScope, so AgentView's composer stays above the Android keyboard the same way
+		     ChatView's does. -->
+		<InternalsVisibleTo Include="Shiny.Maui.Controls.Agents" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<None Include="buildTransitive/Shiny.Maui.Controls.targets" Pack="true" PackagePath="buildTransitive/Shiny.Maui.Controls.targets" />
+	</ItemGroup>
+</Project>

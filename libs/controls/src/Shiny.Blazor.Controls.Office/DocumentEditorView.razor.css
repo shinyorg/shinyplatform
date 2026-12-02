@@ -1,0 +1,534 @@
+/*
+    These bars host 30px pickers beside 24px icon buttons. The row height is set here, on the wrapper,
+    so every group in the ribbon is in step - left to each group, the picker would grow only its own
+    rows and the groups would stop lining up with one another. It goes on the ribbon element rather
+    than this wrapper because the ribbon sets the same property on itself, which would win over an
+    inherited value.
+*/
+.doc-toolbar ::deep .shiny-ribbon {
+    --shiny-ribbon-row-h: 32px;
+}
+
+/*
+    The ribbon is a flex item in the bar, so left alone it shrinks to its content and the strip's
+    surface stops where the last group does - the rest of the row falls through to whatever is behind
+    the editor, which reads as a bar that is missing its right-hand half.
+*/
+.doc-toolbar ::deep .shiny-ribbon {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.shiny-doc-editor-view {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+}
+
+/* min-height:0 matters: without it the flex child refuses to shrink and the canvas overflows. */
+.doc-surface {
+    flex: 1 1 auto;
+    min-height: 0;
+    position: relative;
+}
+
+/*
+    The row every toolbar control sits in.
+
+    ShinyToolbar puts ChildContent inside a plain block, so without this the controls are inline-level
+    boxes on a text line and align to the *text baseline* - which sits in a different place for a
+    button (its label), a select (its own metrics) and a swatch (its bottom edge). Making the row a
+    flex container replaces baseline alignment with centre alignment, which is the only thing that
+    puts every control on the same line.
+*/
+.doc-toolbar {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+
+    /*
+        Visible, and it has to stay that way. Every picker in this row opens a popover positioned below
+        it, and CSS forces a scroll container on both axes the moment either one is not visible - so an
+        overflow-x:auto here to scroll a crowded bar would silently clip the font list, the colour
+        spectrum and the highlight gallery. A bar too narrow for its contents overflows instead, which
+        is what ShinyToolbar itself does and for the same reason.
+    */
+    overflow: visible;
+
+    /*
+        Wrap, because the alternative to wrapping is clipping. A bar this full does not fit a narrow
+        window, and scrolling it is not available: a scroll container clips on both axes, which would
+        take the popovers with it. ShinyToolbar applies its Height as a min-height, so a second row
+        makes the bar taller rather than being cut off by it.
+    */
+    flex-wrap: wrap;
+    row-gap: 4px;
+    align-content: center;
+}
+
+/*
+    One height for every control in the bar, set in one place. The pickers come from the core package
+    and size themselves from this variable, so a host that wants a chunkier toolbar changes one number.
+*/
+.doc-toolbar { --shiny-picker-height: 30px; }
+
+/*
+    ::deep, because the highlight and insert buttons are separate components.
+    Blazor scopes a stylesheet to the markup in its own file, so a rule written as a bare .shiny-office-btn here
+    compiles to .shiny-office-btn[this-component] and cannot reach a button rendered by another one - which is
+    why those two triggers were coming out as unstyled browser default buttons, a different size and
+    on a different baseline from everything beside them. ::deep moves the scope onto .doc-toolbar, so
+    the rule reaches every descendant of the row whatever component drew it, host toolbar content
+    included.
+*/
+.doc-toolbar ::deep .shiny-office-btn {
+    /* inline-flex + centre is what centres the icon in the box. */
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+
+    /* Without border-box the 1px border is added to the 30px, so a button is 32px while a select next
+       to it is 30 - a two-pixel step that reads as exactly the kind of slight misalignment reported. */
+    box-sizing: border-box;
+    min-width: 30px;
+    height: var(--shiny-picker-height, 30px);
+    padding: 0 7px;
+    border: 1px solid transparent;
+    border-radius: 5px;
+    background: transparent;
+    color: inherit;
+    font-size: 14px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.doc-toolbar ::deep .shiny-office-btn:hover:not(:disabled) { background: color-mix(in srgb, currentColor 10%, transparent); }
+
+.doc-toolbar ::deep .shiny-office-btn:disabled { opacity: 0.35; cursor: default; }
+
+/* The active state has to survive the hover background, hence the border as well as the fill. */
+.doc-toolbar ::deep .shiny-office-btn.on {
+    background: color-mix(in srgb, var(--shiny-color-primary, #0055D9) 22%, transparent);
+    border-color: color-mix(in srgb, var(--shiny-color-primary, #0055D9) 55%, transparent);
+}
+
+/*
+    The icons are inline SVG injected as a MarkupString, so they carry no CSS-isolation scope
+    attribute of their own and are only reachable through ::deep. They stroke in currentColor, which
+    is what makes one icon set follow the toolbar's colour, the theme and the disabled opacity.
+
+    display:block on the svg matters: an inline svg sits on a text baseline and leaves a few pixels of
+    descender space under it, which is enough to push the icon off-centre in a 30px button.
+*/
+.doc-toolbar ::deep .shiny-office-btn svg {
+    display: block;
+    flex: 0 0 auto;
+}
+
+/*
+    A separator is a <span>, and a span is display:inline, where width and height simply do not apply -
+    so before the row became a flex container this rule was drawing nothing at all. As a flex item the
+    span is blockified and the two dimensions take effect.
+*/
+.doc-sep {
+    flex: 0 0 auto;
+    width: 1px;
+    height: 22px;
+    margin: 0 3px;
+    background: var(--shiny-color-outline, #6C788D);
+}
+
+/* The zoom percentage between the two buttons. Tabular figures so the row does not shuffle sideways
+   as the number changes width — 100% is narrower than 125%, and a control that twitches while you
+   hold a button down reads as broken. */
+.zoom-readout {
+    display: inline-block;
+    min-width: 42px;
+    text-align: center;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    color: var(--shiny-color-on-surface-variant, #3B475B);
+}
+
+/* The body under the ribbon: the navigation pane, when open, beside the page. */
+.doc-body {
+    display: flex;
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+.doc-nav {
+    display: flex;
+    flex-direction: column;
+    flex: 0 0 220px;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 6px 0;
+    border-right: 1px solid var(--shiny-color-outline-variant, #BBC7DF);
+    background: var(--shiny-color-surface-container-low, #EFF4FB);
+    color: var(--shiny-color-on-surface, #161C23);
+    font-size: 13px;
+}
+
+.doc-nav-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2px 8px 8px 12px;
+    font-weight: 600;
+}
+
+.doc-nav-close {
+    display: inline-flex;
+    padding: 3px;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+
+.doc-nav-empty {
+    padding: 4px 12px;
+    color: var(--shiny-color-on-surface-variant, #3B475B);
+}
+
+.doc-nav-item {
+    display: block;
+    width: 100%;
+    padding-top: 5px;
+    padding-bottom: 5px;
+    padding-right: 8px;
+    border: 0;
+    border-left: 3px solid transparent;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+}
+
+.doc-nav-item:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
+
+.doc-nav-item.on {
+    border-left-color: var(--shiny-color-primary, #0055D9);
+    background: color-mix(in srgb, var(--shiny-color-primary, #0055D9) 12%, transparent);
+}
+
+/* The way back out of Read Mode, which hides the ribbon it was entered from. */
+.doc-readmode-exit {
+    position: absolute;
+    z-index: 30;
+    top: 10px;
+    right: 18px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border: 1px solid var(--shiny-color-outline-variant, #BBC7DF);
+    border-radius: 999px;
+    background: var(--shiny-color-surface, #F6FAFE);
+    color: var(--shiny-color-on-surface, #161C23);
+    font: inherit;
+    font-size: 13px;
+    box-shadow: 0 4px 12px rgb(0 0 0 / 18%);
+    cursor: pointer;
+}
+
+/* The dialogs: header/footer, replace, link, comment, bookmark, footnote, watermark, word count, symbol.
+   Positioned against the editor rather than the page, because they are chrome about the document. */
+.dialog-backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: 40;
+}
+
+.dialog {
+    position: absolute;
+    z-index: 41;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: min(360px, calc(100% - 32px));
+    max-height: calc(100% - 32px);
+    overflow-y: auto;
+    box-sizing: border-box;
+    padding: 14px;
+    border: 1px solid var(--shiny-color-outline-variant, #BBC7DF);
+    border-radius: var(--shiny-radius-md, 10px);
+    background: var(--shiny-color-surface, #F6FAFE);
+    color: var(--shiny-color-on-surface, #161C23);
+    box-shadow: 0 12px 32px rgb(0 0 0 / 28%);
+}
+
+.dialog-wide { width: min(460px, calc(100% - 32px)); }
+
+.dialog-title {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.dialog-label {
+    font-size: 13px;
+    color: var(--shiny-color-on-surface-variant, #3B475B);
+}
+
+.dialog-input {
+    padding: 7px 9px;
+    border: 1px solid var(--shiny-color-outline, #6C788D);
+    border-radius: var(--shiny-radius-sm, 6px);
+    background: var(--shiny-color-surface-container-lowest, #FFFFFF);
+    color: inherit;
+    font: inherit;
+}
+
+.dialog-textarea {
+    min-height: 80px;
+    resize: vertical;
+}
+
+.dialog-checks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    font-size: 13px;
+}
+
+.dialog-status {
+    min-height: 1.2em;
+    font-size: 12px;
+    color: var(--shiny-color-on-surface-variant, #3B475B);
+}
+
+.dialog-error { color: var(--shiny-color-error, #C20014); }
+
+.dialog-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.dialog-list button,
+.dialog-actions button,
+.dialog-symbols button {
+    padding: 6px 14px;
+    border: 1px solid var(--shiny-color-outline-variant, #BBC7DF);
+    border-radius: var(--shiny-radius-sm, 6px);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.dialog-list button { padding: 4px 10px; font-size: 13px; }
+
+.dialog-symbols {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(34px, 1fr));
+    gap: 4px;
+}
+
+.dialog-symbols button {
+    padding: 6px 0;
+    font-size: 17px;
+}
+
+.dialog-symbols button:hover,
+.dialog-list button:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
+
+.dialog-stats {
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.dialog-stats td { padding: 3px 0; }
+.dialog-stats td:last-child { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+
+.dialog-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.dialog-actions .dialog-primary {
+    border-color: transparent;
+    background: var(--shiny-color-primary, #0055D9);
+    color: var(--shiny-color-on-primary, #FFFFFF);
+}
+
+/*
+    A pinned Theme puts .shiny-theme-dark / .shiny-theme-light on this root (OfficeScheme.ScopeClass),
+    which re-derives every --shiny-color-* token beneath it, so the ribbon, its pickers and the rest of
+    the chrome match the canvas instead of the page. The root also takes the scope's own ink and
+    ground: chrome whose text only inherits its colour would otherwise keep the page's ink - dark text
+    on the scoped dark surface.
+*/
+.shiny-doc-editor-view.shiny-office-scoped {
+    color: var(--shiny-color-on-surface, #161C23);
+    background: var(--shiny-color-surface, #F6FAFE);
+}
+
+/* ---- the Word shell ---- */
+
+/* The shell is a child component: its root carries its own scope, so it is reached with ::deep. */
+.shiny-doc-editor-view.has-shell > ::deep .office-shell {
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+.shiny-doc-editor-view.has-shell .doc-surface {
+    height: 100%;
+}
+
+.doc-comments-new {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    height: 26px;
+    padding: 0 8px;
+    border: 1px solid var(--shiny-color-outline-variant, #BBC7DF);
+    border-radius: 4px;
+    background: var(--shiny-color-surface, #F6FAFE);
+    color: inherit;
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.doc-comments-new:hover:not(:disabled) { background: color-mix(in srgb, currentColor 8%, transparent); }
+
+.doc-comments-new:disabled { opacity: 0.45; cursor: default; }
+
+.doc-comments-empty {
+    padding: 12px 2px;
+    color: var(--shiny-color-on-surface-variant, #3B475B);
+    line-height: 1.45;
+}
+
+.doc-comments {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.doc-comment {
+    border: 1px solid var(--shiny-color-outline-variant, #BBC7DF);
+    border-radius: 6px;
+    background: var(--shiny-color-surface, #F6FAFE);
+    overflow: hidden;
+}
+
+/* The comment the caret is in, marked the way Word marks the active card: the accent down its edge. */
+.doc-comment.on {
+    border-color: var(--shiny-color-primary, #0055D9);
+    box-shadow: inset 3px 0 0 var(--shiny-color-primary, #0055D9);
+}
+
+.doc-comment-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 8px 0 10px;
+}
+
+.doc-comment-avatar {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--shiny-color-primary-container, #C2D8FA);
+    color: var(--shiny-color-on-primary-container, #124294);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.doc-comment-meta {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.doc-comment-author {
+    overflow: hidden;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.doc-comment-date {
+    color: var(--shiny-color-on-surface-variant, #3B475B);
+    font-size: 11px;
+}
+
+.doc-comment-delete {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    opacity: 0.7;
+}
+
+.doc-comment-delete:hover:not(:disabled) { opacity: 1; background: color-mix(in srgb, currentColor 10%, transparent); }
+
+.doc-comment-delete:disabled { opacity: 0.3; cursor: default; }
+
+.doc-comment-body {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 100%;
+    padding: 6px 10px 10px;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    align-items: flex-start;
+    cursor: pointer;
+}
+
+.doc-comment-quote {
+    padding-left: 8px;
+    border-left: 2px solid var(--shiny-color-outline-variant, #BBC7DF);
+    color: var(--shiny-color-on-surface-variant, #3B475B);
+    font-size: 12px;
+    font-style: italic;
+}
+
+.doc-comment-text {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    line-height: 1.4;
+}
+
+/* A printed page is white paper in both schemes. */
+.doc-print-preview {
+    display: block;
+    max-width: 100%;
+    margin: 0 auto;
+    background: #FFFFFF;
+    box-shadow: 0 1px 6px color-mix(in srgb, currentColor 30%, transparent);
+}

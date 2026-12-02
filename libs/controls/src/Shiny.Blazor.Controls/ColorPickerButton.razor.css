@@ -1,0 +1,94 @@
+.shiny-colorpickerbutton {
+    position: relative;
+    display: inline-flex;
+    flex: 0 0 auto;
+    vertical-align: middle;
+}
+
+.shiny-colorpickerbutton-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    width: var(--shiny-picker-height, 30px);
+    height: var(--shiny-picker-height, 30px);
+    padding: 3px;
+    border: 1px solid var(--shiny-color-outline, #6C788D);
+    border-radius: var(--shiny-shape-corner-small, 5px);
+    background: var(--shiny-color-surface, #F6FAFE);
+    cursor: pointer;
+}
+
+.shiny-colorpickerbutton-trigger:disabled { opacity: 0.35; cursor: default; }
+
+/* The checkerboard is the only way to tell 50% black from mid grey, so it is painted here and the
+   chosen colour goes on the child that sits over it. */
+.shiny-colorpickerbutton-swatch {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 3px;
+    overflow: hidden;
+    background-color: #fff;
+    background-image:
+        linear-gradient(45deg, rgba(0, 0, 0, 0.16) 25%, transparent 25%, transparent 75%, rgba(0, 0, 0, 0.16) 75%),
+        linear-gradient(45deg, rgba(0, 0, 0, 0.16) 25%, transparent 25%, transparent 75%, rgba(0, 0, 0, 0.16) 75%);
+    background-size: 8px 8px;
+    background-position: 0 0, 4px 4px;
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15);
+}
+
+.shiny-colorpickerbutton-fill {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.shiny-colorpickerbutton-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+}
+
+/*
+    width is not decoration here, it is what stops the panel collapsing.
+
+    An absolutely positioned box is shrink-to-fit, so it sizes to its own content - and this popover's
+    content is a stack of canvases that are all width:100%. A percentage width contributes nothing to
+    an intrinsic width calculation, so the only children that measured were the 44px preview swatch and
+    the hex box, and the whole picker came out ~108px wide with the spectrum squeezed to ~80px. The
+    trigger is 30px, so there is nothing else for the box to size against either.
+
+    The viewport cap is deliberately vw and not a percentage: a percentage would resolve against the
+    30px trigger - the containing block - and put us straight back where we started.
+*/
+.shiny-colorpickerbutton-popover {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    z-index: 41;
+
+    /* Load-bearing, not cosmetic: the panel carries `popover` so a clipping host can raise it into the
+       top layer, and the UA stylesheet gives every [popover] `display: none` until it is shown. */
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    width: 320px;
+    max-width: calc(100vw - 16px);
+    border: 1px solid var(--shiny-color-outline-variant, #BBC7DF);
+    border-radius: var(--shiny-shape-corner-medium, 8px);
+    background: var(--shiny-color-surface, #F6FAFE);
+    box-shadow: var(--shiny-elevation-3, 0 8px 24px rgba(0, 0, 0, 0.18));
+}
+
+.shiny-colorpickerbutton-done {
+    margin: 0 12px 12px;
+    padding: 7px 0;
+    border: 0;
+    border-radius: var(--shiny-shape-corner-small, 6px);
+    background: var(--shiny-color-primary, #0055D9);
+    color: var(--shiny-color-on-primary, #FFFFFF);
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}

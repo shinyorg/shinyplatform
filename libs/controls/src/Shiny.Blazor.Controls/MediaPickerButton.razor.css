@@ -1,0 +1,238 @@
+.shiny-mediapicker {
+    display: flex;
+    flex-direction: column;
+    gap: var(--shiny-spacing-2, 8px);
+}
+
+.shiny-mediapicker-empty {
+    text-align: center;
+    padding: var(--shiny-spacing-5, 24px) 0;
+    color: var(--shiny-color-on-surface-variant, #3B475B);
+}
+
+.shiny-mediapicker-strip {
+    display: flex;
+    gap: var(--shiny-spacing-3, 12px);
+    overflow-x: auto;
+    padding-bottom: var(--shiny-spacing-1, 4px);
+    scroll-snap-type: x mandatory;
+}
+
+.shiny-mediapicker-thumb {
+    position: relative;
+    flex: 0 0 auto;
+    width: 160px;
+    height: 200px;
+    border-radius: var(--shiny-shape-corner-medium, 12px);
+    overflow: hidden;
+    cursor: pointer;
+    scroll-snap-align: start;
+    background: var(--shiny-color-surface-variant, #E8EEF6);
+}
+
+.shiny-mediapicker-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.shiny-mediapicker-remove {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    width: 28px;
+    height: 28px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.5);
+    color: #fff;
+    font-size: var(--shiny-type-body-medium-size, 14px);
+    line-height: 1;
+    cursor: pointer;
+}
+
+.shiny-mediapicker-compact {
+    position: relative;
+    width: 120px;
+    height: 120px;
+    border-radius: var(--shiny-shape-corner-medium, 12px);
+    overflow: hidden;
+    cursor: pointer;
+    background: var(--shiny-color-surface-variant, #E8EEF6);
+}
+
+.shiny-mediapicker-compact img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.shiny-mediapicker-badge {
+    position: absolute;
+    right: 6px;
+    bottom: 6px;
+    padding: calc(2px * var(--shiny-density-scale, 1)) var(--shiny-spacing-2, 8px);
+    border-radius: var(--shiny-shape-corner-medium, 10px);
+    background: rgba(0, 0, 0, 0.6);
+    color: #fff;
+    font-size: var(--shiny-type-body-small-size, 12px);
+}
+
+.shiny-mediapicker-add {
+    padding: var(--shiny-spacing-3, 12px) var(--shiny-spacing-4, 16px);
+    border: var(--shiny-border-thin, 1px) dashed var(--shiny-color-outline-variant, #BBC7DF);
+    border-radius: var(--shiny-shape-corner-medium, 12px);
+    background: transparent;
+    color: var(--shiny-color-on-surface-variant, #3B475B);
+    cursor: pointer;
+    font-size: calc(15px * var(--shiny-type-scale, 1));
+}
+
+/* A custom AddButtonTemplate brings its own look; the button only makes it clickable. */
+.shiny-mediapicker-add-custom {
+    display: block;
+    padding: 0;
+    margin: 0;
+    border: none;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: inherit;
+    cursor: pointer;
+}
+
+.shiny-mediapicker-denied {
+    text-align: center;
+    color: var(--shiny-color-error, #C20014);
+    font-size: var(--shiny-type-body-medium-size, 14px);
+}
+
+.shiny-mediapicker-input {
+    display: none;
+}
+
+.shiny-mediapicker-sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.4);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    z-index: 1100;
+    /* A popover, raised to the top layer once rendered (see top-layer.js); these undo the UA
+       popover box so it still fills the screen. */
+    width: auto;
+    height: auto;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: inherit;
+}
+
+.shiny-mediapicker-sheet {
+    width: 100%;
+    max-width: 480px;
+    display: flex;
+    flex-direction: column;
+    gap: calc(1px * var(--shiny-density-scale, 1));
+    padding: var(--shiny-spacing-3, 12px);
+}
+
+.shiny-mediapicker-sheet button {
+    padding: var(--shiny-spacing-4, 16px);
+    border: none;
+    border-radius: var(--shiny-shape-corner-medium, 12px);
+    background: var(--shiny-color-surface, #F6FAFE);
+    color: var(--shiny-color-on-surface, #161C23);
+    font-size: var(--shiny-type-body-large-size, 16px);
+    cursor: pointer;
+}
+
+.shiny-mediapicker-sheet-cancel {
+    margin-top: 8px;
+    font-weight: 600;
+}
+
+.shiny-mediapicker-nav {
+    display: flex;
+    align-items: center;
+    gap: var(--shiny-spacing-3, 12px);
+    padding: calc(50px * var(--shiny-density-scale, 1)) var(--shiny-spacing-4, 16px) 0;
+    color: #fff;
+}
+
+.shiny-mediapicker-nav button {
+    width: 44px;
+    height: 44px;
+    border: none;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.5);
+    color: #fff;
+    font-size: var(--shiny-type-title-large-size, 22px);
+    cursor: pointer;
+}
+
+.shiny-mediapicker-editbtn {
+    margin-bottom: 40px;
+    padding: 0 calc(20px * var(--shiny-density-scale, 1));
+    height: 44px;
+    border: none;
+    border-radius: var(--shiny-shape-corner-extra-large, 22px);
+    background: var(--shiny-color-primary, #0055D9);
+    color: var(--shiny-color-on-primary, #FFFFFF);
+    font-size: calc(15px * var(--shiny-type-scale, 1));
+    cursor: pointer;
+}
+
+.shiny-mediapicker-editor {
+    position: fixed;
+    inset: 0;
+    z-index: 1200;
+    background: var(--shiny-color-scrim, #000000);
+    display: flex;
+    flex-direction: column;
+    /* A popover, raised to the top layer once rendered (see top-layer.js); these undo the UA
+       popover box so it still fills the screen. */
+    width: auto;
+    height: auto;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: inherit;
+}
+
+.shiny-mediapicker-editor > :first-child {
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+.shiny-mediapicker-editor-actions {
+    display: flex;
+    justify-content: center;
+    gap: var(--shiny-spacing-3, 12px);
+    padding: var(--shiny-spacing-3, 12px);
+}
+
+.shiny-mediapicker-editor-actions button {
+    padding: calc(10px * var(--shiny-density-scale, 1)) var(--shiny-spacing-5, 24px);
+    border: none;
+    border-radius: var(--shiny-shape-corner-extra-large, 22px);
+    font-size: calc(15px * var(--shiny-type-scale, 1));
+    cursor: pointer;
+}
+
+.shiny-mediapicker-editor-save {
+    background: var(--shiny-color-primary, #0055D9);
+    color: var(--shiny-color-on-primary, #FFFFFF);
+}
+
+.shiny-mediapicker-editor-cancel {
+    background: rgba(255, 255, 255, 0.15);
+    color: #fff;
+}

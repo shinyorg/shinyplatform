@@ -1,0 +1,134 @@
+.shiny-md {
+    width: 100%;
+    color: var(--md-text);
+    font-family: var(--shiny-type-font-family, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif);
+    line-height: 1.6;
+}
+
+.shiny-md-scroll {
+    overflow: auto;
+}
+
+/* A long unbroken word - a namespace in a heading, a bare URL - wraps instead of pushing the view a
+   few pixels wider than its host, which turned the whole view into a sideways scroller that only
+   moved those few pixels. Code blocks keep their own horizontal scroll. */
+::deep .shiny-md-content {
+    overflow-wrap: break-word;
+}
+
+::deep .shiny-md-content > *:first-child {
+    margin-top: 0;
+}
+
+::deep .shiny-md-content > *:last-child {
+    margin-bottom: 0;
+}
+
+::deep .shiny-md-content h1,
+::deep .shiny-md-content h2,
+::deep .shiny-md-content h3,
+::deep .shiny-md-content h4,
+::deep .shiny-md-content h5,
+::deep .shiny-md-content h6 {
+    color: var(--md-text);
+    font-weight: 700;
+    line-height: 1.25;
+    margin: var(--md-block-spacing) 0;
+}
+
+::deep .shiny-md-content h1 { font-size: var(--md-h1); }
+::deep .shiny-md-content h2 { font-size: var(--md-h2); }
+::deep .shiny-md-content h3 { font-size: var(--md-h3); }
+::deep .shiny-md-content h4 { font-size: var(--md-h4); }
+::deep .shiny-md-content h5 { font-size: var(--md-h5); }
+::deep .shiny-md-content h6 { font-size: var(--md-h6); color: var(--md-muted); }
+
+::deep .shiny-md-content p {
+    margin: var(--md-block-spacing) 0;
+}
+
+::deep .shiny-md-content a {
+    color: var(--md-link);
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+::deep .shiny-md-content a:hover {
+    text-decoration: none;
+}
+
+::deep .shiny-md-content code {
+    background: var(--md-code-bg);
+    color: var(--md-code-fg);
+    padding: calc(2px * var(--shiny-density-scale, 1)) calc(6px * var(--shiny-density-scale, 1));
+    border-radius: var(--shiny-shape-corner-extra-small, 4px);
+    font-family: var(--md-code-font);
+    font-size: var(--md-code-size);
+}
+
+::deep .shiny-md-content pre {
+    background: var(--md-codeblock-bg);
+    color: var(--md-codeblock-fg);
+    padding: var(--shiny-spacing-3, 12px) calc(14px * var(--shiny-density-scale, 1));
+    border-radius: var(--shiny-shape-corner-small, 8px);
+    overflow-x: auto;
+    margin: var(--md-block-spacing) 0;
+}
+
+::deep .shiny-md-content pre code {
+    background: transparent;
+    color: inherit;
+    padding: 0;
+    font-size: var(--md-code-size);
+    font-family: var(--md-code-font);
+}
+
+::deep .shiny-md-content blockquote {
+    border-left: var(--shiny-border-thick, 4px) solid var(--md-quote-border);
+    background: var(--md-quote-bg);
+    margin: var(--md-block-spacing) 0;
+    padding: var(--shiny-spacing-2, 8px) calc(14px * var(--shiny-density-scale, 1));
+    color: var(--md-muted);
+}
+
+::deep .shiny-md-content hr {
+    border: none;
+    border-top: var(--shiny-border-thin, 1px) solid var(--md-hr);
+    margin: calc(var(--md-block-spacing) * 1.5) 0;
+}
+
+::deep .shiny-md-content ul,
+::deep .shiny-md-content ol {
+    padding-left: var(--md-list-indent);
+    margin: var(--md-block-spacing) 0;
+}
+
+::deep .shiny-md-content li {
+    margin: 4px 0;
+}
+
+::deep .shiny-md-content table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: var(--md-block-spacing) 0;
+}
+
+::deep .shiny-md-content th,
+::deep .shiny-md-content td {
+    border: var(--shiny-border-thin, 1px) solid var(--md-table-border);
+    padding: calc(6px * var(--shiny-density-scale, 1)) calc(10px * var(--shiny-density-scale, 1));
+    text-align: left;
+}
+
+::deep .shiny-md-content th {
+    background: var(--md-table-header-bg);
+    font-weight: 600;
+}
+
+::deep .shiny-md-content img {
+    max-width: 100%;
+    height: auto;
+}
+
+::deep .shiny-md-content strong { font-weight: 700; }
+::deep .shiny-md-content em { font-style: italic; }

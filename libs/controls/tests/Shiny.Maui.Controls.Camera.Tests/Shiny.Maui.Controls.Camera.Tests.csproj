@@ -1,0 +1,40 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>$(BaseTargetFramework)</TargetFramework>
+        <IsPackable>false</IsPackable>
+        <IsTestProject>true</IsTestProject>
+        <!-- YuvScalerTests address planes by pointer, the way the Android encoder does -->
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="coverlet.collector">
+            <PrivateAssets>all</PrivateAssets>
+            <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+        </PackageReference>
+        <PackageReference Include="Microsoft.NET.Test.Sdk"/>
+        <PackageReference Include="Shouldly"/>
+        <PackageReference Include="xunit"/>
+        <PackageReference Include="xunit.runner.visualstudio"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\..\src\Shiny.Maui.Controls.Camera\Shiny.Maui.Controls.Camera.csproj"/>
+        <ProjectReference Include="..\..\src\Shiny.Maui.Controls.Analysis.Motion\Shiny.Maui.Controls.Analysis.Motion.csproj"/>
+        <ProjectReference Include="..\..\src\Shiny.Maui.Controls.Analysis.Documents\Shiny.Maui.Controls.Analysis.Documents.csproj"/>
+        <ProjectReference Include="..\..\src\Shiny.Maui.Controls.Analysis.Face\Shiny.Maui.Controls.Analysis.Face.csproj"/>
+        <ProjectReference Include="..\..\src\Shiny.Maui.Controls.Analysis.Barcode\Shiny.Maui.Controls.Analysis.Barcode.csproj"/>
+        <ProjectReference Include="..\..\src\Shiny.Maui.Controls.Analysis.Ai\Shiny.Maui.Controls.Analysis.Ai.csproj"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <!-- renders codes the way a distant camera sees them -->
+        <Compile Include="..\Shiny.Controls.BarcodeReader.Tests\SyntheticBarcode.cs" Link="SyntheticBarcode.cs"/>
+    </ItemGroup>
+    <ItemGroup>
+        <Using Include="Shiny.Controls.Analysis" />
+        <Using Include="Shiny.Maui.Controls.Analysis" />
+        <Using Include="Shiny.Maui.Controls.Analysis.Internal" />
+    </ItemGroup>
+</Project>

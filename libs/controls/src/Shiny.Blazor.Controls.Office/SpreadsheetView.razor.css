@@ -1,0 +1,120 @@
+/* The grid and the sheet strip stack; the strip takes what it needs and the grid takes the rest. */
+.shiny-spreadsheet-host {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+}
+
+/* min-height:0 matters: without it the flex child refuses to shrink and the canvas pushes the sheet
+   strip off the bottom of the host. */
+.shiny-spreadsheet {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+    outline: none;
+
+    /* The grid handles its own scrolling, so browser text selection would only ever fight it. */
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+}
+
+/* SKCanvasView renders the <canvas> itself, so this rule has to cross a component boundary.
+   Without ::deep the scope attribute never lands on that element, the rule silently does nothing,
+   and the canvas keeps its intrinsic 300x150 default. */
+.shiny-spreadsheet ::deep canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.shiny-spreadsheet-editor {
+    position: absolute;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0 3px;
+    border: 2px solid var(--shiny-spreadsheet-selection, #217a3c);
+    border-radius: 0;
+    background: var(--shiny-spreadsheet-editor-bg, #fff);
+    color: var(--shiny-spreadsheet-editor-fg, #1a1a1a);
+    font: inherit;
+    font-size: 11pt;
+    outline: none;
+
+    /* Sits above the canvas, which is why the painter skips the cell underneath it. */
+    z-index: 2;
+}
+
+/*
+    A pinned Theme puts .shiny-theme-dark / .shiny-theme-light on this root (OfficeScheme.ScopeClass),
+    which re-derives every --shiny-color-* token beneath it, so the ribbon, its pickers and the rest of
+    the chrome match the canvas instead of the page. The root also takes the scope's own ink and
+    ground: chrome whose text only inherits its colour would otherwise keep the page's ink - dark text
+    on the scoped dark surface.
+*/
+.shiny-spreadsheet-host.shiny-office-scoped {
+    color: var(--shiny-color-on-surface, #161C23);
+    background: var(--shiny-color-surface, #F6FAFE);
+}
+
+
+/* -- inside the Office shell ------------------------------------------------------------------- */
+
+/* The shell fills the host; the sheet's own column (formula bar, grid, tabs) fills the shell's content. */
+.shiny-spreadsheet-host.has-shell > ::deep .office-shell { flex: 1 1 auto; min-height: 0; }
+
+.shiny-spreadsheet-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    background: var(--shiny-color-surface, #F6FAFE);
+}
+
+/* The comments pane: every note in the workbook; a click goes to its cell. */
+.shiny-spreadsheet-notes {
+    list-style: none;
+    margin: 0;
+    padding: 4px 8px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.shiny-spreadsheet-note {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2px 8px;
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--shiny-color-outline-variant, #BBC7DF);
+    border-radius: 6px;
+    background: var(--shiny-color-surface, #F6FAFE);
+    color: var(--shiny-color-on-surface, #161C23);
+    font: inherit;
+    font-size: 13px;
+    text-align: left;
+    cursor: pointer;
+}
+
+.shiny-spreadsheet-note:hover { background: var(--shiny-color-surface-container-high, #E2E6EA); }
+
+.shiny-spreadsheet-note__where { font-weight: 600; }
+
+.shiny-spreadsheet-note__author { color: var(--shiny-color-on-surface-variant, #3B475B); font-size: 12px; }
+
+.shiny-spreadsheet-note__text {
+    grid-column: 1 / -1;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.shiny-spreadsheet-notes__empty {
+    margin: 12px;
+    color: var(--shiny-color-on-surface-variant, #3B475B);
+    font-size: 13px;
+}

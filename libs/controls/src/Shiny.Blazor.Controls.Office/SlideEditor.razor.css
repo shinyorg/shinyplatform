@@ -1,0 +1,56 @@
+.shiny-slide-editor {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    outline: none;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+    cursor: default;
+}
+
+/* SKCanvasView renders the <canvas> itself, so this has to cross a component boundary. */
+.shiny-slide-editor ::deep canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/*
+    The real text input, parked at the caret. Transparent and 1px wide rather than hidden or
+    offscreen: display:none and visibility:hidden cannot be focused, and an offscreen element makes
+    the browser scroll the page to it and puts the IME candidate window in the wrong place.
+*/
+.shiny-slide-editor-input {
+    position: absolute;
+    width: 1px;
+    padding: 0;
+    border: 0;
+    outline: none;
+    color: transparent;
+    background: transparent;
+    caret-color: transparent;
+    overflow: hidden;
+    white-space: pre;
+    z-index: 2;
+}
+
+/*
+    Shown while a file is dragged over the editor.
+
+    An inset outline rather than a border: a border changes the element's box and shifts the canvas
+    underneath by a pixel as the highlight appears and disappears, which reads as the page twitching
+    every time the pointer crosses the edge.
+*/
+.shiny-office-drop-target::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 4;
+    border-radius: 4px;
+    outline: 2px dashed var(--shiny-color-primary, #0055D9);
+    outline-offset: -6px;
+    background: color-mix(in srgb, var(--shiny-color-primary, #0055D9) 8%, transparent);
+}

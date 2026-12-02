@@ -1,0 +1,647 @@
+.shiny-dg {
+    position: relative;
+    width: 100%;
+    color: var(--shiny-color-on-surface, #161C23);
+    background: var(--shiny-color-surface, #F6FAFE);
+    border-radius: var(--shiny-shape-corner-small, 8px);
+    font-size: var(--shiny-type-body-medium-size, 14px);
+}
+
+.shiny-dg-outlined {
+    border: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant, #BBC7DF);
+}
+
+.shiny-dg-scroll {
+    overflow: auto;
+    width: 100%;
+    border-radius: inherit;
+}
+
+.shiny-dg-table {
+    width: 100%;
+    border-collapse: collapse;
+    border-spacing: 0;
+}
+
+.shiny-dg-table th,
+.shiny-dg-table td {
+    text-align: left;
+    padding: var(--shiny-spacing-3, 12px) var(--shiny-spacing-4, 16px);
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+.shiny-dg-dense .shiny-dg-table th,
+.shiny-dg-dense .shiny-dg-table td {
+    padding: calc(6px * var(--shiny-density-scale, 1)) calc(10px * var(--shiny-density-scale, 1));
+}
+
+.shiny-dg-table thead th {
+    font-weight: 600;
+    color: var(--shiny-color-on-surface, #161C23);
+    border-bottom: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant, #BBC7DF);
+    background: var(--shiny-color-surface, #F6FAFE);
+    user-select: none;
+}
+
+.shiny-dg-header-text {
+    display: inline-block;
+}
+
+.shiny-dg-header-inner {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--shiny-spacing-1, 4px);
+}
+
+.shiny-dg-sortable {
+    cursor: pointer;
+}
+
+.shiny-dg-sortable:hover {
+    background: color-mix(in srgb, var(--shiny-color-on-surface, #161C23) 4%, transparent);
+}
+
+.shiny-dg-sort-icon {
+    font-size: calc(10px * var(--shiny-type-scale, 1));
+    color: var(--shiny-color-primary, #0055D9);
+}
+
+.shiny-dg-sort-badge {
+    font-size: calc(9px * var(--shiny-type-scale, 1));
+    font-weight: 700;
+    color: var(--shiny-color-on-primary, #FFFFFF);
+    background: var(--shiny-color-primary, #0055D9);
+    border-radius: 50%;
+    width: 14px;
+    height: 14px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.shiny-dg-toolbar {
+    display: flex;
+    align-items: center;
+    gap: var(--shiny-spacing-2, 8px);
+    padding: var(--shiny-spacing-2, 8px) var(--shiny-spacing-3, 12px);
+}
+
+.shiny-dg-pager-host {
+    border-top: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant, #BBC7DF);
+}
+
+.shiny-dg-quickfilter {
+    flex: 1;
+    max-width: 280px;
+    padding: calc(7px * var(--shiny-density-scale, 1)) calc(10px * var(--shiny-density-scale, 1));
+    border: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant, #BBC7DF);
+    border-radius: var(--shiny-shape-corner-small, 8px);
+    background: var(--shiny-color-surface, #F6FAFE);
+    color: var(--shiny-color-on-surface, #161C23);
+    font-size: calc(13px * var(--shiny-type-scale, 1));
+}
+
+.shiny-dg-filter-icon {
+    cursor: pointer;
+    font-size: var(--shiny-type-label-small-size, 11px);
+    opacity: 0.5;
+    margin-left: 2px;
+}
+
+.shiny-dg-filter-icon:hover,
+.shiny-dg-filter-active {
+    opacity: 1;
+    color: var(--shiny-color-primary, #0055D9);
+}
+
+.shiny-dg-filter-menu {
+    position: absolute;
+    z-index: 10;
+    margin-top: 4px;
+    display: flex;
+    flex-direction: column;
+    gap: calc(6px * var(--shiny-density-scale, 1));
+    padding: calc(10px * var(--shiny-density-scale, 1));
+    min-width: 200px;
+    background: var(--shiny-color-surface, #F6FAFE);
+    border: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant, #BBC7DF);
+    border-radius: var(--shiny-shape-corner-small, 8px);
+    box-shadow: var(--shiny-elevation-4, 0 6px 20px rgba(0, 0, 0, 0.18));
+    font-weight: 400;
+}
+
+.shiny-dg-filter-menu select,
+.shiny-dg-filter-menu input {
+    padding: calc(6px * var(--shiny-density-scale, 1)) var(--shiny-spacing-2, 8px);
+    border: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant, #BBC7DF);
+    border-radius: var(--shiny-shape-corner-small, 6px);
+    background: var(--shiny-color-surface, #F6FAFE);
+    color: var(--shiny-color-on-surface, #161C23);
+    font-size: calc(13px * var(--shiny-type-scale, 1));
+}
+
+.shiny-dg-filter-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: calc(6px * var(--shiny-density-scale, 1));
+}
+
+.shiny-dg-filter-actions button {
+    border: none;
+    cursor: pointer;
+    padding: calc(5px * var(--shiny-density-scale, 1)) var(--shiny-spacing-3, 12px);
+    border-radius: var(--shiny-shape-corner-small, 6px);
+    font-size: var(--shiny-type-body-small-size, 12px);
+    background: var(--shiny-color-surface-variant, #E8EEF6);
+    color: var(--shiny-color-on-surface, #161C23);
+}
+
+.shiny-dg-filter-row th {
+    padding: var(--shiny-spacing-1, 4px) var(--shiny-spacing-2, 8px) var(--shiny-spacing-2, 8px);
+}
+
+.shiny-dg-filter-row input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: calc(5px * var(--shiny-density-scale, 1)) var(--shiny-spacing-2, 8px);
+    border: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant, #BBC7DF);
+    border-radius: var(--shiny-shape-corner-small, 6px);
+    background: var(--shiny-color-surface, #F6FAFE);
+    color: var(--shiny-color-on-surface, #161C23);
+    font-size: var(--shiny-type-body-small-size, 12px);
+    font-weight: 400;
+}
+
+/* the header cell needs relative positioning so the filter menu anchors to it */
+.shiny-dg-table thead th {
+    position: relative;
+}
+
+.shiny-dg-group-icon {
+    cursor: pointer;
+    font-size: var(--shiny-type-label-small-size, 11px);
+    opacity: 0.5;
+    margin-left: 2px;
+}
+
+.shiny-dg-group-icon:hover,
+.shiny-dg-group-active {
+    opacity: 1;
+    color: var(--shiny-color-primary, #0055D9);
+}
+
+.shiny-dg-group-header {
+    cursor: pointer;
+    background: color-mix(in srgb, var(--shiny-color-on-surface, #161C23) 4%, transparent);
+}
+
+.shiny-dg-group-header td {
+    font-size: calc(13px * var(--shiny-type-scale, 1));
+}
+
+.shiny-dg-group-caret {
+    display: inline-block;
+    width: 16px;
+    color: var(--shiny-color-on-surface-variant, #3B475B);
+}
+
+.shiny-dg-group-count {
+    color: var(--shiny-color-on-surface-variant, #3B475B);
+    margin-left: 4px;
+}
+
+/* Nesting shows as an indent, not as nested tables - the group body is one flat run of rows. */
+.shiny-dg-group-indent {
+    display: inline-block;
+}
+
+.shiny-dg-group-key {
+    color: var(--shiny-color-on-surface, #161C23);
+}
+
+.shiny-dg-group-footer td {
+    font-weight: 600;
+    font-size: var(--shiny-type-body-small-size, 12px);
+    color: var(--shiny-color-on-surface-variant, #3B475B);
+    background: color-mix(in srgb, var(--shiny-color-on-surface, #161C23) 2%, transparent);
+}
+
+/* A cell that opted out of the bold total treatment (a label sitting beside the number). */
+.shiny-dg-group-footer td.shiny-dg-summary-plain,
+.shiny-dg-table tfoot td.shiny-dg-summary-plain {
+    font-weight: 400;
+}
+
+.shiny-dg-editor {
+    width: 100%;
+    box-sizing: border-box;
+    padding: calc(5px * var(--shiny-density-scale, 1)) var(--shiny-spacing-2, 8px);
+    border: var(--shiny-border-thin, 1px) solid var(--shiny-color-primary, #0055D9);
+    border-radius: var(--shiny-shape-corner-small, 6px);
+    background: var(--shiny-color-surface, #F6FAFE);
+    color: var(--shiny-color-on-surface, #161C23);
+    font-size: calc(13px * var(--shiny-type-scale, 1));
+}
+
+.shiny-dg-edit-actions td {
+    text-align: right;
+    background: color-mix(in srgb, var(--shiny-color-primary, #0055D9) 6%, transparent);
+}
+
+.shiny-dg-edit-actions button {
+    border: none;
+    cursor: pointer;
+    padding: calc(6px * var(--shiny-density-scale, 1)) var(--shiny-spacing-4, 16px);
+    margin-left: 6px;
+    border-radius: var(--shiny-shape-corner-small, 6px);
+    font-size: calc(13px * var(--shiny-type-scale, 1));
+    font-weight: 600;
+}
+
+.shiny-dg-edit-save {
+    background: var(--shiny-color-primary, #0055D9);
+    color: var(--shiny-color-on-primary, #FFFFFF);
+}
+
+.shiny-dg-edit-cancel {
+    background: var(--shiny-color-surface-variant, #E8EEF6);
+    color: var(--shiny-color-on-surface, #161C23);
+}
+
+.shiny-dg-resize-handle {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 6px;
+    height: 100%;
+    cursor: col-resize;
+    z-index: 3;
+    touch-action: none;
+}
+
+.shiny-dg-resize-handle:hover {
+    background: var(--shiny-color-primary, #0055D9);
+    opacity: 0.4;
+}
+
+.shiny-dg-resizing,
+.shiny-dg-resizing * {
+    cursor: col-resize !important;
+    user-select: none;
+}
+
+.shiny-dg-resizing .shiny-dg-resize-handle {
+    background: var(--shiny-color-primary, #0055D9);
+    opacity: 0.4;
+}
+
+.shiny-dg-table thead th[draggable="true"] {
+    cursor: grab;
+}
+
+/* The drop marker sits on the edge the column will land on, so "one place right" is visibly
+   different from "one place left" - inserting always-before is what made a rightward drag look
+   like nothing happened. */
+.shiny-dg-drop-before,
+.shiny-dg-drop-after {
+    position: relative;
+}
+
+.shiny-dg-drop-before::after,
+.shiny-dg-drop-after::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: var(--shiny-color-primary, #0055D9);
+    pointer-events: none;
+    z-index: 4;
+}
+
+.shiny-dg-drop-before::after {
+    left: 0;
+}
+
+.shiny-dg-drop-after::after {
+    right: 0;
+}
+
+.shiny-dg-table tbody td {
+    border-bottom: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant, #BBC7DF);
+    color: var(--shiny-color-on-surface-variant, #3B475B);
+}
+
+.shiny-dg-bordered .shiny-dg-table th,
+.shiny-dg-bordered .shiny-dg-table td {
+    border-right: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant, #BBC7DF);
+}
+
+/* Lines that would sit on an edge something else already draws read as one double-thick line:
+   the last column against the outline (always, once it is frozen to the end), and the last row
+   against the outline or the pager's top rule. */
+.shiny-dg-bordered .shiny-dg-table tr > :last-child {
+    border-right: 0;
+}
+
+.shiny-dg-outlined .shiny-dg-table tbody:last-child > tr:last-child > td,
+.shiny-dg:has(> .shiny-dg-pager-host) .shiny-dg-table tbody:last-child > tr:last-child > td {
+    border-bottom: 0;
+}
+
+.shiny-dg-striped tbody tr:nth-of-type(odd) {
+    background: color-mix(in srgb, var(--shiny-color-on-surface, #161C23) 3%, transparent);
+}
+
+.shiny-dg-hover tbody tr.shiny-dg-clickable:hover {
+    background: color-mix(in srgb, var(--shiny-color-primary, #0055D9) 8%, transparent);
+}
+
+.shiny-dg-row.shiny-dg-selected {
+    background: color-mix(in srgb, var(--shiny-color-primary, #0055D9) 14%, transparent);
+}
+
+.shiny-dg-clickable {
+    cursor: pointer;
+}
+
+.shiny-dg-checkcol {
+    width: 1%;
+    text-align: center !important;
+    padding-right: 0 !important;
+}
+
+.shiny-dg-norecords td {
+    text-align: center;
+    padding: var(--shiny-spacing-6, 32px) var(--shiny-spacing-4, 16px);
+    color: var(--shiny-color-on-surface-variant, #3B475B);
+}
+
+.shiny-dg-table tfoot td {
+    font-weight: 600;
+    border-top: var(--shiny-border-medium, 2px) solid var(--shiny-color-outline-variant, #BBC7DF);
+    background: var(--shiny-color-surface, #F6FAFE);
+}
+
+/* Stacked summary rows (subtotal / tax / total): only the block's top edge is the heavy rule. */
+.shiny-dg-table tfoot tr + tr td {
+    border-top: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant, #BBC7DF);
+}
+
+/* ---- Sticky header + frozen columns ----
+   The scroller is capped, not the root: position:sticky only engages against the ancestor that
+   actually scrolls, so --shiny-dg-height (set from the Height parameter) has to land here. */
+.shiny-dg-scroll {
+    max-height: var(--shiny-dg-height, none);
+}
+
+/* Cells lose their borders under border-collapse:collapse once they go sticky, so the separate
+   model is switched on only when something is actually pinned. */
+.shiny-dg-sticky .shiny-dg-table {
+    border-collapse: separate;
+    border-spacing: 0;
+}
+
+/* Fixed (sticky) header. Only the first header row pins; the filter row pins under it, at the
+   header height datagrid.js measures. */
+.shiny-dg-fixedheader .shiny-dg-table thead tr:first-child th {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+}
+
+.shiny-dg-fixedheader .shiny-dg-table thead tr.shiny-dg-filter-row th {
+    position: sticky;
+    top: var(--shiny-dg-head-h, 0px);
+    z-index: 3;
+}
+
+/* Frozen columns. The left/right offsets are written per cell (C# up front where the widths are
+   known, then corrected by datagrid.js); the 0 here is only the single-column fallback.
+   Specificity has to beat `.shiny-dg-table thead th { position: relative }` above. */
+.shiny-dg-table th.shiny-dg-frozen,
+.shiny-dg-table td.shiny-dg-frozen {
+    position: sticky;
+    z-index: 2;
+    background: var(--shiny-color-surface, #F6FAFE);
+    background-clip: padding-box;
+}
+
+.shiny-dg-table th.shiny-dg-frozen-start,
+.shiny-dg-table td.shiny-dg-frozen-start {
+    left: 0;
+}
+
+.shiny-dg-table th.shiny-dg-frozen-end,
+.shiny-dg-table td.shiny-dg-frozen-end {
+    right: 0;
+}
+
+/* A frozen header cell has to sit above both the frozen body cells and the rest of the header.
+   Specificity has to clear the .shiny-dg-fixedheader rule above, which is three classes deep. */
+.shiny-dg .shiny-dg-table thead tr th.shiny-dg-frozen {
+    z-index: 4;
+}
+
+/* Frozen cells paint their own background, so the row states have to be repeated on them -
+   composited over the surface rather than layered on it, since a translucent pin would let the
+   scrolled content show through. */
+.shiny-dg-striped tbody tr:nth-of-type(odd) td.shiny-dg-frozen {
+    background: color-mix(in srgb, var(--shiny-color-on-surface, #161C23) 3%, var(--shiny-color-surface, #F6FAFE));
+}
+
+.shiny-dg-table tbody tr.shiny-dg-selected td.shiny-dg-frozen {
+    background: color-mix(in srgb, var(--shiny-color-primary, #0055D9) 14%, var(--shiny-color-surface, #F6FAFE));
+}
+
+.shiny-dg-table tbody tr.shiny-dg-group-footer td.shiny-dg-frozen {
+    background: color-mix(in srgb, var(--shiny-color-on-surface, #161C23) 2%, var(--shiny-color-surface, #F6FAFE));
+}
+
+.shiny-dg-table tfoot td.shiny-dg-frozen {
+    background: var(--shiny-color-surface, #F6FAFE);
+}
+
+.shiny-dg-hover tbody tr.shiny-dg-clickable:hover td.shiny-dg-frozen {
+    background: color-mix(in srgb, var(--shiny-color-primary, #0055D9) 8%, var(--shiny-color-surface, #F6FAFE));
+}
+
+/* The outer edge of each pinned block gets a shadow so content visibly slides underneath it. */
+.shiny-dg-frozen-start-edge::after,
+.shiny-dg-frozen-end-edge::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 8px;
+    pointer-events: none;
+}
+
+.shiny-dg-frozen-start-edge::after {
+    right: -8px;
+    background: linear-gradient(to right, color-mix(in srgb, var(--shiny-color-on-surface, #161C23) 14%, transparent), transparent);
+}
+
+.shiny-dg-frozen-end-edge::after {
+    left: -8px;
+    background: linear-gradient(to left, color-mix(in srgb, var(--shiny-color-on-surface, #161C23) 14%, transparent), transparent);
+}
+
+/* Loading overlay */
+.shiny-dg-loading {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: color-mix(in srgb, var(--shiny-color-surface, #F6FAFE) 60%, transparent);
+}
+
+.shiny-dg-spinner {
+    width: 32px;
+    height: 32px;
+    border: var(--shiny-border-thick, 3px) solid color-mix(in srgb, var(--shiny-color-primary, #0055D9) 30%, transparent);
+    border-top-color: var(--shiny-color-primary, #0055D9);
+    border-radius: 50%;
+    animation: shiny-dg-spin 0.7s linear infinite;
+}
+
+@keyframes shiny-dg-spin {
+    to { transform: rotate(360deg); }
+}
+
+/* ---- Expander column, tree carets and the detail (breakdown) row ---- */
+.shiny-dg-expandcol {
+    width: 44px;
+    min-width: 44px;
+    text-align: center !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    cursor: pointer;
+}
+
+/* A real target, not just a glyph: 28px is comfortably clickable with a mouse and close to the 44px
+   the cell around it gives a finger. */
+.shiny-dg-expander {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    color: var(--shiny-color-on-surface-variant, #3B475B);
+    font-size: calc(15px * var(--shiny-type-scale, 1));
+    line-height: 1;
+    user-select: none;
+    transition: background 0.12s ease, color 0.12s ease;
+}
+
+.shiny-dg-expandcol:hover .shiny-dg-expander {
+    background: color-mix(in srgb, var(--shiny-color-primary, #0055D9) 12%, transparent);
+    color: var(--shiny-color-primary, #0055D9);
+}
+
+.shiny-dg-dense .shiny-dg-expandcol {
+    width: 36px;
+    min-width: 36px;
+}
+
+.shiny-dg-dense .shiny-dg-expander {
+    width: 22px;
+    height: 22px;
+}
+
+.shiny-dg-tree-indent {
+    display: inline-block;
+    flex: none;
+}
+
+.shiny-dg-tree-caret {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    margin-right: 2px;
+    border-radius: 50%;
+    vertical-align: middle;
+    cursor: pointer;
+    color: var(--shiny-color-on-surface-variant, #3B475B);
+    font-size: calc(15px * var(--shiny-type-scale, 1));
+    line-height: 1;
+    user-select: none;
+    transition: background 0.12s ease, color 0.12s ease;
+}
+
+.shiny-dg-tree-caret:not(.shiny-dg-tree-leaf):hover {
+    background: color-mix(in srgb, var(--shiny-color-primary, #0055D9) 12%, transparent);
+    color: var(--shiny-color-primary, #0055D9);
+}
+
+/* A leaf keeps the caret's width so its text lines up with its siblings' - it just has nothing
+   to show and nothing to click. */
+.shiny-dg-tree-leaf {
+    cursor: default;
+}
+
+.shiny-dg-detail > td {
+    padding: 0;
+    background: var(--shiny-color-surface-container-low, #EFF4FB);
+}
+
+/* The detail cell spans every column, so it would slide out of view with them. Sticky + fit-content
+   pins the content to the leading edge instead, which is what the MAUI grid does with its panes. */
+.shiny-dg-detail-inner {
+    position: sticky;
+    left: 0;
+    width: fit-content;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: var(--shiny-spacing-3, 12px) var(--shiny-spacing-4, 16px);
+}
+
+/* The busy spinner that takes an expand caret's place while that row's loader runs. Sized to the
+   caret it replaces so the column does not twitch when it swaps in. */
+.shiny-dg-busy {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    vertical-align: middle;
+    box-sizing: border-box;
+    border: 2px solid color-mix(in srgb, var(--shiny-color-primary, #0055D9) 30%, transparent);
+    border-top-color: var(--shiny-color-primary, #0055D9);
+    border-radius: 50%;
+    animation: shiny-dg-spin 0.7s linear infinite;
+}
+
+.shiny-dg-busy-lg {
+    width: 18px;
+    height: 18px;
+    border-width: var(--shiny-border-thick, 3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .shiny-dg-busy {
+        animation-duration: 2s;
+    }
+}
+
+/* ---- Column alignment / wrapping (DataGridCellAlignment, Column.Wrap) ---- */
+/* `.shiny-dg-table th/td` sets text-align:left, so these have to out-specify it. */
+.shiny-dg-table .shiny-dg-align-center {
+    text-align: center;
+}
+
+.shiny-dg-table .shiny-dg-align-end {
+    text-align: right;
+}
+
+/* The table default is nowrap; a wrapping column opts back into normal flow.
+   MaxLines adds the -webkit-line-clamp box inline, since the count is per column. */
+.shiny-dg-table .shiny-dg-wrap {
+    white-space: normal;
+    overflow-wrap: anywhere;
+}

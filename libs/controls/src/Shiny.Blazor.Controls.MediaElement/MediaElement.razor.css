@@ -1,0 +1,272 @@
+/*
+   Colours come from the Shiny theme tokens where they exist, with a literal fallback so the component
+   still looks right in an app that hasn't installed a theme pack.
+*/
+.shiny-media {
+    position: relative;
+    display: block;
+    width: 100%;
+    background: #000;
+    overflow: hidden;
+    border-radius: var(--shiny-media-radius, 8px);
+    line-height: 0;
+}
+
+.shiny-media-fullscreen {
+    border-radius: 0;
+    width: 100vw;
+    height: 100vh;
+}
+
+.shiny-media-video {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: #000;
+}
+
+/* the frame analyzer's boxes, drawn over the picture (mapped for object-fit by media-analysis.js) */
+.shiny-media-overlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.shiny-media-fullscreen .shiny-media-video {
+    height: 100vh;
+}
+
+/* ── busy / error ─────────────────────────────────────────────────────────────────────────────── */
+
+.shiny-media-busy {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+}
+
+.shiny-media-spinner {
+    width: 42px;
+    height: 42px;
+    border: var(--shiny-border-thick, 3px) solid rgba(255, 255, 255, 0.25);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: shiny-media-spin 0.9s linear infinite;
+}
+
+@keyframes shiny-media-spin {
+    to { transform: rotate(360deg); }
+}
+
+/* Respect a reduced-motion preference: the spinner still reads as "busy" without rotating. */
+@media (prefers-reduced-motion: reduce) {
+    .shiny-media-spinner {
+        animation: none;
+        border-top-color: rgba(255, 255, 255, 0.7);
+    }
+
+    .shiny-media-bar {
+        transition: none;
+    }
+}
+
+.shiny-media-error {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    max-width: 80%;
+    padding: var(--shiny-spacing-3, 12px) var(--shiny-spacing-4, 16px);
+    border-radius: var(--shiny-shape-corner-small, 8px);
+    background: rgba(0, 0, 0, 0.78);
+    color: #fff;
+    font-size: calc(0.82rem * var(--shiny-type-scale, 1));
+    line-height: 1.4;
+    text-align: center;
+}
+
+/* ── transport bar ────────────────────────────────────────────────────────────────────────────── */
+
+.shiny-media-bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    gap: calc(6px * var(--shiny-density-scale, 1));
+    padding: calc(6px * var(--shiny-density-scale, 1)) calc(10px * var(--shiny-density-scale, 1));
+    /* A gradient rather than a flat scrim so the controls stay legible over a bright frame without
+       darkening the whole lower third of the video. */
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.78), rgba(0, 0, 0, 0));
+    color: var(--shiny-media-control, #fff);
+    line-height: normal;
+    transition: opacity 0.2s ease, visibility 0.2s ease;
+    /* the bar is pinned left/right to the player, so its width never comes from its content — safe to
+       contain, and it lets the controls below thin out on a phone-width player */
+    container-type: inline-size;
+}
+
+/*
+   Auto-hiding is a CSS state, not an unmount: the bar has to keep its box so that a click aimed at the
+   play/pause button lands on the button rather than on whatever was behind it. `visibility` rather than
+   `opacity` alone, so the hidden bar is out of the tab order and out of hit-testing — a click over a
+   hidden bar falls through to the picture, which toggles playback.
+*/
+.shiny-media-bar-hidden {
+    opacity: 0;
+    visibility: hidden;
+}
+
+.shiny-media-btn {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    padding: calc(5px * var(--shiny-density-scale, 1));
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+
+.shiny-media-btn:hover {
+    background: rgba(255, 255, 255, 0.16);
+}
+
+.shiny-media-btn:focus-visible {
+    outline: var(--shiny-border-medium, 2px) solid var(--shiny-color-primary, #0055D9);
+    outline-offset: 1px;
+}
+
+.shiny-media-btn svg {
+    width: 100%;
+    height: 100%;
+    fill: currentColor;
+}
+
+.shiny-media-time {
+    flex: 0 0 auto;
+    font-size: calc(0.72rem * var(--shiny-type-scale, 1));
+    font-variant-numeric: tabular-nums;
+    opacity: 0.9;
+    user-select: none;
+}
+
+/* ── sliders ──────────────────────────────────────────────────────────────────────────────────── */
+
+.shiny-media-seek,
+.shiny-media-volume {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 18px;
+    background: transparent;
+    cursor: pointer;
+    margin: 0;
+}
+
+.shiny-media-seek {
+    flex: 1 1 auto;
+    min-width: 40px;
+}
+
+.shiny-media-volume {
+    flex: 0 0 auto;
+    width: 74px;
+}
+
+/* A phone-width player: the volume slider goes (mute stays, and iOS ignores page volume anyway), the
+   buttons tighten, and below that the time labels give way so the seek bar keeps something to drag. */
+@container (max-width: 420px) {
+    .shiny-media-volume {
+        display: none;
+    }
+
+    .shiny-media-btn {
+        width: 30px;
+        height: 30px;
+    }
+}
+
+@container (max-width: 260px) {
+    .shiny-media-time {
+        display: none;
+    }
+}
+
+.shiny-media-seek:disabled {
+    cursor: default;
+    opacity: 0.5;
+}
+
+/*
+   A range input has one track, but a seek bar needs three bands: played, buffered-ahead, and the rest.
+   Hard gradient stops at the two custom properties (set inline from BufferedProgress and the playhead)
+   paint all three in the one track.
+*/
+.shiny-media-seek::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: var(--shiny-shape-corner-extra-small, 2px);
+    background: linear-gradient(
+        to right,
+        var(--shiny-color-primary, #0055D9) 0 var(--shiny-media-played, 0%),
+        rgba(255, 255, 255, 0.5) var(--shiny-media-played, 0%) var(--shiny-media-buffered, 0%),
+        rgba(255, 255, 255, 0.26) var(--shiny-media-buffered, 0%) 100%);
+}
+
+.shiny-media-seek::-moz-range-track {
+    height: 4px;
+    border-radius: var(--shiny-shape-corner-extra-small, 2px);
+    background: linear-gradient(
+        to right,
+        var(--shiny-color-primary, #0055D9) 0 var(--shiny-media-played, 0%),
+        rgba(255, 255, 255, 0.5) var(--shiny-media-played, 0%) var(--shiny-media-buffered, 0%),
+        rgba(255, 255, 255, 0.26) var(--shiny-media-buffered, 0%) 100%);
+}
+
+.shiny-media-volume::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: var(--shiny-shape-corner-extra-small, 2px);
+    background: rgba(255, 255, 255, 0.3);
+}
+
+.shiny-media-volume::-moz-range-track {
+    height: 4px;
+    border-radius: var(--shiny-shape-corner-extra-small, 2px);
+    background: rgba(255, 255, 255, 0.3);
+}
+
+.shiny-media-seek::-webkit-slider-thumb,
+.shiny-media-volume::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 12px;
+    height: 12px;
+    margin-top: -4px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--shiny-media-control, #fff);
+}
+
+.shiny-media-seek::-moz-range-thumb,
+.shiny-media-volume::-moz-range-thumb {
+    width: 12px;
+    height: 12px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--shiny-media-control, #fff);
+}
+
+.shiny-media-seek:focus-visible::-webkit-slider-thumb,
+.shiny-media-volume:focus-visible::-webkit-slider-thumb {
+    outline: var(--shiny-border-medium, 2px) solid var(--shiny-color-primary, #0055D9);
+    outline-offset: 2px;
+}

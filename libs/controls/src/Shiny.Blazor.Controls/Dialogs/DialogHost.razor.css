@@ -1,0 +1,317 @@
+.shiny-dialog-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--shiny-spacing-5, 24px);
+}
+
+.shiny-dialog-backdrop.shiny-dialog-enter {
+    animation: shiny-dialog-fade-in 0.2s ease forwards;
+}
+
+.shiny-dialog-backdrop.shiny-dialog-exit {
+    animation: shiny-dialog-fade-out 0.18s ease forwards;
+}
+
+/* ============================================================================================
+   The dialog panel, and why its background is three stacked layers instead of one declaration
+   ============================================================================================
+
+   This used to be the obvious one-liner:
+
+       background-color: var(--shiny-color-surface, #F6FAFE);
+
+   and it painted nothing at all inside a host that themes the surface slot as see-through. The
+   ShinyOS desktop is exactly such a host: its default theme sets ContentBackground to the string
+   "transparent" (app content sits inside a window chrome that has already painted, so the content
+   area is deliberately a hole), and its token bridge then maps
+
+       --shiny-color-surface: var(--os-content-bg, #1e1e22);
+
+   which resolves to `transparent`. The `#ffffff` after the comma NEVER RUNS in that case - a var()
+   fallback fires only when the custom property is *undefined*, and this one is very much defined.
+   The result was a dialog with no panel: the buttons showed (the confirm button is painted from the
+   accent slot, which is a real colour) and the title and message sat straight on the dimmed
+   wallpaper at ~3.7:1 and ~2.4:1. Adding more fallbacks would not have helped for the same reason.
+
+   So the panel has to be opaque *by construction*, whatever the surface slot happens to hold, and
+   it has to do that without hard-coding a palette that would then ignore a theme that does supply a
+   usable colour. Three background layers, painted bottom to top:
+
+     3. background-color: #ffffff        - an opaque floor, so the element can never be see-through.
+     2. linear-gradient(currentColor)    - blended `difference` against that floor, which is exactly
+                                           `255 - ink`: the inverse of whatever colour the dialog's
+                                           own text is. That is guaranteed to contrast with the text
+                                           by construction - light ink gives a near-black panel, dark
+                                           ink a near-white one - with no light/dark guess anywhere.
+                                           It is the only layer that survives when the theme's
+                                           surface is transparent.
+     1. linear-gradient(surface)         - the theme's own surface, painted last and normally. When
+                                           the theme supplies a real colour this covers layers 2 and
+                                           3 completely and the dialog looks exactly as it always
+                                           did; when it is transparent (or missing, in which case
+                                           the #ffffff fallback here makes it opaque white) it is
+                                           simply invisible and layer 2 shows through.
+
+   Deriving layer 2 from currentColor rather than from `prefers-color-scheme` or `light-dark()` is
+   the load-bearing decision. Those read the *document's* colour scheme, and the failing host is
+   precisely one where the two disagree: a ShinyOS desktop is dark by default no matter what the OS
+   or the surrounding stylesheet says, so a scheme-driven fallback would cheerfully paint a white
+   panel under the shell's near-white text. The ink is the only signal that is always right, because
+   it is the thing the panel has to be readable against.
+
+   background-blend-mode composites background layers with each other only - it never reaches the
+   page behind the element - so the scrim under the dialog is unaffected.
+
+   A caller-supplied DialogConfig.BackgroundColor still wins outright: CardStyle() in the .razor
+   emits `background-image:none` alongside it, which collapses all of this back to one flat colour
+   rather than letting layer 2 blend against the caller's choice. */
+.shiny-dialog {
+    width: 100%;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: var(--shiny-spacing-3, 12px);
+    padding: calc(20px * var(--shiny-density-scale, 1));
+    color: var(--shiny-color-on-surface, #161C23);
+    background-color: #ffffff;
+    background-image:
+        linear-gradient(var(--shiny-color-surface, #F6FAFE), var(--shiny-color-surface, #F6FAFE)),
+        linear-gradient(currentColor, currentColor);
+    background-blend-mode: normal, difference;
+    box-shadow: var(--shiny-elevation-5, 0 12px 40px rgba(0, 0, 0, 0.3));
+}
+
+.shiny-dialog-title {
+    font-size: calc(17px * var(--shiny-type-scale, 1));
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.shiny-dialog-message {
+    font-size: var(--shiny-type-body-medium-size, 14px);
+    line-height: 1.5;
+    white-space: pre-wrap;
+    word-break: break-word;
+    color: var(--shiny-color-on-surface-variant, #3B475B);
+}
+
+/* Everything below sits *on* the panel, which the block above has already made opaque, so these do
+   not need a floor of their own - they only need to stay visible when the slot they are painted
+   from resolves to `transparent`. Same two-layer shape throughout: the theme's token on top, and
+   underneath it a wash of the element's own ink, which is never transparent and always contrasts
+   with the panel it is drawn on. When the token is a real colour the wash is hidden and nothing
+   changes; when it is transparent the wash is what you see. */
+.shiny-dialog-input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: calc(10px * var(--shiny-density-scale, 1)) var(--shiny-spacing-3, 12px);
+    font-size: var(--shiny-type-body-medium-size, 14px);
+    border-radius: var(--shiny-shape-corner-small, 8px);
+    border: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline, #6C788D);
+    color: var(--shiny-color-on-surface, #161C23);
+    background-color: transparent;
+    background-image:
+        linear-gradient(var(--shiny-color-surface, #F6FAFE), var(--shiny-color-surface, #F6FAFE)),
+        linear-gradient(color-mix(in srgb, currentColor 8%, transparent), color-mix(in srgb, currentColor 8%, transparent));
+}
+
+.shiny-dialog-input:focus {
+    outline: none;
+    border-color: var(--shiny-color-primary, #0055D9);
+    box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.25);
+}
+
+.shiny-dialog-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--shiny-spacing-2, 8px);
+    margin-top: 4px;
+}
+
+.shiny-dialog-button {
+    appearance: none;
+    border: none;
+    cursor: pointer;
+    font-size: var(--shiny-type-body-medium-size, 14px);
+    font-weight: 600;
+    padding: calc(9px * var(--shiny-density-scale, 1)) var(--shiny-spacing-4, 16px);
+    border-radius: var(--shiny-shape-corner-small, 8px);
+    transition: filter 0.15s ease, background-color 0.15s ease;
+}
+
+.shiny-dialog-button:hover {
+    filter: brightness(0.95);
+}
+
+/* The cancel button is the one that actually disappeared alongside the panel: ShinyOS writes
+   --os-content-alt-bg as the literal string "transparent" (unset means "no zebra striping"), and
+   its bridge maps --shiny-color-surface-variant onto it, so the neutral button slot resolved to
+   transparent too. A 12% wash reads as a quiet neutral button on either a light or a dark panel. */
+.shiny-dialog-button-cancel {
+    color: var(--shiny-color-on-surface-variant, #3B475B);
+    background-color: transparent;
+    background-image:
+        linear-gradient(var(--shiny-color-surface-variant, #E8EEF6), var(--shiny-color-surface-variant, #E8EEF6)),
+        linear-gradient(color-mix(in srgb, currentColor 12%, transparent), color-mix(in srgb, currentColor 12%, transparent));
+}
+
+/* The accent slot is the one that kept working in ShinyOS, which is why the report was "the buttons
+   are there but there is no background". It gets the same underlay anyway - a host that themes its
+   accent as transparent is pathological, but the insurance costs one gradient. */
+.shiny-dialog-button-ok {
+    color: var(--shiny-color-on-primary, #FFFFFF);
+    background-color: transparent;
+    background-image:
+        linear-gradient(var(--shiny-color-primary, #0055D9), var(--shiny-color-primary, #0055D9)),
+        linear-gradient(color-mix(in srgb, currentColor 30%, transparent), color-mix(in srgb, currentColor 30%, transparent));
+}
+
+/* ============================================================ */
+/*  Action sheet — bottom-anchored list of options             */
+/* ============================================================ */
+.shiny-dialog-actionsheet {
+    align-self: flex-end;          /* sit at the bottom of the backdrop */
+}
+
+.shiny-dialog-actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--shiny-spacing-2, 8px);
+}
+
+.shiny-dialog-action {
+    appearance: none;
+    border: none;
+    cursor: pointer;
+    width: 100%;
+    text-align: center;
+    font-size: calc(15px * var(--shiny-type-scale, 1));
+    font-weight: 500;
+    padding: calc(13px * var(--shiny-density-scale, 1)) var(--shiny-spacing-4, 16px);
+    border-radius: var(--shiny-shape-corner-medium, 10px);
+    color: var(--shiny-color-on-surface, #161C23);
+    background-color: transparent;
+    background-image:
+        linear-gradient(var(--shiny-color-surface-variant, #E8EEF6), var(--shiny-color-surface-variant, #E8EEF6)),
+        linear-gradient(color-mix(in srgb, currentColor 12%, transparent), color-mix(in srgb, currentColor 12%, transparent));
+    transition: filter 0.15s ease;
+}
+
+.shiny-dialog-action:hover {
+    filter: brightness(0.95);
+}
+
+.shiny-dialog-action-destructive {
+    color: var(--shiny-color-error, #C20014);
+    font-weight: 600;
+}
+
+.shiny-dialog-actionsheet-cancel {
+    width: 100%;
+    margin-top: 4px;
+}
+
+/* ============================================================ */
+/*  Backdrop fade                                               */
+/* ============================================================ */
+@keyframes shiny-dialog-fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes shiny-dialog-fade-out {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+
+/* ============================================================ */
+/*  Card enter/exit per animation                              */
+/* ============================================================ */
+
+/* Fade */
+.shiny-dialog-fade.shiny-dialog-enter { animation: shiny-dialog-card-fade-in 0.22s ease forwards; }
+.shiny-dialog-fade.shiny-dialog-exit { animation: shiny-dialog-card-fade-out 0.18s ease forwards; }
+
+/* Slide top */
+.shiny-dialog-slide-top.shiny-dialog-enter { animation: shiny-dialog-slide-top-in 0.24s cubic-bezier(0.33, 1, 0.68, 1) forwards; }
+.shiny-dialog-slide-top.shiny-dialog-exit { animation: shiny-dialog-slide-top-out 0.18s cubic-bezier(0.55, 0, 1, 0.45) forwards; }
+
+/* Slide bottom */
+.shiny-dialog-slide-bottom.shiny-dialog-enter { animation: shiny-dialog-slide-bottom-in 0.24s cubic-bezier(0.33, 1, 0.68, 1) forwards; }
+.shiny-dialog-slide-bottom.shiny-dialog-exit { animation: shiny-dialog-slide-bottom-out 0.18s cubic-bezier(0.55, 0, 1, 0.45) forwards; }
+
+/* Slide left */
+.shiny-dialog-slide-left.shiny-dialog-enter { animation: shiny-dialog-slide-left-in 0.24s cubic-bezier(0.33, 1, 0.68, 1) forwards; }
+.shiny-dialog-slide-left.shiny-dialog-exit { animation: shiny-dialog-slide-left-out 0.18s cubic-bezier(0.55, 0, 1, 0.45) forwards; }
+
+/* Slide right */
+.shiny-dialog-slide-right.shiny-dialog-enter { animation: shiny-dialog-slide-right-in 0.24s cubic-bezier(0.33, 1, 0.68, 1) forwards; }
+.shiny-dialog-slide-right.shiny-dialog-exit { animation: shiny-dialog-slide-right-out 0.18s cubic-bezier(0.55, 0, 1, 0.45) forwards; }
+
+/* Zoom */
+.shiny-dialog-zoom.shiny-dialog-enter { animation: shiny-dialog-zoom-in 0.22s cubic-bezier(0.33, 1, 0.68, 1) forwards; }
+.shiny-dialog-zoom.shiny-dialog-exit { animation: shiny-dialog-zoom-out 0.18s cubic-bezier(0.55, 0, 1, 0.45) forwards; }
+
+/* Pop (spring overshoot) */
+.shiny-dialog-pop.shiny-dialog-enter { animation: shiny-dialog-pop-in 0.26s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+.shiny-dialog-pop.shiny-dialog-exit { animation: shiny-dialog-zoom-out 0.18s cubic-bezier(0.55, 0, 1, 0.45) forwards; }
+
+@keyframes shiny-dialog-card-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes shiny-dialog-card-fade-out { from { opacity: 1; } to { opacity: 0; } }
+
+@keyframes shiny-dialog-slide-top-in { from { transform: translateY(-48px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+@keyframes shiny-dialog-slide-top-out { from { transform: translateY(0); opacity: 1; } to { transform: translateY(-48px); opacity: 0; } }
+
+@keyframes shiny-dialog-slide-bottom-in { from { transform: translateY(48px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+@keyframes shiny-dialog-slide-bottom-out { from { transform: translateY(0); opacity: 1; } to { transform: translateY(48px); opacity: 0; } }
+
+@keyframes shiny-dialog-slide-left-in { from { transform: translateX(-64px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+@keyframes shiny-dialog-slide-left-out { from { transform: translateX(0); opacity: 1; } to { transform: translateX(-64px); opacity: 0; } }
+
+@keyframes shiny-dialog-slide-right-in { from { transform: translateX(64px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+@keyframes shiny-dialog-slide-right-out { from { transform: translateX(0); opacity: 1; } to { transform: translateX(64px); opacity: 0; } }
+
+@keyframes shiny-dialog-zoom-in { from { transform: scale(0.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes shiny-dialog-zoom-out { from { transform: scale(1); opacity: 1; } to { transform: scale(0.92); opacity: 0; } }
+
+@keyframes shiny-dialog-pop-in { from { transform: scale(0.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+/* ---- Foldables -------------------------------------------------------------------------------
+   A fold must never cut a dialog in half. Book posture: the dialog is confined to the first segment.
+   Tabletop: to the top segment (an action sheet, which belongs under the thumb, to the bottom one).
+   The backdrop still dims the whole screen - only the padding that places the card changes. */
+@media (horizontal-viewport-segments: 2) {
+    .shiny-dialog-backdrop {
+        padding-right: calc(100vw - env(viewport-segment-right 0 0) + var(--shiny-spacing-5, 24px));
+    }
+}
+
+@media (vertical-viewport-segments: 2) {
+    .shiny-dialog-backdrop {
+        padding-bottom: calc(100dvh - env(viewport-segment-bottom 0 0) + var(--shiny-spacing-5, 24px));
+    }
+
+    .shiny-dialog-backdrop:has(> .shiny-dialog-actionsheet) {
+        padding-top: calc(env(viewport-segment-top 0 1) + var(--shiny-spacing-5, 24px));
+        padding-bottom: var(--shiny-spacing-5, 24px);
+    }
+}
+/* Simulation (for testing on a device that does not fold): the same rules keyed on a class on <html>
+   - shiny-fold-sim-book with --shiny-fold-sim-left/-right (the fold's edges, px from the viewport's
+   left), or shiny-fold-sim-tabletop with --shiny-fold-sim-top/-bottom. */
+.shiny-fold-sim-book .shiny-dialog-backdrop {
+    padding-right: calc(100vw - var(--shiny-fold-sim-left) + var(--shiny-spacing-5, 24px));
+}
+
+.shiny-fold-sim-tabletop .shiny-dialog-backdrop {
+    padding-bottom: calc(100dvh - var(--shiny-fold-sim-top) + var(--shiny-spacing-5, 24px));
+}
+
+.shiny-fold-sim-tabletop .shiny-dialog-backdrop:has(> .shiny-dialog-actionsheet) {
+    padding-top: calc(var(--shiny-fold-sim-bottom) + var(--shiny-spacing-5, 24px));
+    padding-bottom: var(--shiny-spacing-5, 24px);
+}

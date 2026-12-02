@@ -1,0 +1,245 @@
+/* The gallery chrome follows the same tokens the controls do. It used to be a hardcoded light
+   palette, which meant flipping the Dark switch left every demo card white - with the controls
+   inside it already dark - and the page headings unreadable against the dark ground. */
+html, body {
+    margin: 0;
+    padding: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    color: var(--shiny-color-on-background, #1E1B4B);
+    background: var(--shiny-color-background, #F5F3FF);
+    line-height: 1.5;
+}
+
+* { box-sizing: border-box; }
+
+/* Embedded in a docs page (Layout/EmbedLayout.razor): the docs page grows the iframe to the content,
+   so the frame itself never scrolls - a scrollbar here would only flash while the height catches up.
+   It is also see-through: the docs page's own background shows around the demo cards instead of a
+   lavender box (the theme follows the docs page's, so the text stays readable on it). */
+html.shiny-embed,
+html.shiny-embed body {
+    overflow: hidden;
+    background: transparent;
+}
+
+h1 {
+    font-size: 24px;
+    margin: 0 0 16px 0;
+    font-weight: 700;
+    color: var(--shiny-color-on-surface, #1E1B4B);
+}
+
+h2 {
+    font-size: 16px;
+    margin: 24px 0 12px;
+    font-weight: 600;
+    color: var(--shiny-color-on-surface, #374151);
+}
+
+p {
+    margin: 0 0 12px 0;
+    color: var(--shiny-color-on-surface-variant, #4B5563);
+}
+
+a {
+    color: var(--shiny-color-primary, #7C3AED);
+}
+
+code {
+    background: var(--shiny-color-primary-container, #EDE9FE);
+    color: var(--shiny-color-on-primary-container, #5B21B6);
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13px;
+    /* a long attribute like SelectionMode="ChipSelectionMode.Multiple" has no space to break at and
+       pushed the page sideways on a phone */
+    overflow-wrap: anywhere;
+}
+
+pre {
+    background: var(--shiny-color-inverse-surface, #1E1B4B);
+    color: var(--shiny-color-inverse-on-surface, #E0E7FF);
+    padding: 12px 14px;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-size: 13px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+/* Layout helpers */
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+}
+
+/* Demo sections */
+/* A miniature app inside a gallery page - a phone mock-up with a tab bar over its rows, a toolbar
+   pinned in its own viewport, a grid the size of a pane. These scroll on purpose, because what they
+   show is chrome over a scrolling region, so they contain their overscroll: a wheel or swipe that
+   reaches their end stops there instead of jerking the page (CLAUDE.md, Jon rule 1). Everything
+   else on a page sizes to its content or fills the page (.demo-fill). */
+.demo-frame,
+.demo-frame .shiny-dg-scroll {
+    overscroll-behavior: contain;
+}
+
+.demo-section {
+    background: var(--shiny-color-surface-container-low, white);
+    color: var(--shiny-color-on-surface, #1E1B4B);
+    padding: 20px 24px;
+    border-radius: 12px;
+    margin-bottom: 16px;
+    border: 1px solid var(--shiny-color-outline-variant, #E5E7EB);
+    box-shadow: var(--shiny-elevation-1, 0 1px 3px rgba(0, 0, 0, 0.04));
+}
+
+.demo-section h2 {
+    margin-top: 0;
+    color: var(--shiny-color-on-surface, #1E1B4B);
+}
+
+.state {
+    margin-top: 12px;
+    color: var(--shiny-color-on-surface-variant, #6B7280);
+    font-size: 13px;
+}
+
+/* .state is also put on <pre>, which is an inverted block - it carries the inverse ink, and the
+   muted colour above would land light-on-light inside it. */
+pre.state {
+    color: var(--shiny-color-inverse-on-surface, #E0E7FF);
+}
+
+.loading-host {
+    padding: 40px;
+    text-align: center;
+    color: var(--shiny-color-on-surface-variant, #6B7280);
+}
+
+/* Buttons */
+button, .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border: none;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 150ms ease, transform 80ms ease, box-shadow 150ms ease;
+    background: var(--shiny-color-primary, #7C3AED);
+    color: var(--shiny-color-on-primary, white);
+    font-family: inherit;
+}
+
+button:hover, .btn:hover {
+    background: color-mix(in srgb, var(--shiny-color-primary, #7C3AED) 85%, var(--shiny-color-on-surface, #000));
+    box-shadow: 0 2px 8px color-mix(in srgb, var(--shiny-color-primary, #7C3AED) 30%, transparent);
+}
+
+button:active, .btn:active {
+    transform: scale(0.97);
+}
+
+/* Horizontal rule */
+hr {
+    border: none;
+    border-top: 1px solid var(--shiny-color-outline-variant, #E5E7EB);
+    margin: 16px 0;
+}
+
+/* Status message */
+.status-message {
+    color: var(--shiny-color-on-surface-variant, #6B7280);
+    font-size: 13px;
+    font-style: italic;
+}
+
+/* Toast config form */
+.toast-form {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 12px;
+    align-items: center;
+}
+
+.toast-form label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--shiny-color-on-surface-variant, #374151);
+}
+
+.toast-form input[type="text"],
+.toast-form select {
+    padding: 6px 10px;
+    border: 1px solid var(--shiny-color-outline-variant, #E5E7EB);
+    border-radius: 8px;
+    font-size: 13px;
+    font-family: inherit;
+    background: var(--shiny-color-surface, white);
+    color: var(--shiny-color-on-surface, #1E1B4B);
+}
+
+.toast-form input[type="text"] {
+    grid-column: 1 / -1;
+}
+
+.stepper-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.stepper-row input[type="range"] {
+    flex: 1;
+    accent-color: var(--shiny-color-primary, #7C3AED);
+}
+
+.stepper-row span {
+    font-size: 13px;
+    color: var(--shiny-color-on-surface-variant, #6B7280);
+    min-width: 36px;
+    text-align: right;
+}
+
+.toggle-row {
+    grid-column: 1 / -1;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 4px 0;
+}
+
+.toggle-row input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--shiny-color-primary, #7C3AED);
+}
+
+/* ZoomPanView demo: give the surface a visible box so the clipping is legible. */
+.demo-zoompan {
+    border: 1px solid #E5E7EB;
+    border-radius: 10px;
+    background: #fff;
+    min-height: 220px;
+    touch-action: pan-y;
+}
+
+/* FloatingToolbar demo */
+.fbar-cards { display: flex; gap: 12px; flex-wrap: wrap; margin: 12px 0; }
+.fbar-card,
+.fbar-target {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 140px;
+    height: 90px;
+    border: 1px solid #E5E7EB;
+    border-radius: 10px;
+    background: #fff;
+}
+.fbar-target { width: 200px; margin: 12px 0; }

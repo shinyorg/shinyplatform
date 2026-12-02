@@ -1,0 +1,91 @@
+.shiny-sheet-root {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    overflow: hidden;
+}
+
+.shiny-sheet-backdrop {
+    position: absolute;
+    inset: 0;
+    background: var(--shiny-color-scrim, #000000);
+    transition: opacity 200ms ease;
+}
+
+/* The sheet's own paint default, mirrored so an app rule can beat it. */
+.shiny-sheet-container {
+    background: var(--shiny-color-surface-container-low, #EFF4FB);
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 100%;
+    box-shadow: var(--shiny-elevation-5, 0 -10px 30px rgba(0,0,0,0.18));
+    display: flex;
+    flex-direction: column;
+    will-change: transform;
+    /* Keeps a full-bleed HeaderTemplate inside the sheet's rounded corners. */
+    overflow: hidden;
+}
+
+/*
+ * The visible band of the sheet. The container is always viewport-tall and translated down to the
+ * detent, which would leave everything past the detent line laid out below the fold. Sizing the
+ * viewport to --sheet-visible-height (written by sheet.js on every transform) keeps the whole
+ * column — header, handle and content — inside the part the user can actually see and touch.
+ */
+.shiny-sheet-viewport {
+    display: flex;
+    flex-direction: column;
+    height: var(--sheet-visible-height, 100%);
+    max-height: 100%;
+    min-height: 0;
+    overflow: hidden;
+}
+
+/* A top sheet's visible band is the bottom of the container, so the viewport hangs off the end. */
+.is-top .shiny-sheet-viewport {
+    margin-top: auto;
+}
+
+.is-bottom .shiny-sheet-container {
+    bottom: 0;
+    transform: translateY(100%);
+}
+
+.is-top .shiny-sheet-container {
+    top: 0;
+    transform: translateY(-100%);
+    box-shadow: var(--shiny-elevation-5, 0 10px 30px rgba(0,0,0,0.18));
+}
+
+.shiny-sheet-header {
+    flex: 0 0 auto;
+}
+
+.shiny-sheet-handle-host {
+    flex: 0 0 auto;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: grab;
+    touch-action: none;
+}
+
+.shiny-sheet-handle-host:active { cursor: grabbing; }
+
+/* The parameter defaults, mirrored so an app rule can beat them; the component inlines a value
+   only where the caller chose one. */
+.shiny-sheet-handle {
+    background: var(--shiny-color-outline, #6C788D);
+    width: 40px;
+    height: 4px;
+    border-radius: var(--shiny-shape-corner-extra-small, 2px);
+}
+
+.shiny-sheet-scroll {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 0 var(--shiny-spacing-4, 16px) var(--shiny-spacing-4, 16px);
+}

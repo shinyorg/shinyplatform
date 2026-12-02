@@ -1,0 +1,40 @@
+.shiny-pin {
+    position: relative;
+    display: inline-block;
+}
+
+.shiny-pin-hidden {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    border: 0;
+    background: transparent;
+    color: transparent;
+    caret-color: transparent;
+    cursor: pointer;
+    z-index: 2;
+    padding: 0;
+    margin: 0;
+}
+
+.shiny-pin-cells {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+}
+
+.shiny-pin-cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: border-color 120ms ease, background-color 120ms ease, box-shadow 120ms ease;
+}
+
+/* The ring around the cell awaiting input. Override --shiny-pin-focus-ring (any box-shadow value,
+   or none) to restyle or drop it. */
+.shiny-pin-cell.is-current {
+    box-shadow: var(--shiny-pin-focus-ring, 0 0 0 3px color-mix(in srgb, var(--shiny-color-primary, #0055D9) 30%, transparent));
+}

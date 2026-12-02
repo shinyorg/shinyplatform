@@ -1,0 +1,59 @@
+.shiny-md-editor {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-height: 320px;
+    border: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant, #BBC7DF);
+    border-radius: var(--shiny-shape-corner-small, 8px);
+    overflow: hidden;
+    background: var(--shiny-color-surface, #F6FAFE);
+}
+
+/* Side by side while each pane gets 260px; below that (a phone) the preview wraps under the source
+   instead of both being crushed into slivers. The container query moves the divider to match. */
+.shiny-md-editor.is-split {
+    flex-direction: row;
+    flex-wrap: wrap;
+    container-type: inline-size;
+}
+
+.shiny-md-editor-pane {
+    flex: 1 1 0;
+    display: flex;
+    min-width: 0;
+    min-height: 0;
+}
+
+.shiny-md-editor.is-split .shiny-md-editor-pane {
+    flex: 1 1 260px;
+}
+
+.shiny-md-editor.is-split .shiny-md-editor-input {
+    border-right: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant, #BBC7DF);
+}
+
+@container (max-width: 519.98px) {
+    .shiny-md-editor.is-split .shiny-md-editor-input {
+        border-right: 0;
+        border-bottom: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant, #BBC7DF);
+    }
+}
+
+.shiny-md-editor-textarea {
+    flex: 1;
+    width: 100%;
+    border: 0;
+    outline: none;
+    padding: var(--shiny-spacing-3, 12px) calc(14px * var(--shiny-density-scale, 1));
+    resize: none;
+    font-family: var(--shiny-type-font-family-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+    font-size: calc(13px * var(--shiny-type-scale, 1));
+    line-height: 1.5;
+    color: var(--shiny-color-on-surface, #161C23);
+    background: var(--shiny-color-surface, #F6FAFE);
+}
+
+.shiny-md-editor-preview {
+    overflow: auto;
+    padding: var(--shiny-spacing-3, 12px) calc(14px * var(--shiny-density-scale, 1));
+}

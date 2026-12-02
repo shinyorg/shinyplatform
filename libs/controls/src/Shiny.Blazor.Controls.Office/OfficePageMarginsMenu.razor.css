@@ -1,0 +1,77 @@
+/*
+    The page margins gallery.
+
+    The shell classes at the top are deliberately the same names as in OfficeHighlightButton.razor.css
+    and OfficeInsertMenu.razor.css, and deliberately duplicated - see the note there.
+*/
+.shiny-office-picker {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+
+    /* The toolbar row is a flex container, and a flex item shrinks by default - so without this the
+       button squashes below its own width as soon as the bar runs out of room, instead of the bar
+       scrolling. */
+    flex: 0 0 auto;
+}
+
+.shiny-office-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+}
+
+.shiny-office-panel {
+    /* Load-bearing, not cosmetic: the panel carries `popover` so a clipping host can raise it into the
+       top layer, and the UA stylesheet gives every [popover] `display: none` until it is shown. Without
+       an explicit display here the panel is invisible anywhere it is NOT inside such a host. */
+    display: block;
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    z-index: 41;
+    padding: 6px;
+    border-radius: 8px;
+    background: var(--shiny-color-surface, #F6FAFE);
+    border: 1px solid var(--shiny-color-outline-variant, #BBC7DF);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 18%);
+}
+
+.margin-list {
+    display: flex;
+    flex-direction: column;
+    min-width: 200px;
+}
+
+.margin-item {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    padding: 6px 10px;
+    cursor: pointer;
+    text-align: left;
+    border: 1px solid transparent;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+}
+
+.margin-item:hover {
+    border-color: var(--shiny-color-outline-variant, #BBC7DF);
+    background: var(--shiny-color-surface-variant, #E8EEF6);
+}
+
+.margin-item.on {
+    border-color: var(--shiny-color-primary, #0055D9);
+    background: color-mix(in srgb, var(--shiny-color-primary, #0055D9) 12%, transparent);
+}
+
+.margin-name {
+    font-size: 13px;
+}
+
+.margin-detail {
+    font-size: 11px;
+    opacity: 0.7;
+}

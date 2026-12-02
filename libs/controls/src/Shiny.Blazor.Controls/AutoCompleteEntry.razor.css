@@ -1,0 +1,65 @@
+.shiny-ac {
+    display: inline-block;
+    width: 100%;
+}
+
+.shiny-ac-input-wrap {
+    display: flex;
+    align-items: center;
+    position: relative;
+}
+
+.shiny-ac-input {
+    flex: 1;
+    border: none;
+    outline: none;
+    background: transparent;
+    font: inherit;
+    font-size: var(--shiny-ac-font-size, inherit);
+    color: var(--shiny-ac-text, inherit);
+    padding: var(--shiny-spacing-2, 8px) 0;
+    width: 100%;
+}
+
+.shiny-ac-input::placeholder {
+    color: var(--shiny-ac-ph, var(--shiny-color-on-surface-variant, #3B475B));
+}
+
+.shiny-ac-spinner {
+    display: flex;
+    align-items: center;
+    padding-left: var(--shiny-spacing-2, 8px);
+    color: var(--shiny-ac-spinner, var(--shiny-color-on-surface-variant, #3B475B));
+}
+
+.shiny-ac-spin-svg {
+    animation: shiny-ac-spin 0.8s linear infinite;
+}
+
+@keyframes shiny-ac-spin {
+    to { transform: rotate(360deg); }
+}
+
+.shiny-ac-dropdown {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    overflow-y: auto;
+    background: var(--shiny-ac-dd-bg, var(--shiny-color-surface, #F6FAFE));
+    border: var(--shiny-border-thin, 1px) solid var(--shiny-ac-dd-border, var(--shiny-color-outline-variant, #BBC7DF));
+    max-height: var(--shiny-ac-dd-max-h, 200px);
+    border-radius: var(--shiny-shape-corner-extra-small, 4px);
+    box-shadow: var(--shiny-elevation-2, 0 3px 6px rgba(0,0,0,0.15));
+}
+
+.shiny-ac-item {
+    padding: var(--shiny-spacing-2, 8px) var(--shiny-spacing-3, 12px);
+    cursor: pointer;
+    transition: background-color 120ms ease;
+}
+
+.shiny-ac-item:hover {
+    background-color: var(--shiny-color-surface-container-high, #E2E6EA);
+}

@@ -1,0 +1,29 @@
+.shiny-loading-overlay {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--shiny-spacing-3, 12px);
+    padding: var(--shiny-spacing-5, 24px);
+}
+
+.shiny-loading-spinner {
+    border-radius: 50%;
+    border-width: var(--shiny-border-thick, 4px);
+    border-style: solid;
+    animation: shiny-loading-spin 1s linear infinite;
+}
+
+@keyframes shiny-loading-spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+.shiny-loading-message {
+    margin: 0;
+    font-size: var(--shiny-type-body-medium-size, 14px);
+    text-align: center;
+}
+
+::deep .shiny-loading-progress {
+    width: 200px;
+}

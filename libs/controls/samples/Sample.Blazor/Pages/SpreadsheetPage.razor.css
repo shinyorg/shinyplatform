@@ -1,0 +1,48 @@
+.lead {
+    color: var(--shiny-color-on-surface-variant, #666);
+    max-width: 60ch;
+}
+
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 12px 0;
+}
+
+.btn {
+    padding: 6px 12px;
+    border: 1px solid var(--shiny-color-outline, #ccc);
+    border-radius: 6px;
+    background: var(--shiny-color-surface, #fff);
+    color: var(--shiny-color-on-surface, #1a1a1a);
+    cursor: pointer;
+}
+
+.btn:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.status {
+    margin-left: auto;
+    font-size: 0.85rem;
+    color: var(--shiny-color-on-surface-variant, #666);
+}
+
+
+
+/* The grid paints to a canvas that fills its host, so the host needs an explicit height. */
+.sheet-host {
+    height: 680px;
+    border: 1px solid var(--shiny-color-outline, #ccc);
+    border-radius: 0 0 6px 6px;
+    overflow: hidden;
+}
+
+.hint {
+    margin-top: 10px;
+    font-size: 0.85rem;
+    color: var(--shiny-color-on-surface-variant, #666);
+}

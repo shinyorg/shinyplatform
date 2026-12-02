@@ -1,0 +1,811 @@
+/*
+    The whole ribbon lives in this one file, reached through ::deep.
+
+    Scoped CSS rewrites only the *rightmost* selector, so a rule written here for `.shiny-ribbon-group`
+    would never match — the group is a different component and carries a different scope attribute.
+    `::deep` moves the scope onto the ribbon's own root instead, which every part of the bar is a
+    descendant of, groups and items included. That includes the dropdown panels: `showPopover()` paints
+    an element in the browser's top layer but leaves it where it is in the DOM, so it stays in scope.
+*/
+
+.shiny-ribbon {
+    --shiny-ribbon-row-h: 24px;
+    --shiny-ribbon-rows: 3;
+    --shiny-ribbon-accent: var(--shiny-color-primary, #0055D9);
+    --shiny-ribbon-header-bg: var(--shiny-color-surface-container, #E8EEF6);
+
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    font-family: var(--shiny-type-font-family, inherit);
+    color: var(--shiny-color-on-surface, #161C23);
+    border-bottom: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant, #BBC7DF);
+    user-select: none;
+}
+
+
+/* -- contextual band --------------------------------------------------------------------------- */
+
+/* Captions a contextual tab set. Deliberately not the accent the permanent tabs use: a contextual tab
+   is a different kind of thing, not the selected one of the same kind. */
+.shiny-ribbon__context {
+    align-self: flex-start;
+    padding: 2px var(--shiny-spacing-3, 12px);
+    border-radius: var(--shiny-shape-corner-small, 8px) var(--shiny-shape-corner-small, 8px) 0 0;
+    background: var(--shiny-ribbon-context, var(--shiny-color-tertiary-container, #D5D3EE));
+    color: var(--shiny-color-on-tertiary-container, #4B3C79);
+    font-size: var(--shiny-type-label-small-size, 11px);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+
+/* -- header ------------------------------------------------------------------------------------ */
+
+.shiny-ribbon__header {
+    display: flex;
+    align-items: stretch;
+    gap: var(--shiny-spacing-2, 8px);
+    padding: 0 var(--shiny-spacing-2, 8px);
+    background: var(--shiny-ribbon-header-bg);
+
+    /* Falls back to inheriting, so a header that is still a surface keeps the theme's ink and only a
+       painted one needs to say what reads on it. */
+    color: var(--shiny-ribbon-header-ink, inherit);
+}
+
+.shiny-ribbon__app {
+    align-self: center;
+    margin: 4px 0;
+    padding: 6px var(--shiny-spacing-4, 14px);
+    border: 0;
+    border-radius: var(--shiny-shape-corner-small, 8px);
+    background: var(--shiny-ribbon-accent);
+    color: var(--shiny-ribbon-accent-ink, var(--shiny-color-on-primary, #FFFFFF));
+    font: inherit;
+    font-size: var(--shiny-type-label-large-size, 14px);
+    cursor: pointer;
+}
+
+.shiny-ribbon__app:hover { filter: brightness(1.08); }
+
+.shiny-ribbon__tabs {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.shiny-ribbon__tabs::-webkit-scrollbar { display: none; }
+
+/*
+    Scroll hints.
+
+    A bar that scrolls looks exactly like one that does not: the last group ends flush at the edge,
+    and there is nothing to say another one follows. ribbon.js marks each scroller with which side
+    still has content off-screen and these draw a fade on that side.
+
+    An inset shadow rather than a mask or an overlay element. A mask would fade the bar's own
+    background out with the content and show the page through the edge, and an overlay would have to
+    be positioned against a scroller that moves. An inset shadow is painted on the border box, so it
+    stays put while the content runs under it, and tinting it with the surface the bar already sits on
+    is what makes it read as content fading out rather than as a shadow.
+*/
+.shiny-ribbon__tabs[data-overflow="start"] { box-shadow: inset 28px 0 14px -14px var(--shiny-ribbon-header-bg, #EFEFF2); }
+.shiny-ribbon__tabs[data-overflow="end"] { box-shadow: inset -28px 0 14px -14px var(--shiny-ribbon-header-bg, #EFEFF2); }
+
+.shiny-ribbon__tabs[data-overflow="both"] {
+    box-shadow:
+        inset 28px 0 14px -14px var(--shiny-ribbon-header-bg, #EFEFF2),
+        inset -28px 0 14px -14px var(--shiny-ribbon-header-bg, #EFEFF2);
+}
+
+.shiny-ribbon__tab {
+    position: relative;
+    flex: 0 0 auto;
+    padding: 8px var(--shiny-spacing-3, 12px) 6px;
+    border: 0;
+    border-radius: var(--shiny-shape-corner-small, 8px) var(--shiny-shape-corner-small, 8px) 0 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: var(--shiny-type-label-large-size, 14px);
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+/*
+    The selected tab is lifted out of the header onto the body's own surface, so it takes the theme's
+    ink whatever the band behind it is. Inheriting the header's instead is white text on a near-white
+    tab in a light theme - present, and unreadable.
+*/
+.shiny-ribbon__tab[aria-selected="true"] {
+    color: var(--shiny-color-on-surface, #161C23);
+}
+
+.shiny-ribbon__tab::after {
+    content: "";
+    position: absolute;
+    inset: auto var(--shiny-spacing-3, 12px) 0;
+    height: 2px;
+    border-radius: 1px;
+    background: transparent;
+}
+
+/*
+    Hovering lifts the tab off the band onto a surface tint, so the ink comes off the band with it -
+    otherwise pointing at a tab in a light theme makes its label disappear, which is the one moment the
+    user is looking straight at it.
+*/
+.shiny-ribbon__tab:hover:not(:disabled):not(.is-active) {
+    background: var(--shiny-color-surface-container-high, #E2E6EA);
+    color: var(--shiny-color-on-surface, #161C23);
+}
+
+.shiny-ribbon__tab.is-active {
+    background: var(--shiny-color-surface-container-low, #EFF4FB);
+}
+
+.shiny-ribbon__tab.is-active::after { background: var(--shiny-ribbon-accent); }
+
+.shiny-ribbon__tab:disabled { opacity: 0.38; cursor: default; }
+
+.shiny-ribbon__tab:focus-visible {
+    outline: 2px solid var(--shiny-ribbon-accent);
+    outline-offset: -2px;
+}
+
+.shiny-ribbon__qat {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    flex: 0 0 auto;
+}
+
+/* The far end of the strip - an Office window's Comments / mode / Share buttons. */
+.shiny-ribbon__header-end {
+    display: flex;
+    align-items: center;
+    gap: var(--shiny-spacing-1, 4px);
+    flex: 0 0 auto;
+    margin-left: auto;
+    padding: 2px 0;
+}
+
+.shiny-ribbon__collapse {
+    align-self: center;
+    display: inline-flex;
+    padding: 6px;
+    border: 0;
+    border-radius: var(--shiny-shape-corner-small, 8px);
+    background: transparent;
+    color: var(--shiny-color-on-surface-variant, #3B475B);
+    cursor: pointer;
+}
+
+.shiny-ribbon__collapse ::deep svg { width: 16px; height: 16px; }
+
+.shiny-ribbon__collapse:hover { background: var(--shiny-color-surface-container-highest, #D7DCE1); }
+
+
+/* -- body -------------------------------------------------------------------------------------- */
+
+.shiny-ribbon__body {
+    display: flex;
+    align-items: stretch;
+    padding: var(--shiny-spacing-1, 4px) var(--shiny-spacing-2, 8px);
+    background: var(--shiny-color-surface-container-low, #EFF4FB);
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+
+/* Hidden rather than dropped: the tabs are declared in here, and a body that stopped rendering would
+   unregister every one of them and empty the strip above it. */
+.shiny-ribbon__body.is-hidden { display: none; }
+
+/* See the tab strip above for why this is an inset shadow. */
+.shiny-ribbon__body[data-overflow="start"] { box-shadow: inset 32px 0 16px -16px var(--shiny-color-surface-container-low, #EFF4FB); }
+.shiny-ribbon__body[data-overflow="end"] { box-shadow: inset -32px 0 16px -16px var(--shiny-color-surface-container-low, #EFF4FB); }
+
+.shiny-ribbon__body[data-overflow="both"] {
+    box-shadow:
+        inset 32px 0 16px -16px var(--shiny-color-surface-container-low, #EFF4FB),
+        inset -32px 0 16px -16px var(--shiny-color-surface-container-low, #EFF4FB);
+}
+
+::deep .shiny-ribbon__panel {
+    display: flex;
+    align-items: stretch;
+    gap: var(--shiny-spacing-2, 8px);
+    min-width: 0;
+}
+
+
+/* -- group ------------------------------------------------------------------------------------- */
+
+::deep .shiny-ribbon-group {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    gap: 2px;
+    padding: 2px var(--shiny-spacing-2, 8px) 0;
+    border-right: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant, #BBC7DF);
+}
+
+::deep .shiny-ribbon__panel > .shiny-ribbon-group:last-of-type { border-right: 0; }
+
+::deep .shiny-ribbon-group.is-disabled { opacity: 0.38; pointer-events: none; }
+
+/*
+    The columns.
+
+    Nothing in the markup declares one. `grid-auto-flow: column` fills the rows of a column top to
+    bottom and only then starts the next, and a large item (or a separator) spans every row — so it
+    always lands in a fresh column and pushes whatever follows into the one after. That is the whole of
+    a ribbon's layout language, which is why reordering a group re-flows it with no other change.
+*/
+::deep .shiny-ribbon-group__items {
+    display: grid;
+    grid-auto-flow: column;
+
+    /*
+        Fixed rows, not `minmax(row-h, auto)`.
+
+        Every group is its own grid, so they cannot negotiate a common row height - and with `auto` the
+        tallest thing in one group grew that group's rows alone. A 30px font picker made the Font
+        group's rows 32px while every other group stayed at 24, so no two groups' buttons sat on the
+        same line and the captions underneath them landed on different baselines. A bar that hosts
+        taller content raises --shiny-ribbon-row-h for the whole ribbon instead, which keeps every
+        group in step.
+    */
+    grid-template-rows: repeat(var(--shiny-ribbon-rows, 3), var(--shiny-ribbon-row-h, 24px));
+    grid-auto-columns: min-content;
+    align-content: center;
+
+    /* Items stretch to the row rather than centring in it: a separator is an empty div, and centring
+       collapses it to nothing instead of drawing the full-height rule it is there to be. */
+    justify-items: stretch;
+    gap: 1px 2px;
+}
+
+::deep .shiny-ribbon-group__footer {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    justify-content: center;
+    min-height: 14px;
+}
+
+::deep .shiny-ribbon-group__title {
+    color: var(--shiny-color-on-surface-variant, #3B475B);
+    font-size: var(--shiny-type-label-small-size, 11px);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+::deep .shiny-ribbon-group__launcher {
+    display: inline-flex;
+    padding: 1px;
+    border: 0;
+    background: transparent;
+    color: var(--shiny-color-on-surface-variant, #3B475B);
+    border-radius: 3px;
+    cursor: pointer;
+}
+
+::deep .shiny-ribbon-group__launcher svg { width: 9px; height: 9px; }
+
+::deep .shiny-ribbon-group__launcher:hover {
+    background: var(--shiny-color-surface-container-highest, #D7DCE1);
+}
+
+::deep .shiny-ribbon-group__collapsed {
+    display: flex;
+    flex: 0 0 auto;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-width: 68px;
+    padding: var(--shiny-spacing-1, 4px) var(--shiny-spacing-2, 8px);
+    border: 0;
+    border-right: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant, #BBC7DF);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+::deep .shiny-ribbon-group__collapsed:hover {
+    background: var(--shiny-color-surface-container-highest, #D7DCE1);
+}
+
+::deep .shiny-ribbon-group__collapsed-title {
+    font-size: var(--shiny-type-label-small-size, 11px);
+    white-space: nowrap;
+}
+
+/*
+    The collapsed button reuses the item icon wrapper but is not itself an item, so it misses the
+    is-large / is-small rules that give that wrapper a size. Without a box the inline SVG inside falls
+    back to a replaced element's default 300x150 and the button comes out three hundred pixels wide -
+    which then feeds straight back into the overflow arithmetic and folds away the rest of the bar.
+*/
+::deep .shiny-ribbon-group__collapsed .shiny-ribbon-item__icon {
+    width: 24px;
+    height: 24px;
+}
+
+
+/* -- items ------------------------------------------------------------------------------------- */
+
+::deep .shiny-ribbon-item {
+    display: flex;
+    align-items: center;
+    border: 0;
+    border-radius: var(--shiny-shape-corner-small, 6px);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: var(--shiny-type-label-small-size, 11px);
+    cursor: pointer;
+    text-align: center;
+}
+
+::deep .shiny-ribbon-item.is-large {
+    grid-row: span var(--shiny-ribbon-rows, 3);
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    min-width: 46px;
+    max-width: 96px;
+    padding: var(--shiny-spacing-1, 4px) 6px;
+}
+
+::deep .shiny-ribbon-item.is-small {
+    flex-direction: row;
+    gap: 6px;
+    min-height: var(--shiny-ribbon-row-h, 24px);
+    padding: 1px 6px;
+    text-align: start;
+}
+
+::deep .shiny-ribbon-item:hover:not(.is-disabled):not(:disabled) {
+    background: var(--shiny-color-surface-container-highest, #D7DCE1);
+}
+
+::deep .shiny-ribbon-item:focus-visible {
+    outline: 2px solid var(--shiny-ribbon-accent);
+    outline-offset: -2px;
+}
+
+::deep .shiny-ribbon-item.is-disabled,
+::deep .shiny-ribbon-item:disabled {
+    opacity: 0.38;
+    cursor: default;
+}
+
+::deep .shiny-ribbon-item.is-checked {
+    background: var(--shiny-color-secondary-container, #D0D6DC);
+    color: var(--shiny-color-on-secondary-container, #3E4652);
+}
+
+::deep .shiny-ribbon-item__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+}
+
+::deep .shiny-ribbon-item__icon svg,
+::deep .shiny-ribbon-item__icon img { display: block; width: 100%; height: 100%; }
+
+::deep .shiny-ribbon-item.is-large .shiny-ribbon-item__icon { width: 26px; height: 26px; }
+
+::deep .shiny-ribbon-item.is-small .shiny-ribbon-item__icon { width: 16px; height: 16px; }
+
+::deep .shiny-ribbon-item.is-large .shiny-ribbon-item__label {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    line-clamp: 2;
+    overflow: hidden;
+    line-height: 1.15;
+}
+
+::deep .shiny-ribbon-item.is-small .shiny-ribbon-item__label { white-space: nowrap; }
+
+::deep .shiny-ribbon-item__caret { width: 10px; height: 10px; flex: 0 0 auto; }
+
+/* A rule between two runs of items, and a break in the column flow. */
+::deep .shiny-ribbon-sep {
+    grid-row: span var(--shiny-ribbon-rows, 3);
+    width: 1px;
+    margin: 2px 4px;
+    background: var(--shiny-color-outline-variant, #BBC7DF);
+}
+
+/*
+    Rows.
+
+    Column flow is right for a group of interchangeable commands and wrong for a run: bold, italic,
+    underline and strikethrough are read left to right, and filling a two-row column turns them into a
+    2x2 block with underline above italic. It also forced a font picker and a bold button into the same
+    column, where `min-content` sized the column to the picker and `justify-items: stretch` drew the
+    16px B across the whole 150px of it.
+
+    A group made of rows stacks them instead. `:has()` rather than a class the group sets, so the
+    presence of a row is the only thing that switches it - no mode to set and no way to set it wrongly.
+    Deliberately not flex-wrap with a full-width break element: a wrapping flex container reports its
+    max-content width as though nothing had wrapped, so the group came out as wide as both rows laid
+    end to end, and pinning it to `min-content` instead wrapped every single item onto its own line.
+*/
+::deep .shiny-ribbon-group__items:has(.shiny-ribbon-row) {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 1px;
+}
+
+::deep .shiny-ribbon-row {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    min-height: var(--shiny-ribbon-row-h, 24px);
+}
+
+/* A rule on a row divides the items either side of it, so it takes its height from the row rather
+   than spanning a grid that is no longer there. */
+::deep .shiny-ribbon-row .shiny-ribbon-sep {
+    grid-row: auto;
+    align-self: stretch;
+    margin: 2px 4px;
+}
+
+/*
+    The group's columns are `min-content`, and hosted content is arbitrary markup whose width often
+    does not contribute to that — a picker laid out with flex or sized at 100% measures as narrower
+    than it draws. The column was then sized under the content and everything in it spilled sideways
+    over the next column, which on the spreadsheet bar put the font picker on top of the bold button.
+    `max-content` makes the column at least as wide as what is actually in it.
+*/
+::deep .shiny-ribbon-content { cursor: default; padding: 1px 4px; }
+
+/*
+    Hosted content is exempt from the large-item width clamp.
+
+    `.shiny-ribbon-item.is-large` caps at 96px, which is right for an icon over a label - a large
+    button should not stretch to the width of its caption. Hosted content is arbitrary markup that
+    sizes itself, and the cap simply truncated the column it was given: on the spreadsheet bar the
+    132px font picker was laid into a 96px column, centred, and overflowed 18px each side straight
+    over the bold button next to it. It has to be at least as wide as what is in it.
+*/
+::deep .shiny-ribbon-content.is-large {
+    justify-content: center;
+    min-width: max-content;
+    max-width: none;
+}
+
+
+/* -- split button ------------------------------------------------------------------------------ */
+
+::deep .shiny-ribbon-split { padding: 0; gap: 0; }
+
+::deep .shiny-ribbon-split__face,
+::deep .shiny-ribbon-split__caret {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: inherit;
+    cursor: pointer;
+    border-radius: var(--shiny-shape-corner-small, 6px);
+}
+
+::deep .shiny-ribbon-split.is-large { flex-direction: column; }
+
+::deep .shiny-ribbon-split.is-large .shiny-ribbon-split__face {
+    flex-direction: column;
+    gap: 2px;
+    padding: var(--shiny-spacing-1, 4px) 6px 0;
+}
+
+::deep .shiny-ribbon-split.is-large .shiny-ribbon-split__caret { padding: 0 6px 2px; width: 100%; }
+
+::deep .shiny-ribbon-split.is-small .shiny-ribbon-split__face { gap: 6px; padding: 1px 4px 1px 6px; }
+
+::deep .shiny-ribbon-split.is-small .shiny-ribbon-split__caret { padding: 1px 4px; }
+
+::deep .shiny-ribbon-split__face:hover:not(:disabled),
+::deep .shiny-ribbon-split__caret:hover:not(:disabled) {
+    background: var(--shiny-color-surface-container-highest, #D7DCE1);
+}
+
+
+/* -- gallery ----------------------------------------------------------------------------------- */
+
+/*
+    A window of previews and a column of three arrows. The strip is a fixed grid of cols x rows cells,
+    stepped a row at a time by the arrows rather than scrolled - a ribbon row is too short for a
+    scrollbar, and stepping is what Office does.
+*/
+::deep .shiny-ribbon-gallery {
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+    padding: 0;
+    cursor: default;
+    border: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant, #BBC7DF);
+    border-radius: var(--shiny-shape-corner-small, 6px);
+    background: var(--shiny-color-surface, #F6FAFE);
+    overflow: hidden;
+}
+
+::deep .shiny-ribbon-gallery.is-large { grid-row: span var(--shiny-ribbon-rows, 3); max-width: none; padding: 0; }
+
+::deep .shiny-ribbon-gallery:hover:not(.is-disabled) { background: var(--shiny-color-surface, #F6FAFE); }
+
+::deep .shiny-ribbon-gallery__strip {
+    display: grid;
+    grid-template-columns: repeat(var(--shiny-gallery-cols, 5), var(--shiny-gallery-item-w, 72px));
+    grid-template-rows: repeat(var(--shiny-gallery-rows, 1), var(--shiny-gallery-item-h, minmax(0, 1fr)));
+    gap: 2px;
+    padding: 2px;
+    align-content: stretch;
+}
+
+::deep .shiny-ribbon-gallery__item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-width: 0;
+    min-height: var(--shiny-gallery-item-h, 0);
+    padding: 2px 4px;
+    border: var(--shiny-border-thin, 1px) solid transparent;
+    border-radius: 3px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: var(--shiny-type-label-small-size, 11px);
+    cursor: pointer;
+    overflow: hidden;
+}
+
+::deep .shiny-ribbon-gallery__item:hover:not(:disabled) {
+    border-color: var(--shiny-color-outline-variant, #BBC7DF);
+    background: var(--shiny-color-surface-container-highest, #D7DCE1);
+}
+
+::deep .shiny-ribbon-gallery__item.is-selected {
+    border-color: var(--shiny-ribbon-accent);
+    background: var(--shiny-color-secondary-container, #D0D6DC);
+    color: var(--shiny-color-on-secondary-container, #3E4652);
+}
+
+::deep .shiny-ribbon-gallery__text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+
+::deep .shiny-ribbon-gallery__arrows {
+    display: flex;
+    flex-direction: column;
+    border-left: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant, #BBC7DF);
+}
+
+::deep .shiny-ribbon-gallery__arrow {
+    display: flex;
+    flex: 1 1 0;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+
+::deep .shiny-ribbon-gallery__arrow svg { width: 10px; height: 10px; }
+
+::deep .shiny-ribbon-gallery__arrow:hover:not(:disabled) { background: var(--shiny-color-surface-container-highest, #D7DCE1); }
+
+::deep .shiny-ribbon-gallery__arrow:disabled { opacity: 0.38; cursor: default; }
+
+::deep .shiny-ribbon-gallery-panel { min-width: 0; padding: var(--shiny-spacing-1, 4px); }
+
+::deep .shiny-ribbon-gallery__grid {
+    display: grid;
+    grid-auto-rows: var(--shiny-gallery-item-h, 64px);
+    gap: 2px;
+}
+
+::deep .shiny-ribbon-gallery__footer {
+    display: flex;
+    flex-direction: column;
+    margin-top: var(--shiny-spacing-1, 4px);
+    padding-top: var(--shiny-spacing-1, 4px);
+    border-top: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant, #BBC7DF);
+}
+
+
+/* -- number box -------------------------------------------------------------------------------- */
+
+::deep .shiny-ribbon-numberbox { gap: 6px; cursor: default; }
+
+::deep .shiny-ribbon-numberbox:hover:not(.is-disabled) { background: transparent; }
+
+::deep .shiny-ribbon-numberbox__label { white-space: nowrap; }
+
+::deep .shiny-ribbon-numberbox__field {
+    display: inline-flex;
+    align-items: stretch;
+    height: calc(var(--shiny-ribbon-row-h, 24px) - 2px);
+    border: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline, #6C788D);
+    border-radius: 3px;
+    background: var(--shiny-color-surface, #F6FAFE);
+    overflow: hidden;
+}
+
+::deep .shiny-ribbon-numberbox__field:focus-within { border-color: var(--shiny-ribbon-accent); }
+
+::deep .shiny-ribbon-numberbox__field input {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 0 4px;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: var(--shiny-type-label-medium-size, 12px);
+}
+
+::deep .shiny-ribbon-numberbox__spin {
+    display: flex;
+    flex-direction: column;
+    border-left: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant, #BBC7DF);
+}
+
+::deep .shiny-ribbon-numberbox__spin button {
+    display: flex;
+    flex: 1 1 0;
+    align-items: center;
+    justify-content: center;
+    width: 14px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+}
+
+::deep .shiny-ribbon-numberbox__spin svg { width: 8px; height: 5px; }
+
+::deep .shiny-ribbon-numberbox__spin button:hover:not(:disabled) { background: var(--shiny-color-surface-container-highest, #D7DCE1); }
+
+
+/* -- menus ------------------------------------------------------------------------------------- */
+
+/*
+    Not a scrim: a dropdown that dims the document behind it reads as a modal, which it is not. It is
+    still painted rather than fully transparent, because a fully transparent layer is not hit-tested
+    on every browser and the click-away would stop working.
+*/
+.shiny-ribbon-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 900;
+    background: rgba(0, 0, 0, 0.004);
+}
+
+::deep .shiny-ribbon-menu {
+    position: absolute;
+    z-index: 950;
+    min-width: 190px;
+    max-height: min(70vh, 520px);
+    padding: var(--shiny-spacing-1, 4px);
+    margin: 0;
+    border: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant, #BBC7DF);
+    border-radius: var(--shiny-shape-corner-medium, 10px);
+    background: var(--shiny-color-surface-container-high, #E2E6EA);
+    color: var(--shiny-color-on-surface, #161C23);
+    box-shadow: var(--shiny-elevation-2, 0 6px 20px rgba(0, 0, 0, 0.16));
+    overflow: auto;
+    inset: auto;
+}
+
+::deep .shiny-ribbon-group-popup { min-width: 0; }
+
+::deep .shiny-ribbon-menu__item {
+    display: flex;
+    align-items: center;
+    gap: var(--shiny-spacing-2, 8px);
+    width: 100%;
+    padding: 6px 8px;
+    border: 0;
+    border-radius: var(--shiny-shape-corner-small, 6px);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: var(--shiny-type-body-medium-size, 14px);
+    text-align: start;
+    cursor: pointer;
+}
+
+::deep .shiny-ribbon-menu__item:hover:not(:disabled),
+::deep .shiny-ribbon-menu__item.is-open {
+    background: var(--shiny-color-surface-container-highest, #D7DCE1);
+}
+
+::deep .shiny-ribbon-menu__item:disabled { opacity: 0.38; cursor: default; }
+
+/* A fixed tick column, drawn or not, so labels line up whether or not the menu is a set of choices —
+   a tick that shifts the text as it appears reads as the menu twitching. */
+::deep .shiny-ribbon-menu__tick {
+    flex: 0 0 14px;
+    color: var(--shiny-color-primary, #0055D9);
+}
+
+::deep .shiny-ribbon-menu__icon {
+    display: inline-flex;
+    flex: 0 0 16px;
+    width: 16px;
+    height: 16px;
+}
+
+::deep .shiny-ribbon-menu__icon svg,
+::deep .shiny-ribbon-menu__icon img { width: 100%; height: 100%; }
+
+::deep .shiny-ribbon-menu__label { flex: 1 1 auto; }
+
+::deep .shiny-ribbon-menu__caret { flex: 0 0 auto; width: 12px; height: 12px; }
+
+::deep .shiny-ribbon-menu__sep {
+    height: 1px;
+    margin: 4px 8px;
+    background: var(--shiny-color-outline-variant, #BBC7DF);
+}
+
+
+/* -- simplified -------------------------------------------------------------------------------- */
+
+.shiny-ribbon.is-simplified ::deep .shiny-ribbon-group { padding-bottom: 2px; }
+
+.shiny-ribbon.is-simplified ::deep .shiny-ribbon-item.is-large,
+.shiny-ribbon.is-simplified ::deep .shiny-ribbon-sep { grid-row: span 1; }
+
+
+/* -- dark ---------------------------------------------------------------------------------------
+   Only the two values that are wrong in the dark. Everything else resolves through the theme tokens,
+   which already flip.
+
+   These key off `.shiny-theme-dark` - the library's own scoping class, the same one the theme
+   stylesheet uses. They used to key off `[data-theme]`, an attribute NOTHING in the library ever set:
+   an app that forced light with `.shiny-theme-light` on a dark-preference OS got a correctly light
+   page with a dark ribbon header, and the `[data-theme="dark"]` half was simply dead. */
+
+@media (prefers-color-scheme: dark) {
+    :root:not(.shiny-theme-light) .shiny-ribbon {
+        --shiny-ribbon-header-bg: var(--shiny-color-surface-container);
+    }
+
+    :root:not(.shiny-theme-light) ::deep .shiny-ribbon-menu {
+        background: var(--shiny-color-surface-container-high);
+    }
+}
+
+.shiny-theme-dark .shiny-ribbon {
+    --shiny-ribbon-header-bg: var(--shiny-color-surface-container);
+}
+
+.shiny-theme-dark ::deep .shiny-ribbon-menu {
+    background: var(--shiny-color-surface-container-high);
+}

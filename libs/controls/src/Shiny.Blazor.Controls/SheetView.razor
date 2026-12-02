@@ -1,0 +1,262 @@
+@namespace Shiny.Blazor.Controls
+@using Shiny.Blazor.Controls.Theming
+@using Microsoft.JSInterop
+@inject IJSRuntime JS
+@implements IAsyncDisposable
+
+@if (rendered)
+{
+    <div class="shiny-sheet-root @(isOpen ? "is-open" : "") @DirectionClass"
+         @ref="rootEl"
+         style="@(isOpen || isMinimized ? "" : "pointer-events:none;")">
+        @if (HasBackdrop)
+        {
+            <div class="shiny-sheet-backdrop"
+                 style="opacity:@(backdropOpacity.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture));"
+                 @onclick="OnBackdropClick"></div>
+        }
+        <div class="shiny-sheet-container"
+             @ref="sheetEl"
+             style="@SheetStyle">
+            @* The container spans the full viewport and is translated down to the detent, so the
+               band below the detent line is off-screen. The viewport is sized to just that visible
+               band (--sheet-visible-height, kept current by sheet.js) so content laid out inside it
+               — a chat input bar, a footer button — stays reachable at every detent. *@
+            <div class="shiny-sheet-viewport">
+                @if (Direction == SheetDirection.Bottom)
+                {
+                    @if (HeaderTemplate != null)
+                    {
+                        <div class="shiny-sheet-header" @ref="headerEl" @onclick="OnHeaderClick">
+                            @HeaderTemplate
+                        </div>
+                    }
+                    <div class="shiny-sheet-handle-host" @ref="handleEl">
+                        <div class="shiny-sheet-handle" style="@HandleStyle"></div>
+                    </div>
+                    <div class="shiny-sheet-scroll">
+                        @SheetContent
+                    </div>
+                }
+                else
+                {
+                    <div class="shiny-sheet-scroll">
+                        @SheetContent
+                    </div>
+                    <div class="shiny-sheet-handle-host" @ref="handleEl">
+                        <div class="shiny-sheet-handle" style="@HandleStyle"></div>
+                    </div>
+                    @if (HeaderTemplate != null)
+                    {
+                        <div class="shiny-sheet-header" @ref="headerEl" @onclick="OnHeaderClick">
+                            @HeaderTemplate
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    Microsoft.AspNetCore.Components.ElementReference rootEl;
+    Microsoft.AspNetCore.Components.ElementReference sheetEl;
+    Microsoft.AspNetCore.Components.ElementReference handleEl;
+    Microsoft.AspNetCore.Components.ElementReference headerEl;
+    IJSObjectReference? module;
+    bool disposed;
+    DotNetObjectReference<SheetView>? selfRef;
+    bool rendered;
+    bool isOpen;
+    bool isMinimized;
+    bool wasLocked;
+    SheetDirection lastDirection;
+    double backdropOpacity;
+
+    [Parameter] public SheetDirection Direction { get; set; } = SheetDirection.Bottom;
+    [Parameter] public bool IsOpen { get; set; }
+    [Parameter] public EventCallback<bool> IsOpenChanged { get; set; }
+    [Parameter] public RenderFragment? SheetContent { get; set; }
+    [Parameter] public RenderFragment? HeaderTemplate { get; set; }
+    [Parameter] public bool ShowHeaderWhenMinimized { get; set; }
+    [Parameter] public IList<DetentValue>? Detents { get; set; }
+    // Inline styles, so a literal default cannot be themed away - see ShinyToolbar for the same note.
+    // Mirrored in the component stylesheet; only a caller-chosen value inlines. See StyleDefaults.
+    internal const string DefaultSheetBackgroundColor = "var(--shiny-color-surface-container-low, #EFF4FB)";
+    internal const string DefaultHandleColor = "var(--shiny-color-outline, #6C788D)";
+
+    [Parameter] public string SheetBackgroundColor { get; set; } = DefaultSheetBackgroundColor;
+    [Parameter] public string HandleColor { get; set; } = DefaultHandleColor;
+    [Parameter] public double SheetCornerRadius { get; set; } = 16;
+    [Parameter] public bool HasBackdrop { get; set; } = true;
+    [Parameter] public bool CloseOnBackdropTap { get; set; } = true;
+    [Parameter] public int AnimationDurationMs { get; set; } = 250;
+    [Parameter] public EventCallback Opened { get; set; }
+    [Parameter] public EventCallback Closed { get; set; }
+    [Parameter] public bool IsLocked { get; set; }
+    [Parameter] public EventCallback<DetentValue> DetentChanged { get; set; }
+
+    /// <summary>
+    /// On a foldable in tabletop posture (a horizontal fold splitting the viewport into a top and a
+    /// bottom segment), add a detent whose edge sits exactly on the fold and open to it, so a bottom
+    /// sheet fills the lower segment and leaves the upper one to the page. When the posture changes the
+    /// sheet moves to (or off) that detent. Read from the Viewport Segments API, which only Chromium on
+    /// Android foldables reports; everywhere else the declared detents are used unchanged. Default true.
+    /// </summary>
+    [Parameter] public bool FoldDetent { get; set; } = true;
+
+    bool IsBottom => Direction == SheetDirection.Bottom;
+    string DirectionClass => IsBottom ? "is-bottom" : "is-top";
+    bool CanMinimize => ShowHeaderWhenMinimized && HeaderTemplate != null;
+
+    IList<DetentValue> ResolveDetents()
+        => (Detents != null && Detents.Count > 0)
+            ? Detents
+            : new List<DetentValue> { DetentValue.Quarter, DetentValue.Half, DetentValue.Full };
+
+    string SheetStyle
+    {
+        get
+        {
+            var radius = SheetCornerRadius.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            var corners = IsBottom
+                ? $"border-top-left-radius:{radius}px;border-top-right-radius:{radius}px;"
+                : $"border-bottom-left-radius:{radius}px;border-bottom-right-radius:{radius}px;";
+            return StyleDefaults.Override("background", SheetBackgroundColor, DefaultSheetBackgroundColor)
+                + $"{corners}transition:transform {AnimationDurationMs}ms cubic-bezier(.2,.8,.2,1);";
+        }
+    }
+
+    string HandleStyle => StyleDefaults.Override("background", HandleColor, DefaultHandleColor);
+
+    protected override void OnInitialized()
+    {
+        isOpen = IsOpen;
+        lastDirection = Direction;
+        backdropOpacity = IsOpen ? 0.5 : 0;
+        rendered = true;
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (IsOpen != isOpen)
+        {
+            isOpen = IsOpen;
+            await MoveSheetAsync(isOpen);
+        }
+
+        if (IsLocked != wasLocked)
+        {
+            wasLocked = IsLocked;
+            if (module is not null)
+                await module.InvokeVoidAsync("setLocked", sheetEl, IsLocked);
+        }
+
+        if (Direction != lastDirection)
+        {
+            lastDirection = Direction;
+            if (module is not null)
+                await module.InvokeVoidAsync("setDirection", sheetEl, IsBottom);
+        }
+    }
+
+    async Task MoveSheetAsync(bool open)
+    {
+        isMinimized = !open && CanMinimize;
+        if (module is null)
+            return;
+
+        if (open)
+            await module.InvokeVoidAsync("open", sheetEl, GetSortedRatios(), IsBottom);
+        else
+            await module.InvokeVoidAsync("close", sheetEl, CanMinimize);
+    }
+
+    double[] GetSortedRatios() => ResolveDetents().Select(d => d.Ratio).OrderBy(r => r).ToArray();
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            var loaded = await JS.InvokeAsync<IJSObjectReference>(
+                "import",
+                "./_content/Shiny.Blazor.Controls/sheet.js");
+            if (disposed) { await loaded.ReleaseLateAsync(); return; }
+            module = loaded;
+            selfRef = DotNetObjectReference.Create(this);
+            await module.InvokeVoidAsync("init", rootEl, sheetEl, handleEl, selfRef, GetSortedRatios(), AnimationDurationMs, IsLocked, IsBottom, CanMinimize ? headerEl : default, FoldDetent);
+            if (isOpen)
+                await module.InvokeVoidAsync("open", sheetEl, GetSortedRatios(), IsBottom);
+            else if (CanMinimize)
+            {
+                await module.InvokeVoidAsync("minimize", sheetEl);
+                isMinimized = true;
+                StateHasChanged();
+            }
+        }
+    }
+
+    [JSInvokable]
+    public async Task OnOpenChanged(bool value)
+    {
+        if (isOpen == value) return;
+        isOpen = value;
+        IsOpen = value;
+
+        // A change from inside the sheet - a backdrop tap, a swipe past the lowest detent, a tap on the
+        // minimized header - has already recorded the new state, so when the parent hands the same value
+        // back OnParametersSetAsync sees nothing to do. The sheet has to be moved here, or it stays on
+        // screen after its parent has let go of what it was showing.
+        await MoveSheetAsync(value);
+        await IsOpenChanged.InvokeAsync(value);
+        if (value) await Opened.InvokeAsync();
+        else await Closed.InvokeAsync();
+        StateHasChanged();
+    }
+
+    [JSInvokable]
+    public Task OnBackdropOpacity(double value)
+    {
+        backdropOpacity = value;
+        StateHasChanged();
+        return Task.CompletedTask;
+    }
+
+    [JSInvokable]
+    public Task OnDetentChanged(double ratio)
+    {
+        return DetentChanged.InvokeAsync(new DetentValue(ratio));
+    }
+
+    Task OnHeaderClick()
+    {
+        if (!isOpen && isMinimized)
+            return OnOpenChanged(true);
+        return Task.CompletedTask;
+    }
+
+    Task OnBackdropClick()
+    {
+        if (IsLocked) return Task.CompletedTask;
+        if (CloseOnBackdropTap)
+            return OnOpenChanged(false);
+        return Task.CompletedTask;
+    }
+
+    public async Task SnapToDetentAsync(DetentValue detent)
+    {
+        if (module is not null)
+            await module.InvokeVoidAsync("snapTo", sheetEl, detent.Ratio);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        disposed = true;
+        if (module is not null)
+        {
+            try { await module.InvokeVoidAsync("dispose", sheetEl); } catch { }
+            try { await module.DisposeAsync(); } catch { }
+        }
+        selfRef?.Dispose();
+    }
+}
