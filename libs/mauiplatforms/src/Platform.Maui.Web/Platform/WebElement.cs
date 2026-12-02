@@ -1,0 +1,213 @@
+using System.Runtime.InteropServices.JavaScript;
+using Microsoft.Maui.Graphics;
+using Microsoft.Maui.Platform.Web.Interop;
+
+namespace Microsoft.Maui.Platform.Web;
+
+/// <summary>
+/// The platform view for every web handler: a thin wrapper over a DOM element.
+/// </summary>
+public class WebElement
+{
+	public WebElement(string tag, string? className = null)
+		: this(Dom.CreateElement(tag, className))
+	{
+	}
+
+	public WebElement(JSObject element)
+	{
+		Js = element;
+	}
+
+	public static WebElement CreateSvg(string tag) => new(Dom.CreateSvgElement(tag));
+
+	/// <summary>The underlying DOM element.</summary>
+	public JSObject Js { get; }
+
+	public void SetStyle(string name, string? value) => Dom.SetStyle(Js, name, value);
+
+	public void SetAttribute(string name, string? value) => Dom.SetAttribute(Js, name, value);
+
+	public string? GetAttribute(string name) => Dom.GetAttribute(Js, name);
+
+	public void SetProperty(string name, string? value) => Dom.SetPropString(Js, name, value);
+
+	public void SetProperty(string name, bool value) => Dom.SetPropBool(Js, name, value);
+
+	public void SetProperty(string name, double value) => Dom.SetPropNumber(Js, name, value);
+
+	public string? GetString(string name) => Dom.GetPropString(Js, name);
+
+	public double GetNumber(string name) => Dom.GetPropNumber(Js, name);
+
+	public bool GetBool(string name) => Dom.GetPropBool(Js, name);
+
+	public void SetText(string? text) => Dom.SetText(Js, text);
+
+	public void SetHtml(string? html) => Dom.SetHtml(Js, html);
+
+	public void ToggleClass(string name, bool on) => Dom.ToggleClass(Js, name, on);
+
+	public void AddClass(string name) => Dom.ToggleClass(Js, name, true);
+
+	public void RemoveClass(string name) => Dom.ToggleClass(Js, name, false);
+
+	public void Append(WebElement child) => Dom.AppendChild(Js, child.Js);
+
+	public void Insert(int index, WebElement child) => Dom.InsertChild(Js, child.Js, index);
+
+	public void Remove(WebElement child) => Dom.RemoveChild(Js, child.Js);
+
+	/// <summary>Puts <paramref name="child"/> at <paramref name="index"/> in place of the element there.</summary>
+	public void Replace(int index, WebElement child) => Dom.ReplaceChildAt(Js, child.Js, index);
+
+	public void Detach() => Dom.Detach(Js);
+
+	public void Clear() => Dom.ClearChildren(Js);
+
+	public void SetFrame(Rect frame) => Dom.SetFrame(Js, frame.X, frame.Y, frame.Width, frame.Height);
+
+	public void SetFrame(double x, double y, double width, double height) => Dom.SetFrame(Js, x, y, width, height);
+
+	/// <summary>Measures the element's natural size. Infinite constraints are unbounded.</summary>
+	public Size Measure(double widthConstraint, double heightConstraint)
+	{
+		var size = Dom.Measure(Js,
+			double.IsFinite(widthConstraint) ? Math.Max(0, widthConstraint) : -1,
+			double.IsFinite(heightConstraint) ? Math.Max(0, heightConstraint) : -1);
+		return new Size(Math.Ceiling(size[0]), Math.Ceiling(size[1]));
+	}
+
+	public bool Focus() => Dom.Focus(Js);
+
+	public void Blur() => Dom.Blur(Js);
+
+	public bool HasFocus => Dom.HasFocus(Js);
+
+	/// <summary>Subscribes to a DOM event; dispose to unsubscribe.</summary>
+	public IDisposable On(string type, Action callback, bool preventDefault = false)
+		=> new Subscription(Dom.Listen(Js, type, Guard(type, callback), preventDefault));
+
+	/// <summary>Subscribes to a DOM event without letting it bubble to ancestor views.</summary>
+	public IDisposable OnStopped(string type, Action callback)
+		=> new Subscription(Dom.ListenStopped(Js, type, Guard(type, callback)));
+
+	/// <summary>Subscribes to an input event, receiving the element's value (or checked state).</summary>
+	public IDisposable OnValue(string type, Action<string> callback)
+		=> new Subscription(Dom.ListenValue(Js, type, Guard(type, callback)));
+
+	public IDisposable OnKey(string type, Action<string> callback)
+		=> new Subscription(Dom.ListenKey(Js, type, Guard(type, callback)));
+
+	/// <summary>Pointer events report element-relative coordinates and packed flags (see <see cref="PointerFlags"/>).</summary>
+	public IDisposable OnPointer(string type, Action<double, double, int> callback, bool capture = false)
+		=> new Subscription(Dom.ListenPointer(Js, type, Guard(type, callback), capture));
+
+	/// <summary>
+	/// A tap (click) with element-relative coordinates and the click count. Return true when the tap
+	/// was handled: ancestors' tap subscriptions then don't see it, as with nested native gestures.
+	/// </summary>
+	public IDisposable OnTap(Func<double, double, int, bool> callback)
+		=> new Subscription(Dom.ListenTap(Js, (x, y, count) =>
+		{
+			WebSynchronizationContext.Install();
+			try { return callback(x, y, count); }
+			catch (Exception ex) { Report("click", ex); return true; }
+		}));
+
+	/// <summary>
+	/// A pan that starts once the pointer moves <paramref name="slop"/> pixels; the callback gets the
+	/// kind (1 started, 2 moved, 3 completed, 4 canceled) and the total translation.
+	/// </summary>
+	public IDisposable OnPan(double slop, Action<int, double, double> callback)
+		=> new Subscription(Dom.ListenPan(Js, slop, Guard("pan", callback)));
+
+	/// <summary>A press-to-release travel (dx, dy), without capturing the pointer.</summary>
+	public IDisposable OnSwipe(Action<double, double> callback)
+		=> new Subscription(Dom.ListenSwipe(Js, Guard("swipe", callback)));
+
+	/// <summary>
+	/// A SwipeView's drag of <paramref name="surface"/>, the layer inside this element holding its content.
+	/// The callback gets the kind and two values (see listenSwipeView in maui-web.js); kind 0 asks
+	/// whether a drag along an axis may start, and its return value answers.
+	/// </summary>
+	public IDisposable OnSwipeView(WebElement surface, Func<int, double, double, bool> callback)
+		=> new Subscription(Dom.ListenSwipeView(Js, surface.Js, (kind, a, b) =>
+		{
+			WebSynchronizationContext.Install();
+			try { return callback(kind, a, b); }
+			catch (Exception ex) { Report("swipeview", ex); return false; }
+		}));
+
+	/// <summary>A context menu request (right-click, or a long press on touch screens), with its viewport position.</summary>
+	public IDisposable OnContextMenu(Action<double, double> callback)
+		=> new Subscription(Dom.ListenContextMenu(Js, Guard("contextmenu", callback)));
+
+	public IDisposable OnScroll(Action<double, double> callback)
+		=> new Subscription(Dom.ListenScroll(Js, Guard("scroll", callback)));
+
+	/// <summary>Reports whether the element is in the viewport whenever that changes.</summary>
+	public IDisposable OnVisibility(Action<bool> callback)
+		=> new Subscription(Dom.ObserveVisibility(Js, Guard("visibility", callback)), observer: true);
+
+	public IDisposable OnResize(Action<double, double> callback)
+		=> new Subscription(Dom.ObserveResize(Js, Guard("resize", callback)), observer: true);
+
+	// An exception thrown back into a DOM event loses its .NET stack and surfaces as a bare script
+	// error, so event callbacks log the full exception here instead.
+	static Action Guard(string type, Action callback) => () =>
+	{
+		WebSynchronizationContext.Install();
+		try { callback(); }
+		catch (Exception ex) { Report(type, ex); }
+	};
+
+	static Action<T> Guard<T>(string type, Action<T> callback) => a =>
+	{
+		WebSynchronizationContext.Install();
+		try { callback(a); }
+		catch (Exception ex) { Report(type, ex); }
+	};
+
+	static Action<T1, T2> Guard<T1, T2>(string type, Action<T1, T2> callback) => (a, b) =>
+	{
+		WebSynchronizationContext.Install();
+		try { callback(a, b); }
+		catch (Exception ex) { Report(type, ex); }
+	};
+
+	static Action<T1, T2, T3> Guard<T1, T2, T3>(string type, Action<T1, T2, T3> callback) => (a, b, c) =>
+	{
+		WebSynchronizationContext.Install();
+		try { callback(a, b, c); }
+		catch (Exception ex) { Report(type, ex); }
+	};
+
+	static void Report(string type, Exception ex) => Console.Error.WriteLine($"[maui-web] '{type}' event handler failed: {ex}");
+
+	sealed class Subscription(int id, bool observer = false) : IDisposable
+	{
+		bool _disposed;
+
+		public void Dispose()
+		{
+			if (_disposed)
+				return;
+			_disposed = true;
+			if (observer)
+				Dom.Unobserve(id);
+			else
+				Dom.Unlisten(id);
+		}
+	}
+}
+
+/// <summary>Decodes the flags passed to <see cref="WebElement.OnPointer"/>.</summary>
+public static class PointerFlags
+{
+	public static int Button(int flags) => flags & 0xF;
+
+	public static bool IsTouch(int flags) => (flags & 16) != 0;
+
+	public static int ClickCount(int flags) => flags >> 5;
+}

@@ -1,0 +1,14 @@
+{
+  "solution": {
+    "path": "MAUI Platforms.slnx",
+    "projects": [
+      "src\\Platform.Maui.Essentials.TvOS\\Platform.Maui.Essentials.TvOS.csproj",
+      "src\\Platform.Maui.Essentials.Web\\Platform.Maui.Essentials.Web.csproj",
+      "src\\Platform.Maui.TvOS\\Platform.Maui.TvOS.csproj",
+      "src\\Platform.Maui.Web\\Platform.Maui.Web.csproj",
+      "src\\Platform.Maui.Web.SkiaSharp\\Platform.Maui.Web.SkiaSharp.csproj",
+      "src\\Platform.Maui.Web.Maps\\Platform.Maui.Web.Maps.csproj",
+      "tests\\Platform.Maui.Web.Tests\\Platform.Maui.Web.Tests.csproj"
+    ]
+  }
+}
