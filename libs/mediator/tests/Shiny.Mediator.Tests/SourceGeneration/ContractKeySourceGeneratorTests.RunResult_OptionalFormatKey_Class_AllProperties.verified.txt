@@ -1,0 +1,28 @@
+﻿{
+  Generator: {},
+  GeneratedSources: [
+    {
+      HintName: UserRequest_ContractKey.g.cs,
+      Source:
+partial class UserRequest : global::Shiny.Mediator.IContractKey
+{
+    public string GetKey()
+    {
+        var args = new object[3];
+        args[0] = Id;
+        if (Name != null)
+            args[1] = Name;
+        else
+            args[1] = string.Empty;
+        if (CreatedAt != null)
+            args[2] = CreatedAt;
+        else
+            args[2] = string.Empty;
+        return string.Format("{0}|{1}|{2}", args);
+    }
+}
+
+    }
+  ],
+  Diagnostics: null
+}

@@ -1,0 +1,25 @@
+﻿{
+  Generator: {},
+  GeneratedSources: [
+    {
+      HintName: ProductRecord_ContractKey.g.cs,
+      Source:
+partial record ProductRecord : global::Shiny.Mediator.IContractKey
+{
+    public string GetKey()
+    {
+        var args = new object[3];
+        args[0] = Id;
+        if (Name != null)
+            args[1] = Name;
+        else
+            args[1] = string.Empty;
+        args[2] = Price;
+        return string.Format("{0}|{1}|{2}", args);
+    }
+}
+
+    }
+  ],
+  Diagnostics: null
+}

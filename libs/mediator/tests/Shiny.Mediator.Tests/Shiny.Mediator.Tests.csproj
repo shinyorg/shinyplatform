@@ -1,0 +1,104 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <TargetFramework>$(BaseTargetFramework)</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <AssemblyName>UnitTests</AssemblyName>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Microsoft.CodeAnalysis.CSharp" PrivateAssets="all"/>
+        <PackageReference Include="DryIoc.Microsoft.DependencyInjection"/>
+        <PackageReference Include="GitHubActionsTestLogger">
+            <PrivateAssets>all</PrivateAssets>
+            <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+        </PackageReference>
+        <PackageReference Include="Microsoft.Data.Sqlite"/>
+        <PackageReference Include="Microsoft.Extensions.AI.Abstractions"/>
+        <PackageReference Include="Microsoft.Extensions.Hosting"/>
+        <PackageReference Include="Microsoft.Extensions.Configuration"/>
+        <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing"/>
+        <PackageReference Include="Microsoft.NET.Test.Sdk"/>
+        <PackageReference Include="MartinCostello.Logging.XUnit"/>
+        <PackageReference Include="Npgsql"/>
+        <PackageReference Include="Shouldly"/>
+        <PackageReference Include="Verify.SourceGenerators"/>
+        <PackageReference Include="Verify.Xunit"/>
+        <PackageReference Include="xunit"/>
+        <PackageReference Include="xunit.runner.visualstudio">
+            <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+            <PrivateAssets>all</PrivateAssets>
+        </PackageReference>
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\..\src\Shiny.Mediator.AppFunctions\Shiny.Mediator.AppFunctions.csproj"/>
+        <ProjectReference Include="..\..\src\Shiny.Mediator.AspNet\Shiny.Mediator.AspNet.csproj"/>
+        <ProjectReference Include="..\..\src\Shiny.Mediator.Blazor\Shiny.Mediator.Blazor.csproj"/>
+        <ProjectReference Include="..\..\src\Shiny.Mediator.Caching.MicrosoftMemoryCache\Shiny.Mediator.Caching.MicrosoftMemoryCache.csproj"/>
+        <ProjectReference Include="..\..\src\Shiny.Mediator.DapperRequests\Shiny.Mediator.DapperRequests.csproj"/>
+        <ProjectReference Include="..\..\src\Shiny.Mediator.FluentValidation\Shiny.Mediator.FluentValidation.csproj"/>
+        <ProjectReference Include="..\..\src\Shiny.Mediator\Shiny.Mediator.csproj"/>
+        <ProjectReference Include="..\..\src\Shiny.Mediator.AppSupport\Shiny.Mediator.AppSupport.csproj"/>
+        <ProjectReference Include="..\..\src\Shiny.Mediator.TickerQ\Shiny.Mediator.TickerQ.csproj"/>
+
+        <ProjectReference Include="..\..\src\Shiny.Mediator.Contracts.SourceGenerators\Shiny.Mediator.Contracts.SourceGenerators.csproj"
+                          OutputItemType="Analyzer"/>
+
+        <ProjectReference Include="..\..\src\Shiny.Mediator.SourceGenerators\Shiny.Mediator.SourceGenerators.csproj"
+                          OutputItemType="Analyzer"/>
+
+        <ProjectReference Include="..\..\src\Shiny.Mediator.AspNet.SourceGenerators\Shiny.Mediator.AspNet.SourceGenerators.csproj"
+                          OutputItemType="Analyzer"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <None Remove="Http\*.yml"/>
+        <Content Include="SourceGeneration\*.yml" CopyToOutputDirectory="Always"/>
+        <None Remove="SourceGeneration\*.json"/>
+        <Content Include="SourceGeneration\*.json" CopyToOutputDirectory="Always"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <MediatorHttp Include="OpenApiRemote"
+                      Uri="https://api.themeparks.wiki/docs/v1.yaml"
+                      Namespace="ThemeParksApi"
+                      ContractPostfix="HttpRequest"
+                      GenerateJsonConverters="false"
+                      Visible="false"/>
+
+        <MediatorHttp Include="OpenApiRemoteGenerated"
+                      Uri="https://api.themeparks.wiki/docs/v1.yaml"
+                      Namespace="ThemeParksApiGenerated"
+                      ContractPostfix="HttpRequest"
+                      GenerateJsonConverters="true"
+                      Visible="false"/>
+
+        <!--discriminated models - union (ASP.NET Core) + allOf inheritance (NSwag) shapes, reflection + generated converters-->
+        <MediatorHttp Include="SourceGeneration\polymorphism-union.json" Namespace="PolyUnion" Visible="false"/>
+        <MediatorHttp Include="SourceGeneration\polymorphism-inheritance.json" Namespace="PolyInherit" Visible="false"/>
+        <!--additional files are keyed by path, so the generated-converter variants read copies-->
+        <MediatorHttp Include="$(IntermediateOutputPath)polymorphism\polymorphism-union.json" Namespace="PolyUnionGenerated" GenerateJsonConverters="true" Visible="false"/>
+        <MediatorHttp Include="$(IntermediateOutputPath)polymorphism\polymorphism-inheritance.json" Namespace="PolyInheritGenerated" GenerateJsonConverters="true" Visible="false"/>
+        <!--generated requests dispatched by the generated executor (GeneratedHttpRequestExecutorTests)-->
+        <MediatorHttp Include="SourceGeneration\executor.json"
+                      Namespace="ExecutorApi"
+                      ContractPostfix="HttpRequest"
+                      GenerateJsonConverters="true"
+                      Visible="false"/>
+        <!--member, body and response shapes read back through the generated resolver alone (OpenApiResolverCoverageTests)-->
+        <MediatorHttp Include="SourceGeneration\resolver-coverage.json"
+                      Namespace="ResolverCoverageApi"
+                      ContractPostfix="HttpRequest"
+                      GenerateJsonConverters="true"
+                      Visible="false"/>
+    </ItemGroup>
+
+    <Target Name="CopyPolymorphismFixtures" BeforeTargets="_InjectShinyMediatorAdditionalFiles">
+        <Copy SourceFiles="SourceGeneration\polymorphism-union.json;SourceGeneration\polymorphism-inheritance.json"
+              DestinationFolder="$(IntermediateOutputPath)polymorphism"
+              SkipUnchangedFiles="true"/>
+    </Target>
+
+    <Import Project="..\..\src\Shiny.Mediator.SourceGenerators\SourceGenerators.targets"/>
+</Project>

@@ -1,0 +1,29 @@
+﻿{
+  Generator: {},
+  GeneratedSources: [
+    {
+      HintName: Order_ContractKey.g.cs,
+      Source:
+partial record Order : global::Shiny.Mediator.IContractKey
+{
+    public string GetKey()
+    {
+        var args = new object[4];
+        args[0] = OrderId;
+        args[1] = CustomerId;
+        if (OrderDate != null)
+            args[2] = OrderDate.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+        else
+            args[2] = string.Empty;
+        if (Status != null)
+            args[3] = Status;
+        else
+            args[3] = string.Empty;
+        return string.Format("Order_{0}_{1}_{2}_{3}", args);
+    }
+}
+
+    }
+  ],
+  Diagnostics: null
+}

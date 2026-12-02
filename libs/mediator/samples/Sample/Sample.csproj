@@ -1,0 +1,140 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Razor">
+    <PropertyGroup>
+        <TargetFrameworks>$(TargetFrameworks);$(BaseTargetFramework)-android</TargetFrameworks>
+        <TargetFrameworks>$(TargetFrameworks);$(BaseTargetFramework)-ios</TargetFrameworks>
+        <OutputType>Exe</OutputType>
+        <RootNamespace>Sample</RootNamespace>
+        <SingleProject>true</SingleProject>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <UseMaui>true</UseMaui>
+        <UseInterpretor>false</UseInterpretor>
+
+        <ApplicationTitle>Mediator Sample</ApplicationTitle>
+        <ApplicationId>org.shiny.mediator</ApplicationId>
+        <ApplicationIdGuid>7E332C26-A4DC-43D8-88AC-E80C9A240953</ApplicationIdGuid>
+        <EnableDefaultCssItems>false</EnableDefaultCssItems>
+
+        <!--<PublishAot>true</PublishAot>-->
+        <EnableConfigurationBindingGenerator>true</EnableConfigurationBindingGenerator>
+
+        <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+        <ApplicationVersion>1</ApplicationVersion>
+
+        <EnableAotAnalyzer>true</EnableAotAnalyzer>
+        <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
+        <EnableSingleFileAnalyzer>true</EnableSingleFileAnalyzer>
+        <ShinyMediatorHeadGeneration>true</ShinyMediatorHeadGeneration>
+    </PropertyGroup>
+
+    <PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
+        <DefineConstants>$(DefineConstants);PLATFORM</DefineConstants>
+        <SupportedOSPlatformVersion>26.0</SupportedOSPlatformVersion>
+        <TargetPlatformVersion>36</TargetPlatformVersion>
+        <!--
+        <EmbedAssembliesIntoApk Condition="'$(Configuration)' == 'Debug'">true</EmbedAssembliesIntoApk>
+        <AndroidPackageFormats Condition="'$(Configuration)' == 'Release'">aab</AndroidPackageFormats>
+        <AndroidLinkTool>r8</AndroidLinkTool>
+        <AndroidLinkTool>proguard</AndroidLinkTool>
+        -->
+    </PropertyGroup>
+
+    <PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios' OR $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">
+        <SupportedOSPlatformVersion>15.0</SupportedOSPlatformVersion>
+        <DefineConstants>$(DefineConstants);APPLE;PLATFORM</DefineConstants>
+    </PropertyGroup>
+    
+    <PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">
+        <EnableCodeSigning>true</EnableCodeSigning>
+        <CodesignRequireProvisioningProfile>true</CodesignRequireProvisioningProfile>
+        <DisableCodesignVerification>true</DisableCodesignVerification>
+    </PropertyGroup>
+
+    <PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">
+        <SupportedOSPlatformVersion>15.0</SupportedOSPlatformVersion>
+        <DefineConstants>$(DefineConstants);APPLE;PLATFORM</DefineConstants>
+
+        <UseHardenedRuntime Condition="'$(Configuration)' == 'Release'">true</UseHardenedRuntime>
+        <RuntimeIdentifiers Condition="'$(Configuration)' == 'Debug'">maccatalyst-x64;maccatalyst-arm64</RuntimeIdentifiers>
+    </PropertyGroup>
+
+    <ItemGroup Condition="'$(Configuration)' == 'Release'">
+        <TrimmerRootDescriptor Include="Linker.xml"/>
+    </ItemGroup>
+
+    <ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">
+        <CustomEntitlements Include="com.apple.security.app-sandbox" Type="boolean" Value="true" Visible="False" />
+        <CustomEntitlements Include="com.apple.security.get-task-allow" Type="boolean" Value="true" Visible="False" />
+        <CustomEntitlements Include="com.apple.security.network.client" Type="boolean" Value="true" Visible="False" />
+    </ItemGroup>
+
+    <ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios' OR $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">
+        <BundleResource Include="Platforms\iOS\PrivacyInfo.xcprivacy" LogicalName="PrivacyInfo.xcprivacy"/>
+
+        <CustomEntitlements Include="keychain-access-groups" 
+                            Type="StringArray" 
+                            Value="%24(AppIdentifierPrefix)com.companyname.app"
+                            Visible="false"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <MauiIcon Include="Resources\AppIcon\appicon.svg" ForegroundFile="Resources\AppIcon\appiconfg.svg" Color="#512BD4"/>
+        <MauiSplashScreen Include="Resources\Splash\splash.svg" Color="#512BD4" BaseSize="128,128"/>
+
+        <MauiImage Include="Resources\Images\*"/>
+        <MauiFont Include="Resources\Fonts\*"/>
+        <MauiAsset Include="Resources\Raw\**" LogicalName="%(RecursiveDir)%(Filename)%(Extension)"/>
+        
+        <EmbeddedResource Include="appsettings.json" />
+        <Content Remove="**\appsettings.json" />
+    </ItemGroup>
+    
+    <ItemGroup>
+        <PackageReference Include="CommunityToolkit.Mvvm"/>
+        <PackageReference Include="Microsoft.Extensions.Configuration.Json"/>
+        <PackageReference Include="Microsoft.Maui.Controls"/>
+        <PackageReference Include="Microsoft.AspNetCore.Components.WebView.Maui"/>
+        <PackageReference Include="Microsoft.Extensions.Logging.Debug" Condition="'$(Configuration)' == 'Debug'" />
+
+        <PackageReference Include="Prism.DryIoc.Maui"/>
+        <PackageReference Include="sqlite-net-pcl"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\..\src\Shiny.Mediator.Blazor\Shiny.Mediator.Blazor.csproj"/>
+        <ProjectReference Include="..\..\src\Shiny.Mediator.Caching.MicrosoftMemoryCache\Shiny.Mediator.Caching.MicrosoftMemoryCache.csproj" />
+        <ProjectReference Include="..\..\src\Shiny.Mediator.Contracts\Shiny.Mediator.Contracts.csproj"/>
+        <ProjectReference Include="..\..\src\Shiny.Mediator.FluentValidation\Shiny.Mediator.FluentValidation.csproj"/>
+        <ProjectReference Include="..\..\src\Shiny.Mediator.Maui\Shiny.Mediator.Maui.csproj"/>
+        <ProjectReference Include="..\..\src\Shiny.Mediator.Prism\Shiny.Mediator.Prism.csproj"/>
+        <ProjectReference Include="..\..\src\Shiny.Mediator.Resilience\Shiny.Mediator.Resilience.csproj"/>
+        <ProjectReference Include="..\..\src\Shiny.Mediator\Shiny.Mediator.csproj"/>
+        <ProjectReference Include="..\..\src\Shiny.Mediator.SourceGenerators\Shiny.Mediator.SourceGenerators.csproj"
+                          OutputItemType="Analyzer"
+                          ReferenceOutputAssembly="false"/>
+        <ProjectReference Include="..\..\src\Shiny.Mediator.Contracts.SourceGenerators\Shiny.Mediator.Contracts.SourceGenerators.csproj"
+                          OutputItemType="Analyzer"
+                          ReferenceOutputAssembly="false"/>
+    </ItemGroup>
+
+    <!--
+    <ItemGroup>
+        <MediatorHttp Include="This" 
+                      Uri="https://localhost:7192/swagger/v1/swagger.json" 
+                      ContractPostfix="HttpRequest" 
+                      Namespace="Http.TheActual" 
+                      Visible="false" />
+    </ItemGroup>
+    -->
+
+    <ItemGroup>
+        <MediatorHttp Include="OpenApiRemote" 
+                      Uri="https://api.themeparks.wiki/docs/v1.yaml" 
+                      Namespace="Sample.ThemeParksApi" 
+                      ContractPostfix="HttpRequest" 
+                      GenerateJsonConverters="true"
+                      Visible="false" />
+    </ItemGroup>
+    
+    <Import Project="..\..\src\Shiny.Mediator.SourceGenerators\SourceGenerators.targets" />
+</Project>
