@@ -338,7 +338,7 @@
       }
     })();
   </script><script type="module">var e=`shiny-announcements-dismissed`;function t(){try{let t=JSON.parse(localStorage.getItem(e)||`[]`);return Array.isArray(t)?t:[]}catch{return[]}}function n(){let n=document.querySelector(`[data-announce]`);if(!n||n.classList.contains(`is-empty`))return;let r=n.querySelector(`[data-dots]`),i=n.querySelector(`[data-close]`),a=Array.from(n.querySelectorAll(`[data-slide]:not(.is-dismissed)`)),o=a.map(e=>n.querySelector(`[data-dot][data-announce-id="${e.dataset.announceId}"]`)).filter(e=>e!==null);if(a.length===0)return;let s=Number(n.dataset.rotateMs)||6e3,c=window.matchMedia(`(prefers-reduced-motion: reduce)`).matches,l=Math.max(0,a.findIndex(e=>e.classList.contains(`is-active`))),u=!1,d;function f(e){let t=e.querySelector(`[data-desc]`),n=e.querySelectorAll(`[data-copy]`);if(!t||n.length<2||(e.classList.remove(`is-marquee`),delete e.dataset.dwell,e.style.removeProperty(`--marquee-shift`),e.style.removeProperty(`--marquee-dur`),n[0].offsetWidth<=t.clientWidth+1))return;e.classList.add(`is-marquee`);let r=n[1].offsetLeft-n[0].offsetLeft;if(r<=0){e.classList.remove(`is-marquee`);return}let i=r/55*1e3;e.style.setProperty(`--marquee-shift`,`${Math.round(r)}px`),e.style.setProperty(`--marquee-dur`,`${(i/1e3).toFixed(2)}s`),e.dataset.dwell=String(Math.min(i+1200,14e3))}function p(){a.forEach(f)}function m(e){l=(e+a.length)%a.length,a.forEach((e,t)=>{let n=t===l;e.classList.toggle(`is-active`,n),n?e.removeAttribute(`aria-hidden`):e.setAttribute(`aria-hidden`,`true`),e.querySelectorAll(`a`).forEach(e=>{n&&!e.closest(`.copy[aria-hidden]`)?e.removeAttribute(`tabindex`):e.setAttribute(`tabindex`,`-1`)})}),o.forEach((e,t)=>{e.classList.toggle(`is-on`,t===l),e.setAttribute(`aria-pressed`,t===l?`true`:`false`)});let t=a[l].querySelector(`.title`)?.textContent?.trim();i?.setAttribute(`aria-label`,t?`Dismiss the ${t} announcement`:`Dismiss this announcement`)}function h(){let i=a[l],s=i.dataset.announceId;if(s){let n=t();if(!n.includes(s)){n.push(s);try{localStorage.setItem(e,JSON.stringify(n))}catch{}}}i.classList.add(`is-dismissed`),i.classList.remove(`is-active`),o[l]?.classList.add(`is-dismissed`),a.splice(l,1),o.splice(l,1),a.length===0?(window.clearTimeout(d),n.classList.add(`is-empty`)):(r&&a.length<2&&(r.hidden=!0),n.style.setProperty(`--dots`,String(a.length>1?a.length:0)),p(),m(l),g())}function g(){if(window.clearTimeout(d),u||c||a.length<2||document.hidden)return;let e=Number(a[l].dataset.dwell)||s;d=window.setTimeout(()=>{m(l+1),g()},e)}function _(){u=!0,window.clearTimeout(d)}function v(){u=!1,g()}n.addEventListener(`mouseenter`,_),n.addEventListener(`mouseleave`,v),n.addEventListener(`focusin`,_),n.addEventListener(`focusout`,e=>{n.contains(e.relatedTarget)||v()}),document.addEventListener(`visibilitychange`,()=>document.hidden?_():v()),o.forEach(e=>{e.addEventListener(`click`,()=>{let t=o.indexOf(e);t!==-1&&(m(t),g())})}),i?.addEventListener(`click`,h),r&&a.length<2&&(r.hidden=!0),m(l),p(),document.fonts?.ready.then(p).catch(()=>{}),new ResizeObserver(p).observe(n);let y;window.addEventListener(`resize`,()=>{y&&cancelAnimationFrame(y),y=requestAnimationFrame(p)}),g()}n();</script><div class="content-panel" data-astro-cid-a7po4psb><div class="sl-container" data-astro-cid-a7po4psb><h1 id="_top" data-astro-cid-bebwqqxs>AI Coding Assistant Skills</h1></div></div><div class="content-panel" data-astro-cid-a7po4psb><div class="sl-container" data-astro-cid-a7po4psb><div class="sl-markdown-content"><p>Every Shiny library has an AI skill that understands its APIs, patterns, and conventions. They all ship in a <strong>single plugin</strong> — install it once and every skill below is available. Your agent loads only the skill relevant to what you’re building, so there’s no cost to having them all installed.</p>
-<div class="ai-skill not-content"><div class="ai-skill__tabs" role="tablist"><button class="ai-skill__tab ai-skill__tab--active" role="tab" aria-selected="true" data-tab="claude">Claude Code</button><button class="ai-skill__tab" role="tab" aria-selected="false" data-tab="copilot">GitHub Copilot</button></div><div class="ai-skill__panel ai-skill__panel--active" data-panel="claude"><p class="ai-skill__section-label">Step 1 — Add the marketplace:</p><div class="ai-skill__code-block"><code>claude plugin marketplace add shinyorg/skills</code><button class="ai-skill__copy" aria-label="Copy marketplace command" data-copy="claude plugin marketplace add shinyorg/skills"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button></div><p class="ai-skill__section-label">Step 2 — Install the plugin:</p><div class="ai-skill__code-block"><code>claude plugin install shiny@shiny</code><button class="ai-skill__copy" aria-label="Copy install command" data-copy="claude plugin install shiny@shiny"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button></div><p class="ai-skill__hint">One plugin installs all 48 Shiny skills. Your agent loads only the skill relevant to what you're building, so there's no cost to having them all available.</p></div><div class="ai-skill__panel" data-panel="copilot"><p class="ai-skill__section-label">Step 1 — Add the marketplace:</p><div class="ai-skill__code-block"><code>copilot plugin marketplace add https://github.com/shinyorg/skills</code><button class="ai-skill__copy" aria-label="Copy marketplace command" data-copy="copilot plugin marketplace add https://github.com/shinyorg/skills"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button></div><p class="ai-skill__section-label">Step 2 — Install the plugin:</p><div class="ai-skill__code-block"><code>copilot plugin install shiny@shiny</code><button class="ai-skill__copy" aria-label="Copy install command" data-copy="copilot plugin install shiny@shiny"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button></div><p class="ai-skill__hint">One plugin installs all 48 Shiny skills. Your agent loads only the skill relevant to what you're building, so there's no cost to having them all available.</p></div><a class="ai-skill__view-link" href="https://github.com/shinyorg/skills" target="_blank" rel="noopener noreferrer">View Skills Repository<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg></a></div><script type="module">document.querySelectorAll(`.ai-skill`).forEach(e=>{let t=e.querySelectorAll(`.ai-skill__tab`),n=e.querySelectorAll(`.ai-skill__panel`);t.forEach(r=>{r.addEventListener(`click`,()=>{let i=r.dataset.tab;t.forEach(e=>{e.classList.remove(`ai-skill__tab--active`),e.setAttribute(`aria-selected`,`false`)}),n.forEach(e=>e.classList.remove(`ai-skill__panel--active`)),r.classList.add(`ai-skill__tab--active`),r.setAttribute(`aria-selected`,`true`),e.querySelector(`[data-panel="${i}"]`)?.classList.add(`ai-skill__panel--active`)})}),e.querySelectorAll(`.ai-skill__copy`).forEach(e=>{e.addEventListener(`click`,()=>{let t=e.dataset.copy||``;navigator.clipboard.writeText(t).then(()=>{e.classList.add(`ai-skill__copy--copied`),setTimeout(()=>e.classList.remove(`ai-skill__copy--copied`),2e3)})})})});</script>
+<div class="ai-skill not-content"><div class="ai-skill__tabs" role="tablist"><button class="ai-skill__tab ai-skill__tab--active" role="tab" aria-selected="true" data-tab="claude">Claude Code</button><button class="ai-skill__tab" role="tab" aria-selected="false" data-tab="copilot">GitHub Copilot</button></div><div class="ai-skill__panel ai-skill__panel--active" data-panel="claude"><p class="ai-skill__section-label">Step 1 — Add the marketplace:</p><div class="ai-skill__code-block"><code>claude plugin marketplace add shinyorg/shinyplatform</code><button class="ai-skill__copy" aria-label="Copy marketplace command" data-copy="claude plugin marketplace add shinyorg/shinyplatform"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button></div><p class="ai-skill__section-label">Step 2 — Install the plugin:</p><div class="ai-skill__code-block"><code>claude plugin install shiny@shiny</code><button class="ai-skill__copy" aria-label="Copy install command" data-copy="claude plugin install shiny@shiny"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button></div><p class="ai-skill__hint">One plugin installs all 48 Shiny skills. Your agent loads only the skill relevant to what you're building, so there's no cost to having them all available.</p></div><div class="ai-skill__panel" data-panel="copilot"><p class="ai-skill__section-label">Step 1 — Add the marketplace:</p><div class="ai-skill__code-block"><code>copilot plugin marketplace add https://github.com/shinyorg/shinyplatform</code><button class="ai-skill__copy" aria-label="Copy marketplace command" data-copy="copilot plugin marketplace add https://github.com/shinyorg/shinyplatform"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button></div><p class="ai-skill__section-label">Step 2 — Install the plugin:</p><div class="ai-skill__code-block"><code>copilot plugin install shiny@shiny</code><button class="ai-skill__copy" aria-label="Copy install command" data-copy="copilot plugin install shiny@shiny"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button></div><p class="ai-skill__hint">One plugin installs all 48 Shiny skills. Your agent loads only the skill relevant to what you're building, so there's no cost to having them all available.</p></div><a class="ai-skill__view-link" href="https://github.com/shinyorg/shinyplatform" target="_blank" rel="noopener noreferrer">View Skills Repository<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg></a></div><script type="module">document.querySelectorAll(`.ai-skill`).forEach(e=>{let t=e.querySelectorAll(`.ai-skill__tab`),n=e.querySelectorAll(`.ai-skill__panel`);t.forEach(r=>{r.addEventListener(`click`,()=>{let i=r.dataset.tab;t.forEach(e=>{e.classList.remove(`ai-skill__tab--active`),e.setAttribute(`aria-selected`,`false`)}),n.forEach(e=>e.classList.remove(`ai-skill__panel--active`)),r.classList.add(`ai-skill__tab--active`),r.setAttribute(`aria-selected`,`true`),e.querySelector(`[data-panel="${i}"]`)?.classList.add(`ai-skill__panel--active`)})}),e.querySelectorAll(`.ai-skill__copy`).forEach(e=>{e.addEventListener(`click`,()=>{let t=e.dataset.copy||``;navigator.clipboard.writeText(t).then(()=>{e.classList.add(`ai-skill__copy--copied`),setTimeout(()=>e.classList.remove(`ai-skill__copy--copied`),2e3)})})})});</script>
 <div class="sl-heading-wrapper level-h2"><h2 id="skills">Skills</h2><a class="sl-anchor-link" href="#skills"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="true">Section titled “Skills”</span></a></div>
 <div class="sl-heading-wrapper level-h3"><h3 id="client">Client</h3><a class="sl-anchor-link" href="#client"><span aria-hidden="true" class="sl-anchor-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="m12.11 15.39-3.88 3.88a2.52 2.52 0 0 1-3.5 0 2.47 2.47 0 0 1 0-3.5l3.88-3.88a1 1 0 1 0-1.42-1.42l-3.88 3.89a4.48 4.48 0 0 0 6.33 6.33l3.89-3.88a1 1 0 0 0-1.42-1.42m8.58-12.08a4.49 4.49 0 0 0-6.33 0l-3.89 3.88a1 1 0 1 0 1.42 1.42l3.88-3.88a2.52 2.52 0 0 1 3.5 0 2.47 2.47 0 0 1 0 3.5l-3.88 3.88a1 1 0 0 0 0 1.42 1 1 0 0 0 1.42 0l3.88-3.89a4.49 4.49 0 0 0 0-6.33M8.83 15.17a1 1 0 0 0 .71.29 1 1 0 0 0 .71-.29l4.92-4.92a1 1 0 1 0-1.42-1.42l-4.92 4.92a1 1 0 0 0 0 1.42"></path></svg></span><span class="sr-only" data-pagefind-ignore="true">Section titled “Client”</span></a></div>
 <p>Cross-platform framework for iOS, Android, Windows, MacOS, Linux, and Web.</p>
@@ -352,202 +352,202 @@
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/shinyorg/skills/blob/main/plugins/shiny/skills/shiny-core/SKILL.md">shiny-core</a></td>
+<td><a href="https://github.com/shinyorg/shinyplatform/blob/main/skills/plugins/shiny/skills/shiny-core/SKILL.md">shiny-core</a></td>
 <td><a href="/client/core/">Shiny Core</a></td>
 <td>Hosting, DI, key-value stores, lifecycle hooks, platform abstractions</td>
 </tr>
 <tr>
-<td><a href="https://github.com/shinyorg/skills/blob/main/plugins/shiny/skills/shiny-bluetoothle/SKILL.md">shiny-bluetoothle</a></td>
+<td><a href="https://github.com/shinyorg/shinyplatform/blob/main/skills/plugins/shiny/skills/shiny-bluetoothle/SKILL.md">shiny-bluetoothle</a></td>
 <td><a href="/client/ble/">BluetoothLE</a></td>
 <td>Scanning, connecting, GATT operations, managed scanner</td>
 </tr>
 <tr>
-<td><a href="https://github.com/shinyorg/skills/blob/main/plugins/shiny/skills/shiny-ble-hosting/SKILL.md">shiny-ble-hosting</a></td>
+<td><a href="https://github.com/shinyorg/shinyplatform/blob/main/skills/plugins/shiny/skills/shiny-ble-hosting/SKILL.md">shiny-ble-hosting</a></td>
 <td><a href="/client/blehosting/">BLE Hosting</a></td>
 <td>GATT server, advertising, L2CAP CoC channels</td>
 </tr>
 <tr>
-<td><a href="https://github.com/shinyorg/skills/blob/main/plugins/shiny/skills/shiny-accessorysetup/SKILL.md">shiny-accessorysetup</a></td>
+<td><a href="https://github.com/shinyorg/shinyplatform/blob/main/skills/plugins/shiny/skills/shiny-accessorysetup/SKILL.md">shiny-accessorysetup</a></td>
 <td><a href="/client/accessorysetup/">Accessory Setup</a></td>
 <td>System pairing sheet for BLE accessories (AccessorySetupKit / CompanionDeviceManager), Android presence events</td>
 </tr>
 <tr>
-<td><a href="https://github.com/shinyorg/skills/blob/main/plugins/shiny/skills/shiny-mcumgr/SKILL.md">shiny-mcumgr</a></td>
+<td><a href="https://github.com/shinyorg/shinyplatform/blob/main/skills/plugins/shiny/skills/shiny-mcumgr/SKILL.md">shiny-mcumgr</a></td>
 <td><a href="/client/ble/mcumgr">Firmware Updates (MCUmgr)</a></td>
 <td>MCUboot firmware updates over BLE, plus OS, image, file system, shell &amp; stats management</td>
 </tr>
 <tr>
-<td><a href="https://github.com/shinyorg/skills/blob/main/plugins/shiny/skills/shiny-bluetooth/SKILL.md">shiny-bluetooth</a></td>
+<td><a href="https://github.com/shinyorg/shinyplatform/blob/main/skills/plugins/shiny/skills/shiny-bluetooth/SKILL.md">shiny-bluetooth</a></td>
 <td><a href="/client/bluetooth/">Classic Bluetooth</a></td>
 <td>RFCOMM / Serial Port Profile clients &amp; servers, inquiry, pairing (not iOS)</td>
 </tr>
 <tr>
-<td><a href="https://github.com/shinyorg/skills/blob/main/plugins/shiny/skills/shiny-ble-hubs/SKILL.md">shiny-ble-hubs</a></td>
+<td><a href="https://github.com/shinyorg/shinyplatform/blob/main/skills/plugins/shiny/skills/shiny-ble-hubs/SKILL.md">shiny-ble-hubs</a></td>
 <td><a href="/universalhubs/upgrading/">Upgrading from BluetoothLE Hubs</a></td>
 <td>Retired: Shiny.BluetoothLE.Hubs is now Universal Hubs’ Bluetooth LE transport. Points at shiny-universal-hubs and the upgrade steps</td>
 </tr>
 <tr>
-<td><a href="https://github.com/shinyorg/skills/blob/main/plugins/shiny/skills/shiny-universal-hubs/SKILL.md">shiny-universal-hubs</a></td>
+<td><a href="https://github.com/shinyorg/shinyplatform/blob/main/skills/plugins/shiny/skills/shiny-universal-hubs/SKILL.md">shiny-universal-hubs</a></td>
 <td><a href="/universalhubs/">Universal Hubs</a></td>
 <td>SignalR style hubs over any transport (Bluetooth LE, HTTP, Multipeer, Nearby or your own): contracts, generated proxies, hubs, groups, per-hub transports and serializers, merged discovery, resume, files, media channels, dynamic hubs</td>
 </tr>
 <tr>
-<td><a href="https://github.com/shinyorg/skills/blob/main/plugins/shiny/skills/shiny-beacons/SKILL.md">shiny-beacons</a></td>
+<td><a href="https://github.com/shinyorg/shinyplatform/blob/main/skills/plugins/shiny/skills/shiny-beacons/SKILL.md">shiny-beacons</a></td>
 <td><a href="/client/beacons/">Beacons</a></td>
 <td>iBeacon &amp; Eddystone ranging, background region monitoring, broadcasting</td>
 </tr>
 <tr>
-<td><a href="https://github.com/shinyorg/skills/blob/main/plugins/shiny/skills/shiny-locations/SKILL.md">shiny-locations</a></td>
+<td><a href="https://github.com/shinyorg/shinyplatform/blob/main/skills/plugins/shiny/skills/shiny-locations/SKILL.md">shiny-locations</a></td>
 <td><a href="/client/locations/gps">Locations</a></td>
 <td>GPS tracking, geofencing, reverse geocoding, motion activity, unlimited region geofencing</td>
 </tr>
 <tr>
-<td><a href="https://github.com/shinyorg/skills/blob/main/plugins/shiny/skills/shiny-jobs/SKILL.md">shiny-jobs</a></td>
+<td><a href="https://github.com/shinyorg/shinyplatform/blob/main/skills/plugins/shiny/skills/shiny-jobs/SKILL.md">shiny-jobs</a></td>
 <td><a href="/client/jobs/">Jobs</a></td>
 <td>Background job scheduling, periodic tasks</td>
 </tr>
 <tr>
-<td><a href="https://github.com/shinyorg/skills/blob/main/plugins/shiny/skills/shiny-notifications/SKILL.md">shiny-notifications</a></td>
+<td><a href="https://github.com/shinyorg/shinyplatform/blob/main/skills/plugins/shiny/skills/shiny-notifications/SKILL.md">shiny-notifications</a></td>
 <td><a href="/client/notifications/">Notifications</a></td>
 <td>Scheduled, repeating &amp; geofence-triggered notifications, channels, badges, actions</td>
 </tr>
 <tr>
-<td><a href="https://github.com/shinyorg/skills/blob/main/plugins/shiny/skills/shiny-push/SKILL.md">shiny-push</a></td>
+<td><a href="https://github.com/shinyorg/shinyplatform/blob/main/skills/plugins/shiny/skills/shiny-push/SKILL.md">shiny-push</a></td>
 <td><a href="/client/push/">Push</a></td>
 <td>Push notifications, FCM/APNs, Azure Notification Hubs</td>
 </tr>
 <tr>
-<td><a href="https://github.com/shinyorg/skills/blob/main/plugins/shiny/skills/shiny-firebase/SKILL.md">shiny-firebase</a></td>
+<td><a href="https://github.com/shinyorg/shinyplatform/blob/main/skills/plugins/shiny/skills/shiny-firebase/SKILL.md">shiny-firebase</a></td>
 <td><a href="/client/push/">Push</a></td>
 <td>Firebase Cloud Messaging for iOS and Android</td>
 </tr>
 <tr>
-<td><a href="https://github.com/shinyorg/skills/blob/main/plugins/shiny/skills/shiny-liveactivities/SKILL.md">shiny-liveactivities</a></td>
+<td><a href="https://github.com/shinyorg/shinyplatform/blob/main/skills/plugins/shiny/skills/shiny-liveactivities/SKILL.md">shiny-liveactivities</a></td>
 <td><a href="/client/liveactivities/">Live Activities</a></td>
 <td>iOS ActivityKit &amp; Android 16 Live Updates behind one typed API, push updates</td>
 </tr>
 <tr>
-<td><a href="https://github.com/shinyorg/skills/blob/main/plugins/shiny/skills/shiny-http-transfers/SKILL.md">shiny-http-transfers</a></td>
+<td><a href="https://github.com/shinyorg/shinyplatform/blob/main/skills/plugins/shiny/skills/shiny-http-transfers/SKILL.md">shiny-http-transfers</a></td>
 <td><a href="/client/httptransfers/">HTTP Transfers</a></td>
 <td>Background uploads, downloads, progress tracking</td>
 </tr>
 <tr>
-<td><a href="https://github.com/shinyorg/skills/blob/main/plugins/shiny/skills/shiny-data-sync/SKILL.md">shiny-data-sync</a></td>
+<td><a href="https://github.com/shinyorg/shinyplatform/blob/main/skills/plugins/shiny/skills/shiny-data-sync/SKILL.md">shiny-data-sync</a></td>
 <td><a href="/client/datasync/">Data Sync</a></td>
 <td>Bidirectional JSON sync over HTTP, background outbox</td>
 </tr>
 <tr>
-<td><a href="https://github.com/shinyorg/skills/blob/main/plugins/shiny/skills/shiny-discovery/SKILL.md">shiny-discovery</a></td>
+<td><a href="https://github.com/shinyorg/shinyplatform/blob/main/skills/plugins/shiny/skills/shiny-discovery/SKILL.md">shiny-discovery</a></td>
 <td><a href="/client/discovery/">Discovery</a></td>
 <td>mDNS/DNS-SD, SSDP/UPnP, WS-Discovery browsing and publishing</td>
 </tr>
 <tr>
-<td><a href="https://github.com/shinyorg/skills/blob/main/plugins/shiny/skills/shiny-nfc/SKILL.md">shiny-nfc</a></td>
+<td><a href="https://github.com/shinyorg/shinyplatform/blob/main/skills/plugins/shiny/skills/shiny-nfc/SKILL.md">shiny-nfc</a></td>
 <td><a href="/client/nfc/">NFC</a></td>
 <td>Reading &amp; writing NDEF tags on Android, iOS, PC/SC readers and Web NFC</td>
 </tr>
 <tr>
-<td><a href="https://github.com/shinyorg/skills/blob/main/plugins/shiny/skills/shiny-wifi/SKILL.md">shiny-wifi</a></td>
+<td><a href="https://github.com/shinyorg/shinyplatform/blob/main/skills/plugins/shiny/skills/shiny-wifi/SKILL.md">shiny-wifi</a></td>
 <td><a href="/client/wifi/">Wi-Fi</a></td>
 <td>Scanning, connecting, saved networks, current network monitoring, hotspots</td>
 </tr>
 <tr>
-<td><a href="https://github.com/shinyorg/skills/blob/main/plugins/shiny/skills/shiny-vpn/SKILL.md">shiny-vpn</a></td>
+<td><a href="https://github.com/shinyorg/shinyplatform/blob/main/skills/plugins/shiny/skills/shiny-vpn/SKILL.md">shiny-vpn</a></td>
 <td><a href="/client/vpn/">VPN</a></td>
 <td>IKEv2 VPN profiles in the OS client: save, connect, disconnect, status</td>
 </tr>
 <tr>
-<td><a href="https://github.com/shinyorg/skills/blob/main/plugins/shiny/skills/shiny-httpserver/SKILL.md">shiny-httpserver</a></td>
+<td><a href="https://github.com/shinyorg/shinyplatform/blob/main/skills/plugins/shiny/skills/shiny-httpserver/SKILL.md">shiny-httpserver</a></td>
 <td><a href="/httpserver/">HTTP Server</a></td>
 <td>Routing, middleware, WebSockets, SSE, gRPC, OpenAPI, TLS</td>
 </tr>
 <tr>
-<td><a href="https://github.com/shinyorg/skills/blob/main/plugins/shiny/skills/shiny-obd/SKILL.md">shiny-obd</a></td>
+<td><a href="https://github.com/shinyorg/shinyplatform/blob/main/skills/plugins/shiny/skills/shiny-obd/SKILL.md">shiny-obd</a></td>
 <td><a href="/obd/">OBD</a></td>
 <td>OBD-II commands, adapter discovery, BLE/WiFi/serial transports</td>
 </tr>
 <tr>
-<td><a href="https://github.com/shinyorg/skills/blob/main/plugins/shiny/skills/shiny-printing/SKILL.md">shiny-printing</a></td>
+<td><a href="https://github.com/shinyorg/shinyplatform/blob/main/skills/plugins/shiny/skills/shiny-printing/SKILL.md">shiny-printing</a></td>
 <td><a href="/client/printing/">Printing</a></td>
 <td>ESC/POS &amp; TSPL receipt printing over BLE, Wi-Fi &amp; the browser, plus OS-native printing</td>
 </tr>
 <tr>
-<td><a href="https://github.com/shinyorg/skills/blob/main/plugins/shiny/skills/shiny-gamepad/SKILL.md">shiny-gamepad</a></td>
+<td><a href="https://github.com/shinyorg/shinyplatform/blob/main/skills/plugins/shiny/skills/shiny-gamepad/SKILL.md">shiny-gamepad</a></td>
 <td><a href="/client/gamepad/">Gamepad</a></td>
 <td>Controller sticks, triggers &amp; buttons, connect/disconnect, rumble, battery, motion</td>
 </tr>
 <tr>
-<td><a href="https://github.com/shinyorg/skills/blob/main/plugins/shiny/skills/shiny-gamecenter/SKILL.md">shiny-gamecenter</a></td>
+<td><a href="https://github.com/shinyorg/shinyplatform/blob/main/skills/plugins/shiny/skills/shiny-gamecenter/SKILL.md">shiny-gamecenter</a></td>
 <td><a href="/client/gamecenter/">Game Center</a></td>
 <td>Achievements, leaderboards &amp; friends over Apple Game Center and Google Play Games</td>
 </tr>
 <tr>
-<td><a href="https://github.com/shinyorg/skills/blob/main/plugins/shiny/skills/shiny-screenrecorder/SKILL.md">shiny-screenrecorder</a></td>
+<td><a href="https://github.com/shinyorg/shinyplatform/blob/main/skills/plugins/shiny/skills/shiny-screenrecorder/SKILL.md">shiny-screenrecorder</a></td>
 <td><a href="/client/screenrecorder/">Screen Recorder</a></td>
 <td>Recording the screen to MP4 with microphone &amp; system audio, pause/resume</td>
 </tr>
 <tr>
-<td><a href="https://github.com/shinyorg/skills/blob/main/plugins/shiny/skills/shiny-wearables/SKILL.md">shiny-wearables</a></td>
+<td><a href="https://github.com/shinyorg/shinyplatform/blob/main/skills/plugins/shiny/skills/shiny-wearables/SKILL.md">shiny-wearables</a></td>
 <td><a href="/client/wearables/">Wearables</a></td>
 <td>Apple Watch &amp; Wear OS companion apps: messages, shared context, file transfers</td>
 </tr>
 <tr>
-<td><a href="https://github.com/shinyorg/skills/blob/main/plugins/shiny/skills/shiny-appfunctions/SKILL.md">shiny-appfunctions</a></td>
+<td><a href="https://github.com/shinyorg/shinyplatform/blob/main/skills/plugins/shiny/skills/shiny-appfunctions/SKILL.md">shiny-appfunctions</a></td>
 <td><a href="/client/appfunctions/">App Functions</a></td>
 <td>Siri, Shortcuts &amp; Apple Intelligence App Intents and Android AppFunctions from one C# declaration</td>
 </tr>
 <tr>
-<td><a href="https://github.com/shinyorg/skills/blob/main/plugins/shiny/skills/shiny-appstore/SKILL.md">shiny-appstore</a></td>
+<td><a href="https://github.com/shinyorg/shinyplatform/blob/main/skills/plugins/shiny/skills/shiny-appstore/SKILL.md">shiny-appstore</a></td>
 <td><a href="/client/appstore/">App Store</a></td>
 <td>Store version checks, store &amp; review deep links, the in-app review prompt</td>
 </tr>
 <tr>
-<td><a href="https://github.com/shinyorg/skills/blob/main/plugins/shiny/skills/shiny-inapppurchases/SKILL.md">shiny-inapppurchases</a></td>
+<td><a href="https://github.com/shinyorg/shinyplatform/blob/main/skills/plugins/shiny/skills/shiny-inapppurchases/SKILL.md">shiny-inapppurchases</a></td>
 <td><a href="/client/inapppurchases/">In-App Purchases</a></td>
 <td>StoreKit 2 &amp; Google Play Billing purchases, plus server verification and notifications</td>
 </tr>
 <tr>
-<td><a href="https://github.com/shinyorg/skills/blob/main/plugins/shiny/skills/shiny-music/SKILL.md">shiny-music</a></td>
+<td><a href="https://github.com/shinyorg/shinyplatform/blob/main/skills/plugins/shiny/skills/shiny-music/SKILL.md">shiny-music</a></td>
 <td><a href="/music/">Music</a></td>
 <td>Permissions, track querying, playback, lyrics, file copying</td>
 </tr>
 <tr>
-<td><a href="https://github.com/shinyorg/skills/blob/main/plugins/shiny/skills/shiny-health/SKILL.md">shiny-health</a></td>
+<td><a href="https://github.com/shinyorg/shinyplatform/blob/main/skills/plugins/shiny/skills/shiny-health/SKILL.md">shiny-health</a></td>
 <td><a href="/health/">Health</a></td>
 <td>HealthKit / Health Connect queries, writes, observers</td>
 </tr>
 <tr>
-<td><a href="https://github.com/shinyorg/skills/blob/main/plugins/shiny/skills/shiny-contactstore/SKILL.md">shiny-contactstore</a></td>
+<td><a href="https://github.com/shinyorg/shinyplatform/blob/main/skills/plugins/shiny/skills/shiny-contactstore/SKILL.md">shiny-contactstore</a></td>
 <td><a href="/client/contactstore/">Contact Store</a></td>
 <td>Contact CRUD, query builder, permissions</td>
 </tr>
 <tr>
-<td><a href="https://github.com/shinyorg/skills/blob/main/plugins/shiny/skills/shiny-calendarstore/SKILL.md">shiny-calendarstore</a></td>
+<td><a href="https://github.com/shinyorg/shinyplatform/blob/main/skills/plugins/shiny/skills/shiny-calendarstore/SKILL.md">shiny-calendarstore</a></td>
 <td><a href="/client/calendarstore/">Calendar Store</a></td>
 <td>Calendar &amp; event CRUD, query builder, permissions</td>
 </tr>
 <tr>
-<td><a href="https://github.com/shinyorg/skills/blob/main/plugins/shiny/skills/shiny-biometrics/SKILL.md">shiny-biometrics</a></td>
+<td><a href="https://github.com/shinyorg/shinyplatform/blob/main/skills/plugins/shiny/skills/shiny-biometrics/SKILL.md">shiny-biometrics</a></td>
 <td><a href="/client/biometrics/">Biometrics</a></td>
 <td>Touch ID, Face ID, Android BiometricPrompt &amp; Windows Hello, passcode fallback</td>
 </tr>
 <tr>
-<td><a href="https://github.com/shinyorg/skills/blob/main/plugins/shiny/skills/shiny-agesignals/SKILL.md">shiny-agesignals</a></td>
+<td><a href="https://github.com/shinyorg/shinyplatform/blob/main/skills/plugins/shiny/skills/shiny-agesignals/SKILL.md">shiny-agesignals</a></td>
 <td><a href="/client/agesignals/">Age Signals</a></td>
 <td>Store-provided age ranges (Apple Declared Age Range, Google Play Age Signals) for age-gating</td>
 </tr>
 <tr>
-<td><a href="https://github.com/shinyorg/skills/blob/main/plugins/shiny/skills/shiny-calldirectory/SKILL.md">shiny-calldirectory</a></td>
+<td><a href="https://github.com/shinyorg/shinyplatform/blob/main/skills/plugins/shiny/skills/shiny-calldirectory/SKILL.md">shiny-calldirectory</a></td>
 <td><a href="/client/calldirectory/">Call Directory</a></td>
 <td>Call blocking &amp; caller ID: CallKit Call Directory extension and Android call screening</td>
 </tr>
 <tr>
-<td><a href="https://github.com/shinyorg/skills/blob/main/plugins/shiny/skills/shiny-speech/SKILL.md">shiny-speech</a></td>
+<td><a href="https://github.com/shinyorg/shinyplatform/blob/main/skills/plugins/shiny/skills/shiny-speech/SKILL.md">shiny-speech</a></td>
 <td><a href="/speech/">Speech</a></td>
 <td>Speech-to-text, text-to-speech, audio capture/playback</td>
 </tr>
 <tr>
-<td><a href="https://github.com/shinyorg/skills/blob/main/plugins/shiny/skills/shiny-aiconversation/SKILL.md">shiny-aiconversation</a></td>
+<td><a href="https://github.com/shinyorg/shinyplatform/blob/main/skills/plugins/shiny/skills/shiny-aiconversation/SKILL.md">shiny-aiconversation</a></td>
 <td><a href="/aiconversation/">AI Conversation</a></td>
 <td>Chat client, wake word, STT/TTS, persistent message store</td>
 </tr>
@@ -565,7 +565,7 @@
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/shinyorg/skills/blob/main/plugins/shiny/skills/shiny-maui-shell/SKILL.md">shiny-maui-shell</a></td>
+<td><a href="https://github.com/shinyorg/shinyplatform/blob/main/skills/plugins/shiny/skills/shiny-maui-shell/SKILL.md">shiny-maui-shell</a></td>
 <td><a href="/mauishell/">MAUI Shell</a></td>
 <td>Pages, ViewModels, navigation, source-generated routes</td>
 </tr>
@@ -583,7 +583,7 @@
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/shinyorg/skills/blob/main/plugins/shiny/skills/shiny-appdevicebridge/SKILL.md">shiny-appdevicebridge</a></td>
+<td><a href="https://github.com/shinyorg/shinyplatform/blob/main/skills/plugins/shiny/skills/shiny-appdevicebridge/SKILL.md">shiny-appdevicebridge</a></td>
 <td><a href="/appdevicebridge/">App Device Bridge</a></td>
 <td>Hosting Blazor/React/any web app offline, over-the-air updates, native bridges, typed C# &amp; TypeScript clients</td>
 </tr>
@@ -601,7 +601,7 @@
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/shinyorg/skills/blob/main/plugins/shiny/skills/shiny-controls/SKILL.md">shiny-controls</a></td>
+<td><a href="https://github.com/shinyorg/shinyplatform/blob/main/skills/plugins/shiny/skills/shiny-controls/SKILL.md">shiny-controls</a></td>
 <td><a href="/controls/">Controls</a></td>
 <td>TableView, TreeView, FloatingPanel, ChatView, CameraView, MediaElement, Scheduler, Markdown, Barcodes, Office editors and the rest of the suite</td>
 </tr>
@@ -619,7 +619,7 @@
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/shinyorg/skills/blob/main/plugins/shiny/skills/shiny-mediator/SKILL.md">shiny-mediator</a></td>
+<td><a href="https://github.com/shinyorg/shinyplatform/blob/main/skills/plugins/shiny/skills/shiny-mediator/SKILL.md">shiny-mediator</a></td>
 <td><a href="/mediator/">Mediator</a></td>
 <td>Handlers, contracts, middleware, HTTP extension, OpenAPI generation</td>
 </tr>
@@ -637,7 +637,7 @@
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/shinyorg/skills/blob/main/plugins/shiny/skills/shiny-actors/SKILL.md">shiny-actors</a></td>
+<td><a href="https://github.com/shinyorg/shinyplatform/blob/main/skills/plugins/shiny/skills/shiny-actors/SKILL.md">shiny-actors</a></td>
 <td><a href="/actors/">Actors</a></td>
 <td>Actor interfaces &amp; generated proxies, persistent state, event sourcing, streams, reminders, remoting</td>
 </tr>
@@ -655,17 +655,17 @@
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/shinyorg/skills/blob/main/plugins/shiny/skills/shiny-documentdb/SKILL.md">shiny-documentdb</a></td>
+<td><a href="https://github.com/shinyorg/shinyplatform/blob/main/skills/plugins/shiny/skills/shiny-documentdb/SKILL.md">shiny-documentdb</a></td>
 <td><a href="/documentdb/">Document DB</a></td>
 <td>Queries, CRUD operations, indexes, AOT configuration across 18 providers</td>
 </tr>
 <tr>
-<td><a href="https://github.com/shinyorg/skills/blob/main/plugins/shiny/skills/shiny-firestore-mobile/SKILL.md">shiny-firestore-mobile</a></td>
+<td><a href="https://github.com/shinyorg/shinyplatform/blob/main/skills/plugins/shiny/skills/shiny-firestore-mobile/SKILL.md">shiny-firestore-mobile</a></td>
 <td><a href="/documentdb/">Document DB</a></td>
 <td>On-device Firestore provider, offline persistence, snapshot listeners</td>
 </tr>
 <tr>
-<td><a href="https://github.com/shinyorg/skills/blob/main/plugins/shiny/skills/shiny-efcore/SKILL.md">shiny-efcore</a></td>
+<td><a href="https://github.com/shinyorg/shinyplatform/blob/main/skills/plugins/shiny/skills/shiny-efcore/SKILL.md">shiny-efcore</a></td>
 <td><a href="/efcore/">EF Core Extensions</a></td>
 <td>SQLite spatial, sqlite-vec vector &amp; FTS5 search, outbox, temporal history, AI tools &amp; MCP, seeding</td>
 </tr>
@@ -683,17 +683,17 @@
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/shinyorg/skills/blob/main/plugins/shiny/skills/shiny-aspnet/SKILL.md">shiny-aspnet</a></td>
+<td><a href="https://github.com/shinyorg/shinyplatform/blob/main/skills/plugins/shiny/skills/shiny-aspnet/SKILL.md">shiny-aspnet</a></td>
 <td><a href="/aspnet/">ASP.NET Extensions</a></td>
 <td>WebDAV, CalDAV/CardDAV, tus, file sync, NuGet &amp; npm feeds, DocumentDb endpoints, webhooks, idempotency, ACME, tunnels</td>
 </tr>
 <tr>
-<td><a href="https://github.com/shinyorg/skills/blob/main/plugins/shiny/skills/shiny-web-hosting/SKILL.md">shiny-web-hosting</a></td>
+<td><a href="https://github.com/shinyorg/shinyplatform/blob/main/skills/plugins/shiny/skills/shiny-web-hosting/SKILL.md">shiny-web-hosting</a></td>
 <td><a href="/aspnet/webhosting">Web Hosting</a></td>
 <td>Modular IWebModule configuration for ASP.NET Core</td>
 </tr>
 <tr>
-<td><a href="https://github.com/shinyorg/skills/blob/main/plugins/shiny/skills/shiny-extensions-push/SKILL.md">shiny-extensions-push</a></td>
+<td><a href="https://github.com/shinyorg/shinyplatform/blob/main/skills/plugins/shiny/skills/shiny-extensions-push/SKILL.md">shiny-extensions-push</a></td>
 <td><a href="/extensions-push/">Extensions Push</a></td>
 <td>Server-side push dispatch — APNs, FCM, Web Push, WNS</td>
 </tr>
@@ -711,7 +711,7 @@
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/shinyorg/skills/blob/main/plugins/shiny/skills/shiny-aspire-orleans/SKILL.md">shiny-aspire-orleans</a></td>
+<td><a href="https://github.com/shinyorg/shinyplatform/blob/main/skills/plugins/shiny/skills/shiny-aspire-orleans/SKILL.md">shiny-aspire-orleans</a></td>
 <td><a href="/aspire/orleans/">Aspire</a></td>
 <td>Orleans hosting, Gluetun VPN container routing, tunnelling</td>
 </tr>
@@ -729,27 +729,27 @@
 </thead>
 <tbody>
 <tr>
-<td><a href="https://github.com/shinyorg/skills/blob/main/plugins/shiny/skills/shiny-di/SKILL.md">shiny-di</a></td>
+<td><a href="https://github.com/shinyorg/shinyplatform/blob/main/skills/plugins/shiny/skills/shiny-di/SKILL.md">shiny-di</a></td>
 <td><a href="/di">DI</a></td>
 <td>Attribute-driven service registration, keyed services, categories</td>
 </tr>
 <tr>
-<td><a href="https://github.com/shinyorg/skills/blob/main/plugins/shiny/skills/shiny-stores/SKILL.md">shiny-stores</a></td>
+<td><a href="https://github.com/shinyorg/shinyplatform/blob/main/skills/plugins/shiny/skills/shiny-stores/SKILL.md">shiny-stores</a></td>
 <td><a href="/stores">Stores</a></td>
 <td>Cross-platform key/value stores, persistent service binding</td>
 </tr>
 <tr>
-<td><a href="https://github.com/shinyorg/skills/blob/main/plugins/shiny/skills/shiny-reflector/SKILL.md">shiny-reflector</a></td>
+<td><a href="https://github.com/shinyorg/shinyplatform/blob/main/skills/plugins/shiny/skills/shiny-reflector/SKILL.md">shiny-reflector</a></td>
 <td><a href="/reflector">Reflector</a></td>
 <td>AOT-safe source-generated property access, assembly info</td>
 </tr>
 <tr>
-<td><a href="https://github.com/shinyorg/skills/blob/main/plugins/shiny/skills/shiny-serialization/SKILL.md">shiny-serialization</a></td>
+<td><a href="https://github.com/shinyorg/shinyplatform/blob/main/skills/plugins/shiny/skills/shiny-serialization/SKILL.md">shiny-serialization</a></td>
 <td><a href="/serialization">Serialization</a></td>
 <td>Centralized AOT-safe JSON serializer, source-generated contexts</td>
 </tr>
 <tr>
-<td><a href="https://github.com/shinyorg/skills/blob/main/plugins/shiny/skills/localizegen/SKILL.md">localizegen</a></td>
+<td><a href="https://github.com/shinyorg/shinyplatform/blob/main/skills/plugins/shiny/skills/localizegen/SKILL.md">localizegen</a></td>
 <td><a href="/localizegen">Localization Generator</a></td>
 <td>Strongly-typed localization from .resx files</td>
 </tr>
