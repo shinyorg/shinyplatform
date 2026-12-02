@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <TargetFramework>$(BaseTargetFramework)</TargetFramework>
+        <Description>Shiny BluetoothLE Hosting (peripheral/GATT server) for Linux via BlueZ/D-Bus</Description>
+        <RootNamespace>Shiny.BluetoothLE.Hosting</RootNamespace>
+        <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    </PropertyGroup>
+    <ItemGroup>
+        <ProjectReference Include="..\Shiny.Core\Shiny.Core.csproj" />
+        <ProjectReference Include="..\Shiny.BluetoothLE.Common\Shiny.BluetoothLE.Common.csproj" />
+        <ProjectReference Include="..\Shiny.BluetoothLE.Hosting\Shiny.BluetoothLE.Hosting.csproj" />
+    </ItemGroup>
+    <ItemGroup>
+        <PackageReference Include="Tmds.DBus.Protocol" />
+    </ItemGroup>
+    <ItemGroup>
+        <InternalsVisibleTo Include="Shiny.BluetoothLE.Hosting.Linux.Tests" />
+    </ItemGroup>
+</Project>

@@ -1,0 +1,103 @@
+using System;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace Shiny.Locations;
+
+
+/// <summary>
+/// Convenience extensions over <see cref="IGpsManager"/>.
+/// </summary>
+/// <remarks>
+/// Named <c>LocationExtensions</c> rather than <c>Extensions</c>: a type called
+/// <c>Shiny.Locations.Extensions</c> is indistinguishable from the
+/// <c>Shiny.Locations.Extensions.AI</c> namespace once both assemblies are referenced, which the
+/// compiler reports as CS0434 (an error, not a warning) in consuming projects.
+/// </remarks>
+public static class LocationExtensions
+{
+    /// <summary>
+    /// Requests a single GPS reading by starting the listener and stopping once a reading is received.
+    /// This will start and stop the GPS listener if it wasn't already running.
+    /// </summary>
+    /// <param name="gpsManager"></param>
+    /// <param name="cancellationToken"></param>
+    /// <returns></returns>
+    public static async Task<GpsReading?> GetCurrentPosition(this IGpsManager gpsManager, CancellationToken cancellationToken = default)
+    {
+        await currentLocSemaphore.WaitAsync(cancellationToken).ConfigureAwait(false);
+
+        var iStarted = false;
+        var tcs = new TaskCompletionSource<GpsReading?>(TaskCreationOptions.RunContinuationsAsynchronously);
+        EventHandler<GpsReading> handler = (_, reading) => tcs.TrySetResult(reading);
+        gpsManager.GpsReadingReceived += handler;
+
+        try
+        {
+            using var registration = cancellationToken.Register(() => tcs.TrySetCanceled(cancellationToken));
+
+            if (!gpsManager.IsListening())
+            {
+                iStarted = true;
+                await gpsManager.StartListener(GpsRequest.Foreground).ConfigureAwait(false);
+            }
+
+            return await tcs.Task.ConfigureAwait(false);
+        }
+        finally
+        {
+            // always detached - a StartListener that throws used to leave the handler on the manager for good
+            gpsManager.GpsReadingReceived -= handler;
+
+            if (iStarted)
+                await gpsManager.StopListener().ConfigureAwait(false);
+
+            currentLocSemaphore.Release();
+        }
+    }
+    static readonly SemaphoreSlim currentLocSemaphore = new SemaphoreSlim(1, 1);
+
+
+    /// <summary>
+    /// Gets the last reading (can be filtered out by maxAgeOfLastReading) otherwise requests the current reading.
+    /// </summary>
+    /// <param name="gpsManager"></param>
+    /// <param name="maxAgeOfLastReading"></param>
+    /// <param name="cancellationToken"></param>
+    /// <returns></returns>
+    public static async Task<GpsReading?> GetLastReadingOrCurrentPosition(this IGpsManager gpsManager, DateTime? maxAgeOfLastReading = null, CancellationToken cancellationToken = default)
+    {
+        var reading = await gpsManager.GetLastReading().ConfigureAwait(false);
+        if (reading == null || (maxAgeOfLastReading != null && reading.Timestamp < maxAgeOfLastReading.Value))
+            reading = await gpsManager.GetCurrentPosition(cancellationToken).ConfigureAwait(false);
+
+        return reading;
+    }
+
+
+    /// <summary>
+    /// Returns true if there is a current GPS listener configuration running.
+    /// </summary>
+    /// <param name="manager"></param>
+    /// <returns></returns>
+    public static bool IsListening(this IGpsManager manager) => manager.CurrentListener != null;
+
+
+    /// <summary>
+    /// Returns null if current position could not be determined - else returns true if in region, false otherwise.
+    /// </summary>
+    /// <param name="gpsManager"></param>
+    /// <param name="center"></param>
+    /// <param name="radius"></param>
+    /// <param name="cancelToken"></param>
+    /// <returns></returns>
+    public static async Task<bool?> IsInsideRegion(this IGpsManager gpsManager, Position center, Distance radius, CancellationToken cancelToken = default)
+    {
+        var result = await gpsManager.GetCurrentPosition(cancelToken).ConfigureAwait(false);
+        if (result == null)
+            return null;
+
+        var inside = result.Position.GetDistanceTo(center) < radius;
+        return inside;
+    }
+}

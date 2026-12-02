@@ -1,0 +1,60 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFrameworks>$(BaseTargetFramework)</TargetFrameworks>
+        <TargetFrameworks>$(TargetFrameworks);$(WindowsTarget)</TargetFrameworks>
+        <TargetFrameworks>$(TargetFrameworks);$(AndroidTarget)</TargetFrameworks>
+        <TargetFrameworks>$(TargetFrameworks);$(IosTarget)</TargetFrameworks>
+        <TargetFrameworks>$(TargetFrameworks);$(MacCatalystTarget)</TargetFrameworks>
+        <TargetFrameworks>$(TargetFrameworks);$(MacOsTarget)</TargetFrameworks>
+        <TargetFrameworks>$(TargetFrameworks);$(TvOsTarget)</TargetFrameworks>
+
+        <RootNamespace>Shiny.Net.Discovery</RootNamespace>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Description>Shiny Network Discovery - cross-platform local network discovery: mDNS/DNS-SD (Bonjour/Zeroconf), SSDP/UPnP and WS-Discovery browsing, resolution and publishing</Description>
+
+        <!-- imported explicitly below so Platforms\Apple can be re-added for -macos -->
+        <ImportDirectoryBuildTargets>false</ImportDirectoryBuildTargets>
+    </PropertyGroup>
+
+    <!--
+        NSNetService is soft-deprecated in favour of Network.framework, but NWListener can only
+        advertise a port it owns the listener for and NWBrowser has no publish path at all, so it
+        cannot back this API. NSNetService still ships and, unlike raw multicast sockets, needs no
+        com.apple.developer.networking.multicast entitlement. Revisit if Apple ever removes it.
+    -->
+    <PropertyGroup Condition="$(TargetFramework.Contains('-ios')) OR $(TargetFramework.Contains('maccatalyst')) OR $(TargetFramework.Contains('-macos')) OR $(TargetFramework.Contains('-tvos'))">
+        <NoWarn>$(NoWarn);CA1422</NoWarn>
+    </PropertyGroup>
+
+    <!--
+        The managed mDNS responder is the IMdnsManager only where there is no OS-level DNS-SD daemon
+        to lean on: plain .NET (Linux/macOS console/server) and Windows. Android and Apple delegate to
+        NsdManager / NSNetService instead.
+
+        Android still compiles it: below API 34 NsdManager allows one resolve in flight and cannot
+        cancel it, so a resolve that never answers is worked around by resolving through the managed
+        stack until it reports back. Apple drops it - raw multicast there needs an entitlement that
+        NSNetService does not.
+
+        Only Managed\Mdns is dropped - the shared multicast socket layer, SSDP and WS-Discovery
+        are managed on every platform, because no OS exposes an API for those two protocols.
+    -->
+    <ItemGroup Condition="$(TargetFramework.Contains('-ios')) OR $(TargetFramework.Contains('maccatalyst')) OR $(TargetFramework.Contains('-macos')) OR $(TargetFramework.Contains('-tvos'))">
+        <Compile Remove="Managed\Mdns\**\*.cs" />
+        <None Include="Managed\Mdns\**\*.cs" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\Shiny.Core\Shiny.Core.csproj" />
+        <PackageReference Include="Microsoft.Extensions.Http" />
+    </ItemGroup>
+
+    <Import Project="$(MSBuildThisFileDirectory)..\..\Directory.Build.targets" />
+
+    <!-- the NSNetService code is identical on macOS, so there is no separate Platforms\MacOS -->
+    <ItemGroup Condition="$(TargetFramework.Contains('-macos'))">
+        <Compile Include="Platforms\Apple\**\*.cs" />
+    </ItemGroup>
+
+</Project>

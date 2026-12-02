@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:shiny="http://shiny.net/maui/controls"
+             xmlns:vm="clr-namespace:Sample.Shared.Maui.Pages.HttpTransfers"
+             x:Class="Sample.Shared.Maui.Pages.HttpTransfers.HttpTransferDownloadPage"
+             x:DataType="vm:HttpTransferDownloadViewModel"
+             Title="New Download">
+    <shiny:TableView>
+        <shiny:TableRoot>
+            <shiny:TableSection Title="Download">
+                <shiny:EntryCell Title="Identifier" ValueText="{Binding Identifier, Mode=TwoWay}" />
+                <shiny:EntryCell Title="URI" ValueText="{Binding Uri, Mode=TwoWay}" Placeholder="https://example.com/file.bin" />
+                <shiny:EntryCell Title="Local File Name" ValueText="{Binding LocalFileName, Mode=TwoWay}" Placeholder="Derived from URI if blank" />
+                <shiny:EntryCell Title="HTTP Method" ValueText="{Binding HttpMethod, Mode=TwoWay}" Placeholder="GET" />
+            </shiny:TableSection>
+
+            <shiny:TableSection Title="Options">
+                <shiny:SwitchCell Title="Use Metered Connection" On="{Binding UseMeteredConnection, Mode=TwoWay}" />
+            </shiny:TableSection>
+
+            <shiny:TableSection Title="Custom Headers" FooterText="Add key/value pairs for custom HTTP headers">
+                <shiny:EntryCell Title="Key" ValueText="{Binding HeaderKey, Mode=TwoWay}" Placeholder="Header name" />
+                <shiny:EntryCell Title="Value" ValueText="{Binding HeaderValue, Mode=TwoWay}" Placeholder="Header value" />
+                <shiny:ButtonCell Title="Add Header" Command="{Binding AddHeaderCommand}" />
+            </shiny:TableSection>
+
+            <shiny:TableSection Title="Headers" ItemsSource="{Binding Headers}">
+                <shiny:TableSection.ItemTemplate>
+                    <DataTemplate x:DataType="vm:HeaderViewModel">
+                        <shiny:CommandCell Title="{Binding Key}" ValueText="{Binding Value}"
+                                        Command="{Binding BindingContext.RemoveHeaderCommand, Source={RelativeSource AncestorType={x:Type ContentPage}}}"
+                                        CommandParameter="{Binding .}" ShowArrow="False" />
+                    </DataTemplate>
+                </shiny:TableSection.ItemTemplate>
+            </shiny:TableSection>
+
+            <shiny:TableSection>
+                <shiny:ButtonCell Title="Queue Download" Command="{Binding QueueCommand}" />
+                <shiny:LabelCell Title="Status" ValueText="{Binding Status}" />
+            </shiny:TableSection>
+        </shiny:TableRoot>
+    </shiny:TableView>
+</ContentPage>

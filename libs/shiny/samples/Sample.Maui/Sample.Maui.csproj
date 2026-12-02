@@ -1,0 +1,161 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFrameworks>$(TargetFrameworks);$(BaseTargetFramework)-ios</TargetFrameworks>
+        <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('OSX'))">$(TargetFrameworks);$(BaseTargetFramework)-maccatalyst</TargetFrameworks>
+        <TargetFrameworks>$(TargetFrameworks);$(BaseTargetFramework)-android</TargetFrameworks>
+        <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);$(WindowsTarget)</TargetFrameworks>
+        <OutputType>Exe</OutputType>
+        <UseMaui>true</UseMaui>
+        <SingleProject>true</SingleProject>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <LangVersion>latest</LangVersion>
+
+        <ApplicationTitle>Shiny Client</ApplicationTitle>
+        <ApplicationId>org.shiny.sample</ApplicationId>
+        <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+        <ApplicationVersion>1</ApplicationVersion>
+
+        <IsAotCompatible>true</IsAotCompatible>
+        <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">26.0</SupportedOSPlatformVersion>
+        <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.19041.0</SupportedOSPlatformVersion>
+        <WindowsPackageType Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">None</WindowsPackageType>
+    </PropertyGroup>
+
+    <PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">
+        <SupportedOSPlatformVersion>15.0</SupportedOSPlatformVersion>
+        <PublishAot>true</PublishAot>
+    </PropertyGroup>
+
+    <PropertyGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">
+        <SupportedOSPlatformVersion>15.0</SupportedOSPlatformVersion>
+        <PublishAot>true</PublishAot>
+        <!--
+            Builds the stock Live Activity widget extension (PlugIns/ShinyLiveActivity.appex) with no Xcode project, and
+            adds NSSupportsLiveActivities. Its bundle id is org.shiny.sample.LiveActivity; the provisioning profile is
+            inferred - set ShinyLiveActivityCodesignProvision to choose one.
+        -->
+        <ShinyLiveActivityWidget>true</ShinyLiveActivityWidget>
+        <!--
+            Builds the stock notification service extension (PlugIns/ShinyNotificationService.appex) that attaches the
+            image of a push sent with "mutable-content": 1. Its bundle id is org.shiny.sample.NotificationService.
+        -->
+        <ShinyPushServiceExtension>true</ShinyPushServiceExtension>
+    </PropertyGroup>
+    
+    <ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">
+        <CustomEntitlements Include="com.apple.security.app-sandbox" 
+                            Type="Boolean" 
+                            Value="true" 
+                            Visible="false" />
+
+        <CustomEntitlements Include="com.apple.security.network.client"
+                            Type="Boolean"
+                            Value="true"
+                            Visible="false" />
+
+        <CustomEntitlements Include="com.apple.security.network.server"
+                            Type="Boolean"
+                            Value="true"
+                            Visible="false" />
+
+        <CustomEntitlements Include="com.apple.security.device.bluetooth"
+                            Type="Boolean"
+                            Value="true"
+                            Visible="false" />
+
+        <CustomEntitlements Include="com.apple.security.personal-information.location"
+                            Type="Boolean"
+                            Value="true"
+                            Visible="false" />
+
+        <CustomEntitlements Include="com.apple.security.personal-information.addressbook"
+                            Type="Boolean"
+                            Value="true"
+                            Visible="false" />
+
+        <CustomEntitlements Include="com.apple.security.personal-information.calendars"
+                            Type="Boolean"
+                            Value="true"
+                            Visible="false" />
+    </ItemGroup>
+
+    <!--
+        iOS capabilities that need a provisioning profile carrying them. Each is on for this repo's org.shiny.sample App ID
+        (its Xcode-managed "iOS Team Provisioning Profile: org.shiny.sample" has them all). To run the sample under your
+        own team, change ApplicationId, enable the capability on your App ID in the Apple developer portal and download a
+        fresh development profile - or comment out the entitlement for a page you don't need: a profile without the
+        capability fails the signing step. Simulator builds need no profile.
+    -->
+    <ItemGroup Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">
+        <!-- Age Signals page: Declared Age Range capability. Without it Apple's calls never return - they hang, not fail. -->
+        <CustomEntitlements Include="com.apple.developer.declared-age-range" Type="Boolean" Value="true" Visible="false" />
+
+        <!-- NFC page: NFC Tag Reading capability (never works in the simulator). TAG, not NDEF - App Store Connect rejects NDEF since the iOS 18 SDK. -->
+        <CustomEntitlements Include="com.apple.developer.nfc.readersession.formats" Type="StringArray" Value="TAG" Visible="false" />
+    </ItemGroup>
+
+    <!--
+        SSDP and WS-Discovery use raw multicast, which on iOS requires
+        com.apple.developer.networking.multicast. That entitlement is granted per developer team
+        only after Apple approves a request at
+        https://developer.apple.com/contact/request/networking-multicast
+
+        It is left commented out deliberately: including an entitlement your provisioning profile
+        does not carry fails the signing step, so enabling it by default would break this sample
+        for everyone who has not been granted it. Uncomment once Apple has approved your team.
+        The mDNS page needs none of this - it goes through NSNetService.
+
+        <CustomEntitlements Include="com.apple.developer.networking.multicast"
+                            Type="Boolean"
+                            Value="true"
+                            Visible="false" />
+    -->
+
+    <!--
+        The aps-environment entitlement requires a provisioning profile that carries the Push
+        Notifications capability, which fails the signing step for anyone using a plain
+        wildcard/automatic profile. Commented out so the sample builds and deploys by default.
+        The push code and page are still here - uncomment this block to exercise them.
+
+        <ItemGroup Condition="$(TargetFramework.Contains('-ios')) OR $(TargetFramework.Contains('-maccatalyst'))">
+            <CustomEntitlements Include="aps-environment" Type="string" Value="development" Condition="'$(Configuration)' == 'Debug'" Visible="false" />
+            <CustomEntitlements Include="aps-environment" Type="string" Value="production" Condition="'$(Configuration)' == 'Release'" Visible="false" />
+        </ItemGroup>
+    -->
+
+    <ItemGroup>
+        <PackageReference Include="Microsoft.Maui.Controls"/>
+        <PackageReference Include="CommunityToolkit.Mvvm"/>
+        <PackageReference Include="Shiny.Maui.Controls" />
+        <PackageReference Include="Shiny.Maui.Shell"/>
+        <PackageReference Include="Microsoft.Maui.DevFlow.Agent" Condition="'$(Configuration)' == 'Debug'" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\..\src\Shiny.Hosting.Maui\Shiny.Hosting.Maui.csproj" />
+        <ProjectReference Include="..\..\src\Shiny.BluetoothLE\Shiny.BluetoothLE.csproj" />
+        <ProjectReference Include="..\..\src\Shiny.BluetoothLE.Hosting\Shiny.BluetoothLE.Hosting.csproj" />
+        <ProjectReference Include="..\..\src\Shiny.Gps\Shiny.Gps.csproj" />
+        <ProjectReference Include="..\..\src\Shiny.Geofencing\Shiny.Geofencing.csproj" />
+        <ProjectReference Include="..\..\src\Shiny.Notifications\Shiny.Notifications.csproj" />
+        <ProjectReference Include="..\..\src\Shiny.Push\Shiny.Push.csproj" />
+        <ProjectReference Include="..\..\src\Shiny.Net.Http\Shiny.Net.Http.csproj" />
+        <ProjectReference Include="..\..\src\Shiny.Net.Wifi\Shiny.Net.Wifi.csproj" />
+        <ProjectReference Include="..\..\src\Shiny.Jobs\Shiny.Jobs.csproj" />
+        <ProjectReference Include="..\..\src\Shiny.Extensions.Configuration\Shiny.Extensions.Configuration.csproj" />
+        <ProjectReference Include="..\Sample.Shared.Maui\Sample.Shared.Maui.csproj" />
+
+        <!--
+            App Functions: [AppFunction] records must live in the app project, because that is the only one the
+            generator scans. A ProjectReference does not carry the analyzer a PackageReference would, so it is wired
+            up explicitly; the build targets and task come in through Directory.Build.targets next to this file.
+        -->
+        <ProjectReference Include="..\..\src\Shiny.AppFunctions\Shiny.AppFunctions.csproj" />
+        <ProjectReference Include="..\..\src\Shiny.AppFunctions.SourceGenerators\Shiny.AppFunctions.SourceGenerators.csproj"
+                          OutputItemType="Analyzer"
+                          ReferenceOutputAssembly="false" />
+    </ItemGroup>
+
+</Project>
