@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:fh="http://purl.org/syndication/history/1.0"><channel><title>Shiny Platform | Blog</title><description/><link>https://www.shinylib.net/</link><language>en</language><fh:archive/><atom:link rel="current" href="https://www.shinylib.net/blog/rss.xml"/><atom:link rel="self" href="https://www.shinylib.net/blog/rss/2023-12.xml"/><atom:link rel="prev-archive" href="https://www.shinylib.net/blog/rss/2023-09.xml"/><atom:link rel="next-archive" href="https://www.shinylib.net/blog/rss/2024-04.xml"/><item><title>Version 3.2 Release</title><link>https://www.shinylib.net/blog/2023/12/v32/</link><guid isPermaLink="true">https://www.shinylib.net/blog/2023/12/v32/</guid><pubDate>Sun, 10 Dec 2023 00:00:00 GMT</pubDate><content:encoded>&lt;p&gt;Today, we released version 3.2 of Shiny that targets .NET 8 along with Classic Xamarin targets.  We decided to move with the supported version of MAUI.  This also makes things easier
+for specific support targets with AndroidX which can be very difficult to multitarget with.&lt;/p&gt;
+&lt;p&gt;This release also includes the ability to check for the current setup permission without requesting from the permission from the user.  This is surprisingly difficult to implement for all modules, so for
+now, the following libraries have this:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Shiny.Locations / IGeofenceManager.CurrentAccess&lt;/li&gt;
+&lt;li&gt;Shiny.Locations / IGeofenceManager.GetCurrentAccess(GpsRequest)&lt;/li&gt;
+&lt;li&gt;Shiny.BluetoothLE / IPeripheralManager.CurrentAccess&lt;/li&gt;
+&lt;li&gt;Shiny.BluetoothLE.Hosting / IBleHostingManager.CurrentAdvertisingAccess &amp;#x26; IBleHostingManager.CurrentGattAccess&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;There are other minor fixes in this release.  Be sure to checkout our &lt;a href=&quot;https://www.shinylib.net/release-notes/client/v30&quot;&gt;full release notes&lt;/a&gt;&lt;/p&gt;</content:encoded><category>Release</category></item></channel></rss>

@@ -1,0 +1,929 @@
+# Shiny.NET
+
+> A suite of powerful .NET libraries for mobile, desktop, and server applications. Includes Shiny Client (mobile/desktop services), Shiny Mediator, MAUI, Controls, Document DB, Spatial, Aspire integrations, and more.
+
+This file lists the available documentation pages so language models can quickly discover and fetch the canonical sources.
+
+## Getting Started
+
+- [Welcome to the Shiny Platform](https://www.shinylib.net/): Everything you need on .NET, in one platform: native UI, Document DB and EF Core extensions, communications, devices, background work, AI, the back end and .NET Aspire integrations.
+
+## Client
+
+- [Accessory Setup | Getting Started](https://www.shinylib.net/client/accessorysetup/): The system's own accessory pairing sheet for your BLE device in .NET - AccessorySetupKit on iOS 18+ and CompanionDeviceManager on Android, with no MFi and no location or general Bluetooth prompt. Picked accessories open as Shiny.BluetoothLE peripherals.
+- [Accessory Setup | Platform Setup](https://www.shinylib.net/client/accessorysetup/platform/): Info.plist and AndroidManifest entries for Shiny.BluetoothLE.AccessorySetup, and how to fall back to a normal BLE scan where the system picker isn't available
+- [Age Signals](https://www.shinylib.net/client/agesignals/): Read the user's age range as the app store shares it - Apple Declared Age Range and Google Play Age Signals - for app store accountability laws like Texas SB 2420
+- [App Functions](https://www.shinylib.net/client/appfunctions/): Declare your app's functions once in C# and expose them to Siri, Spotlight, Shortcuts and Apple Intelligence (App Intents) and to Gemini (Android AppFunctions)
+- [AI Tools](https://www.shinylib.net/client/appfunctions/ai-tools/): Hand the app functions Siri and Gemini call to your own in-app LLM as Microsoft.Extensions.AI tools
+- [Delegates & In-App Calls](https://www.shinylib.net/client/appfunctions/delegates/): Gate and observe every App Function call with delegates, and call functions in-process through the dispatcher
+- [Platform & Testing](https://www.shinylib.net/client/appfunctions/platform/): How Shiny App Functions builds the App Intents and the Android AppFunctions schema, the build properties, and how to test from a simulator or emulator
+- [App Store](https://www.shinylib.net/client/appstore/): Check the store for a newer version of the running app, deep-link to its store and review pages, and request the native in-app review prompt
+- [Beacons](https://www.shinylib.net/client/beacons/)
+- [Broadcasting](https://www.shinylib.net/client/beacons/broadcasting/)
+- [Distance & Accuracy](https://www.shinylib.net/client/beacons/distance/)
+- [Eddystone](https://www.shinylib.net/client/beacons/eddystone/)
+- [Region Monitoring](https://www.shinylib.net/client/beacons/monitoring/)
+- [Ranging](https://www.shinylib.net/client/beacons/ranging/)
+- [Biometrics](https://www.shinylib.net/client/biometrics/): Verify the device owner with Touch ID, Face ID, Optic ID, Android fingerprint / face / iris and Windows Hello from one IBiometrics
+- [BluetoothLE](https://www.shinylib.net/client/ble/)
+- [Background Operations](https://www.shinylib.net/client/ble/background/)
+- [Best Practices & FAQ](https://www.shinylib.net/client/ble/best-practices/)
+- [Services, Characteristics, & Descriptors](https://www.shinylib.net/client/ble/gatt/)
+- [L2CAP Channels](https://www.shinylib.net/client/ble/l2cap/)
+- [BLE Manager](https://www.shinylib.net/client/ble/manager/)
+- [Firmware Updates (MCUmgr)](https://www.shinylib.net/client/ble/mcumgr/): Over-the-air firmware updates and device management for Zephyr, nRF Connect SDK, Mynewt and NuttX devices using MCUmgr / SMP over Bluetooth LE
+- [Peripheral](https://www.shinylib.net/client/ble/peripheral/)
+- [BluetoothLE | Try It In Blazor](https://www.shinylib.net/client/ble/try-blazor/): Run the live BluetoothLE demo from the Shiny Blazor sample, right in the page
+- [BluetoothLE Hosting](https://www.shinylib.net/client/blehosting/)
+- [GATT Service](https://www.shinylib.net/client/blehosting/gatt/)
+- [L2CAP Channels](https://www.shinylib.net/client/blehosting/l2cap/)
+- [Classic Bluetooth | Getting Started](https://www.shinylib.net/client/bluetooth/): Classic Bluetooth (BR/EDR) for .NET - RFCOMM / Serial Port Profile connections and servers over a Stream, device discovery, pairing and discoverability on Android, Windows, macOS and Linux
+- [Classic Bluetooth | Connections](https://www.shinylib.net/client/bluetooth/connections/): Open RFCOMM connections to a service UUID, host an RFCOMM service with an SDP record, and read and write the connection as a Stream
+- [Classic Bluetooth | Platform Setup](https://www.shinylib.net/client/bluetooth/platform/): Permissions, entitlements and platform requirements for Shiny.Bluetooth on Android, Windows, macOS and Linux
+- [Calendar Store | Getting Started](https://www.shinylib.net/client/calendarstore/): Cross-platform device calendar & event access with CRUD, fluent async queries, and Shiny.Core permissions
+- [AI Tools](https://www.shinylib.net/client/calendarstore/ai-tools/): Expose ICalendarStore to LLM agents as Microsoft.Extensions.AI tools with per-operation and per-calendar allow-listing
+- [Permissions](https://www.shinylib.net/client/calendarstore/permissions/): Requesting device calendar access with Shiny's AccessState model
+- [Querying](https://www.shinylib.net/client/calendarstore/querying/): Fluent async event queries with native fetch hints and an in-memory pass
+- [Call Directory | Getting Started](https://www.shinylib.net/client/calldirectory/): Block and identify incoming calls on iOS and Android from a list your app owns - a Call Directory extension built without an Xcode project, and an Android call screening service
+- [Configuration](https://www.shinylib.net/client/configuration/): Getting Started with Configuration Extensions
+- [JSON Platform Bundle](https://www.shinylib.net/client/configuration/json/): Load JSON configuration files from platform-specific bundled locations
+- [Platform Preferences](https://www.shinylib.net/client/configuration/preferences/): Read/write configuration backed by platform preferences
+- [Remote Configuration](https://www.shinylib.net/client/configuration/remote/): Fetch configuration from a remote HTTP server with local caching
+- [Contact Store | Getting Started](https://www.shinylib.net/client/contactstore/): Cross-platform device contact access with CRUD, fluent async queries, and Shiny.Core permissions
+- [AI Tools](https://www.shinylib.net/client/contactstore/ai-tools/)
+- [Permissions](https://www.shinylib.net/client/contactstore/permissions/): Requesting device contact access with Shiny's AccessState model
+- [Querying](https://www.shinylib.net/client/contactstore/querying/): Fluent async contact queries with native translation
+- [Shiny Core](https://www.shinylib.net/client/core/): The host, platform abstractions, lifecycle hooks, and device monitoring that every Shiny module builds on
+- [Android Foreground Services](https://www.shinylib.net/client/core/android-foreground/)
+- [App Startup Installer](https://www.shinylib.net/client/core/app-startup-installer/): Install the app into the operating system's launch-at-login list on Windows, macOS and Linux, or as a systemd service
+- [Avalonia Hosting](https://www.shinylib.net/client/core/avalonia/): Run Shiny in an Avalonia app on Android, iOS and desktop with Shiny.Hosting.Avalonia
+- [Device Monitoring](https://www.shinylib.net/client/core/device-monitoring/): Network connectivity and battery state with IConnectivity and IBattery
+- [Lifecycle Hooks](https://www.shinylib.net/client/core/lifecycle/)
+- [Access & Permissions](https://www.shinylib.net/client/core/permissions/): AccessState, Assert, and PermissionException - the permission model shared by every Shiny module
+- [Platform](https://www.shinylib.net/client/core/platform/): IPlatform directories, main-thread marshalling, device and app info, culture and time-zone change events, plus the Android and Apple platform helpers in Shiny.Core
+- [Screen Posture](https://www.shinylib.net/client/core/screen-posture/): Foldables, hinges and iPhone Duo with IScreenPosture - where the fold is, tabletop and book posture, and two-pane layout
+- [Startup Tasks](https://www.shinylib.net/client/core/startup/)
+- [Uno Platform Hosting](https://www.shinylib.net/client/core/uno/): Run Shiny in an Uno Platform app on Android, iOS, Windows, desktop and WebAssembly with Shiny.Hosting.Uno
+- [Utilities](https://www.shinylib.net/client/core/utilities/): NotifyPropertyChanged, BindingList, DisposableCollection, and the other small helpers that ship in Shiny.Core
+- [Getting Started](https://www.shinylib.net/client/datasync/)
+- [Architecture](https://www.shinylib.net/client/datasync/architecture/)
+- [Conflict Resolution](https://www.shinylib.net/client/datasync/conflict-resolution/)
+- [Custom Transports](https://www.shinylib.net/client/datasync/custom-transports/)
+- [Entity Registration](https://www.shinylib.net/client/datasync/entity-registration/)
+- [Platform Behavior](https://www.shinylib.net/client/datasync/platform-behavior/)
+- [Removal Strategies](https://www.shinylib.net/client/datasync/removal-strategies/)
+- [Server API Contracts](https://www.shinylib.net/client/datasync/server-contracts/)
+- [Sync Interceptors](https://www.shinylib.net/client/datasync/sync-interceptor/)
+- [Network Discovery | Getting Started](https://www.shinylib.net/client/discovery/): Cross-platform local network discovery for .NET - mDNS/DNS-SD (Bonjour/Zeroconf), SSDP/UPnP, and WS-Discovery
+- [Browsing & Resolving](https://www.shinylib.net/client/discovery/browsing/): Discover services on the local network and resolve them to endpoints and TXT metadata
+- [Platform Setup](https://www.shinylib.net/client/discovery/platform/): Info.plist, entitlement, manifest, and firewall requirements for mDNS, SSDP, and WS-Discovery
+- [Publishing](https://www.shinylib.net/client/discovery/publishing/): Advertise your app as a discoverable service on the local network
+- [SSDP & UPnP](https://www.shinylib.net/client/discovery/ssdp/): Discover UPnP devices — routers, media servers, Sonos, Roku, smart TVs — and advertise your own
+- [WS-Discovery & ONVIF](https://www.shinylib.net/client/discovery/wsdiscovery/): Discover ONVIF IP cameras, WSD printers and scanners, and Windows machines
+- [Game Center](https://www.shinylib.net/client/gamecenter/): Achievements, leaderboards and friends over Apple Game Center (iOS, Mac Catalyst, macOS) and Google Play Games Services (Android), with one set of keys and a durable offline queue
+- [Game Center | Platform Setup](https://www.shinylib.net/client/gamecenter/platform/): Entitlements, App Store Connect, Play Console, manifest and signing-key setup for Shiny.GameCenter
+- [Gamepads](https://www.shinylib.net/client/gamepad/): Read game controllers on Android, iOS, tvOS, Mac Catalyst, macOS, Windows, Linux and Blazor WebAssembly — sticks, triggers and buttons, with rumble, battery, motion and light bars
+- [Gamepads | Platform Setup](https://www.shinylib.net/client/gamepad/platform/): What each gamepad backend can and cannot do — GameController, Windows.Gaming.Input, Android InputDevice, Linux evdev and the W3C Gamepad API
+- [HTTP Transfers](https://www.shinylib.net/client/httptransfers/)
+- [Architecture](https://www.shinylib.net/client/httptransfers/architecture/)
+- [AWS S3 Uploads](https://www.shinylib.net/client/httptransfers/aws-s3/)
+- [Azure Blob Storage Uploads](https://www.shinylib.net/client/httptransfers/azure/)
+- [Transfer Delegate](https://www.shinylib.net/client/httptransfers/delegate/)
+- [Monitoring](https://www.shinylib.net/client/httptransfers/monitoring/)
+- [Transfer Progress](https://www.shinylib.net/client/httptransfers/progress/)
+- [Transfers](https://www.shinylib.net/client/httptransfers/transfers/)
+- [HTTP Transfers | Try It In Blazor](https://www.shinylib.net/client/httptransfers/try-blazor/): Run the live HTTP Transfers demo from the Shiny Blazor sample, right in the page
+- [Resumable Uploads (tus)](https://www.shinylib.net/client/httptransfers/tus/)
+- [Getting Started](https://www.shinylib.net/client/inapppurchases/)
+- [Server](https://www.shinylib.net/client/inapppurchases/server/)
+- [Store Setup](https://www.shinylib.net/client/inapppurchases/store-setup/)
+- [Testing](https://www.shinylib.net/client/inapppurchases/testing/): Step-by-step testing of Shiny.Mobile.InAppPurchases on the App Store and Google Play, from the mobile app and the server
+- [Jobs](https://www.shinylib.net/client/jobs/)
+- [Architecture](https://www.shinylib.net/client/jobs/architecture/)
+- [Create a Job](https://www.shinylib.net/client/jobs/create/)
+- [Frequently Asked Questions](https://www.shinylib.net/client/jobs/faq/)
+- [Managing Jobs](https://www.shinylib.net/client/jobs/managing/)
+- [Live Activities](https://www.shinylib.net/client/liveactivities/)
+- [Push Tokens & Server Updates](https://www.shinylib.net/client/liveactivities/push/)
+- [The iOS Widget Extension](https://www.shinylib.net/client/liveactivities/widget/)
+- [AI Tools](https://www.shinylib.net/client/locations/ai-tools/)
+- [Architecture](https://www.shinylib.net/client/locations/architecture/)
+- [Reverse Geocoding](https://www.shinylib.net/client/locations/geocoding/)
+- [Geofencing](https://www.shinylib.net/client/locations/geofencing/)
+- [GPS](https://www.shinylib.net/client/locations/gps/)
+- [Motion Activity](https://www.shinylib.net/client/locations/motionactivity/)
+- [Platform GPS Requests](https://www.shinylib.net/client/locations/platform-requests/)
+- [Region Geofencing](https://www.shinylib.net/client/locations/region-geofencing/): GPS-driven geofencing over unlimited polygon, radius or reverse-geocoded regions, with a Shiny.DocumentDb SQLite provider
+- [GPS | Try It In Blazor](https://www.shinylib.net/client/locations/try-blazor/): Run the live GPS demo from the Shiny Blazor sample, right in the page
+- [NFC](https://www.shinylib.net/client/nfc/): Read and write NDEF NFC tags on Android, iOS, Windows / macOS / Linux PC/SC readers and Blazor WebAssembly with Shiny.Nfc
+- [Local Notifications](https://www.shinylib.net/client/notifications/)
+- [AI Tools](https://www.shinylib.net/client/notifications/ai-tools/)
+- [Channels](https://www.shinylib.net/client/notifications/channels/)
+- [Platform Specific](https://www.shinylib.net/client/notifications/platform/)
+- [Scheduling & Triggers](https://www.shinylib.net/client/notifications/scheduling/)
+- [Sending Notifications](https://www.shinylib.net/client/notifications/sending/)
+- [Printing | Getting Started](https://www.shinylib.net/client/printing/): Cross-platform printing for .NET - thermal / receipt printing (ESC/POS, TSPL) over Bluetooth LE, WiFi and the browser, plus OS-native printing of PDF, image and HTML through AirPrint, Android PrintManager, Windows and CUPS
+- [Printing | Blazor](https://www.shinylib.net/client/printing/blazor/): Drive ESC/POS thermal printers from Blazor over Web Bluetooth, Web Serial and WebUSB, and print through the browser dialog with window.print
+- [Printing | Native Printing](https://www.shinylib.net/client/printing/native/): Print a PDF, image, HTML or file on any installed printer through AirPrint, Android PrintManager, Windows GDI+ / shell or CUPS with Shiny.Printing
+- [Printing | Platform Setup](https://www.shinylib.net/client/printing/platform/): Info.plist entries, entitlements, Android permissions and Linux packages Shiny.Printers and Shiny.Printing need on each platform
+- [Printing | Thermal & Receipt Printers](https://www.shinylib.net/client/printing/thermal/): Build an ESC/POS receipt with a fluent PrintDocument, stream it to a thermal printer over Bluetooth LE or WiFi, and read paper and cover status back with Shiny.Printers
+- [Printing | Try It In Blazor](https://www.shinylib.net/client/printing/try-blazor/): Run the live Printing demo from the Shiny Blazor sample, right in the page
+- [Push Notifications](https://www.shinylib.net/client/push/)
+- [Architecture](https://www.shinylib.net/client/push/architecture/)
+- [Azure Push Notifications](https://www.shinylib.net/client/push/azure/)
+- [Frequently Asked Questions](https://www.shinylib.net/client/push/faq/)
+- [Firebase (iOS)](https://www.shinylib.net/client/push/firebase-ios/)
+- [Push Images](https://www.shinylib.net/client/push/images/): Show an image with a push notification - an iOS Notification Service Extension built by dotnet build with no Xcode project, and Android big picture notifications
+- [Native](https://www.shinylib.net/client/push/native/)
+- [Platform Specific](https://www.shinylib.net/client/push/platform/)
+- [Platform Setup](https://www.shinylib.net/client/push/setup/): End-to-end push setup for Apple (APNs), Android (Firebase), Firebase on iOS, Windows (WNS), Web Push and Azure Notification Hubs, covering the platform consoles, the app, and the server
+- [Push Notifications | Try It In Blazor](https://www.shinylib.net/client/push/try-blazor/): Run the live Push Notifications demo from the Shiny Blazor sample, right in the page
+- [Shiny Client Release Notes](https://www.shinylib.net/client/release-notes/): Release notes for every package in the Shiny client monorepo
+- [Screen Recording | Getting Started](https://www.shinylib.net/client/screenrecorder/): Cross-platform screen recording for .NET - capture the screen to an MP4 with optional microphone and system audio on Android, iOS, Mac Catalyst, macOS, Windows, Linux and Blazor WebAssembly
+- [Screen Recording | Platform Setup](https://www.shinylib.net/client/screenrecorder/platform/): Manifest entries, entitlements, permissions and packages each platform needs before Shiny.ScreenRecorder will record
+- [Screen Recording | Try It In Blazor](https://www.shinylib.net/client/screenrecorder/try-blazor/): Run the live Screen Recording demo from the Shiny Blazor sample, right in the page
+- [VPN | Getting Started](https://www.shinylib.net/client/vpn/): Install, connect, disconnect and monitor a profile in the operating system's built-in IKEv2 VPN client from .NET on iOS, Mac Catalyst, macOS, Android and Linux
+- [VPN | Platform Setup](https://www.shinylib.net/client/vpn/platform/): Entitlements, packages and permissions Shiny.Net.Vpn needs on iOS, Mac Catalyst, macOS, Android and Linux, and how each platform is backed
+- [Wearables](https://www.shinylib.net/client/wearables/): Talk to a companion Apple Watch or Wear OS app — live messages with replies, shared context, queued transfers and files
+- [Wi-Fi | Getting Started](https://www.shinylib.net/client/wifi/): Cross-platform Wi-Fi for .NET - scan for access points, join and leave networks, manage the networks the device has saved, monitor the current network's SSID/signal/IP/DNS, and host a hotspot
+- [Hotspot](https://www.shinylib.net/client/wifi/hotspot/): Raise a Wi-Fi access point on Android, Windows and Linux with Shiny.Net.Wifi, read back the SSID and passphrase in use, and list connected clients
+- [Known Networks](https://www.shinylib.net/client/wifi/known-networks/): List, forget and rejoin the Wi-Fi networks a device has saved, with Shiny.Net.Wifi — backed by NEHotspotConfigurationManager on iOS, network suggestions on Android, wlanapi on Windows, CoreWLAN on macOS and NetworkManager on Linux
+- [Scanning, Connecting & the Current Network](https://www.shinylib.net/client/wifi/networks/): Scan for access points, join and leave Wi-Fi networks, and monitor the joined network's SSID, signal, IP and DNS with Shiny.Net.Wifi
+- [Platform Setup](https://www.shinylib.net/client/wifi/platform/): Manifest entries, entitlements and permissions Shiny.Net.Wifi needs on Android, iOS, Mac Catalyst, macOS, Windows and Linux
+
+## Mediator
+
+- [Introduction](https://www.shinylib.net/mediator/)
+- [Advanced](https://www.shinylib.net/mediator/advanced/)
+- [Commands](https://www.shinylib.net/mediator/commands/)
+- [Execution Context](https://www.shinylib.net/mediator/context/)
+- [Contract Keys](https://www.shinylib.net/mediator/contractkeys/)
+- [Events](https://www.shinylib.net/mediator/events/)
+- [Exception Handler](https://www.shinylib.net/mediator/exceptionhandlers/)
+- [Extensions](https://www.shinylib.net/mediator/extensions/)
+- [AI Tools](https://www.shinylib.net/mediator/extensions/ai/): Expose mediator contracts as AI-callable tools via Microsoft.Extensions.AI
+- [App Functions (Siri, Shortcuts & Gemini)](https://www.shinylib.net/mediator/extensions/appfunctions/): Expose mediator requests and commands to Siri, Shortcuts, Apple Intelligence and Android AppFunctions (Gemini) through Shiny.AppFunctions
+- [ASP.NET Core (Handler to Endpoint)](https://www.shinylib.net/mediator/extensions/aspnet/)
+- [Avalonia](https://www.shinylib.net/mediator/extensions/avalonia/)
+- [Blazor](https://www.shinylib.net/mediator/extensions/blazor/)
+- [Dapper](https://www.shinylib.net/mediator/extensions/dapper/)
+- [MAUI](https://www.shinylib.net/mediator/extensions/maui/)
+- [Uno Platform](https://www.shinylib.net/mediator/extensions/unoplatform/)
+- [Quick Start](https://www.shinylib.net/mediator/getting-started/)
+- [HTTP Extension](https://www.shinylib.net/mediator/http/)
+- [Configuration & AOT](https://www.shinylib.net/mediator/http/configuration/)
+- [Request Contracts](https://www.shinylib.net/mediator/http/contracts/)
+- [HTTP Request Decorators](https://www.shinylib.net/mediator/http/decorators/)
+- [OpenAPI Contract Generation](https://www.shinylib.net/mediator/http/openapi/)
+- [Middleware](https://www.shinylib.net/mediator/middleware/)
+- [Caching](https://www.shinylib.net/mediator/middleware/caching/)
+- [Main Thread](https://www.shinylib.net/mediator/middleware/mainthread/)
+- [Offline Availability](https://www.shinylib.net/mediator/middleware/offline/)
+- [Middleware Ordering](https://www.shinylib.net/mediator/middleware/ordering/)
+- [Performance Logging](https://www.shinylib.net/mediator/middleware/performancelogging/)
+- [Refresh Timer](https://www.shinylib.net/mediator/middleware/refresh/)
+- [Replay](https://www.shinylib.net/mediator/middleware/replay/)
+- [Resiliency](https://www.shinylib.net/mediator/middleware/resilience/)
+- [Event Sample](https://www.shinylib.net/mediator/middleware/sample/)
+- [Command Scheduling](https://www.shinylib.net/mediator/middleware/scheduling/)
+- [Event Throttle](https://www.shinylib.net/mediator/middleware/throttle/)
+- [Validation](https://www.shinylib.net/mediator/middleware/validation/)
+- [Mediator Releases](https://www.shinylib.net/mediator/release-notes/)
+- [Requests](https://www.shinylib.net/mediator/requests/)
+- [Source Generation](https://www.shinylib.net/mediator/sourcegeneration/): The source generators that power Shiny Mediator's AOT/trim-safe, reflection-free pipeline.
+- [Streams](https://www.shinylib.net/mediator/streams/)
+- [Mediator | Try It In Blazor](https://www.shinylib.net/mediator/try-blazor/): Run the live Mediator demo from the Shiny Mediator Blazor sample, right in the page
+
+## Controls
+
+- [Controls | Getting Started](https://www.shinylib.net/controls/): Rich, ready-to-use UI components for .NET MAUI and Blazor
+- [A2UI Surface](https://www.shinylib.net/controls/a2ui/): Render agent-described A2UI v1.0 UI with native .NET MAUI and Blazor controls - the full basic catalog plus a Shiny catalog with DataGrid, Gauge, DateRangePicker, ChipGroup and more
+- [A2UI Surface | Try It In Blazor](https://www.shinylib.net/controls/a2ui/try-blazor/): Run the live A2UI Surface demo from the Shiny Controls Blazor gallery, right in the page
+- [AddressEntry](https://www.shinylib.net/controls/addressentry/): An address search control with geocoding and structured results for .NET MAUI and Blazor
+- [AgentView](https://www.shinylib.net/controls/agent-view/): An AG-UI agent conversation for .NET MAUI and Blazor - streaming markdown, reasoning, tool call cards, sub-agents, approvals, shared state, and frontend tools answered by real Shiny pickers inline
+- [AgentView | Try It In Blazor](https://www.shinylib.net/controls/agent-view/try-blazor/): Run the live AgentView demo from the Shiny Controls Blazor gallery, right in the page
+- [AnimatedBackground](https://www.shinylib.net/controls/animated-background/): A container that draws an animated aurora, particles, snow, rain, meteors, dot spotlight, film grain, starfield, fireflies, bubbles, waves or Matrix rain behind its content, for .NET MAUI and Blazor
+- [AppLayout](https://www.shinylib.net/controls/applayout/): A Blazor application shell with a header, footer, and collapsible, resizable left and right panels
+- [AutoCompleteEntry](https://www.shinylib.net/controls/autocomplete/): A text input with debounced search, dropdown suggestions, and custom item templates for .NET MAUI and Blazor
+- [Avatar & AvatarGroup](https://www.shinylib.net/controls/avatar/): Profile pictures with an initials and silhouette fallback, a presence dot, and an overlapping facepile with a +N overflow chip, for .NET MAUI and Blazor
+- [BadgeView](https://www.shinylib.net/controls/badge/): Content-wrapping corner badge with text, dot, count overflow, and pulse for .NET MAUI and Blazor
+- [Barcodes & QR Codes](https://www.shinylib.net/controls/barcodes/): Pure-managed 1D and 2D barcode + QR code rendering for .NET MAUI and Blazor
+- [Barcodes & QR Codes | Blazor Usage](https://www.shinylib.net/controls/barcodes/blazor/): BarcodeView and QRCodeView for Blazor — SVG vs PNG output, CSS sizing, parameters, and re-render behavior
+- [Barcodes & QR Codes | .NET MAUI Usage](https://www.shinylib.net/controls/barcodes/maui/): BarcodeView and QRCodeView for .NET MAUI — properties, theming, sizing, and data binding
+- [Barcodes & QR Codes | Headless Rendering](https://www.shinylib.net/controls/barcodes/rendering/): BarcodeRenderer and BarcodeRenderOptions — generate PNG bytes, SVG, or data URIs with no UI
+- [Barcodes & QR Codes | Symbologies](https://www.shinylib.net/controls/barcodes/symbologies/): The 13 supported barcode symbologies, their input rules, validation, and QR error correction
+- [Barcodes & QR Codes | Try It In Blazor](https://www.shinylib.net/controls/barcodes/try-blazor/): Run the live Barcodes & QR Codes demos from the Shiny Controls Blazor gallery, right in the page
+- [Border Animations](https://www.shinylib.net/controls/border-animations/): BorderBeam and ShineBorder - Magic UI-style animated card outlines for .NET MAUI and Blazor
+- [ShinyButton](https://www.shinylib.net/controls/button/): A button with a real working state, success/error states, and leading/trailing icon slots, for .NET MAUI and Blazor
+- [ButtonGroup](https://www.shinylib.net/controls/button-group/): Joins related buttons into one segmented control — squared inner corners, collapsed edges, split buttons and an optional selection mode, for .NET MAUI and Blazor
+- [ShinyButton | Blazor Usage](https://www.shinylib.net/controls/button/blazor/): Using ShinyButton in Blazor applications
+- [States & Commands](https://www.shinylib.net/controls/button/states/): The ShinyButton state machine, and how it follows a MAUI ICommand's CanExecute and async execution
+- [ShinyButton | Try It In Blazor](https://www.shinylib.net/controls/button/try-blazor/): Run the live ShinyButton demo from the Shiny Controls Blazor gallery, right in the page
+- [CameraView](https://www.shinylib.net/controls/cameraview/): Cross-platform .NET MAUI & Blazor camera preview with zoom, torch, lens selection, photo + video capture, a pluggable effects pipeline (colour grades, comic/sketch looks, face masks, AI stylization) and a pluggable frame-analysis pipeline (barcode, face, motion, OCR, documents, AI)
+- [CameraView AI Document Scanner](https://www.shinylib.net/controls/cameraview/ai/): Detect that a document is present on the Shiny CameraView, then send just that one frame to a Microsoft.Extensions.AI IChatClient for structured extraction — so the model runs only on real documents, not every frame
+- [CameraView AI Photo Stylizer](https://www.shinylib.net/controls/cameraview/ai-stylize/): Redraw a captured photo through a Microsoft.Extensions.AI IImageGenerator — the "turn my selfie into a comic" flow — as a CameraView capture effect
+- [CameraView Frame Analyzers](https://www.shinylib.net/controls/cameraview/analyzers/): Pluggable frame-analysis pipeline for the Shiny CameraView — barcode, face, motion, OCR, and document analyzers, each with its own strongly-typed event/Command and a styled bounding-box overlay
+- [CameraView on Blazor](https://www.shinylib.net/controls/cameraview/blazor/): Using the Shiny CameraView in Blazor WebAssembly — getUserMedia preview, capture, recording, CSS filters, and in-browser barcode detection
+- [CameraView Effects & Filters](https://www.shinylib.net/controls/cameraview/effects/): A pluggable effects pipeline for the Shiny CameraView — colour grades, comic and sketch looks, compositing overlays and post-capture transforms, applied to the preview, captured photos and recorded video
+- [CameraView Face Masks](https://www.shinylib.net/controls/cameraview/face-masks/): Pin an image or your own drawing to every tracked face on the Shiny CameraView — scaled from eye distance, rotated to head roll, and smoothed against the analysis pipeline's dropped frames
+- [On-Device AI with Apple Foundation Models](https://www.shinylib.net/controls/cameraview/foundation-models/): FoundationModelsChatClient is a Microsoft.Extensions.AI IChatClient over Apple's on-device Apple Intelligence model, so the AI document scanner (or anything else that takes an IChatClient) runs offline, keyless and free on iOS, Mac Catalyst and macOS
+- [Long-Range Barcode Scanning](https://www.shinylib.net/controls/cameraview/long-range-barcode/): BarcodeAnalyzer's LongRange mode reads 1D and 2D barcodes across a room — locate-then-decode, a blur-tolerant managed 1D decoder down to about a pixel per module, enlarged native crops for 2D codes, frame tracking and auto-zoom
+- [IMediaService](https://www.shinylib.net/controls/cameraview/media-service/): A MAUI service over Shiny's own modal CameraView page - camera and gallery permissions, photo and video capture with programmatic compression, gallery picking, zoom limits, and one-line scanning verbs for barcodes, OCR, credit cards, driver's licenses, passports and faces
+- [IMediaService on Blazor](https://www.shinylib.net/controls/cameraview/media-service-blazor/): The Blazor media service - a modal CameraView for photo and video capture, browser file picking, and one-line barcode, document-image and AI document scans, with the same verbs and options as MAUI
+- [CameraView | Try It In Blazor](https://www.shinylib.net/controls/cameraview/try-blazor/): Run the live CameraView demos from the Shiny Controls Blazor gallery, right in the page
+- [Captcha](https://www.shinylib.net/controls/captcha/): A human check in front of a Blazor form — one component over four providers, a built-in local challenge that needs no account, plus Google reCAPTCHA, hCaptcha and Cloudflare Turnstile
+- [Carousel](https://www.shinylib.net/controls/carousel/): An Embla-style, transform-based drag carousel for Blazor with alignment, slides-per-view, scroll-linked effects, looping, autoplay, and rich chrome
+- [CarouselGallery](https://www.shinylib.net/controls/carousel-gallery/): A Netflix-style horizontal carousel with snap-to-center, scale transforms, and peek insets for .NET MAUI and Blazor
+- [ChatView](https://www.shinylib.net/controls/chatview/): A provider-driven chat UI control for .NET MAUI and Blazor
+- [ChatView | API Reference](https://www.shinylib.net/controls/chatview/api-reference/): Full provider, session, model, enum, exception, and control reference for ChatView
+- [ChatView | The Composer](https://www.shinylib.net/controls/chatview/composer/): ChatEntryView / ChatEntry — the rounded, auto-growing multiline message composer
+- [ChatView | Custom Actions](https://www.shinylib.net/controls/chatview/custom-actions/): Permission-driven built-in actions plus ChatInputAction and ChatBubbleAction hooks (MAUI)
+- [ChatView | Getting Started](https://www.shinylib.net/controls/chatview/getting-started/): Install ChatView and wire up a provider-driven chat in MAUI or Blazor
+- [ChatView | Images & Attachments](https://www.shinylib.net/controls/chatview/images-attachments/): Send images from gallery or camera and open them in the built-in ImageViewer
+- [ChatView | Markdown & Input Bar](https://www.shinylib.net/controls/chatview/markdown-input/): The markdown composition toolbar, supported subset, and input bar styling
+- [ChatView | Message Templates](https://www.shinylib.net/controls/chatview/message-templates/): Custom per-message rendering with DataTemplate and DataTemplateSelector (MAUI)
+- [ChatView | Messages & Paging](https://www.shinylib.net/controls/chatview/messages-paging/): The ChatMessage record, cursor-based paging, optimistic send, edit and delete
+- [ChatView | Permissions](https://www.shinylib.net/controls/chatview/permissions/): Drive every ChatView affordance with ChatSessionPermissions and MessageBodyPermissions
+- [ChatView | Reactions & Read Receipts](https://www.shinylib.net/controls/chatview/reactions-receipts/): Emoji reactions, PermittedEmojis, and per-user read receipts in ChatView
+- [ChatView | Scenarios](https://www.shinylib.net/controls/chatview/scenarios/): Provider-driven patterns — read-only feeds, support chat, group chat, and FloatingPanel hosting
+- [ChatView | The Provider Interface](https://www.shinylib.net/controls/chatview/the-provider/): Implement IChatSessionProvider and IChatSession to back ChatView
+- [ChatView | Try It In Blazor](https://www.shinylib.net/controls/chatview/try-blazor/): Run the live ChatView demo from the Shiny Controls Blazor gallery, right in the page
+- [ChatView | Typing & Connection](https://www.shinylib.net/controls/chatview/typing-connection/): Typing indicators and the connection state banner in ChatView
+- [ChipGroup](https://www.shinylib.net/controls/chip-group/): A bound set of chips, selectable singly or in any number, whose selection is the items themselves rather than an index — for .NET MAUI and Blazor
+- [ColorPicker](https://www.shinylib.net/controls/colorpicker/): A full-featured color picker with spectrum, hue bar, opacity slider, hex input, and popup button for .NET MAUI and Blazor
+- [Confetti](https://www.shinylib.net/controls/confetti/): Magic UI-style confetti bursts on any tap or click, or from code, for .NET MAUI and Blazor
+- [CountryPicker](https://www.shinylib.net/controls/countrypicker/): A country search control with flag emoji, dial codes, and full ISO 3166-1 support for .NET MAUI and Blazor
+- [CoverFlowView](https://www.shinylib.net/controls/cover-flow/): An album-art Cover Flow carousel with tilted, stacked side items, momentum drag and reflections for .NET MAUI and Blazor
+- [DataGrid](https://www.shinylib.net/controls/datagrid/): A feature-rich data grid for .NET MAUI and Blazor modeled on MudBlazor — typed columns, sorting, filtering, grouping, aggregates, selection, inline editing, detail rows, a tree/hierarchy mode, paging, virtualization, and column resize/reorder
+- [DataGrid | Async Detail & IsBusy](https://www.shinylib.net/controls/datagrid/async-detail/): Fetching a breakdown the first time its row opens, the caret spinner, and the grid-level IsBusy
+- [DataGrid | Conditional Cell Styling](https://www.shinylib.net/controls/datagrid/cell-styling/): CellStyle takes the row item and returns the colour, background and weight for one cell
+- [DataGrid | Column Formatting](https://www.shinylib.net/controls/datagrid/column-formatting/): Display presets, format strings, null placeholders, prefixes and suffixes, alignment, wrapping and clamping — all without giving up a databound column
+- [DataGrid | Column Ordering](https://www.shinylib.net/controls/datagrid/column-ordering/): Drag-and-drop column reordering, the MAUI reorder arrows, and persisting the order a user chooses
+- [DataGrid | Column Resizing](https://www.shinylib.net/controls/datagrid/column-resizing/): Drag handles, per-column min/max bounds, and the Blazor resize modes
+- [DataGrid | Column Widths](https://www.shinylib.net/controls/datagrid/column-widths/): Sizing columns in pixels, stars and percentages, and how a percentage resolves on each host
+- [DataGrid | Detail (Breakdown) Rows](https://www.shinylib.net/controls/datagrid/detail-rows/): A full-width row beneath an expanded row, bound to that row's item and hosting whatever you like
+- [DataGrid | Frozen Header & Columns](https://www.shinylib.net/controls/datagrid/frozen-columns/): Pin the header and a contiguous run of columns to either edge while the rest scrolls sideways
+- [DataGrid | Getting Started](https://www.shinylib.net/controls/datagrid/getting-started/): Declaring a DataGrid and its columns on Blazor and .NET MAUI, and the behavior differences between the two hosts
+- [DataGrid | Grouping & Summary Rows](https://www.shinylib.net/controls/datagrid/grouping/): Group by any number of columns and total them — summary rows under the grid and inside every group, with a label in one column and the number in the next
+- [TreeDataGrid](https://www.shinylib.net/controls/datagrid/tree-data-grid/): The DataGrid in hierarchy mode — nested rows from a ChildrenSelector, lazy loading per level, and how sorting, filtering and paging treat a tree
+- [DataGrid | Try It In Blazor](https://www.shinylib.net/controls/datagrid/try-blazor/): Run the live DataGrid demo from the Shiny Controls Blazor gallery, right in the page
+- [Diagram](https://www.shinylib.net/controls/diagram/): An interactive diagram for .NET MAUI and Blazor — a bindable graph of shapes and connections with tidy tree, layered, mindmap, radial and force-directed auto-layout, connectors that anchor to real shape outlines, pan, zoom, marquee selection, node dragging, connection authoring and undo
+- [Diagram Editing & Undo](https://www.shinylib.net/controls/diagram/editing/): How a Shiny DiagramView turns a gesture into a cancellable, revertable DiagramEditPlan — selection, node dragging, connection authoring, deletion, and why undo is a stack of plans and nothing else
+- [Diagram Layouts](https://www.shinylib.net/controls/diagram/layouts/): The five auto-layouts a Shiny DiagramView can arrange a graph with — tidy tree, layered (Sugiyama), mindmap, radial and force-directed — what each one is for, and why every one of them is deterministic
+- [Diagram | Try It In Blazor](https://www.shinylib.net/controls/diagram/try-blazor/): Run the live Diagram demo from the Shiny Controls Blazor gallery, right in the page
+- [Dialogs](https://www.shinylib.net/controls/dialogs/): Service-first alert, confirm, and prompt dialogs for MAUI and Blazor — owned (non-native), animated, themeable, await a result with no markup per call
+- [Docking](https://www.shinylib.net/controls/docking/): Visual-Studio-style window docking for .NET MAUI desktop and Blazor — dockable tool windows, tabbed groups, splitters, auto-hide rails, and tear-off floating windows
+- [Document Editor](https://www.shinylib.net/controls/document-editor/): A .docx editor for .NET MAUI and Blazor WebAssembly in two controls — the lone editing surface, and the same surface wrapped in formatting chrome — editing the OOXML runs surgically so nothing the editor does not model is lost
+- [Document Editor | Formatting & Editing](https://www.shinylib.net/controls/document-editor/formatting/): Word's Home tab on the .docx editor — rich clipboard and Format Painter, the full Font and Paragraph groups, the Styles gallery, and Find and Replace
+- [Document Editor | Bulleted & Numbered Lists](https://www.shinylib.net/controls/document-editor/lists/): Turn paragraphs into bulleted or numbered lists in a .docx, nest them with Tab, and start one by typing a dash or a number — creating the numbering.xml definitions on demand
+- [Document Editor | Shapes, Pictures & Tables](https://www.shinylib.net/controls/document-editor/objects/): Insert preset shapes, pictures and tables into a .docx inline in the text flow, resize them by their handles, drop image files in from the desktop, and highlight text
+- [Document Editor | Page Layout & Views](https://www.shinylib.net/controls/document-editor/page-layout/): Page colour, a persisted text watermark, paper size, orientation, columns and section breaks, headers and footers, tab stops on the ruler, and Read Mode, the navigation pane and zoom in the .docx editor
+- [Document Editor | References & Links](https://www.shinylib.net/controls/document-editor/references/): Hyperlinks, bookmarks, date and time, symbols, section breaks, a Word-compatible table of contents and footnotes in the .docx editor
+- [Document Editor | Comments & Track Changes](https://www.shinylib.net/controls/document-editor/review/): Comments with margin balloons and a comments pane, Word-compatible track changes with accept and reject, and word count in the .docx editor
+- [Document Editor | Tables](https://www.shinylib.net/controls/document-editor/tables/): Type into table cells, walk them with Tab, insert and delete rows and columns, and merge or split cells in a .docx — each structural edit one undo step, from the contextual Table tab or the controller
+- [Document Viewer](https://www.shinylib.net/controls/document-viewer/): A read-only .docx viewer for .NET MAUI and Blazor WebAssembly — Word reflowed to the control's width with the full style chain resolved, lists numbered from numbering.xml, tables, inline images and an outline for navigation
+- [DurationPicker](https://www.shinylib.net/controls/durationpicker/): A standalone duration picker that opens a FloatingPanel with hour/minute selection for .NET MAUI
+- [Expander](https://www.shinylib.net/controls/expander/): Animated disclosure panel with combinable fade, slide and height reveals for .NET MAUI and Blazor
+- [Accordion](https://www.shinylib.net/controls/expander/accordion/): A stack of expanders that agree on how many may be open at once, on .NET MAUI and Blazor
+- [Expander & Accordion - Blazor Usage](https://www.shinylib.net/controls/expander/blazor/): Using the Shiny Expander and Accordion components in Blazor
+- [Expander & Accordion | Try It In Blazor](https://www.shinylib.net/controls/expander/try-blazor/): Run the live Expander & Accordion demo from the Shiny Controls Blazor gallery, right in the page
+- [Fab & FabMenu](https://www.shinylib.net/controls/fab/): Material-style floating action button and expanding multi-action menu for .NET MAUI
+- [Fab & FabMenu | Blazor Usage](https://www.shinylib.net/controls/fab/blazor/): Using Fab and FabMenu in Blazor applications
+- [Fab & FabMenu | Fab](https://www.shinylib.net/controls/fab/fab/): Single floating action button component properties and usage
+- [Fab & FabMenu | FabMenu](https://www.shinylib.net/controls/fab/fabmenu/): Multi-action floating menu with FabMenuItem components
+- [Fab & FabMenu | Try It In Blazor](https://www.shinylib.net/controls/fab/try-blazor/): Run the live Fab & FabMenu demos from the Shiny Controls Blazor gallery, right in the page
+- [Feedback Service](https://www.shinylib.net/controls/feedback/): Extensible feedback service for .NET MAUI controls — haptic, audio, text-to-speech, or any custom response to control events
+- [File Drop](https://www.shinylib.net/controls/file-drop/): Files dragged from Finder, Explorer or the Files app onto anywhere in the app window — including on top of a BlazorWebView, which MAUI's own DropGestureRecognizer cannot see
+- [File Drop | Try It In Blazor](https://www.shinylib.net/controls/file-drop/try-blazor/): Run the live File Drop demo from the Shiny Controls Blazor gallery, right in the page
+- [ShinyFlexLayout](https://www.shinylib.net/controls/flex-layout/): A fast CSS-flexbox layout for .NET MAUI with the same API as FlexLayout, plus row/column gaps
+- [FloatingPanel](https://www.shinylib.net/controls/floatingpanel/): A draggable floating panel overlay with configurable snap points (detents) for .NET MAUI
+- [FloatingPanel | Examples](https://www.shinylib.net/controls/floatingpanel/examples/): Example usage patterns for the FloatingPanel control including top panels, header peek, locked mode, and multiple panels
+- [FloatingPanel | Properties & Events](https://www.shinylib.net/controls/floatingpanel/properties/): Properties, detent configuration, and events for the FloatingPanel control
+- [FloatingToolbar](https://www.shinylib.net/controls/floatingtoolbar/): A toolbar that floats over a control the way a tooltip does — horizontal or vertical, with dropdowns and overflow, for .NET MAUI and Blazor
+- [Floor Plan](https://www.shinylib.net/controls/floorplan/): An interactive floor plan for .NET MAUI and Blazor — rooms, walls, doors, cubicles, outlets, furniture and custom SVG stencils on a pan/zoom SkiaSharp surface, with drawing and placement tools, snap-to-grid, resize handles, and a view mode that turns the same plan into a seating chart
+- [Floor Plan | Try It In Blazor](https://www.shinylib.net/controls/floorplan/try-blazor/): Run the live Floor Plan demos from the Shiny Controls Blazor gallery, right in the page
+- [Flyout](https://www.shinylib.net/controls/flyout/): A side panel for .NET MAUI that slides in from either edge, collapses to an icon rail, and either pushes the content aside or floats over it — a FlyoutPage replacement that also works inside Shell
+- [Flyout Properties](https://www.shinylib.net/controls/flyout/properties/): Every property, method and event on FlyoutPanel, FlyoutView, ShinyFlyoutPage and IFlyoutService
+- [Shell & App-Wide Flyouts](https://www.shinylib.net/controls/flyout/shell/): Declare a flyout once on a Shell or NavigationPage and install it over every page it shows
+- [Foldables](https://www.shinylib.net/controls/foldables/): Fold-aware Shiny controls on Android foldables and iPhone Duo — panes snap to the fold, dialogs, overlays and toasts move off it, and panels gain a tabletop detent
+- [Foldables | Try It In Blazor](https://www.shinylib.net/controls/foldables/try-blazor/): Run the live Foldables demo from the Shiny Controls Blazor gallery, right in the page
+- [FontPicker](https://www.shinylib.net/controls/fontpicker/): Font family and font size picker controls for .NET MAUI and Blazor
+- [FrostedGlassView](https://www.shinylib.net/controls/frostedglass/): Native frosted glass (blur) backdrop for .NET MAUI and Blazor — real-time UIVisualEffectView on Apple, RenderEffect on Android 12+, and backdrop-filter on the web
+- [FrostedGlassView | Try It In Blazor](https://www.shinylib.net/controls/frostedglass/try-blazor/): Run the live FrostedGlassView demo from the Shiny Controls Blazor gallery, right in the page
+- [Gamepad](https://www.shinylib.net/controls/gamepad/): An on-screen gamepad for .NET MAUI and Blazor — NES, SNES, Xbox/PlayStation, twin-stick and arcade layouts as a game overlay or an inline controller. It is a real Shiny.Gamepad IGamepad, so game code reads it exactly like hardware.
+- [Gamepad — Layouts & Customizing](https://www.shinylib.net/controls/gamepad/customizing/): Custom GamepadView layouts, the drag-and-pinch layout editor, saving layouts as JSON, and colours on .NET MAUI and Blazor.
+- [Gamepad | Try It In Blazor](https://www.shinylib.net/controls/gamepad/try-blazor/): Run the live Gamepad demo from the Shiny Controls Blazor gallery, right in the page
+- [Gantt](https://www.shinylib.net/controls/gantt/): A project timeline for .NET MAUI and Blazor — task hierarchy with rolled-up summaries, typed dependency arrows with lag, working-time calendars, constraints, baselines, deadlines, drag-to-schedule with cascading successors, and a critical path
+- [Scheduling](https://www.shinylib.net/controls/gantt/scheduling/): Working-time calendars, dependency types and lag, constraints, cascading successors and the critical path — the Gantt scheduling engine shared by the MAUI and Blazor controls
+- [Gantt | Try It In Blazor](https://www.shinylib.net/controls/gantt/try-blazor/): Run the live Gantt demo from the Shiny Controls Blazor gallery, right in the page
+- [Gauge](https://www.shinylib.net/controls/gauge/): A speedometer, tachometer or ring gauge for .NET MAUI and Blazor whose needle accelerates, carries its momentum, overshoots and settles like a real instrument's
+- [ImageEditor](https://www.shinylib.net/controls/imageeditor/): An inline image editor with crop, rotate, draw, text annotations, undo/redo, and save for .NET MAUI and Blazor
+- [ImageEditor | Properties & Commands](https://www.shinylib.net/controls/imageeditor/properties/): Properties, commands, and methods for the ImageEditor control
+- [ImageEditor | Save & Export](https://www.shinylib.net/controls/imageeditor/save-export/): Saving and exporting edited images from the ImageEditor control
+- [ImageEditor | Shapes](https://www.shinylib.net/controls/imageeditor/shapes/): Rectangle, ellipse and circle tools with independent fill and border, for highlight boxes and redaction blocks
+- [ImageEditor | Try It In Blazor](https://www.shinylib.net/controls/imageeditor/try-blazor/): Run the live ImageEditor demo from the Shiny Controls Blazor gallery, right in the page
+- [ImageEditor | Zoom & Pan](https://www.shinylib.net/controls/imageeditor/zoom/): Zoom and pan the editing surface in any tool so annotations can be placed with pixel accuracy
+- [ImageViewer](https://www.shinylib.net/controls/imageviewer/): A full-screen image overlay with pinch-to-zoom, pan, and double-tap zoom for .NET MAUI
+- [Kanban](https://www.shinylib.net/controls/kanban/): A Kanban board for .NET MAUI and Blazor — drag cards between columns with enforced WIP limits, swimlanes, collapsible columns, cancellable moves, an inline add-card composer and full card templating
+- [Kanban | Try It In Blazor](https://www.shinylib.net/controls/kanban/try-blazor/): Run the live Kanban demo from the Shiny Controls Blazor gallery, right in the page
+- [Keyboard Shortcuts](https://www.shinylib.net/controls/keyboard-shortcuts/): In-app keyboard shortcuts on a page, a view or a dialog for .NET MAUI and Blazor — Primary is ⌘ on Apple and Ctrl elsewhere, layout-aware matching, chords, repeat, push-to-talk release, modal scopes and a cheat-sheet API
+- [Keyboard Shortcuts | Try It In Blazor](https://www.shinylib.net/controls/keyboard-shortcuts/try-blazor/): Run the live Keyboard Shortcuts demo from the Shiny Controls Blazor gallery, right in the page
+- [Keyframe Animation](https://www.shinylib.net/controls/keyframe/): Declarative animation for .NET MAUI and Blazor — CSS @keyframes in XAML, storyboards, trigger actions, animated visual states, implicit and item transitions, Keyframe page transitions, reduced motion by default, and an animation layer that never breaks a binding
+- [Animation Layer & Reduced Motion](https://www.shinylib.net/controls/keyframe/animation-layer/): Why Keyframe animations never break a binding, style or visual state, the base value, reduced motion by default, and the vsync clock
+- [Keyframe for Blazor](https://www.shinylib.net/controls/keyframe/blazor/): The Keyframe model on the Web Animations API — Keyframes, Track and Key, a scrubbable player, Choreography, animated visual states, implicit transitions, TransitionGroup and keyframe-built page transitions
+- [Easing Curves](https://www.shinylib.net/controls/keyframe/easing/): Named easing curves, CSS function syntax (cubic-bezier, steps, spring), curve combinators, and registering your own
+- [Offscreen Export](https://www.shinylib.net/controls/keyframe/export/): Deterministic frame export for keyframe scenes — FrameExporter, the pure-managed GIF encoder, the frame-rate caveat, and swapping the rasterizer
+- [Item Transitions](https://www.shinylib.net/controls/keyframe/item-transitions/): Switch off CollectionView's native item animations, play staggered appear and add animations on items, and animate an item out before removing it
+- [Drawn Scenes](https://www.shinylib.net/controls/keyframe/scenes/): KeyframeScene and KeyframeView — a keyframed layer tree drawn onto a canvas, with scrubbing, path morphing, and the layer animation extensions
+- [Storyboards & Triggers](https://www.shinylib.net/controls/keyframe/storyboards/): KeyFrame and Setter frames that animate any bindable property, Choreography for staggered and sequenced storyboards in XAML, trigger actions, and playing definitions from code
+- [Timelines & Playback](https://www.shinylib.net/controls/keyframe/timelines/): TimelineBuilder, tracks and interpolators, the Player (seek, scrub, reverse, PlayAsync), storyboards, and clocks
+- [State & Implicit Transitions](https://www.shinylib.net/controls/keyframe/transitions/): Animated visual-state changes with VisualTransition and StateAnimation, and CSS-style implicit transitions on any property with PropertyTransition
+- [Keyframe Animation | Try It In Blazor](https://www.shinylib.net/controls/keyframe/try-blazor/): Run the live Keyframe, Choreography, Visual States, Implicit Transitions and Item Transitions demos from the Shiny Controls Blazor gallery, right in the page
+- [XAML Animations](https://www.shinylib.net/controls/keyframe/xaml/): Animate.Keyframes — the attached-property surface, the Keyframes/Track/Key model, the animatable-property registry, and how to register your own properties
+- [Layout](https://www.shinylib.net/controls/layout/): VStack, HStack, and a responsive 12-column Grid/Row/Column for Blazor
+- [Markdown](https://www.shinylib.net/controls/markdown/): Render and edit markdown content using native controls for .NET MAUI and Blazor
+- [Marquee](https://www.shinylib.net/controls/marquee/): Endless scrolling content at any angle, in the style of Magic UI, for .NET MAUI and Blazor
+- [MediaPickerButton](https://www.shinylib.net/controls/media-picker-button/): A button that adds photos from the gallery or camera, compresses/re-encodes to PNG or JPEG, caps the count, and shows them in a carousel or pinch/zoom overlay for .NET MAUI and Blazor
+- [MediaElement](https://www.shinylib.net/controls/mediaelement/): Cross-platform .NET MAUI & Blazor audio/video playback with a themed, per-element-toggleable transport bar, background audio with OS lock-screen controls, and Picture-in-Picture
+- [Analyzers & Captions](https://www.shinylib.net/controls/mediaelement/analysis/): Frame analyzers (OCR, barcodes, faces, motion) and audio analyzers on MediaElement and CameraView — live and ahead-of-playback speech captions with CaptionView, the platform matrix, and migrating from the camera-only analyzer packages
+- [Background Playback & Picture-in-Picture](https://www.shinylib.net/controls/mediaelement/background-playback/): Keep audio playing with the app backgrounded or the device locked, drive it from the lock screen and notification, and detach video into a floating Picture-in-Picture window
+- [MediaElement on Blazor](https://www.shinylib.net/controls/mediaelement/blazor/): Using the Shiny MediaElement in Blazor WebAssembly — HTML5 audio/video, a drawn transport bar, Fullscreen and Picture-in-Picture APIs, and navigator.mediaSession
+- [Transport Bar](https://www.shinylib.net/controls/mediaelement/transport-bar/): Show or hide the play/pause button, seek bar, volume control and fullscreen toggle independently, style the bar to your theme, and drive playback from commands
+- [MediaElement | Try It In Blazor](https://www.shinylib.net/controls/mediaelement/try-blazor/): Run the live MediaElement demo from the Shiny Controls Blazor gallery, right in the page
+- [Mermaid Diagrams | Getting Started](https://www.shinylib.net/controls/mermaid-diagrams/): Mermaid flowchart diagram rendering for .NET MAUI
+- [Mermaid Diagrams | Blazor Usage](https://www.shinylib.net/controls/mermaid-diagrams/blazor/): Using MermaidDiagramView in Blazor applications
+- [Mermaid Diagrams | Control Properties](https://www.shinylib.net/controls/mermaid-diagrams/control/): MermaidDiagramControl bindable properties and layout options
+- [Mermaid Diagram Releases](https://www.shinylib.net/controls/mermaid-diagrams/release-notes/)
+- [Mermaid Diagrams | Theming](https://www.shinylib.net/controls/mermaid-diagrams/theming/): Built-in themes and custom theme creation
+- [Mermaid Diagrams | Try It In Blazor](https://www.shinylib.net/controls/mermaid-diagrams/try-blazor/): Run the live Mermaid Diagrams demo from the Shiny Controls Blazor gallery, right in the page
+- [Modal](https://www.shinylib.net/controls/modal/): A modal window for Blazor — configurable header, close button, content and footer buttons, with opened/closing/closed events, drag, resize and maximize
+- [Motion Icons](https://www.shinylib.net/controls/motion-icons/): Animated icons for .NET MAUI and Blazor that run on a timer, on hover, on tap, when they scroll into view, or on command
+- [Custom Artwork](https://www.shinylib.net/controls/motion-icons/custom/): Animating your own icons — raw path data, multi-part definitions, and hand-authored motion
+- [The Icon Set](https://www.shinylib.net/controls/motion-icons/icons/): The 111 built-in motion icons and the motion drawn for each of them
+- [Presets](https://www.shinylib.net/controls/motion-icons/presets/): Generic motion that works on any icon, including artwork the library has never seen
+- [Triggers](https://www.shinylib.net/controls/motion-icons/triggers/): What starts a motion icon animating — timer, hover, press, appear, or code
+- [Motion Icons | Try It In Blazor](https://www.shinylib.net/controls/motion-icons/try-blazor/): Run the live Motion Icons demo from the Shiny Controls Blazor gallery, right in the page
+- [NavigationPage](https://www.shinylib.net/controls/navigationpage/): A .NET MAUI NavigationPage whose bar carries toolbar items on the left as well as the right — plus an overflow menu, badges, motion icons and an iOS-style collapsing large title, drawn so it renders on every head.
+- [Items & Overflow](https://www.shinylib.net/controls/navigationpage/items/): How ShinyNavBar decides what goes on the left, what goes on the right, and what folds into the overflow menu.
+- [Properties & Events](https://www.shinylib.net/controls/navigationpage/properties/): Every property, event and method on ShinyNavigationPage, ShinyNavBar, NavBarItem and the ShinyNav attached properties.
+- [Status Bar & Safe Area](https://www.shinylib.net/controls/navigationpage/status-bar/): How the bar's background reaches the status bar, why the notch never covers the title, and what each platform can actually be told about the clock.
+- [NotchView](https://www.shinylib.net/controls/notch/): A Dynamic Island / camera-notch surface for .NET MAUI and Blazor that morphs to fit any content, and as a desktop window floats over every app on Windows, Linux and macOS — growing out of the MacBook camera notch.
+- [Notebook](https://www.shinylib.net/controls/notebook/): A OneNote-style free-form canvas for .NET MAUI and Blazor WebAssembly — write anywhere on an unbounded page, draw over it with a pressure-sensitive pen, and organise it into sections and pages
+- [Find in Office Documents](https://www.shinylib.net/controls/office-find/): A find box, a match count and previous/next arrows on the Word, PowerPoint and Excel toolbars — one controller shared by all three, stepping the view onto each hit and selecting it
+- [Office Shell](https://www.shinylib.net/controls/office-shell/): The Word, Excel and PowerPoint application window for .NET MAUI and Blazor — an accent title bar with quick access and command search, the ribbon, rulers, navigation and side panes, a status bar with view modes and zoom, and the File backstage
+- [Office Shell | Files & Document Store](https://www.shinylib.net/controls/office-shell/documents/): One IOfficeDocumentStore runs the File backstage of the Word, Excel and PowerPoint editors on .NET MAUI and Blazor — Open, Save, Save As, Export, Print and the recent list — and ShowFileCommands hands it all to the app instead
+- [On-Screen Keyboard](https://www.shinylib.net/controls/onscreen-keyboard/): Touch / kiosk on-screen keyboard — bottom-docked QWERTY with a symbols layer, typing into the focused text input without ever taking the caret off it. Shipping on Blazor; MAUI desktop still planned.
+- [Overlay & LoadingOverlay](https://www.shinylib.net/controls/overlay/): Full-screen overlay with configurable backdrop, blur effect, and loading states for .NET MAUI and Blazor
+- [Page Transitions](https://www.shinylib.net/controls/page-transitions/): Per-page navigation transitions for .NET MAUI (Shell, NavigationPage, modals) and Blazor (View Transitions API), hero flights between pages, entrance cascades, animated Shell tabs, iOS full-screen swipe-back and Android predictive back.
+- [Page Transitions | Try It In Blazor](https://www.shinylib.net/controls/page-transitions/try-blazor/): Run the live Page Transitions demo from the Shiny Controls Blazor gallery, right in the page
+- [ParallaxCollectionView](https://www.shinylib.net/controls/parallax-collection-view/): A scrollable list with a hero header that translates at a configurable fraction of the scroll offset on .NET MAUI and Blazor
+- [PasswordStrength](https://www.shinylib.net/controls/passwordstrength/): A password field with a live strength meter, a rule checklist and a pluggable scorer, for .NET MAUI and Blazor
+- [PillView](https://www.shinylib.net/controls/pillview/): A status badge/label control with preset themes and custom colors for .NET MAUI
+- [ProgressBar](https://www.shinylib.net/controls/progressbar/): A progress bar with gradient fill and Vista-style shimmer pulse animation for .NET MAUI and Blazor
+- [ProgressLine](https://www.shinylib.net/controls/progressline/): The thin loading line that runs across the top or bottom of the window, docked clear of the navigation and tab bars, for .NET MAUI and Blazor
+- [Quick Entry](https://www.shinylib.net/controls/quick-entry/): An assistant-style prompt popup summoned over whatever the user is looking at — an in-app overlay everywhere, or a borderless always-on-top OS window on desktop — plus a Siri-style screen-edge glow
+- [Quick Entry | Try It In Blazor](https://www.shinylib.net/controls/quick-entry/try-blazor/): Run the live Quick Entry demo from the Shiny Controls Blazor gallery, right in the page
+- [Range Pickers](https://www.shinylib.net/controls/range-pickers/): Date range, time range and date/time range pickers plus an inline range calendar for .NET MAUI and Blazor
+- [RangeSlider](https://www.shinylib.net/controls/rangeslider/): A two-thumb range slider with a cold-to-hot gradient, per-thumb tooltips, custom thumb content, and min/max gap constraints for .NET MAUI and Blazor
+- [Controls Releases](https://www.shinylib.net/controls/release-notes/)
+- [Resizable](https://www.shinylib.net/controls/resizable/): Resizable panel groups with draggable handles, collapsible and nested panels, for .NET MAUI and Blazor
+- [Resizable | Try It In Blazor](https://www.shinylib.net/controls/resizable/try-blazor/): Run the live Resizable demo from the Shiny Controls Blazor gallery, right in the page
+- [Ribbon](https://www.shinylib.net/controls/ribbon/): An Office-style tabbed command bar for .NET MAUI and Blazor — titled command groups, contextual tabs, split and menu buttons, a quick access row, a collapsing body, and groups that fold into buttons when the window narrows
+- [Scheduler | Getting Started](https://www.shinylib.net/controls/scheduler/): Calendar, agenda timeline, and event list components for .NET MAUI
+- [Scheduler | Agenda View](https://www.shinylib.net/controls/scheduler/agenda/): Day and multi-day timeline with overlap detection, time zones, and current time marker
+- [Scheduler | Blazor Usage](https://www.shinylib.net/controls/scheduler/blazor/): Using Scheduler views in Blazor applications
+- [Scheduler | Calendar View](https://www.shinylib.net/controls/scheduler/calendar/): Monthly calendar grid with swipe navigation and event indicators
+- [Scheduler | Drag & Drop Editing](https://www.shinylib.net/controls/scheduler/drag-drop/): Drag agenda events to a new time, across days, or drag their edges to resize
+- [Scheduler | Event List](https://www.shinylib.net/controls/scheduler/event-list/): Vertically scrolling event list grouped by day with infinite scroll
+- [Scheduler Releases](https://www.shinylib.net/controls/scheduler/release-notes/)
+- [Scheduler | Custom Templates](https://www.shinylib.net/controls/scheduler/templates/): Override default visuals with custom DataTemplates for events, headers, and more
+- [Scheduler | Try It In Blazor](https://www.shinylib.net/controls/scheduler/try-blazor/): Run the live Scheduler demos from the Shiny Controls Blazor gallery, right in the page
+- [Scratch Card](https://www.shinylib.net/controls/scratch-card/): Scratch a cover view away to reveal the view underneath, with a threshold event and auto-reveal, for .NET MAUI and Blazor
+- [SecurityPin](https://www.shinylib.net/controls/securitypin/): A PIN entry control with individually rendered cells and optional character masking for .NET MAUI
+- [Sheet View (Blazor Only)](https://www.shinylib.net/controls/sheetview/): Draggable sheet overlay (bottom or top) with configurable snap points for Blazor — the Blazor equivalent of MAUI's FloatingPanel
+- [ShinyImage](https://www.shinylib.net/controls/shinyimage/): Image loading for .NET MAUI and Blazor with placeholder artwork, download progress, error artwork, SVG rendering and a pluggable image service
+- [ShinyImage | Blazor](https://www.shinylib.net/controls/shinyimage/blazor/): How ShinyImage works on Blazor - streamed progress through fetch, the CORS fallback, and authenticated images
+- [ShinyImage | Caching & ImageService](https://www.shinylib.net/controls/shinyimage/imageservice/): The MAUI memory and disk cache tiers, the bounded download queue, request de-duplication, and replacing the downloader for authenticated images
+- [ShinyImage | Progress & Templates](https://www.shinylib.net/controls/shinyimage/progress/): The ImageLoadProgress model, and replacing the loading ring or the error artwork on MAUI and Blazor
+- [ShinyImage | Properties & Events](https://www.shinylib.net/controls/shinyimage/properties/): The full property, event and method surface of ShinyImage on .NET MAUI and Blazor
+- [ShinyImage | Image Sources](https://www.shinylib.net/controls/shinyimage/sources/): Every kind of image source ShinyImage accepts - remote URLs, files, bundled assets, embedded resources and data URIs
+- [ShinyImage | SVG](https://www.shinylib.net/controls/shinyimage/svg/): Vector SVG rendering on .NET MAUI with per-placement tinting and a shared parse cache
+- [ShinyImage | Try It In Blazor](https://www.shinylib.net/controls/shinyimage/try-blazor/): Run the live ShinyImage demo from the Shiny Controls Blazor gallery, right in the page
+- [SignaturePad](https://www.shinylib.net/controls/signaturepad/): A signature capture control with canvas drawing and PNG export for .NET MAUI and Blazor
+- [SignatureView](https://www.shinylib.net/controls/signatureview/): An inline signature surface for forms, cards and rows, with undo and PNG export, for .NET MAUI and Blazor
+- [SkeletonView](https://www.shinylib.net/controls/skeleton/): Content-wrapping skeleton loader with animated shimmer placeholders for .NET MAUI and Blazor
+- [Slide Editor](https://www.shinylib.net/controls/slide-editor/): A .pptx editor for .NET MAUI and Blazor WebAssembly in two controls — the lone editing surface, and the same surface wrapped in editing chrome — moving shapes and editing their text surgically in the OOXML
+- [Slide Editor | Design](https://www.shinylib.net/controls/slide-editor/design/): Seven built-in themes with colour variants, 16:9, 4:3 or custom slide sizes, slide backgrounds, and editing the Slide Master in the .pptx editor
+- [Slide Editor | Shape Format & Text](https://www.shinylib.net/controls/slide-editor/format/): PowerPoint's Shape Format tab — fill, outline, effects, quick styles, size, align, distribute, rotate and flip — plus multi-select, group and ungroup, smart guides, text formatting parity and hyperlinks in the .pptx editor
+- [Slide Editor | Charts, Icons & Media](https://www.shinylib.net/controls/slide-editor/insert/): Insert charts with a data grid, icons, audio and video with a poster frame, date, time and slide number fields, and a Header & Footer dialog into a .pptx deck
+- [Slide Editor | Bullets & Numbering](https://www.shinylib.net/controls/slide-editor/lists/): Bulleted and auto-numbered paragraphs inside a slide's shapes, outline levels moved with Tab, and the same typed-marker autoformat the document editor uses
+- [Slide Editor | Shapes, Pictures & Tables](https://www.shinylib.net/controls/slide-editor/objects/): Add preset shapes, pictures and tables to a .pptx slide, drop image files in from the desktop, and highlight text
+- [Slide Editor | Slide Show & Presenter View](https://www.shinylib.net/controls/slide-editor/presenting/): Play a deck from the editor with transitions, animations, hidden slides and hyperlinks honoured, open presenter view with notes and a timer, and export slides to PNG or PDF
+- [Slide Editor | Slides, Layouts & Notes](https://www.shinylib.net/controls/slide-editor/slides/): Add, duplicate, delete and reorder slides in a .pptx deck — undoable, confirmed before a delete, and safe with sections
+- [Slide Editor | Transitions & Animations](https://www.shinylib.net/controls/slide-editor/transitions-animations/): Nine slide transitions including Morph, and entrance, emphasis and exit animations with triggers and an animation pane, written as PowerPoint writes them and played in the slide show
+- [Slide Viewer](https://www.shinylib.net/controls/slide-viewer/): A read-only .pptx viewer for .NET MAUI and Blazor WebAssembly — slides scaled as fixed artboards with shapes resolved through slide, layout and master, a thumbnail grid, and a full-screen presenting mode
+- [Slide Viewer | Presenting Mode](https://www.shinylib.net/controls/slide-viewer/presenting/): Show a .pptx full screen on MAUI and Blazor — black surround, tap or click to advance, an auto-hiding control bar and speaker notes on demand
+- [Slider](https://www.shinylib.net/controls/slider/): A slider control with a cold-to-hot gradient track, blended thumb color, configurable tooltip, labelled stop points, custom thumb content, and a vertical orientation for .NET MAUI and Blazor
+- [Speech Add-ins](https://www.shinylib.net/controls/speech-addins/): Voice input and text-to-speech tools that drop into ChatView and TextEntry on .NET MAUI and Blazor
+- [Splash Screen (Blazor Only)](https://www.shinylib.net/controls/splashscreen/): A customizable boot splash that paints before Blazor starts — static index.html markup plus splash.js, driven afterwards by ISplashScreen and SplashScreenHost
+- [Spreadsheet](https://www.shinylib.net/controls/spreadsheet/): Open, render and edit real .xlsx workbooks in .NET MAUI and Blazor WebAssembly — a virtualized SkiaSharp grid over a document kernel with transactional undo and a formula engine, editing the OOXML package surgically so untouched content survives a save
+- [Spreadsheet | Charts](https://www.shinylib.net/controls/spreadsheet/charts/): Insert column, bar, line, pie and area charts into an .xlsx workbook as real DrawingML, then move, resize and delete them on the grid
+- [Spreadsheet | Sort, Filter & Validation](https://www.shinylib.net/controls/spreadsheet/data/): Sorting, AutoFilter, data validation with in-cell dropdowns, the fill handle, notes and hyperlinks in the .xlsx editor
+- [Spreadsheet | Formatting](https://www.shinylib.net/controls/spreadsheet/formatting/): Borders, merge cells, freeze panes, conditional formatting with data bars and colour scales, cell styles, Format as Table and the Format Cells dialog in the .xlsx editor
+- [Spreadsheet | Formulas](https://www.shinylib.net/controls/spreadsheet/formulas/): About 140 Excel functions including XLOOKUP, XMATCH, SUBTOTAL, AGGREGATE and the financial set, formula autocomplete with signature help, Insert Function, defined names and the Name Manager
+- [StaggeredGrid](https://www.shinylib.net/controls/staggered-grid/): A Pinterest-style masonry/waterfall layout control for .NET MAUI and Blazor
+- [StateView](https://www.shinylib.net/controls/stateview/): Show one of several named branches from a single string, with transitions and lazy per-branch content, on .NET MAUI and Blazor
+- [TabbedPage](https://www.shinylib.net/controls/tabbedpage/): An improved TabbedPage for .NET MAUI — motion icons, per-tab badges, an animated transition between tabs, lazily built content, and a raised centre button that presents the current page's actions. The same bar drops onto a Shell.
+- [Hiding the Tab Bar](https://www.shinylib.net/controls/tabbedpage/hiding/): Slide or fade a ShinyTabbedPage's tab bar away on a flag, or hide it automatically while the user scrolls down and bring it back when they scroll up.
+- [Properties & Events](https://www.shinylib.net/controls/tabbedpage/properties/): Every property, event and method on ShinyTabbedPage, ShinyTabBar, ShinyTabItem, TabCenterButton, TabAction and the ShinyTabs attached properties.
+- [Shell](https://www.shinylib.net/controls/tabbedpage/shell/): Replace a .NET MAUI Shell's native bottom tab bar with ShinyTabBar — motion icons, badges and a centre button — while Shell keeps routing, lazy ShellContent and each tab's navigation stack.
+- [Tab Headers](https://www.shinylib.net/controls/tabbedpage/tab-headers/): Put a ShinyTabbedPage tab's label above, below, before or after its icon, hide it on one tab, or replace the whole tab header with your own DataTemplate.
+- [TableView | Getting Started](https://www.shinylib.net/controls/tableview/)
+- [Advanced Features](https://www.shinylib.net/controls/tableview/advanced/)
+- [TableView | Blazor Usage](https://www.shinylib.net/controls/tableview/blazor/): Using TableView in Blazor applications
+- [Cell Types](https://www.shinylib.net/controls/tableview/cells/)
+- [TableView Releases](https://www.shinylib.net/controls/tableview/release-notes/)
+- [Sections & Dynamic Content](https://www.shinylib.net/controls/tableview/sections/)
+- [Styling](https://www.shinylib.net/controls/tableview/styling/)
+- [TableView | Try It In Blazor](https://www.shinylib.net/controls/tableview/try-blazor/): Run the live TableView demos from the Shiny Controls Blazor gallery, right in the page
+- [TagEntry](https://www.shinylib.net/controls/tag-entry/): A free-text tags field — type and press Enter or a delimiter to commit each value as a removable chip, with limits, duplicate rules, validation and chip templates, for .NET MAUI and Blazor
+- [TextEntry](https://www.shinylib.net/controls/textentry/): A text entry control with a Material 3 floating label, customizable border, tool slots, validation hints, an autofill opt-out and a soft-keyboard accessory bar for .NET MAUI and Blazor
+- [Keyboard Accessory](https://www.shinylib.net/controls/textentry/keyboard-accessory/): A bar docked to the top edge of the soft keyboard while a TextEntry has focus - Done, prev/next field navigation, or your own content. iOS and Android.
+- [TextEntry | Try It In Blazor](https://www.shinylib.net/controls/textentry/try-blazor/): Run the live TextEntry demo from the Shiny Controls Blazor gallery, right in the page
+- [Theming](https://www.shinylib.net/controls/theming/): Shiny Controls ship a central, Material 3 style theming system shared by MAUI and Blazor.
+- [Theme Composer](https://www.shinylib.net/controls/theming/creator/): Design a Shiny Controls theme against real controls, then take the CSS or the XAML with you.
+- [Dark Mode](https://www.shinylib.net/controls/theming/dark-mode/): How every control follows the app's light/dark scheme, and the three mechanisms that carry it.
+- [Theme Packs](https://www.shinylib.net/controls/theming/packs/): The five built-in Shiny Controls themes and the personality each one carries.
+- [Theming | Try It In Blazor](https://www.shinylib.net/controls/theming/try-blazor/): Run the live Theming demos from the Shiny Controls Blazor gallery, right in the page
+- [Timeline](https://www.shinylib.net/controls/timeline/): A vertical rail of markers with arbitrary, self-sizing content beside each one for .NET MAUI and Blazor — item-driven, with an active position driving how much of the rail is filled
+- [Toast](https://www.shinylib.net/controls/toast/): Service-based toast notification system for .NET MAUI and Blazor with auto-dismiss, stacking, spinner, progress bar, and full styling
+- [Snackbar](https://www.shinylib.net/controls/toast/snackbar/): Snackbars for .NET MAUI and Blazor - toasts with an action button that tell you why they closed, plus a loading snackbar with a progress line along its top edge
+- [Toast | Try It In Blazor](https://www.shinylib.net/controls/toast/try-blazor/): Run the live Toast demo from the Shiny Controls Blazor gallery, right in the page
+- [Toolbar & TabBar (Blazor Only)](https://www.shinylib.net/controls/toolbar-tabbar/): Screen-docked navigation chrome for Blazor — a docked action toolbar and a mobile-style tab bar, both with a frosted-glass option and scroll-under behavior
+- [Toolbar & TabBar | ShinyTabBar](https://www.shinylib.net/controls/toolbar-tabbar/tabbar/): ShinyTabBar — a mobile-style bottom tab bar for Blazor with selection, active icons, badges, and a frosted-glass option
+- [Toolbar & TabBar | ShinyToolbar](https://www.shinylib.net/controls/toolbar-tabbar/toolbar/): ShinyToolbar — a docked action bar for Blazor with a title, action items, overflow menu, custom slots, and a frosted-glass option
+- [Toolbar & TabBar | Try It In Blazor](https://www.shinylib.net/controls/toolbar-tabbar/try-blazor/): Run the live Toolbar & TabBar demos from the Shiny Controls Blazor gallery, right in the page
+- [Tooltip](https://www.shinylib.net/controls/tooltip/): A themed tooltip for .NET MAUI and Blazor that wraps its target or points at one, auto-flips to whichever side has room, and is drawn above the page so nothing can clip it
+- [Tray Icon](https://www.shinylib.net/controls/trayicon/): Cross-platform system tray / status-bar / menu-bar icon for .NET MAUI desktop apps — Windows, macOS AppKit, MacCatalyst, and Linux
+- [TreeView | Getting Started](https://www.shinylib.net/controls/treeview/): Hierarchical tree control with lazy loading, configurable icons, drag/drop reorder, single/multi selection, and CanSelect/CanExpand predicates for .NET MAUI and Blazor
+- [TreeView | Blazor Usage](https://www.shinylib.net/controls/treeview/blazor/): Using TreeView in Blazor applications with typed items, RenderFragment icon slots, and keyboard navigation
+- [TreeView | Try It In Blazor](https://www.shinylib.net/controls/treeview/try-blazor/): Run the live TreeView demo from the Shiny Controls Blazor gallery, right in the page
+- [Collections & Grids | Try It In Blazor](https://www.shinylib.net/controls/try-blazor/collections-grids/): Run the live Collections & Grids demos from the Shiny Controls Blazor gallery, right in the page
+- [Derived Controls | Try It In Blazor](https://www.shinylib.net/controls/try-blazor/derived-controls/): Run the live Derived Controls demos from the Shiny Controls Blazor gallery, right in the page
+- [Desktop | Try It In Blazor](https://www.shinylib.net/controls/try-blazor/desktop/): Run the live Desktop demos from the Shiny Controls Blazor gallery, right in the page
+- [Guidance | Try It In Blazor](https://www.shinylib.net/controls/try-blazor/guidance/): Run the live Guidance demos from the Shiny Controls Blazor gallery, right in the page
+- [Images | Try It In Blazor](https://www.shinylib.net/controls/try-blazor/images/): Run the live Images demos from the Shiny Controls Blazor gallery, right in the page
+- [Input Controls | Try It In Blazor](https://www.shinylib.net/controls/try-blazor/input-controls/): Run the live Input Controls demos from the Shiny Controls Blazor gallery, right in the page
+- [Layout | Try It In Blazor](https://www.shinylib.net/controls/try-blazor/layout/): Run the live Layout demos from the Shiny Controls Blazor gallery, right in the page
+- [Office | Try It In Blazor](https://www.shinylib.net/controls/try-blazor/office/): Run the live Office demos from the Shiny Controls Blazor gallery, right in the page
+- [Other Controls | Try It In Blazor](https://www.shinylib.net/controls/try-blazor/other-controls/): Run the live Other Controls demos from the Shiny Controls Blazor gallery, right in the page
+- [Services | Try It In Blazor](https://www.shinylib.net/controls/try-blazor/services/): Run the live Services demos from the Shiny Controls Blazor gallery, right in the page
+- [Wizard & StateView | Try It In Blazor](https://www.shinylib.net/controls/try-blazor/wizard-stateview/): Run the live Wizard & StateView demos from the Shiny Controls Blazor gallery, right in the page
+- [VideoText](https://www.shinylib.net/controls/video-text/): Text with a looping video playing inside the letters, Magic UI-style, for .NET MAUI and Blazor
+- [VirtualizedGrid](https://www.shinylib.net/controls/virtualized-grid/): A full-featured grouped grid with sticky headers, virtualization, orientation-aware columns, and load-more for .NET MAUI and Blazor
+- [Walkthrough](https://www.shinylib.net/controls/walkthrough/): A guided tour for .NET MAUI and Blazor - dim the page, cut an animated spotlight around one control at a time, and say what it does
+- [Wizard](https://www.shinylib.net/controls/wizard/): Multi-step flows for .NET MAUI and Blazor with a pointed progress bar, per-step validation gates, conditional steps and built-in navigation commands
+- [YogaLayout](https://www.shinylib.net/controls/yoga-layout/): Yoga's flexbox layout model, as used by React Native, for .NET MAUI (pure C#, no native library) and Blazor. Absolute insets, percentages, aspect ratio and auto margins
+- [YogaLayout | Try It In Blazor](https://www.shinylib.net/controls/yoga-layout/try-blazor/): Run the live YogaLayout demo from the Shiny Controls Blazor gallery, right in the page
+- [ZoomPanView](https://www.shinylib.net/controls/zoompanview/): Pinch, pan and double-tap zoom over any content — a layout, a chart, a form — for .NET MAUI and Blazor
+
+## Aspire
+
+- [Getting Started](https://www.shinylib.net/aspire/gluetun/): Aspire hosting integration for Gluetun VPN containers
+- [Configuration](https://www.shinylib.net/aspire/gluetun/configuration/): VPN provider, server selection, proxy, and firewall configuration for Gluetun
+- [Gluetun VPN Release Notes](https://www.shinylib.net/aspire/gluetun/release-notes/)
+- [Container Routing](https://www.shinylib.net/aspire/gluetun/routing/): Route container traffic through the Gluetun VPN tunnel
+- [Getting Started](https://www.shinylib.net/aspire/orleans/): Zero-friction integration between .NET Aspire and Microsoft Orleans for ADO.NET storage backends
+- [Client](https://www.shinylib.net/aspire/orleans/client/): Configure an Orleans client with ADO.NET clustering from Aspire configuration
+- [Hosting (AppHost)](https://www.shinylib.net/aspire/orleans/hosting/): Aspire AppHost integration for automatic Orleans database schema provisioning
+- [Orleans Release Notes](https://www.shinylib.net/aspire/orleans/release-notes/)
+- [Server (Silo)](https://www.shinylib.net/aspire/orleans/server/): Configure an Orleans silo with ADO.NET providers from Aspire configuration
+- [Getting Started](https://www.shinylib.net/aspire/tunnel/): Public addresses for Aspire resources — quick tunnels, SSH, the Shiny relay, Azure Relay, Cloudflare and ngrok
+- [How It Works](https://www.shinylib.net/aspire/tunnel/custom-providers/): The resource model, the connection pump, and plugging in an ITunnelProvider of your own
+- [Port Forwarding](https://www.shinylib.net/aspire/tunnel/port-forward/): Reaching a database or API on the far side of an SSH bastion, as an ordinary Aspire dependency
+- [Providers](https://www.shinylib.net/aspire/tunnel/providers/): Quick tunnels, SSH, Azure Relay, Cloudflare and ngrok — what each one needs and what it gives you
+- [The Shiny Relay](https://www.shinylib.net/aspire/tunnel/relay/): Hosting the relay in the app model, so devices and embedded servers can register into a development environment
+- [Tunnelling Release Notes](https://www.shinylib.net/aspire/tunnel/release-notes/)
+
+## Other
+
+- [Getting Started](https://www.shinylib.net/actors/): Orleans-style virtual actors without the ceremony — AOT/trim-clean, in one process, anywhere .NET runs, including .NET MAUI and Blazor WebAssembly
+- [Concurrency](https://www.shinylib.net/actors/concurrency/): Turn-based execution, deadlock detection, and [Reentrant], [AlwaysInterleave], [ReadOnly] and [StatelessWorker]
+- [Build Diagnostics](https://www.shinylib.net/actors/diagnostics/): The errors and warnings the Shiny.Actors source generator reports at compile time
+- [Event Sourcing](https://www.shinylib.net/actors/event-sourcing/): JournaledActor - state rebuilt from an event log, with snapshots, full history and event upcasting
+- [Filters, Context & Telemetry](https://www.shinylib.net/actors/filters/): Call filters around every actor call, request context that flows across calls and devices, and OpenTelemetry traces and metrics
+- [Actors & Lifecycle](https://www.shinylib.net/actors/lifecycle/): Defining actors, activation and deactivation, naming, and timers
+- [Mesh](https://www.shinylib.net/actors/mesh/): Call actors between nearby devices over Bluetooth LE, Wi-Fi, MultipeerConnectivity and Nearby Connections, with every connection authenticated first
+- [MAUI & Blazor](https://www.shinylib.net/actors/platforms/): Running actors in .NET MAUI and Blazor WebAssembly - storage, app lifecycle and platform setup
+- [Actors Releases](https://www.shinylib.net/actors/release-notes/)
+- [Reminders](https://www.shinylib.net/actors/reminders/): Persistent reminders that survive restarts, fire in the background on mobile, and can show OS notifications on time
+- [Remoting](https://www.shinylib.net/actors/remoting/): Call actors in another process or on another device over HTTP, and find actor servers on the LAN with mDNS
+- [State](https://www.shinylib.net/actors/state/): Persistent actor state with ETag-checked writes, named states, auto-save, storage providers and migrations
+- [Streams](https://www.shinylib.net/actors/streams/): Typed pub/sub between actors and the rest of the app, with durable replay and implicit consumers
+- [Testing](https://www.shinylib.net/actors/testing/): ActorTestHost - fake time, in-memory storage, recorded calls and streams, and state you can seed and inspect
+- [AI Conversations | Getting Started](https://www.shinylib.net/aiconversation/): Session-based AI conversations for .NET - streaming replies, typed questions, persisted and resumable sessions, token usage and context tracking
+- [Acknowledgements & Sound](https://www.shinylib.net/aiconversation/acknowledgements/): How voice replies are delivered - speech, brief speech, sound cues or silence - and the "one moment" acknowledgement for slow tools
+- [AG-UI & A2UI](https://www.shinylib.net/aiconversation/ag-ui/): Run an AI Conversation session as an AG-UI agent so the Shiny AgentView (MAUI and Blazor) renders it, let the model draw A2UI surfaces, and use a remote AG-UI agent as the chat client
+- [AI Tools](https://www.shinylib.net/aiconversation/ai-tools/): Register AI tools, and use the built-in conversation search, session titles and long-term memory
+- [Architecture](https://www.shinylib.net/aiconversation/architecture/)
+- [Camera Tool](https://www.shinylib.net/aiconversation/camera/): Let the assistant ask to use the camera - a photo it can see, or a barcode, text or document scan - through Shiny's CameraView modal
+- [Chat Client Provider](https://www.shinylib.net/aiconversation/chat-client-provider/): How to implement IChatClientProvider for different AI backends
+- [MAUI Chat UI](https://www.shinylib.net/aiconversation/chat-view/): AiChatView - a drop-in .NET MAUI chat control bound to an AI session, with streaming replies, choice chips, images, push-to-talk and an assistant memory view
+- [Context & Compaction](https://www.shinylib.net/aiconversation/compaction/): Track how full the model's context window is and fold older messages into a rolling summary
+- [Images & Attachments](https://www.shinylib.net/aiconversation/images/): Send images to a session, how long the model keeps seeing them, and where they're stored
+- [Assistant Memory](https://www.shinylib.net/aiconversation/memory/): Let the assistant keep private notes across conversations, with full user visibility and control
+- [Session Store](https://www.shinylib.net/aiconversation/message-store/): Persist AI sessions and their messages with IAiSessionStore, including the SQLite store
+- [Questions](https://www.shinylib.net/aiconversation/structured-turns/): The built-in ask_user tool gives a session typed questions with optional multiple-choice answers, so the app knows the AI is waiting on the user
+- [AI Conversations | Try It In Blazor](https://www.shinylib.net/aiconversation/try-blazor/): Run the live AI Conversations demos from the Shiny Speech Blazor sample, right in the page
+- [Voice](https://www.shinylib.net/aiconversation/voice/): Talk to an AI session by voice - push-to-talk, wake word, follow-up answers, interruption and sentence-streamed text-to-speech
+- [Wake Word](https://www.shinylib.net/aiconversation/wake-word/): Hands-free activation for voice conversations, what it costs with cloud speech-to-text, and on-device wake word detection
+- [Getting Started](https://www.shinylib.net/appdevicebridge/): Host a Blazor, React or any static web app inside a .NET MAUI app — served from the device, updated over the air, and calling native device features through typed C# and TypeScript clients
+- [Age Signals](https://www.shinylib.net/appdevicebridge/agesignals/): The user's age range as the app store shares it, for a Shiny.AppDeviceBridge web app — Apple Declared Age Range and Google Play Age Signals, for app store accountability laws such as Texas SB 2420
+- [AI Conversation](https://www.shinylib.net/appdevicebridge/aiconversation/): Persisted, streaming conversations with the app's own AI model — questions with choices, images, memory and a hands-free voice loop — for a Shiny.AppDeviceBridge web app, backed by Shiny.AiConversation
+- [App & Device](https://www.shinylib.net/appdevicebridge/app/): Device info, orientation, the screen, settings, the app store, launch at login, battery and connectivity — plus the browser, maps, sharing, haptics, keep-awake and the clipboard — for a Shiny.AppDeviceBridge web app
+- [App Links](https://www.shinylib.net/appdevicebridge/app-links/): Deep links and universal/app links routed to a Shiny.AppDeviceBridge web app
+- [Audio](https://www.shinylib.net/appdevicebridge/audio/): Play clips, read and set the system volume, record the microphone to WAV with effects, list audio routes and run a live microphone monitor from a Shiny.AppDeviceBridge web app, backed by Shiny.Audio
+- [Native Calls & Background](https://www.shinylib.net/appdevicebridge/background/): GPS, geofences, push, notifications, transfers and other native events reaching the open page, and background work as the app's own Shiny delegates and jobs
+- [Barcodes](https://www.shinylib.net/appdevicebridge/barcodes/): Scan QR codes and barcodes with the device's camera from a Shiny.AppDeviceBridge web app, including long-range scanning with auto-zoom for codes across an aisle
+- [Beacons](https://www.shinylib.net/appdevicebridge/beacons/): iBeacon ranging and monitoring, Eddystone scanning and broadcasting as a beacon for a Shiny.AppDeviceBridge web app, backed by Shiny.Beacons
+- [Biometrics](https://www.shinylib.net/appdevicebridge/biometrics/): Verify the device owner from a Shiny.AppDeviceBridge web app with Touch ID, Face ID, Optic ID, Android fingerprint / face / iris and Windows Hello
+- [Bluetooth LE](https://www.shinylib.net/appdevicebridge/bluetoothle/): Bluetooth LE scanning, connections, services, characteristic reads and writes and notifications for a Shiny.AppDeviceBridge web app, backed by Shiny.BluetoothLE
+- [Bridges](https://www.shinylib.net/appdevicebridge/bridges/): Every Shiny.AppDeviceBridge bridge — routes, events, platforms and setup
+- [Calendar](https://www.shinylib.net/appdevicebridge/calendar/): Calendars and events in a date range, with create, update and delete, for a Shiny.AppDeviceBridge web app, backed by Shiny.Calendar
+- [Call Directory](https://www.shinylib.net/appdevicebridge/calldirectory/): Call blocking and caller identification for a Shiny.AppDeviceBridge web app — the page keeps the list of numbers to block, label or allow, applied by iOS's Call Directory extension and Android's call screening
+- [Device Camera](https://www.shinylib.net/appdevicebridge/camera/): This device's own camera driven from a page anywhere — a live MJPEG viewfinder, photos and video filed into a file root — for a Shiny.AppDeviceBridge web app
+- [Typed Clients](https://www.shinylib.net/appdevicebridge/clients/): Call every bridge through generated C# and TypeScript clients, and give your own bridges one
+- [Contacts](https://www.shinylib.net/appdevicebridge/contacts/): Contacts access, paged search, read, photos, create, update and delete for a Shiny.AppDeviceBridge web app, backed by Shiny.Contacts
+- [Database](https://www.shinylib.net/appdevicebridge/database/): A database client on the device for SQLite files — schemas, scripts, an editable datasheet, table design, CSV and query history, for a Shiny.AppDeviceBridge web app
+- [Tray Icon & Quick Entry](https://www.shinylib.net/appdevicebridge/desktop/): System tray and menu bar icons, running as a tray app with the window hidden, and a quick entry prompt summoned by a global hotkey, for a Shiny.AppDeviceBridge web app on the desktop
+- [Discovery](https://www.shinylib.net/appdevicebridge/discovery/): mDNS/Bonjour, SSDP/UPnP and WS-Discovery search, browse, resolve and publish for a Shiny.AppDeviceBridge web app, backed by Shiny.Net.Discovery
+- [FAQ](https://www.shinylib.net/appdevicebridge/faq/): Is downloading a web app into a native app allowed on the App Store, Google Play and the Microsoft Store? Guideline 2.5.2, section 3.3.1(B), and how other frameworks do the same thing
+- [Folders](https://www.shinylib.net/appdevicebridge/folders/): The platform folder picker, with picked folders remembered as file roots, for a Shiny.AppDeviceBridge web app
+- [Game Center](https://www.shinylib.net/appdevicebridge/gamecenter/): Apple Game Center and Google Play Games for a Shiny.AppDeviceBridge web app — sign-in, achievements, leaderboards, friends and the services' own UI from the page, with progress queued on the device while offline
+- [Geofencing](https://www.shinylib.net/appdevicebridge/geofencing/): Geofence regions and enter/exit transitions for a Shiny.AppDeviceBridge web app, backed by Shiny.Geofencing
+- [GPS & Motion](https://www.shinylib.net/appdevicebridge/gps/): GPS positions, motion activity recognition and reverse geocoding for a Shiny.AppDeviceBridge web app, backed by Shiny.Gps
+- [Health](https://www.shinylib.net/appdevicebridge/health/): HealthKit and Health Connect permissions, bucketed reads, writes and live readings for a Shiny.AppDeviceBridge web app, backed by Shiny.Health
+- [Hosting](https://www.shinylib.net/appdevicebridge/hosting/): The bridge server, the web app host, mount points, WebView permissions, hot reload and App Store review for Shiny.AppDeviceBridge
+- [HTTP Transfers](https://www.shinylib.net/appdevicebridge/http-transfers/): Background uploads and downloads to and from file roots, with progress events and completion handlers, for a Shiny.AppDeviceBridge web app, backed by Shiny.Net.Http
+- [Hubs](https://www.shinylib.net/appdevicebridge/hubs/): Universal Hubs whose logic lives in a Shiny.AppDeviceBridge web app - the app serves them to nearby devices over Wi-Fi, Bluetooth LE, Multipeer and Nearby, and every call is answered by the open page
+- [In-App Purchases](https://www.shinylib.net/appdevicebridge/inapppurchases/): App Store and Google Play in-app purchases for a Shiny.AppDeviceBridge web app — products, the store's purchase sheet, entitlements, finishing and restores from the page, with purchase updates in the page
+- [Live Activities](https://www.shinylib.net/appdevicebridge/liveactivities/): iOS Live Activities and Android 16 Live Updates for a Shiny.AppDeviceBridge web app — start, update and end them from the page, and get their push tokens in the page
+- [Maps & Directions](https://www.shinylib.net/appdevicebridge/maps/): Maps from OpenStreetMap, Azure Maps or Google Maps online and from downloaded regions offline, pins, lines and areas in Blazor, and turn-by-turn directions computed online or on the device
+- [NFC](https://www.shinylib.net/appdevicebridge/nfc/): Read and write NDEF NFC tags from a Shiny.AppDeviceBridge web app - one-tap reads and writes, continuous scanning with tag events, and writing or locking a held tag
+- [Notifications](https://www.shinylib.net/appdevicebridge/notifications/): Local notifications — now, scheduled, repeating or at a geofence — with badges, channels and taps handed to a Shiny.AppDeviceBridge web app, backed by Shiny.Notifications
+- [OBD-II](https://www.shinylib.net/appdevicebridge/obd/): OBD-II vehicle diagnostics over Bluetooth LE or Wi-Fi adapters for a Shiny.AppDeviceBridge web app, backed by Shiny.Obd
+- [Passkeys](https://www.shinylib.net/appdevicebridge/passkeys/): Create and sign in with passkeys (WebAuthn / FIDO2) from a Shiny.AppDeviceBridge web app through Face ID, Touch ID, Android's credential manager and Windows Hello
+- [Photos](https://www.shinylib.net/appdevicebridge/photos/): The system photo picker and the photo library — pages, thumbnails and full-size exports — for a Shiny.AppDeviceBridge web app
+- [Printing](https://www.shinylib.net/appdevicebridge/printing/): Receipt and label printers over Bluetooth LE or the network, and the operating system's own printing, for a Shiny.AppDeviceBridge web app
+- [Push](https://www.shinylib.net/appdevicebridge/push/): Push registration, the token, tags and push payloads for a Shiny.AppDeviceBridge web app, backed by Shiny.Push
+- [Region Geofencing](https://www.shinylib.net/appdevicebridge/region-geofencing/): Unlimited polygon, proximity and reverse-geocoded geofence regions for a Shiny.AppDeviceBridge web app, monitored by background GPS and backed by Shiny.Geofencing.Regions
+- [AppDeviceBridge Releases](https://www.shinylib.net/appdevicebridge/release-notes/)
+- [Pi Camera](https://www.shinylib.net/appdevicebridge/rpicamera/): Raspberry Pi cameras through libcamera — snapshots, captures, sensor controls and a shared live MJPEG stream — for a Shiny.AppDeviceBridge app or a headless Pi
+- [Screen Recorder](https://www.shinylib.net/appdevicebridge/screenrecorder/): Record the device's screen from a Shiny.AppDeviceBridge web app — a video filed into a file root, with the microphone or system audio, pause and resume, a time limit and an event for every ending
+- [Security](https://www.shinylib.net/appdevicebridge/security/): Who may call the bridges, serving the network, and your own authenticated endpoints in Shiny.AppDeviceBridge
+- [Sensors](https://www.shinylib.net/appdevicebridge/sensors/): The accelerometer, gyroscope, magnetometer, compass, barometer and orientation for a Shiny.AppDeviceBridge web app, as throttled events
+- [Share Target](https://www.shinylib.net/appdevicebridge/share-target/): Text, links and files other apps share to a Shiny.AppDeviceBridge web app
+- [Simulator](https://www.shinylib.net/appdevicebridge/simulator/): Test a web app against every bridge from a terminal — set what each route answers, fire events, play GPS trails, and watch the traffic
+- [Speech](https://www.shinylib.net/appdevicebridge/speech/): On-device speech recognition, dictation as events, text-to-speech and voices for a Shiny.AppDeviceBridge web app, backed by Shiny.Speech
+- [Settings, Files & Folders](https://www.shinylib.net/appdevicebridge/storage/): Settings, file roots, picked folders and photos for a Shiny.AppDeviceBridge web app
+- [Updates](https://www.shinylib.net/appdevicebridge/updates/): Where web app releases come from — a signed ASP.NET Core release server, GitHub releases, or a provider of your own — the rules the device follows to install them, native app store updates, localized release notes, and background updates
+- [VPN](https://www.shinylib.net/appdevicebridge/vpn/): The app's profile in the operating system's built-in IKEv2 VPN client, for a Shiny.AppDeviceBridge web app — save and remove the profile, connect, disconnect and watch the tunnel
+- [vs. Blazor Hybrid](https://www.shinylib.net/appdevicebridge/vs-blazor-hybrid/): How AppDeviceBridge differs from .NET MAUI Blazor Hybrid, and the trade-offs of each, to help you pick the right model for an app
+- [Wearables](https://www.shinylib.net/appdevicebridge/wearables/): The companion Apple Watch or Wear OS app for a Shiny.AppDeviceBridge web app — status, live messages with replies, shared context, queued transfers and files
+- [Wi-Fi](https://www.shinylib.net/appdevicebridge/wifi/): The current network and its changes, scanning, connecting, known networks, the radio and the hotspot for a Shiny.AppDeviceBridge web app, backed by Shiny.Net.Wifi
+- [Getting Started](https://www.shinylib.net/aspnet/): Shiny.AspNet — WebDAV, CalDAV, tus, file sync, NuGet and npm feeds, automatic TLS, tunnels and HTTP middleware for ASP.NET Core
+- [Automatic HTTPS (ACME)](https://www.shinylib.net/aspnet/acme/): Certificates from Let's Encrypt, ZeroSSL or any ACME CA for ASP.NET Core and Kestrel — issued, renewed and swapped into the running server with no restart
+- [CalDAV & CardDAV](https://www.shinylib.net/aspnet/caldav/): Serve an app's calendars and contacts from ASP.NET Core over CalDAV (RFC 4791) and CardDAV (RFC 6352) — subscribed to and synced by iOS and macOS Calendar and Contacts, Thunderbird and DAVx⁵
+- [Content Digests](https://www.shinylib.net/aspnet/content-digest/): RFC 9530 Content-Digest and Repr-Digest for ASP.NET Core — verify uploads end to end, and send digests as headers or trailers
+- [Discovery (mDNS / Bonjour)](https://www.shinylib.net/aspnet/discovery/): Advertise an ASP.NET Core app on the local network on the port Kestrel actually bound, and find the servers other machines advertise
+- [Shiny.DocumentDb](https://www.shinylib.net/aspnet/documentdb/): A Shiny.DocumentDb document type as a complete ASP.NET Core resource — list, by-id, count, create, replace, merge patch or JSON Patch, delete and a live SSE tail, trim and AOT clean
+- [File Sync](https://www.shinylib.net/aspnet/filesync/): Dropbox-style two-way folder sync served from ASP.NET Core — content-defined chunking so an edit moves only the changed bytes, a change feed with long-poll, conflicted copies, and resumable pack uploads over tus
+- [Idempotency Keys](https://www.shinylib.net/aspnet/idempotency/): A retried POST gets the stored original response instead of running twice — the IETF Idempotency-Key header as ASP.NET Core middleware, per endpoint
+- [JSON Patch](https://www.shinylib.net/aspnet/json-patch/): RFC 6902 JSON Patch over RFC 6901 JSON Pointer for ASP.NET Core — add, remove, replace, move, copy and test, applied all-or-nothing, bound as a minimal-API parameter, and trim/AOT clean
+- [npm Registry](https://www.shinylib.net/aspnet/npm/): A private npm registry for ASP.NET Core — install, publish, dist-tags, deprecate, unpublish, owners, search and login for npm, pnpm and Yarn, with optional fall-through to registry.npmjs.org
+- [NuGet Feed](https://www.shinylib.net/aspnet/nuget/): A private NuGet feed for ASP.NET Core — the NuGet V3 protocol with push, unlist, relist and delete, so dotnet restore, dotnet nuget push, Visual Studio and Rider work against it unchanged
+- [Shiny.AspNet Release Notes](https://www.shinylib.net/aspnet/release-notes/)
+- [SSH & Quick Tunnels](https://www.shinylib.net/aspnet/ssh/): ssh -R in library form for ASP.NET Core, and a zero-account public HTTPS address for a Kestrel app
+- [Cloudflare, ngrok & Tailscale](https://www.shinylib.net/aspnet/tunnel-agents/): Publishing an ASP.NET Core app by supervising the vendor's own tunnel agent
+- [Resumable Uploads (tus)](https://www.shinylib.net/aspnet/tus/): Uploads that survive a dropped connection in ASP.NET Core — the tus 1.0.0 protocol, so a phone that loses signal half way resumes from the last byte the server kept instead of starting again
+- [WebDAV](https://www.shinylib.net/aspnet/webdav/): A directory served as an RFC 4918 class 1 & 2 WebDAV mount on ASP.NET Core — browsable and writable from Finder, Windows Explorer and any WebDAV client
+- [Webhooks](https://www.shinylib.net/aspnet/webhooks/): Receive GitHub, Stripe, Slack and Standard Webhooks deliveries in ASP.NET Core with signature verification, replay protection and duplicate suppression, and sign the webhooks you send
+- [Web Hosting](https://www.shinylib.net/aspnet/webhosting/): Shiny.AspNet.WebHosting — break a bloated ASP.NET Core Program.cs into modular IWebModule classes, each owning its services and middleware
+- [Getting Started](https://www.shinylib.net/audio/): Cross-platform microphone capture, concurrent playback, recording, live effects, a mic monitor, audio routes and full-duplex call audio for .NET.
+- [Microphone Capture](https://www.shinylib.net/audio/capture/): Stream 16 kHz mono PCM from the microphone with IAudioSource, choose the mic, apply platform voice processing and meter the input level.
+- [Devices & Routes](https://www.shinylib.net/audio/devices/): List microphones and outputs with IAudioDevices, show where audio is flowing, tell wired from Bluetooth from built-in, and react to plug and unplug.
+- [Full-Duplex Calls](https://www.shinylib.net/audio/duplex/): Echo-cancelled microphone capture and live network PCM playback on one voice-processing session with IAudioDuplex — the audio half of a VoIP call.
+- [Real-time Effects](https://www.shinylib.net/audio/effects/): Apply pitch, echo, reverb, chorus, filters and presets to the microphone in real time with AudioEffectChain, and change them while audio is flowing.
+- [Linux](https://www.shinylib.net/audio/linux/): Audio capture, playback, monitor and devices on Linux over PulseAudio/PipeWire with an ALSA fallback, via Shiny.Audio.Linux.
+- [Live Monitor](https://www.shinylib.net/audio/monitor/): Route the microphone straight to the speaker or a Bluetooth speaker in near real time with IAudioMonitor — a PA or megaphone.
+- [Playback & Volume](https://www.shinylib.net/audio/playback/): Play overlapping audio clips with IAudioPlayer, stop each one on its own, meter the output and read or set the system volume.
+- [Recording](https://www.shinylib.net/audio/recording/): Record the microphone to a 16 kHz mono WAV file with IAudioRecorder, keep a raw and a processed take, and read or write WAV yourself.
+- [Audio | Try It In Blazor](https://www.shinylib.net/audio/try-blazor/): Run the live Audio demo from the Shiny Speech Blazor sample, right in the page
+- [Dependency Injection](https://www.shinylib.net/di/)
+- [Advanced Registration](https://www.shinylib.net/di/advanced/)
+- [AI Tools](https://www.shinylib.net/di/ai-tools/)
+- [Categories](https://www.shinylib.net/di/categories/)
+- [Configuration](https://www.shinylib.net/di/configuration/)
+- [Dependency Injection Release Notes](https://www.shinylib.net/di/release-notes/)
+- [Document DB](https://www.shinylib.net/documentdb/)
+- [Admin UI (ShinyDocDbMyAdmin)](https://www.shinylib.net/documentdb/admin/): A phpMyAdmin-style web front end for DocumentDb stores — browse, edit, query, diff history, map geometry, generate test data, and move data in and out.
+- [Aspire AppHost](https://www.shinylib.net/documentdb/admin/aspire/): Model the Admin UI as an Aspire resource so it comes up with the rest of your app, with every store you reference already connected.
+- [AI assistant](https://www.shinylib.net/documentdb/admin/assistant/): A chat over your data in the Admin UI, read-only by default with per-connection opt-in for insert / update / delete.
+- [Blobs](https://www.shinylib.net/documentdb/admin/blobs/): Binary payloads attached to documents, listed and previewed in the Admin UI without ever selecting the blob column.
+- [Browse & edit](https://www.shinylib.net/documentdb/admin/browse/): A paged, sortable grid whose columns are inferred from the documents themselves, with JSON-path filters, a formatted JSON view, and a JSON editor that keeps the sidecars in step.
+- [Configuration & security](https://www.shinylib.net/documentdb/admin/configuration/): Every setting the Admin UI reads, where its own state lives, how saved secrets are encrypted, and what the tool defends against.
+- [Connections](https://www.shinylib.net/documentdb/admin/connections/): Point the Admin UI at a database — a server, an uploaded SQLite/SQLCipher file, or a connection your host declares — and move the connection list between instances.
+- [Demo mode](https://www.shinylib.net/documentdb/admin/demo-mode/): One flag that turns the Admin UI into a public playground — a seeded read-only sample, with everything a stranger shouldn't have closed below the UI rather than merely hidden.
+- [Docker Desktop extension](https://www.shinylib.net/documentdb/admin/docker-desktop/): A Docker Desktop tab that runs the admin UI and hands it every database container already running on your machine, connected.
+- [Encrypted fields](https://www.shinylib.net/documentdb/admin/encrypted-fields/): How the Admin UI reads field-level encryption envelopes — the badge, key coverage across a type, the downgrade guard on save, why filters warn, and the optional read-only key ring.
+- [Full text](https://www.shinylib.net/documentdb/admin/full-text/): Ranked full-text search in the Admin UI, run through the provider's own engine — FTS5 BM25, PostgreSQL ts_rank, SQL Server FREETEXTTABLE, Oracle CONTAINS.
+- [Generate test data](https://www.shinylib.net/documentdb/admin/generate/): Fill a development database with documents that look like the ones already there — inferred from a sample of real data, previewed before they're written.
+- [Geometry](https://www.shinylib.net/documentdb/admin/geometry/): GeoJSON in the Admin UI — geometries drawn on a server-rendered SVG map with zoom-to-feature, plus vertices, length, area, centroid and OGC validity per document.
+- [History](https://www.shinylib.net/documentdb/admin/history/): Temporal versions in the Admin UI — an audit log across a type, a per-document timeline, field-level diffs between any two versions, and restore.
+- [Import & export data](https://www.shinylib.net/documentdb/admin/import-export/): Stream a document type out as JSON, NDJSON, CSV or round-trippable envelope JSON, and import JSON or NDJSON back with fail / replace / skip handling for duplicate ids.
+- [Outbox](https://www.shinylib.net/documentdb/admin/outbox/): Queue depth, dead-letter triage and requeue for the transactional outbox — a database-level screen in the Admin UI, so an operator can answer "is anything stuck?" without a deploy.
+- [Query console](https://www.shinylib.net/documentdb/admin/query-console/): Two modes over the same connection — DocumentDb's own string query grammar, compiled and explained, and the database's raw SQL with bound parameters.
+- [Structure & indexes](https://www.shinylib.net/documentdb/admin/structure/): The inferred shape of a document type — paths, types, how often each field is present — plus table statistics and one-click create/drop of JSON property indexes.
+- [Terminal UI](https://www.shinylib.net/documentdb/admin/terminal/): The same admin tool as a terminal app — installed as a dotnet tool, sharing the web front end's connections, secrets and bundles.
+- [Vectors](https://www.shinylib.net/documentdb/admin/vectors/): Embedding statistics, sidecar drift detection and exact nearest-neighbour search in the Admin UI — read from the document bodies, so it works on every provider.
+- [Aggregates](https://www.shinylib.net/documentdb/aggregates/)
+- [AI Tools](https://www.shinylib.net/documentdb/ai-tools/)
+- [Amazon DocumentDB](https://www.shinylib.net/documentdb/amazon-documentdb/)
+- [AOT Setup](https://www.shinylib.net/documentdb/aot/)
+- [Aspire Integration](https://www.shinylib.net/documentdb/aspire/)
+- [Azure Table Storage](https://www.shinylib.net/documentdb/azure-table/)
+- [Bulk Export & Import](https://www.shinylib.net/documentdb/backup/)
+- [Blobs](https://www.shinylib.net/documentdb/blobs/)
+- [Change Monitoring](https://www.shinylib.net/documentdb/change-monitoring/)
+- [CockroachDB](https://www.shinylib.net/documentdb/cockroachdb/)
+- [Why DocumentDb](https://www.shinylib.net/documentdb/comparison/): How Shiny.DocumentDb compares to sqlite-net-pcl and Entity Framework Core (with Dapper as a raw-SQL benchmark baseline) — feature matrix and head-to-head benchmarks.
+- [Computed Properties](https://www.shinylib.net/documentdb/computed-columns/)
+- [Typed Context](https://www.shinylib.net/documentdb/context/)
+- [Azure Cosmos DB](https://www.shinylib.net/documentdb/cosmosdb/)
+- [CRUD Operations](https://www.shinylib.net/documentdb/crud/)
+- [Offline Sync](https://www.shinylib.net/documentdb/data-sync/)
+- [Telemetry & Diagnostics](https://www.shinylib.net/documentdb/diagnostics/): Embedded, always-on OpenTelemetry-native metrics and distributed tracing for every DocumentDb provider.
+- [DuckDB](https://www.shinylib.net/documentdb/duckdb/)
+- [Amazon DynamoDB](https://www.shinylib.net/documentdb/dynamodb/)
+- [Field-Level Encryption](https://www.shinylib.net/documentdb/encryption/)
+- [Expiration (TTL)](https://www.shinylib.net/documentdb/expiration/)
+- [FAQ & Decision Trees](https://www.shinylib.net/documentdb/faq/)
+- [Google Firestore](https://www.shinylib.net/documentdb/firestore/)
+- [Firestore Mobile (on-device)](https://www.shinylib.net/documentdb/firestore-mobile/)
+- [Full-Text Search](https://www.shinylib.net/documentdb/full-text/)
+- [IndexedDB (Blazor WASM)](https://www.shinylib.net/documentdb/indexeddb/)
+- [Indexes & Transactions](https://www.shinylib.net/documentdb/indexes/)
+- [Inheritance](https://www.shinylib.net/documentdb/inheritance/)
+- [Write Interceptors](https://www.shinylib.net/documentdb/interceptors/)
+- [JSON Collections](https://www.shinylib.net/documentdb/json-collections/): Read and write documents as raw JSON — keyed by name (schema-free) or by CLR type (late-bound) — through one API.
+- [Limitations](https://www.shinylib.net/documentdb/limitations/)
+- [LiteDB](https://www.shinylib.net/documentdb/litedb/)
+- [MariaDB](https://www.shinylib.net/documentdb/mariadb/)
+- [MCP Server](https://www.shinylib.net/documentdb/mcp/)
+- [Document Metadata](https://www.shinylib.net/documentdb/metadata/)
+- [Migrating v12 → v13](https://www.shinylib.net/documentdb/migrating-v12-v13/): The flat per-type mapping methods are gone. Everything about a document type now lives in one ConfigureDocument<T> block.
+- [MongoDB](https://www.shinylib.net/documentdb/mongodb/)
+- [Multi-Tenancy](https://www.shinylib.net/documentdb/multi-tenancy/)
+- [MySQL](https://www.shinylib.net/documentdb/mysql/)
+- [OData Endpoints](https://www.shinylib.net/documentdb/odata/)
+- [Oracle](https://www.shinylib.net/documentdb/oracle/)
+- [Orleans Provider](https://www.shinylib.net/documentdb/orleans/)
+- [Orleans Streams](https://www.shinylib.net/documentdb/orleans-streams/)
+- [Transactional Outbox](https://www.shinylib.net/documentdb/outbox/)
+- [What DocumentDb Does](https://www.shinylib.net/documentdb/overview/): A guided tour of Shiny.DocumentDb — store object graphs on any of 20 databases, then search, audit, protect, publish, and serve them with one API.
+- [Performance](https://www.shinylib.net/documentdb/performance/)
+- [PostgreSQL](https://www.shinylib.net/documentdb/postgresql/)
+- [Projections & Streaming](https://www.shinylib.net/documentdb/projections/)
+- [Provider Reference](https://www.shinylib.net/documentdb/providers/)
+- [Global Query Filters](https://www.shinylib.net/documentdb/query-filters/)
+- [Querying](https://www.shinylib.net/documentdb/querying/)
+- [RavenDB](https://www.shinylib.net/documentdb/ravendb/)
+- [Redis](https://www.shinylib.net/documentdb/redis/)
+- [DocumentDB Releases](https://www.shinylib.net/documentdb/release-notes/)
+- [REST & Live-Query Endpoints](https://www.shinylib.net/documentdb/rest-endpoints/)
+- [Schema Versioning](https://www.shinylib.net/documentdb/schema-versioning/)
+- [Soft Delete](https://www.shinylib.net/documentdb/soft-delete/)
+- [Spatial / Geo Queries](https://www.shinylib.net/documentdb/spatial/)
+- [SQLCipher (Encrypted SQLite)](https://www.shinylib.net/documentdb/sqlcipher/)
+- [SQLite](https://www.shinylib.net/documentdb/sqlite/)
+- [SQL Server](https://www.shinylib.net/documentdb/sqlserver/)
+- [Temporal Support](https://www.shinylib.net/documentdb/temporal/): Append-only system-time history for documents — point-in-time reads, audit trails, restore, and version diffing.
+- [JSON Schema Validation](https://www.shinylib.net/documentdb/validation/)
+- [Vector / ANN Search](https://www.shinylib.net/documentdb/vector/)
+- [Microsoft.Extensions.VectorData Connector](https://www.shinylib.net/documentdb/vectordata/)
+- [Getting Started](https://www.shinylib.net/documentintelligence/): Native document scanning plus on-device extraction of receipts, invoices, licenses, passports and payment cards.
+- [Extraction](https://www.shinylib.net/documentintelligence/extraction/): Turning scanned pages into typed data — receipts, invoices, licenses, passports and payment cards, all on-device.
+- [Document Intelligence Releases](https://www.shinylib.net/documentintelligence/release-notes/)
+- [Scanning](https://www.shinylib.net/documentintelligence/scanning/): IDocumentScanner — the native modal document camera on each platform, its options and its results.
+- [Getting Started](https://www.shinylib.net/efcore/): Feature packages for EF Core 10 — spatial, vector and full-text search for SQLite on mobile, a transactional outbox, temporal history on every provider, scoped AI tools and MCP, versioned seeding and an Aspire seed gate
+- [AI Tools](https://www.shinylib.net/efcore/ai-tools/)
+- [Aspire Seed Gate](https://www.shinylib.net/efcore/aspire/)
+- [MCP Server](https://www.shinylib.net/efcore/mcp/)
+- [Transactional Outbox](https://www.shinylib.net/efcore/outbox/)
+- [EF Core Extensions Releases](https://www.shinylib.net/efcore/release-notes/)
+- [Versioned Seeding](https://www.shinylib.net/efcore/seeding/)
+- [SQLite Full-Text Search (FTS5)](https://www.shinylib.net/efcore/sqlite-fulltext/)
+- [SQLite Spatial (no SpatiaLite)](https://www.shinylib.net/efcore/sqlite-spatial/)
+- [SQLite Vector Search (sqlite-vec)](https://www.shinylib.net/efcore/sqlite-vector/)
+- [Temporal History](https://www.shinylib.net/efcore/temporal/): Provider-agnostic, append-only entity history for EF Core — point-in-time reads, audit trails, restore and version diffs on SQLite, PostgreSQL, SQL Server and MySQL.
+- [Push (Server)](https://www.shinylib.net/extensions-push/)
+- [APNs](https://www.shinylib.net/extensions-push/apns/)
+- [Client Apps](https://www.shinylib.net/extensions-push/client-apps/): Connecting Shiny.Push apps to Shiny.Extensions.Push — what each platform's token looks like and how to turn it into a DeviceRegistration
+- [FCM](https://www.shinylib.net/extensions-push/fcm/)
+- [Live Activities](https://www.shinylib.net/extensions-push/live-activities/)
+- [Metrics](https://www.shinylib.net/extensions-push/metrics/)
+- [Persistence](https://www.shinylib.net/extensions-push/persistence/)
+- [Push (Server) Releases](https://www.shinylib.net/extensions-push/release-notes/)
+- [Sending](https://www.shinylib.net/extensions-push/sending/)
+- [Web Push](https://www.shinylib.net/extensions-push/webpush/)
+- [WNS](https://www.shinylib.net/extensions-push/wns/)
+- [Getting Started](https://www.shinylib.net/faceintelligence/): On-device face enrollment and recognition for .NET — ArcFace embeddings, vector search, and live MAUI camera controls.
+- [Architecture](https://www.shinylib.net/faceintelligence/architecture/): How the face pipeline is composed — detector, embedder, store — and which parts you can replace.
+- [MAUI Controls](https://www.shinylib.net/faceintelligence/controls/): FaceRecognitionView and FaceEnrollmentView — live recognition and a guided multi-shot enrollment wizard.
+- [Enrollment](https://www.shinylib.net/faceintelligence/enrollment/): Storing face templates — the two Enroll overloads, quality gates, duplicate detection, and how to build a gallery that actually recognizes.
+- [ONNX Models](https://www.shinylib.net/faceintelligence/models/): Which face models to use, how to bundle them on iOS and Android, app-size impact, and the iOS linker fix.
+- [Recognition & Tuning](https://www.shinylib.net/faceintelligence/recognition/): How matching works, what cosine distance means, and how to pick a threshold you can defend.
+- [Face Intelligence Releases](https://www.shinylib.net/faceintelligence/release-notes/)
+- [Stores](https://www.shinylib.net/faceintelligence/stores/): Where face embeddings live — the turnkey sqlite-vec store, other DocumentDb providers, and writing your own.
+- [AI Coding Assistant Skills](https://www.shinylib.net/foundation/ai-skills/): Get contextual code generation and best practices directly in your IDE with Claude Code and GitHub Copilot
+- [App Builder](https://www.shinylib.net/foundation/appbuilder/)
+- [Apps & Samples Built with Shiny](https://www.shinylib.net/foundation/apps/): Real-world applications and open-source samples built on the Shiny family of .NET libraries — and a breakdown of how each one uses Shiny.
+- [Architecture](https://www.shinylib.net/foundation/architecture/): Understanding the core concepts that power Shiny
+- [Hosting Models](https://www.shinylib.net/foundation/hosting/): Understand why Shiny needs a hosting model and which one is right for your app
+- [Manual Hosting](https://www.shinylib.net/foundation/hosting/manual/): Wire Shiny lifecycle hooks into existing platform boilerplate
+- [MAUI Hosting](https://www.shinylib.net/foundation/hosting/maui/): The recommended way to integrate Shiny with .NET MAUI
+- [Native Hosting](https://www.shinylib.net/foundation/hosting/native/): Use Shiny with .NET native platforms without MAUI
+- [NuGets](https://www.shinylib.net/foundation/nugets/): Every Shiny NuGet package covered by these docs, with its latest version and total downloads straight from nuget.org.
+- [Help & Commercial Support](https://www.shinylib.net/foundation/support/): Where to ask questions, report bugs and reach the maintainers across the Shiny libraries — Discussions, Discord, per-repo issues — and commercial support plans from ShinySoft with guaranteed response times on bug fixes.
+- [Xamarin Plugins to .NET MAUI](https://www.shinylib.net/foundation/xamarin-migration/): A replacement map for the Xamarin.Forms and Xamarin plugin ecosystem on .NET MAUI: what is now built into MAUI, what moved to Shiny, and what to check before you migrate.
+- [Getting Started](https://www.shinylib.net/health/)
+- [AI Tools](https://www.shinylib.net/health/ai-tools/)
+- [Observing Data](https://www.shinylib.net/health/observing/)
+- [Platform Notes](https://www.shinylib.net/health/platform-notes/)
+- [Reading Data](https://www.shinylib.net/health/reading/)
+- [Health Releases](https://www.shinylib.net/health/release-notes/)
+- [Writing Data](https://www.shinylib.net/health/writing/)
+- [Getting Started](https://www.shinylib.net/httpserver/): A dependency-light, AOT/trim-clean HTTP/1.1, HTTP/2 & HTTP/3 server for .NET that runs anywhere .NET runs, including .NET MAUI
+- [Automatic HTTPS (ACME)](https://www.shinylib.net/httpserver/acme/): Certificates from Let's Encrypt, ZeroSSL or any ACME CA, issued, renewed and swapped into the running server with no restart
+- [Antiforgery & Security Headers](https://www.shinylib.net/httpserver/antiforgery/): CSRF protection for anything reachable with a cookie, the browser-facing headers, and why HSTS is off by default here
+- [API Versioning](https://www.shinylib.net/httpserver/api-versioning/): Several versions of one route side by side, chosen by URL segment, query string, header or media type — Asp.Versioning's shape, decided at compile time
+- [Authentication](https://www.shinylib.net/httpserver/authentication/): Identifying the caller — Basic, API key and cookie schemes, and writing your own
+- [Authorization](https://www.shinylib.net/httpserver/authorization/): Policies, roles and claims — enforced after routing, with 401 and 403 meaning different things
+- [Azure Relay](https://www.shinylib.net/httpserver/azure-relay/): A public HTTPS endpoint with no infrastructure to run — Azure owns the address and forwards down a connection the device dialled out
+- [Blazor WebAssembly](https://www.shinylib.net/httpserver/blazor/): Serving a published Blazor WebAssembly app — SPA fallback, precompressed assets and the cache policy a publish needs
+- [Caching & Conditional Requests](https://www.shinylib.net/httpserver/caching/): ETags and 304s for handlers that are not serving a file, plus an output cache whose real saving on a device is battery
+- [CalDAV & CardDAV](https://www.shinylib.net/httpserver/caldav/): Serve an app's calendars and contacts over CalDAV (RFC 4791) and CardDAV (RFC 6352) — subscribed to and synced by iOS and macOS Calendar and Contacts, Thunderbird and DAVx⁵
+- [Command Line Tool](https://www.shinylib.net/httpserver/cli/): shinyhttpserver — serve a directory from the terminal as a browser file manager and a mountable WebDAV drive
+- [Response Compression](https://www.shinylib.net/httpserver/compression/): Brotli, gzip and deflate negotiated from Accept-Encoding — and why it is worth more on a device than in a datacentre
+- [Configuration](https://www.shinylib.net/httpserver/configuration/): Endpoints, ports, limits, timeouts and the server-wide switches on HttpServerOptions
+- [Content Digests](https://www.shinylib.net/httpserver/content-digest/): RFC 9530 Content-Digest and Repr-Digest — verify uploads end to end, and send digests as headers or trailers
+- [CORS](https://www.shinylib.net/httpserver/cors/): Cross-origin policies, preflights answered before routing, and per-endpoint overrides
+- [Health Checks & Telemetry](https://www.shinylib.net/httpserver/diagnostics/): Knowing whether an embedded server is actually working — health endpoints, request metrics and traces, all on in-box primitives
+- [Discovery (mDNS / Bonjour)](https://www.shinylib.net/httpserver/discovery/): Being found on the local network — the half of hosting on a phone that binding a port does not solve
+- [Shiny.DocumentDb](https://www.shinylib.net/httpserver/documentdb/): A document type as a complete HTTP resource — list, by-id, count, create, replace, merge patch or JSON Patch, delete and a live SSE tail — without ASP.NET Core
+- [Typed Endpoints](https://www.shinylib.net/httpserver/endpoints/): Compile-time route registration, parameter binding and OpenAPI metadata from [Route] classes — zero reflection
+- [Errors & Problem Details](https://www.shinylib.net/httpserver/errors/): The exception-handler chain, RFC 9457 problem responses, and giving every failure the same shape
+- [FAQ](https://www.shinylib.net/httpserver/faq/): When to use this server and when to use ASP.NET Core, and other common questions
+- [File Browser](https://www.shinylib.net/httpserver/file-browser/): A directory served over HTTP — list, download, upload and delete, with authorization per operation
+- [Uploads & Downloads](https://www.shinylib.net/httpserver/files/): Streaming multipart uploads, buffered forms, and downloads with byte ranges and conditional GETs
+- [File Sync](https://www.shinylib.net/httpserver/filesync/): Dropbox-style two-way folder sync — content-defined chunking so an edit moves only the changed bytes, a change feed with long-poll, conflicted copies, and a client that transfers in the background through Shiny.Net.Http
+- [gRPC](https://www.shinylib.net/httpserver/grpc/): gRPC and gRPC-Web served over the same HTTP/2 stack — unary, streaming and bidirectional methods, callable from Grpc.Net.Client, grpcurl or a browser, without ASP.NET Core
+- [Host Filtering](https://www.shinylib.net/httpserver/host-filtering/): Refuse requests addressed to names the server does not answer to, which stops DNS rebinding against a server on the LAN
+- [Hosting & Lifecycle](https://www.shinylib.net/httpserver/hosting/): Constructing the server, wiring dependency injection, and starting, stopping and restarting it at runtime
+- [Idempotency Keys](https://www.shinylib.net/httpserver/idempotency/): A retried POST gets the stored original response instead of running twice — the IETF Idempotency-Key header, per endpoint
+- [IP Filtering](https://www.shinylib.net/httpserver/ip-filtering/): CIDR allow and deny lists enforced before routing, with per-endpoint policies
+- [JSON Patch](https://www.shinylib.net/httpserver/json-patch/): RFC 6902 JSON Patch over RFC 6901 JSON Pointer — add, remove, replace, move, copy and test, applied all-or-nothing, bound as an endpoint parameter, described in OpenAPI, and trim/AOT clean
+- [JWT](https://www.shinylib.net/httpserver/jwt/): Creating and validating JSON Web Tokens on in-box crypto — no Microsoft.IdentityModel, nothing for the trimmer to chase
+- [Request Localization](https://www.shinylib.net/httpserver/localization/): Run each request under the culture it asks for, from the query string, a cookie or Accept-Language
+- [W3C Access Logs](https://www.shinylib.net/httpserver/logging/): One line per request in the format every log analyser already reads, written off the request path and bounded so it cannot fill a device
+- [Mobile](https://www.shinylib.net/httpserver/maui/): Running the server inside a mobile app — .NET MAUI or a plain iOS/Android head — wiring, platform permissions, trimming, and the mistakes that fail silently
+- [Model Context Protocol](https://www.shinylib.net/httpserver/mcp/): Host an MCP server over Streamable HTTP without ASP.NET Core — including inside a .NET MAUI app
+- [Shiny.Mediator](https://www.shinylib.net/httpserver/mediator/): Publish mediator requests, commands and streams as HTTP endpoints generated at compile time — the Shiny.Mediator.AspNet shape, without ASP.NET Core
+- [Middleware](https://www.shinylib.net/httpserver/middleware/): The request pipeline — lambdas, classes, ordering, and the difference between Use and UseAfterRouting
+- [npm Registry](https://www.shinylib.net/httpserver/npm/): A private npm registry — install, publish, dist-tags, deprecate, unpublish, owners, search and login for npm, pnpm and Yarn, with optional fall-through to registry.npmjs.org
+- [NuGet Feed](https://www.shinylib.net/httpserver/nuget/): A private NuGet feed — the NuGet V3 protocol with push, unlist, relist and delete, so dotnet restore, dotnet nuget push, Visual Studio and Rider work against it unchanged
+- [OAuth Loopback Sign-in](https://www.shinylib.net/httpserver/oauth-loopback/): Receiving the OAuth 2.0 / OpenID Connect redirect on 127.0.0.1, so a desktop app or CLI can sign in through the system browser
+- [OpenAPI](https://www.shinylib.net/httpserver/openapi/): An OpenAPI 3.0.3 document built entirely from compile-time metadata — no reflection, no document object model
+- [Protocols](https://www.shinylib.net/httpserver/protocols/): HTTP/1.1, HTTP/2 and HTTP/3 — how each is selected, what is implemented, and what deliberately is not
+- [Reverse Proxy](https://www.shinylib.net/httpserver/proxy/): Forwarding a route to another server — clusters, load balancing, health checks, affinity, transforms and WebSockets, from a one-liner up
+- [PROXY Protocol](https://www.shinylib.net/httpserver/proxy-protocol/): Get the real client address from HAProxy, AWS NLB, nginx stream, Traefik or fly.io — the PROXY protocol v1 and v2, read below TLS on the listener
+- [Rate Limiting](https://www.shinylib.net/httpserver/rate-limiting/): Fixed window, sliding window, token bucket and concurrency limiters, partitioned by caller and enforced before routing
+- [HTTP Server Releases](https://www.shinylib.net/httpserver/release-notes/)
+- [Results & JSON](https://www.shinylib.net/httpserver/results/): Returning responses — Results.*, the MVC-shaped IActionResult types, reflection-free JSON, and content negotiation
+- [Routing](https://www.shinylib.net/httpserver/routing/): Route templates, constraints, match precedence, route groups and modules, and changing routes while the server is running
+- [Serialization & Formats](https://www.shinylib.net/httpserver/serialization/): Reading and writing bodies in XML, MessagePack, protobuf or a format of your own — input and output formatters, Content-Type dispatch, and negotiating by default
+- [Sessions](https://www.shinylib.net/httpserver/sessions/): Per-visitor state that outlives a request, injected as a scoped service, with an encrypted session cookie
+- [Server-Sent Events](https://www.shinylib.net/httpserver/sse/): text/event-stream responses that stay open — framing, resumption with Last-Event-ID, and heartbeats
+- [SSH & Quick Tunnels](https://www.shinylib.net/httpserver/ssh/): ssh -R in library form, and a zero-account public HTTPS address for a phone
+- [Static Files](https://www.shinylib.net/httpserver/static-files/): Serving web assets from disk, from embedded resources, or from both — with ranges, ETags, SPA fallback and precompressed sidecars
+- [Switchboard](https://www.shinylib.net/httpserver/switchboard/): SignalR-shaped real-time calls over Server-Sent Events and plain HTTP — switchboards, groups, an operator, client results, resumable lines, and typed clients, all source-generated and AOT-clean
+- [Testing](https://www.shinylib.net/httpserver/testing/): An HttpClient wired to the server through memory — no port, no listener, and the real parser, router and middleware
+- [Request Timeouts](https://www.shinylib.net/httpserver/timeouts/): Bounding how long a handler may take — the half of the exchange your own code is responsible for
+- [TLS & Certificates](https://www.shinylib.net/httpserver/tls/): HTTPS endpoints, self-signed certificates generated in managed code, client certificates, and pinning
+- [Cloudflare, ngrok & Tailscale](https://www.shinylib.net/httpserver/tunnel-agents/): Publishing a locally bound server by supervising the vendor's own agent — desktop, server and CLI, not mobile
+- [Tunnelling](https://www.shinylib.net/httpserver/tunneling/): Making a server on a device reachable from the internet — the provider model, and the relay that ships in the box
+- [Resumable Uploads (tus)](https://www.shinylib.net/httpserver/tus/): Uploads that survive a dropped connection — the tus 1.0.0 protocol, so a phone that loses signal half way resumes from the last byte the server kept instead of starting again
+- [tvOS](https://www.shinylib.net/httpserver/tvos/): Running an embedded HTTP server inside a tvOS app, where ASP.NET Core cannot go
+- [WebDAV](https://www.shinylib.net/httpserver/webdav/): A directory served as an RFC 4918 class 1 & 2 WebDAV mount — browsable and writable from Finder, Windows Explorer and any WebDAV client
+- [Webhooks](https://www.shinylib.net/httpserver/webhooks/): Receive GitHub, Stripe, Slack and Standard Webhooks deliveries with signature verification, replay protection and duplicate suppression, and sign the webhooks you send
+- [WebSockets](https://www.shinylib.net/httpserver/websockets/): RFC 6455 WebSockets over the same connection abstraction — handshake, framing, ping/pong and the close handshake
+- [AI & Intelligence](https://www.shinylib.net/libraries/ai/): Shiny libraries for AI conversations, speech, and on-device face, voice and document recognition.
+- [Background & Delivery](https://www.shinylib.net/libraries/background/): Shiny libraries for background jobs, HTTP transfers, and local, push and live notifications.
+- [Data & Storage](https://www.shinylib.net/libraries/data/): Shiny libraries for a multi-database document store, a geospatial database, two-way data sync and key/value stores.
+- [Device Data](https://www.shinylib.net/libraries/device-data/): Shiny libraries for the device music library, HealthKit and Health Connect, contacts and calendars.
+- [Foundation](https://www.shinylib.net/libraries/foundation/): The Shiny libraries every app builds on — Core, Mediator, dependency injection, Reflector, serialization and a localization generator.
+- [Hardware & Connectivity](https://www.shinylib.net/libraries/hardware/): Shiny libraries for Bluetooth LE, BLE peripherals, beacons, OBD-II, GPS and geofencing, network discovery, Wi-Fi, VPN and screen recording.
+- [MAUI App](https://www.shinylib.net/libraries/maui/): Shiny libraries for .NET MAUI Shell navigation, modular hosting, configuration and MSBuild permissions.
+- [Server & Cloud](https://www.shinylib.net/libraries/server/): Shiny libraries for an embeddable HTTP server, ASP.NET and Blazor hosting, server-side push and .NET Aspire.
+- [Localization Generator](https://www.shinylib.net/localizegen/)
+- [Localization Generator Release Notes](https://www.shinylib.net/localizegen/release-notes/)
+- [Usage Examples](https://www.shinylib.net/localizegen/usage/)
+- [MAUI Platforms](https://www.shinylib.net/mauiplatforms/): .NET MAUI backends for platforms MAUI doesn't officially support - the web (WebAssembly) and Apple TV (tvOS), plus where the macOS (AppKit) backend went
+- [Apple TV (tvOS)](https://www.shinylib.net/mauiplatforms/tvos/): Run a .NET MAUI app on Apple TV with Platform.Maui.TvOS - native UIKit views driven by the Siri Remote
+- [Web (WebAssembly)](https://www.shinylib.net/mauiplatforms/web/): Run a .NET MAUI app in the browser on WebAssembly with Platform.Maui.Web - real DOM elements, no Blazor
+- [Shell | Getting Started](https://www.shinylib.net/mauishell/): ViewModel lifecycle management, navigation, and source generation for .NET MAUI Shell
+- [Shell | AI Integration](https://www.shinylib.net/mauishell/ai/): Use source generation to produce AI-compatible route metadata and navigation tools for Microsoft.Extensions.AI
+- [Shell | App Links](https://www.shinylib.net/mauishell/applinks/): Deep linking with custom URL schemes and universal links by declaring templates on ShellMap
+- [Shell | App Shortcuts](https://www.shinylib.net/mauishell/appshortcuts/): Home screen quick actions declared on the route they open, with compile-time checking
+- [Shell | Dialogs](https://www.shinylib.net/mauishell/dialogs/): IDialogs API reference for alert, confirm, prompt, and action sheet dialogs
+- [Shell | Navigation Interceptors](https://www.shinylib.net/mauishell/interceptors/): Cancel or redirect any navigation with INavigationInterceptor - auth guards, unsaved changes, audit logging
+- [Shell | ViewModel Lifecycle](https://www.shinylib.net/mauishell/lifecycle/): Lifecycle interfaces for page appearing, navigation confirmation, navigation awareness, and disposal
+- [Shell | Navigation](https://www.shinylib.net/mauishell/navigation/): Full INavigator API reference for route-based and ViewModel-based navigation
+- [Shell | Observing Navigation](https://www.shinylib.net/mauishell/observers/): See every navigation and how it ended with INavigationObserver - analytics, diagnostics and tests
+- [Shell Releases](https://www.shinylib.net/mauishell/release-notes/)
+- [Shell | Source Generation](https://www.shinylib.net/mauishell/sourcegen/): Eliminate boilerplate with ShellMap and ShellProperty source generation attributes
+- [Getting Started](https://www.shinylib.net/music/)
+- [AI Tools](https://www.shinylib.net/music/ai-tools/)
+- [Album Art](https://www.shinylib.net/music/album-art/)
+- [Audio Analysis](https://www.shinylib.net/music/analysis/)
+- [Copying Tracks](https://www.shinylib.net/music/copying/)
+- [Lyrics](https://www.shinylib.net/music/lyrics/)
+- [Audio Output](https://www.shinylib.net/music/output-devices/)
+- [Permissions](https://www.shinylib.net/music/permissions/)
+- [Playback](https://www.shinylib.net/music/playback/)
+- [Querying Music](https://www.shinylib.net/music/querying/)
+- [Music Releases](https://www.shinylib.net/music/release-notes/)
+- [Getting Started](https://www.shinylib.net/obd/)
+- [BLE Transport](https://www.shinylib.net/obd/ble/)
+- [Classic Bluetooth Transport (SPP)](https://www.shinylib.net/obd/bluetooth/)
+- [Commands](https://www.shinylib.net/obd/commands/)
+- [Connection & Adapters](https://www.shinylib.net/obd/connection/)
+- [Adapter Emulator](https://www.shinylib.net/obd/emulator/)
+- [Mode 06 — On-Board Test Results](https://www.shinylib.net/obd/mode06/)
+- [OBD Releases](https://www.shinylib.net/obd/release-notes/)
+- [Serial Transport (USB / UART)](https://www.shinylib.net/obd/serial/)
+- [Custom Transports](https://www.shinylib.net/obd/transports/)
+- [VIN Decoding](https://www.shinylib.net/obd/vin/)
+- [WiFi Transport (TCP)](https://www.shinylib.net/obd/wifi/)
+- [MSBuild Permissions](https://www.shinylib.net/permissions/): Unified permission declaration for Android and iOS via MSBuild
+- [Android](https://www.shinylib.net/permissions/android/): Granular Android manifest permissions and hardware features via MSBuild
+- [iOS](https://www.shinylib.net/permissions/ios/): Granular iOS Info.plist entries via MSBuild
+- [Reflector](https://www.shinylib.net/reflector/)
+- [Assembly Info](https://www.shinylib.net/reflector/assembly-info/)
+- [Configuration](https://www.shinylib.net/reflector/configuration/)
+- [JSON Serialization](https://www.shinylib.net/reflector/json/)
+- [Reflector Release Notes](https://www.shinylib.net/reflector/release-notes/)
+- [Serialization](https://www.shinylib.net/serialization/)
+- [Serialization Release Notes](https://www.shinylib.net/serialization/release-notes/)
+- [Getting Started](https://www.shinylib.net/speech/)
+- [Architecture](https://www.shinylib.net/speech/architecture/)
+- [Azure AI Speech](https://www.shinylib.net/speech/azure/)
+- [Custom Provider](https://www.shinylib.net/speech/custom-provider/)
+- [ElevenLabs](https://www.shinylib.net/speech/elevenlabs/)
+- [Emotion & Tone](https://www.shinylib.net/speech/emotion/)
+- [Microsoft.Extensions.AI](https://www.shinylib.net/speech/microsoft-ai/)
+- [OpenAI](https://www.shinylib.net/speech/openai/)
+- [Speech Releases](https://www.shinylib.net/speech/release-notes/)
+- [Speech | Try It In Blazor](https://www.shinylib.net/speech/try-blazor/): Run the live Speech demos from the Shiny Speech Blazor sample, right in the page
+- [Typecast](https://www.shinylib.net/speech/typecast/)
+- [Whisper (Linux, On-Device)](https://www.shinylib.net/speech/whisper/)
+- [Stores](https://www.shinylib.net/stores/)
+- [Persistent Properties](https://www.shinylib.net/stores/persistent-services/)
+- [Stores Release Notes](https://www.shinylib.net/stores/release-notes/)
+- [Universal Hubs](https://www.shinylib.net/universalhubs/): SignalR style hubs between nearby devices, over any transport - Bluetooth LE, HTTP, Multipeer, Nearby or your own. Write the hub once and every client shares it.
+- [BluetoothLE Hubs Release Notes](https://www.shinylib.net/universalhubs/blehubs-release-notes/): Shiny.BluetoothLE.Hubs release notes up to 2.0.1. From 3.0 it is part of Universal Hubs.
+- [Bluetooth LE](https://www.shinylib.net/universalhubs/bluetoothle/): Serve hubs as GATT characteristics and join them over Bluetooth LE - no network needed - with files and media channels over L2CAP.
+- [Connecting Clients](https://www.shinylib.net/universalhubs/client/): Register a hub client and its transports, discover hosts over every transport in one list, connect in the order you choose, and call the hub through the generated proxy.
+- [Contracts & Source Generator](https://www.shinylib.net/universalhubs/contracts/): Describe a hub with one [UniversalHubContract] interface - the source generator builds the client proxy, hub dispatcher, typed pushes and client calls, and can export the contract for other repos.
+- [Custom Transports](https://www.shinylib.net/universalhubs/custom-transports/): Serve and join hubs over a transport of your own - LoRa, a serial link, a relay - beside Bluetooth LE, HTTP, Multipeer and Nearby.
+- [Dynamic Hubs](https://www.shinylib.net/universalhubs/dynamic-hubs/): Define hubs while the app runs - from a downloaded web app or a script - and join hubs with no compiled contract.
+- [Files & Media Channels](https://www.shinylib.net/universalhubs/files/): Move files between a hub host and its clients with progress, and stream live audio and video over a media channel - on every transport.
+- [Hosting](https://www.shinylib.net/universalhubs/hosting/): Register hubs and their transports with AddUniversalServer, write UniversalHub<T>, push to clients and groups, and start or stop hubs and transports.
+- [How It Works](https://www.shinylib.net/universalhubs/how-it-works/): The wire protocols, discovery, limits and best practices behind Universal Hubs - Bluetooth LE frames, and the peer-link session shared by HTTP, Multipeer and Nearby.
+- [HTTP](https://www.shinylib.net/universalhubs/http/): Serve hubs over HTTP on Shiny.Net.HttpServer - as WebSockets, or without them (Server-Sent Events down, POSTs up) - found over mDNS on the local network and reachable from the internet through tunnels.
+- [Multipeer](https://www.shinylib.net/universalhubs/multipeer/): Apple devices host and join hubs over MultipeerConnectivity - Wi-Fi speed with no shared network.
+- [Nearby](https://www.shinylib.net/universalhubs/nearby/): Android, iOS and macOS devices host and join hubs over Google's Nearby Connections - no shared network needed.
+- [Universal Hubs Release Notes](https://www.shinylib.net/universalhubs/release-notes/)
+- [Upgrading from BluetoothLE Hubs](https://www.shinylib.net/universalhubs/upgrading/): Move from Shiny.BluetoothLE.Hubs and Universal Hubs 2 to Universal Hubs 3 - packages, registration, renamed types and transports.
+- [Getting Started](https://www.shinylib.net/voiceintelligence/): On-device speaker recognition for .NET — ECAPA voiceprints, vector search, and a guided enrollment wizard.
+- [Audio Capture](https://www.shinylib.net/voiceintelligence/capture/): The capture settings that quietly destroy speaker matching — measured, with the fixes.
+- [MAUI Control](https://www.shinylib.net/voiceintelligence/controls/): VoiceEnrollmentView — the guided enrollment wizard, and the IVoiceRecorder seam it records through.
+- [Guided Enrollment](https://www.shinylib.net/voiceintelligence/enrollment/): VoiceEnrollmentSession — prompt, record, check, repeat until the voiceprints agree.
+- [ONNX Models](https://www.shinylib.net/voiceintelligence/models/): Picking a speaker embedding model, waveform vs filterbank input, and getting Dimensions right.
+- [Recognition & Tuning](https://www.shinylib.net/voiceintelligence/recognition/): Matching speakers, picking a threshold you can defend, and what voice biometrics cannot do.
+- [Voice Intelligence Releases](https://www.shinylib.net/voiceintelligence/release-notes/)
+- [What's New](https://www.shinylib.net/whats-new/): Everything recently shipped across the Shiny.NET suite, newest first.
+
+## Optional
+
+- [Full documentation (concatenated markdown)](https://www.shinylib.net/llms-full.txt)

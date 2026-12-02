@@ -1,0 +1,991 @@
+<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:fh="http://purl.org/syndication/history/1.0"><channel><title>Shiny Platform | Blog</title><description/><link>https://www.shinylib.net/</link><language>en</language><fh:archive/><atom:link rel="current" href="https://www.shinylib.net/blog/rss.xml"/><atom:link rel="self" href="https://www.shinylib.net/blog/rss/2026-09.xml"/><atom:link rel="prev-archive" href="https://www.shinylib.net/blog/rss/2026-08.xml"/><atom:link rel="next-archive" href="https://www.shinylib.net/blog/rss/2026-10.xml"/><item><title>Introducing Shiny.AppFunctions — One C# Declaration for Siri and Gemini</title><link>https://www.shinylib.net/blog/2026/09/shiny-appfunctions/</link><guid isPermaLink="true">https://www.shinylib.net/blog/2026/09/shiny-appfunctions/</guid><description>Declare what your app can do once, in C#. Shiny.AppFunctions turns it into App Intents for Siri, Spotlight, Shortcuts and Apple Intelligence on iOS, and Android AppFunctions for Gemini and other agents on Android 16 — with no Swift, no Kotlin, and no plist or manifest entries.</description><pubDate>Tue, 29 Sep 2026 00:00:00 GMT</pubDate><content:encoded>&lt;p&gt;&lt;strong&gt;Shiny.AppFunctions&lt;/strong&gt; is a new package that lets the platform assistants call into your .NET app. You declare a
+function &lt;strong&gt;once, in C#&lt;/strong&gt;, and it becomes:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;an &lt;strong&gt;App Intent&lt;/strong&gt; on iOS 16+, available to &lt;strong&gt;Siri&lt;/strong&gt;, Spotlight, the Shortcuts app and Apple Intelligence;&lt;/li&gt;
+&lt;li&gt;an &lt;strong&gt;Android AppFunction&lt;/strong&gt; on Android 16+, available to &lt;strong&gt;Gemini&lt;/strong&gt; and other agents the system allows.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;It’s coming in Shiny 5.8.&lt;/p&gt;
+&lt;a href=&quot;https://www.nuget.org/packages/Shiny.AppFunctions&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;&lt;img src=&quot;https://img.shields.io/nuget/v/Shiny.AppFunctions?style=for-the-badge&amp;#x26;logo=nuget&amp;#x26;label=Shiny.AppFunctions&quot; alt=&quot;NuGet package Shiny.AppFunctions&quot;&gt;&lt;/a&gt;
+&lt;a href=&quot;https://www.nuget.org/packages/Shiny.AppFunctions.Extensions.AI&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;&lt;img src=&quot;https://img.shields.io/nuget/v/Shiny.AppFunctions.Extensions.AI?style=for-the-badge&amp;#x26;logo=nuget&amp;#x26;label=Shiny.AppFunctions.Extensions.AI&quot; alt=&quot;NuGet package Shiny.AppFunctions.Extensions.AI&quot;&gt;&lt;/a&gt;
+&lt;div&gt;&lt;h2 id=&quot;two-assistants-two-very-different-apis&quot;&gt;Two assistants, two very different APIs&lt;/h2&gt;&lt;/div&gt;
+&lt;p&gt;Apple and Google both want assistants to act inside apps, and both have shipped a way for apps to say what they can
+do. The two share nothing:&lt;/p&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;&lt;/th&gt;
+&lt;th&gt;iOS&lt;/th&gt;
+&lt;th&gt;Android&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;Framework&lt;/td&gt;
+&lt;td&gt;App Intents&lt;/td&gt;
+&lt;td&gt;AppFunctions (Android 16 / API 36)&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;Language&lt;/td&gt;
+&lt;td&gt;Swift, with compile-time metadata extraction&lt;/td&gt;
+&lt;td&gt;Kotlin, with an XML schema and a bound service&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;Picking an app object as a parameter&lt;/td&gt;
+&lt;td&gt;&lt;code dir=&quot;auto&quot;&gt;AppEntity&lt;/code&gt; + &lt;code dir=&quot;auto&quot;&gt;EntityQuery&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;not supported — agents send ids&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;Voice phrases&lt;/td&gt;
+&lt;td&gt;&lt;code dir=&quot;auto&quot;&gt;AppShortcutsProvider&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;—&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;Callers&lt;/td&gt;
+&lt;td&gt;Siri, Spotlight, Shortcuts, Apple Intelligence&lt;/td&gt;
+&lt;td&gt;Gemini and allowlisted agents&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;p&gt;For a .NET developer, that’s two native languages, two build pipelines and two ways to describe the same “create an
+order” operation. They drift apart the moment one of them changes.&lt;/p&gt;
+&lt;p&gt;With Shiny.AppFunctions, the operation is a C# record and the handler is a C# class. The id, the parameters, their
+descriptions and the business logic are shared, and each platform gets its own native form generated from them.&lt;/p&gt;
+&lt;div&gt;&lt;h2 id=&quot;setup&quot;&gt;Setup&lt;/h2&gt;&lt;/div&gt;
+&lt;div&gt;&lt;figure&gt;&lt;figcaption&gt;&lt;span&gt;MauiProgram.cs&lt;/span&gt;&lt;/figcaption&gt;&lt;pre dir=&quot;ltr&quot;&gt;&lt;code&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;builder&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;    &lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;UseMauiApp&lt;/span&gt;&lt;span&gt;&amp;#x3C;&lt;/span&gt;&lt;span&gt;App&lt;/span&gt;&lt;span&gt;&gt;&lt;/span&gt;&lt;span&gt;()&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;    &lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;UseShiny&lt;/span&gt;&lt;span&gt;();&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;
+&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;builder&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;Services&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;AddAppFunctions&lt;/span&gt;&lt;span&gt;();&lt;/span&gt;&lt;span&gt;   &lt;/span&gt;&lt;span&gt;// source-generated&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/figure&gt;&lt;/div&gt;
+&lt;p&gt;That’s all the registration there is. &lt;code dir=&quot;auto&quot;&gt;AddAppFunctions()&lt;/code&gt; is written by the package’s source generator, and it
+registers every handler, entity query and delegate in your app.&lt;/p&gt;
+&lt;div&gt;&lt;h2 id=&quot;declaring-a-function&quot;&gt;Declaring a function&lt;/h2&gt;&lt;/div&gt;
+&lt;p&gt;A function is a record marked &lt;code dir=&quot;auto&quot;&gt;[AppFunction]&lt;/code&gt; that implements &lt;code dir=&quot;auto&quot;&gt;IAppFunction&amp;#x3C;TResult&gt;&lt;/code&gt;. Its properties are the
+parameters, and one handler runs it:&lt;/p&gt;
+&lt;div&gt;&lt;figure&gt;&lt;figcaption&gt;&lt;/figcaption&gt;&lt;pre dir=&quot;ltr&quot;&gt;&lt;code&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;using&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;Shiny&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;AppFunctions&lt;/span&gt;&lt;span&gt;;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;
+&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;public&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;enum&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;Priority&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;{&lt;/span&gt;&lt;span&gt; Low&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span&gt; Normal&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span&gt; Urgent &lt;/span&gt;&lt;span&gt;}&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;
+&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;public&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;record&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;OrderResult&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;string&lt;/span&gt;&lt;span&gt; Number&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;int&lt;/span&gt;&lt;span&gt; Quantity&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;double&lt;/span&gt;&lt;span&gt; Total&lt;/span&gt;&lt;span&gt;);&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;
+&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;[&lt;/span&gt;&lt;span&gt;AppFunction&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;&quot;create_order&quot;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span&gt; Description &lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;&quot;Creates an order for a customer&quot;&lt;/span&gt;&lt;span&gt;)]&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;[&lt;/span&gt;&lt;span&gt;AppShortcut&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;&quot;Create an order in ${applicationName}&quot;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span&gt; ShortTitle &lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;&quot;New Order&quot;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span&gt; SystemImage &lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;&quot;cart.badge.plus&quot;&lt;/span&gt;&lt;span&gt;)]&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;public&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;record&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;CreateOrder&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;    &lt;/span&gt;&lt;span&gt;[&lt;/span&gt;&lt;span&gt;property&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;AppParameter&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;Title &lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;&quot;Customer&quot;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span&gt; Description &lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;&quot;Who the order is for&quot;&lt;/span&gt;&lt;span&gt;)]&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;Customer&lt;/span&gt;&lt;span&gt; Customer&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;    &lt;/span&gt;&lt;span&gt;int&lt;/span&gt;&lt;span&gt; Quantity&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;    &lt;/span&gt;&lt;span&gt;Priority&lt;/span&gt;&lt;span&gt; Priority&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;    &lt;/span&gt;&lt;span&gt;string&lt;/span&gt;&lt;span&gt;?&lt;/span&gt;&lt;span&gt; Note&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;)&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;IAppFunction&lt;/span&gt;&lt;span&gt;&amp;#x3C;&lt;/span&gt;&lt;span&gt;OrderResult&lt;/span&gt;&lt;span&gt;&gt;&lt;/span&gt;&lt;span&gt;;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;
+&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;public&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;class&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;CreateOrderHandler&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;OrderStore&lt;/span&gt;&lt;span&gt; store&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;IAppFunctionHandler&lt;/span&gt;&lt;span&gt;&amp;#x3C;&lt;/span&gt;&lt;span&gt;CreateOrder&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;OrderResult&lt;/span&gt;&lt;span&gt;&gt;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;{&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;    &lt;/span&gt;&lt;span&gt;public&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;Task&lt;/span&gt;&lt;span&gt;&amp;#x3C;&lt;/span&gt;&lt;span&gt;OrderResult&lt;/span&gt;&lt;span&gt;&gt;&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;Handle&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;CreateOrder&lt;/span&gt;&lt;span&gt; request&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;AppFunctionContext&lt;/span&gt;&lt;span&gt; context&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;CancellationToken&lt;/span&gt;&lt;span&gt; cancellationToken&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;    &lt;/span&gt;&lt;span&gt;{&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;        &lt;/span&gt;&lt;span&gt;if&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;request&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;Quantity &lt;/span&gt;&lt;span&gt;is&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;&amp;#x3C;&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;1&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;or&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;&gt;&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;1000&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;            &lt;/span&gt;&lt;span&gt;throw&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;new&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;AppFunctionException&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;AppFunctionErrorCode&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;InvalidArgument&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;&quot;Quantity must be between 1 and 1000&quot;&lt;/span&gt;&lt;span&gt;);&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;
+&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;        &lt;/span&gt;&lt;span&gt;var&lt;/span&gt;&lt;span&gt; order &lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span&gt; store&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;Create&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;request&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;Customer&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span&gt; request&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;Quantity&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span&gt; request&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;Priority&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span&gt; request&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;Note&lt;/span&gt;&lt;span&gt;);&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;&lt;span&gt;        &lt;/span&gt;&lt;/span&gt;&lt;span&gt;context&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;Say&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;$&quot;Order &lt;/span&gt;&lt;span&gt;{&lt;/span&gt;&lt;span&gt;order&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;Number&lt;/span&gt;&lt;span&gt;}&lt;/span&gt;&lt;span&gt; is in.&quot;&lt;/span&gt;&lt;span&gt;);&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;        &lt;/span&gt;&lt;span&gt;return&lt;/span&gt;&lt;span&gt; Task&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;FromResult&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;new&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;OrderResult&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;order&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;Number&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span&gt; order&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;Quantity&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span&gt; order&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;Total&lt;/span&gt;&lt;span&gt;));&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;    &lt;/span&gt;&lt;span&gt;}&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;}&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/figure&gt;&lt;/div&gt;
+&lt;p&gt;That one declaration is everything both assistants need:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;The id&lt;/strong&gt; (&lt;code dir=&quot;auto&quot;&gt;create_order&lt;/code&gt;) is the same on both platforms. It’s the name a saved Shortcut and an agent refer to.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;The description&lt;/strong&gt; is what Siri, Apple Intelligence and Gemini use to decide when to call the function.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;The parameters&lt;/strong&gt; come from the record. Constructor parameters are required unless nullable, so &lt;code dir=&quot;auto&quot;&gt;Note&lt;/code&gt; is optional
+everywhere. &lt;code dir=&quot;auto&quot;&gt;Priority&lt;/code&gt; becomes an &lt;code dir=&quot;auto&quot;&gt;AppEnum&lt;/code&gt; on iOS and an enumerated value in the Android schema.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;&lt;code dir=&quot;auto&quot;&gt;context.Say(...)&lt;/code&gt;&lt;/strong&gt; is what Siri shows or speaks. On Android it comes back with the result, in a response extra.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;&lt;code dir=&quot;auto&quot;&gt;AppFunctionException&lt;/code&gt;&lt;/strong&gt; fails the call with a code that maps to each platform’s own error. The message is shown
+or spoken to the user, so it’s written for them.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;The handler is resolved from a new DI scope for every call, so it takes your services like anything else in the app.&lt;/p&gt;
+&lt;div&gt;&lt;h2 id=&quot;entities--letting-the-assistant-pick-a-customer&quot;&gt;Entities — letting the assistant pick a customer&lt;/h2&gt;&lt;/div&gt;
+&lt;p&gt;An &lt;strong&gt;entity&lt;/strong&gt; is an app object that can be a parameter: a customer, a playlist, a project. Mark a record with
+&lt;code dir=&quot;auto&quot;&gt;[AppEntity]&lt;/code&gt; and give it a query:&lt;/p&gt;
+&lt;div&gt;&lt;figure&gt;&lt;figcaption&gt;&lt;/figcaption&gt;&lt;pre dir=&quot;ltr&quot;&gt;&lt;code&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;[&lt;/span&gt;&lt;span&gt;AppEntity&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;&quot;customer&quot;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span&gt; Title &lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;&quot;Customer&quot;&lt;/span&gt;&lt;span&gt;)]&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;public&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;record&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;Customer&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;string&lt;/span&gt;&lt;span&gt; Id&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;string&lt;/span&gt;&lt;span&gt; Name&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;string&lt;/span&gt;&lt;span&gt; City&lt;/span&gt;&lt;span&gt;);&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;
+&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;public&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;class&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;CustomerQuery&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;ICustomers&lt;/span&gt;&lt;span&gt; customers&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;IAppEntityQuery&lt;/span&gt;&lt;span&gt;&amp;#x3C;&lt;/span&gt;&lt;span&gt;Customer&lt;/span&gt;&lt;span&gt;&gt;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;{&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;    &lt;/span&gt;&lt;span&gt;public&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;Task&lt;/span&gt;&lt;span&gt;&amp;#x3C;&lt;/span&gt;&lt;span&gt;IReadOnlyList&lt;/span&gt;&lt;span&gt;&amp;#x3C;&lt;/span&gt;&lt;span&gt;Customer&lt;/span&gt;&lt;span&gt;&gt;&gt;&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;GetByIds&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;IReadOnlyList&lt;/span&gt;&lt;span&gt;&amp;#x3C;&lt;/span&gt;&lt;span&gt;string&lt;/span&gt;&lt;span&gt;&gt;&lt;/span&gt;&lt;span&gt; ids&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;CancellationToken&lt;/span&gt;&lt;span&gt; ct&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;=&gt;&lt;/span&gt;&lt;span&gt; customers&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;ByIds&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;ids&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span&gt; ct&lt;/span&gt;&lt;span&gt;);&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;    &lt;/span&gt;&lt;span&gt;public&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;Task&lt;/span&gt;&lt;span&gt;&amp;#x3C;&lt;/span&gt;&lt;span&gt;IReadOnlyList&lt;/span&gt;&lt;span&gt;&amp;#x3C;&lt;/span&gt;&lt;span&gt;Customer&lt;/span&gt;&lt;span&gt;&gt;&gt;&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;Search&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;string&lt;/span&gt;&lt;span&gt; text&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;CancellationToken&lt;/span&gt;&lt;span&gt; ct&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;=&gt;&lt;/span&gt;&lt;span&gt; customers&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;Search&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;text&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span&gt; ct&lt;/span&gt;&lt;span&gt;);&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;    &lt;/span&gt;&lt;span&gt;public&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;Task&lt;/span&gt;&lt;span&gt;&amp;#x3C;&lt;/span&gt;&lt;span&gt;IReadOnlyList&lt;/span&gt;&lt;span&gt;&amp;#x3C;&lt;/span&gt;&lt;span&gt;Customer&lt;/span&gt;&lt;span&gt;&gt;&gt;&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;Suggested&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;CancellationToken&lt;/span&gt;&lt;span&gt; ct&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;=&gt;&lt;/span&gt;&lt;span&gt; customers&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;Recent&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;ct&lt;/span&gt;&lt;span&gt;);&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;}&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/figure&gt;&lt;/div&gt;
+&lt;p&gt;This is where the two platforms differ most, and where one declaration pays off:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;On iOS&lt;/strong&gt; it’s a real App Entity. Siri and Shortcuts show a picker: &lt;code dir=&quot;auto&quot;&gt;Suggested&lt;/code&gt; before the user types, &lt;code dir=&quot;auto&quot;&gt;Search&lt;/code&gt;
+while they type, and &lt;code dir=&quot;auto&quot;&gt;GetByIds&lt;/code&gt; to load the one they chose.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;On Android&lt;/strong&gt; there are no entity queries, so agents send an id. Shiny generates a companion &lt;strong&gt;&lt;code dir=&quot;auto&quot;&gt;search_customer&lt;/code&gt;&lt;/strong&gt;
+function from the same query, returning &lt;code dir=&quot;auto&quot;&gt;[{ id, title }]&lt;/code&gt;, so Gemini can find the customer first and then call
+&lt;code dir=&quot;auto&quot;&gt;create_order&lt;/code&gt; with its id.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Either way, the id is resolved back to a &lt;code dir=&quot;auto&quot;&gt;Customer&lt;/code&gt; through your query before the handler runs. An id the query
+doesn’t know fails the call with &lt;code dir=&quot;auto&quot;&gt;NotFound&lt;/code&gt;.&lt;/p&gt;
+&lt;div&gt;&lt;h2 id=&quot;siri-phrases-with-no-setup&quot;&gt;Siri phrases with no setup&lt;/h2&gt;&lt;/div&gt;
+&lt;p&gt;&lt;code dir=&quot;auto&quot;&gt;[AppShortcut]&lt;/code&gt; turns a function into an &lt;strong&gt;App Shortcut&lt;/strong&gt;. It’s available to Siri and Spotlight as soon as the app is
+installed, and the user doesn’t have to set anything up:&lt;/p&gt;
+&lt;div&gt;&lt;figure&gt;&lt;figcaption&gt;&lt;/figcaption&gt;&lt;pre dir=&quot;ltr&quot;&gt;&lt;code&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;[&lt;/span&gt;&lt;span&gt;AppFunction&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;&quot;count_open_orders&quot;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span&gt; Title &lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;&quot;Open Orders&quot;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span&gt; Description &lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;&quot;Counts the orders that have not shipped&quot;&lt;/span&gt;&lt;span&gt;)]&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;[&lt;/span&gt;&lt;span&gt;AppShortcut&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;&quot;How many orders are open in ${applicationName}&quot;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span&gt; SystemImage &lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;&quot;shippingbox&quot;&lt;/span&gt;&lt;span&gt;)]&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;[&lt;/span&gt;&lt;span&gt;AppShortcut&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;&quot;Open orders in ${applicationName}&quot;&lt;/span&gt;&lt;span&gt;)]&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;public&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;record&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;CountOpenOrders&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;IAppFunction&lt;/span&gt;&lt;span&gt;&amp;#x3C;&lt;/span&gt;&lt;span&gt;int&lt;/span&gt;&lt;span&gt;&gt;&lt;/span&gt;&lt;span&gt;;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/figure&gt;&lt;/div&gt;
+&lt;p&gt;Every phrase must include &lt;code dir=&quot;auto&quot;&gt;${applicationName}&lt;/code&gt;, and iOS allows up to 10 App Shortcuts per app. Both are checked at
+compile time. The attribute is ignored on Android, where Gemini works from the function’s description instead.&lt;/p&gt;
+&lt;div&gt;&lt;h2 id=&quot;gating-every-call-with-delegates&quot;&gt;Gating every call with delegates&lt;/h2&gt;&lt;/div&gt;
+&lt;p&gt;An assistant can call your app when the user isn’t signed in, or when a feature is switched off. An
+&lt;code dir=&quot;auto&quot;&gt;IAppFunctionDelegate&lt;/code&gt; sees every call before and after the handler:&lt;/p&gt;
+&lt;div&gt;&lt;figure&gt;&lt;figcaption&gt;&lt;/figcaption&gt;&lt;pre dir=&quot;ltr&quot;&gt;&lt;code&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;public&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;class&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;SignInDelegate&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;IAuth&lt;/span&gt;&lt;span&gt; auth&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;IAppFunctionDelegate&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;{&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;    &lt;/span&gt;&lt;span&gt;public&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;Task&lt;/span&gt;&lt;span&gt;&amp;#x3C;&lt;/span&gt;&lt;span&gt;AppFunctionGate&lt;/span&gt;&lt;span&gt;&gt;&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;OnInvoking&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;AppFunctionContext&lt;/span&gt;&lt;span&gt; context&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;CancellationToken&lt;/span&gt;&lt;span&gt; ct&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;        &lt;/span&gt;&lt;span&gt;=&gt;&lt;/span&gt;&lt;span&gt; Task&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;FromResult&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;context&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;FunctionId &lt;/span&gt;&lt;span&gt;==&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;&quot;cancel_order&quot;&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;&amp;#x26;&amp;#x26;&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;!&lt;/span&gt;&lt;span&gt;auth&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;IsSignedIn&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;            &lt;/span&gt;&lt;span&gt;?&lt;/span&gt;&lt;span&gt; AppFunctionGate&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;OpenApp&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;&quot;Sign in to cancel orders.&quot;&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;            &lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span&gt; AppFunctionGate&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;Allow&lt;/span&gt;&lt;span&gt;);&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;}&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/figure&gt;&lt;/div&gt;
+&lt;p&gt;&lt;code dir=&quot;auto&quot;&gt;AppFunctionGate.Deny(message)&lt;/code&gt; refuses the call. &lt;code dir=&quot;auto&quot;&gt;AppFunctionGate.OpenApp(message)&lt;/code&gt; asks the user to continue in the
+app on iOS, and then runs the call again in the foreground; on Android it refuses with the message. &lt;code dir=&quot;auto&quot;&gt;OnInvoked&lt;/code&gt;
+receives the result or the exception, which makes it the place for logging and telemetry. &lt;code dir=&quot;auto&quot;&gt;context.Platform&lt;/code&gt; tells
+you whether Siri or Gemini made the call. Delegates are found and registered by the generator.&lt;/p&gt;
+&lt;div&gt;&lt;h2 id=&quot;what-you-dont-write&quot;&gt;What you don’t write&lt;/h2&gt;&lt;/div&gt;
+&lt;p&gt;The source generator and the build step ship inside the package:&lt;/p&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;Piece&lt;/th&gt;
+&lt;th&gt;What’s handled&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;strong&gt;Generated C#&lt;/strong&gt;&lt;/td&gt;
+&lt;td&gt;&lt;code dir=&quot;auto&quot;&gt;AddAppFunctions()&lt;/code&gt;, the function descriptors, and reflection-free argument binding, dispatch and result writing. It’s trim- and AOT-safe.&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;strong&gt;iOS&lt;/strong&gt;&lt;/td&gt;
+&lt;td&gt;the Swift App Intents, App Entities, entity queries and &lt;code dir=&quot;auto&quot;&gt;AppShortcutsProvider&lt;/code&gt;, compiled with &lt;code dir=&quot;auto&quot;&gt;swiftc&lt;/code&gt; into the app. Apple’s App Intents metadata and Siri phrase processors run before signing.&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;strong&gt;Android&lt;/strong&gt;&lt;/td&gt;
+&lt;td&gt;the AppFunctions schema, added to the app as assets. The &lt;code dir=&quot;auto&quot;&gt;AppFunctionService&lt;/code&gt; arrives through the manifest merger.&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;p&gt;There’s no Swift, no Kotlin, no Info.plist entry, no entitlement and no AndroidManifest entry to write. The iOS build
+needs Xcode, since it runs &lt;code dir=&quot;auto&quot;&gt;swiftc&lt;/code&gt; and Apple’s processors.&lt;/p&gt;
+&lt;p&gt;The generator also checks your declarations: a missing handler, an unsupported parameter type, a duplicate id or a Siri
+phrase without &lt;code dir=&quot;auto&quot;&gt;${applicationName}&lt;/code&gt; is a build error (&lt;code dir=&quot;auto&quot;&gt;SHAF001&lt;/code&gt;–&lt;code dir=&quot;auto&quot;&gt;SHAF013&lt;/code&gt;), not a failure at runtime.&lt;/p&gt;
+&lt;div&gt;&lt;h2 id=&quot;the-same-functions-in-your-app&quot;&gt;The same functions, in your app&lt;/h2&gt;&lt;/div&gt;
+&lt;p&gt;&lt;code dir=&quot;auto&quot;&gt;AppFunctionDispatcher&lt;/code&gt; runs the same pipeline Siri and Gemini use — new scope, binding, delegates, handler, JSON
+result — from inside the app:&lt;/p&gt;
+&lt;div&gt;&lt;figure&gt;&lt;figcaption&gt;&lt;/figcaption&gt;&lt;pre dir=&quot;ltr&quot;&gt;&lt;code&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;var&lt;/span&gt;&lt;span&gt; outcome &lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;await&lt;/span&gt;&lt;span&gt; dispatcher&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;Execute&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;    &lt;/span&gt;&lt;span&gt;new&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;AppFunctionInvocation&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;&quot;create_order&quot;&lt;/span&gt;&lt;span&gt;),&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;    &lt;/span&gt;&lt;span&gt;&quot;&quot;&quot;{&quot;customer&quot;:&quot;acme&quot;,&quot;quantity&quot;:2,&quot;priority&quot;:&quot;Normal&quot;}&quot;&quot;&quot;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;&lt;span&gt;    &lt;/span&gt;&lt;/span&gt;&lt;span&gt;CancellationToken&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;None&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;);&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/figure&gt;&lt;/div&gt;
+&lt;p&gt;For an in-app AI chat, &lt;strong&gt;&lt;code dir=&quot;auto&quot;&gt;Shiny.AppFunctions.Extensions.AI&lt;/code&gt;&lt;/strong&gt; turns the same functions into &lt;code dir=&quot;auto&quot;&gt;Microsoft.Extensions.AI&lt;/code&gt;
+tools for any &lt;code dir=&quot;auto&quot;&gt;IChatClient&lt;/code&gt;:&lt;/p&gt;
+&lt;div&gt;&lt;figure&gt;&lt;figcaption&gt;&lt;/figcaption&gt;&lt;pre dir=&quot;ltr&quot;&gt;&lt;code&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;builder&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;Services&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;AddAppFunctionAITools&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;b &lt;/span&gt;&lt;span&gt;=&gt;&lt;/span&gt;&lt;span&gt; b&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;AddAllFunctions&lt;/span&gt;&lt;span&gt;());&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;
+&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;var&lt;/span&gt;&lt;span&gt; tools &lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span&gt; sp&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;GetRequiredService&lt;/span&gt;&lt;span&gt;&amp;#x3C;&lt;/span&gt;&lt;span&gt;AppFunctionAITools&lt;/span&gt;&lt;span&gt;&gt;&lt;/span&gt;&lt;span&gt;()&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;Tools&lt;/span&gt;&lt;span&gt;;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;var&lt;/span&gt;&lt;span&gt; response &lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;await&lt;/span&gt;&lt;span&gt; chatClient&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;GetResponseAsync&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;messages&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;new&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;ChatOptions&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;{&lt;/span&gt;&lt;span&gt; Tools &lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;[&lt;/span&gt;&lt;span&gt;..&lt;/span&gt;&lt;span&gt; tools&lt;/span&gt;&lt;span&gt;]&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;});&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/figure&gt;&lt;/div&gt;
+&lt;p&gt;The calls go through the dispatcher, so your delegates gate the in-app assistant exactly as they gate Siri and Gemini.
+The tools sit alongside the Calendar, Contacts, Notifications and Locations AI tools, so one assistant can check your
+calendar and create an order in the same conversation. Every function also exposes &lt;code dir=&quot;auto&quot;&gt;GetParametersJsonSchema()&lt;/code&gt; for an
+MCP server. See &lt;a href=&quot;https://www.shinylib.net/client/appfunctions/ai-tools/&quot;&gt;AI Tools&lt;/a&gt;.&lt;/p&gt;
+&lt;div&gt;&lt;h2 id=&quot;trying-it&quot;&gt;Trying it&lt;/h2&gt;&lt;/div&gt;
+&lt;p&gt;On an Android 16+ emulator, the shell can list and call your functions, the same way an agent does:&lt;/p&gt;
+&lt;div&gt;&lt;figure&gt;&lt;figcaption&gt;&lt;span&gt;&lt;/span&gt;&lt;/figcaption&gt;&lt;pre dir=&quot;ltr&quot;&gt;&lt;code&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;adb&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;shell&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;cmd&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;app_function&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;list-app-functions&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;--package&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;com.mycompany.myapp&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;
+&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;adb&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;shell&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;&quot;cmd app_function execute-app-function --package com.mycompany.myapp &lt;/span&gt;&lt;span&gt;\&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;&lt;span&gt;  &lt;/span&gt;&lt;/span&gt;&lt;span&gt;--function create_order --parameters &apos;{&lt;/span&gt;&lt;span&gt;\&quot;&lt;/span&gt;&lt;span&gt;customer&lt;/span&gt;&lt;span&gt;\&quot;&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span&gt;\&quot;&lt;/span&gt;&lt;span&gt;acme&lt;/span&gt;&lt;span&gt;\&quot;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span&gt;\&quot;&lt;/span&gt;&lt;span&gt;quantity&lt;/span&gt;&lt;span&gt;\&quot;&lt;/span&gt;&lt;span&gt;:2,&lt;/span&gt;&lt;span&gt;\&quot;&lt;/span&gt;&lt;span&gt;priority&lt;/span&gt;&lt;span&gt;\&quot;&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span&gt;\&quot;&lt;/span&gt;&lt;span&gt;Normal&lt;/span&gt;&lt;span&gt;\&quot;&lt;/span&gt;&lt;span&gt;}&apos;&quot;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/figure&gt;&lt;/div&gt;
+&lt;p&gt;On iOS, install the app and search for a shortcut’s title in Spotlight (“New Order”), or find the app’s actions in the
+Shortcuts app.&lt;/p&gt;
+&lt;div&gt;&lt;h2 id=&quot;things-to-know&quot;&gt;Things to know&lt;/h2&gt;&lt;/div&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Platforms:&lt;/strong&gt; iOS 16+ and Android 16 (API 36)+. Below Android 16 the package does nothing. There’s no Mac Catalyst,
+macOS or Windows bridge; &lt;code dir=&quot;auto&quot;&gt;net10.0&lt;/code&gt; has the contracts and the dispatcher.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Declare functions in the app project.&lt;/strong&gt; The generator scans only the app, not class libraries. The services, enums
+and result types they use can live anywhere.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Calls can be cold starts&lt;/strong&gt; with no UI. Persist what a handler changes, and don’t touch pages from it.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Parameters&lt;/strong&gt; are &lt;code dir=&quot;auto&quot;&gt;string&lt;/code&gt;, &lt;code dir=&quot;auto&quot;&gt;int&lt;/code&gt;, &lt;code dir=&quot;auto&quot;&gt;long&lt;/code&gt;, &lt;code dir=&quot;auto&quot;&gt;double&lt;/code&gt;, &lt;code dir=&quot;auto&quot;&gt;bool&lt;/code&gt;, &lt;code dir=&quot;auto&quot;&gt;DateTimeOffset&lt;/code&gt;, enums and entities. Results can
+also be records and lists.&lt;/li&gt;
+&lt;li&gt;Titles and descriptions are not localized yet.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;div&gt;&lt;h2 id=&quot;get-started&quot;&gt;Get started&lt;/h2&gt;&lt;/div&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a href=&quot;https://www.shinylib.net/client/appfunctions/&quot;&gt;App Functions documentation&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://www.shinylib.net/client/appfunctions/delegates/&quot;&gt;Delegates and in-process calls&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://www.shinylib.net/client/appfunctions/platform/&quot;&gt;Platform, build and testing&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://www.shinylib.net/client/appfunctions/ai-tools/&quot;&gt;AI Tools for an in-app assistant&lt;/a&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://github.com/shinyorg/shiny/tree/v5/samples/Sample.Maui/AppFunctions&quot;&gt;Sample&lt;/a&gt;: a small orders app with
+create, count, look up and cancel functions, a customer entity, two App Shortcuts and a sign-in delegate. Its
+&lt;strong&gt;App Functions&lt;/strong&gt; page shows every call Siri or Gemini made.&lt;/li&gt;
+&lt;/ul&gt;</content:encoded><category>AppFunctions</category><category>AI</category><category>MAUI</category><category>Release</category></item><item><title>Introducing Shiny.AppDeviceBridge — Ship Your App on Your Schedule, Test Device Features Without the Device</title><link>https://www.shinylib.net/blog/2026/09/appdevicebridge/</link><guid isPermaLink="true">https://www.shinylib.net/blog/2026/09/appdevicebridge/</guid><description>Host a Blazor WebAssembly, React or any static web app inside a .NET MAUI app. Serve it from the device, update it over the air from your own signed release server, and give it the device through typed C# and TypeScript bridges. Handle background jobs, pushes and geofences in the page or in a background script. Build it with hot reload running inside the real app, and test the bridges without a device at all using the shiny-bridge-sim terminal simulator.</description><pubDate>Fri, 18 Sep 2026 00:00:00 GMT</pubDate><content:encoded>&lt;p&gt;&lt;strong&gt;Shiny.AppDeviceBridge&lt;/strong&gt; is a new set of libraries that put a web app, such as Blazor WebAssembly, React, Vue or
+anything else that builds to static files, inside a .NET MAUI app. The app serves the web app from the device and
+updates it from your own server. The web app gets the device through typed &lt;strong&gt;bridges&lt;/strong&gt;: GPS, Bluetooth LE, Wi-Fi,
+notifications, health, the camera, contacts and more. It is available today in beta.&lt;/p&gt;
+&lt;a href=&quot;https://www.nuget.org/packages/Shiny.AppDeviceBridge.Maui&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;&lt;img src=&quot;https://img.shields.io/nuget/v/Shiny.AppDeviceBridge.Maui?style=for-the-badge&amp;#x26;logo=nuget&amp;#x26;label=Shiny.AppDeviceBridge.Maui&quot; alt=&quot;NuGet package Shiny.AppDeviceBridge.Maui&quot;&gt;&lt;/a&gt;
+&lt;p&gt;It is built around four problems:&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;&lt;strong&gt;Store release cycles.&lt;/strong&gt; Every fix waits for App Store and Google Play review, and then for users to update.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Slow inner loops.&lt;/strong&gt; Rebuilding and redeploying a native app to see a CSS change.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Device features you can’t reproduce at your desk.&lt;/strong&gt; A Wi-Fi network dropping, a permission the user denied, a GPS
+walk around the block, a Bluetooth device that shows up three seconds late.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Web apps stop when the app does.&lt;/strong&gt; A job, a geofence or a push arrives while no page is running.&lt;/li&gt;
+&lt;/ol&gt;
+&lt;div&gt;&lt;h2 id=&quot;this-idea-isnt-new--the-plumbing-is&quot;&gt;This idea isn’t new — the plumbing is&lt;/h2&gt;&lt;/div&gt;
+&lt;p&gt;Putting a web app in a native shell has been done for years: Cordova, Capacitor and, in .NET, a few takes of its own.
+The idea isn’t the interesting part. Two things underneath it are.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;A real HTTP server, not a message channel.&lt;/strong&gt; The page is served by
+&lt;a href=&quot;https://www.shinylib.net/blog/2026/08/shiny-httpserver/&quot;&gt;Shiny.Net.HttpServer&lt;/a&gt; — HTTP/1.1, HTTP/2 and HTTP/3, running anywhere .NET runs,
+including inside .NET MAUI where ASP.NET Core cannot. That brings routing, middleware, DI scopes, authentication,
+authorization policies, sessions, WebSockets, Server-Sent Events, range requests, CORS, rate limiting and TLS with it.
+So the web app gets a genuine origin instead of &lt;code dir=&quot;auto&quot;&gt;file://&lt;/code&gt; quirks, and a bridge is an ordinary HTTP endpoint: readable in
+the network tab, callable from &lt;code dir=&quot;auto&quot;&gt;curl&lt;/code&gt;, guarded by a real policy.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;More of the device than we’ve seen anywhere else.&lt;/strong&gt; Twenty-six bridges ship in the beta — GPS, geofences, motion,
+Bluetooth LE, Wi-Fi, notifications, push, health, camera, photos, contacts, calendar, speech, jobs, HTTP transfers,
+network discovery, OBD-II, wearables, app links, desktop tray and more — each one typed end to end in both C# and
+TypeScript, and each one simulated without a device.&lt;/p&gt;
+&lt;div&gt;&lt;h2 id=&quot;ship-on-your-schedule-not-the-stores&quot;&gt;Ship on your schedule, not the store’s&lt;/h2&gt;&lt;/div&gt;
+&lt;p&gt;The native app becomes a thin, stable shell: the WebView, the bridges and a public key. Your UI and most of your logic
+live in the web app, and the web app updates from &lt;strong&gt;your&lt;/strong&gt; server.&lt;/p&gt;
+&lt;div&gt;&lt;figure&gt;&lt;figcaption&gt;&lt;/figcaption&gt;&lt;pre dir=&quot;ltr&quot;&gt;&lt;code&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;builder&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;    &lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;UseMauiApp&lt;/span&gt;&lt;span&gt;&amp;#x3C;&lt;/span&gt;&lt;span&gt;App&lt;/span&gt;&lt;span&gt;&gt;&lt;/span&gt;&lt;span&gt;()&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;    &lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;UseAppDeviceBridge&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;&lt;span&gt;        &lt;/span&gt;&lt;/span&gt;&lt;span&gt;bridge &lt;/span&gt;&lt;span&gt;=&gt;&lt;/span&gt;&lt;span&gt; bridge&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;            &lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;Configure&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;o &lt;/span&gt;&lt;span&gt;=&gt;&lt;/span&gt;&lt;span&gt; o&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;AppId &lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;&quot;field-app&quot;&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;            &lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;AddAppSupportBridge&lt;/span&gt;&lt;span&gt;()&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;            &lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;AddLocationBridges&lt;/span&gt;&lt;span&gt;()&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;            &lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;AddBluetoothLEBridge&lt;/span&gt;&lt;span&gt;()&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;            &lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;AddWifiBridge&lt;/span&gt;&lt;span&gt;(),&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;&lt;span&gt;        &lt;/span&gt;&lt;/span&gt;&lt;span&gt;webApp &lt;/span&gt;&lt;span&gt;=&gt;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;        &lt;/span&gt;&lt;span&gt;{&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;&lt;span&gt;            &lt;/span&gt;&lt;/span&gt;&lt;span&gt;webApp&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;UseBaseline&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;typeof&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;App&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;Assembly&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;&quot;webapp.zip&quot;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;&quot;1.0.0&quot;&lt;/span&gt;&lt;span&gt;);&lt;/span&gt;&lt;span&gt;   &lt;/span&gt;&lt;span&gt;// runs offline on first launch&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;&lt;span&gt;            &lt;/span&gt;&lt;/span&gt;&lt;span&gt;webApp&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;UpdateServer &lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;new&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;Uri&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;&quot;https://api.example.com/webapps&quot;&lt;/span&gt;&lt;span&gt;);&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;&lt;span&gt;            &lt;/span&gt;&lt;/span&gt;&lt;span&gt;webApp&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;PublicKey &lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;&quot;&quot;&quot;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;&lt;span&gt;                &lt;/span&gt;&lt;/span&gt;&lt;span&gt;-----BEGIN PUBLIC KEY-----&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;&lt;span&gt;                &lt;/span&gt;&lt;/span&gt;&lt;span&gt;...&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;&lt;span&gt;                &lt;/span&gt;&lt;/span&gt;&lt;span&gt;-----END PUBLIC KEY-----&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;&lt;span&gt;                &lt;/span&gt;&lt;/span&gt;&lt;span&gt;&quot;&quot;&quot;&lt;/span&gt;&lt;span&gt;;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;        &lt;/span&gt;&lt;span&gt;}&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;    &lt;/span&gt;&lt;span&gt;);&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/figure&gt;&lt;/div&gt;
+&lt;div&gt;&lt;figure&gt;&lt;figcaption&gt;&lt;/figcaption&gt;&lt;pre dir=&quot;ltr&quot;&gt;&lt;code&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;public&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;class&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;App&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;Application&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;{&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;    &lt;/span&gt;&lt;span&gt;protected&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;override&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;Window&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;CreateWindow&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;IActivationState&lt;/span&gt;&lt;span&gt;?&lt;/span&gt;&lt;span&gt; state&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;=&gt;&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;new&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;new&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;WebAppHostPage&lt;/span&gt;&lt;span&gt;());&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;}&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/figure&gt;&lt;/div&gt;
+&lt;p&gt;The server is a few lines of ASP.NET Core, and publishing a release is copying a zip into a folder:&lt;/p&gt;
+&lt;div&gt;&lt;figure&gt;&lt;figcaption&gt;&lt;/figcaption&gt;&lt;pre dir=&quot;ltr&quot;&gt;&lt;code&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;builder&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;Services&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;AddWebAppReleases&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;o &lt;/span&gt;&lt;span&gt;=&gt;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;{&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;&lt;span&gt;    &lt;/span&gt;&lt;/span&gt;&lt;span&gt;o&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;SigningKey &lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span&gt; builder&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;Configuration&lt;/span&gt;&lt;span&gt;[&lt;/span&gt;&lt;span&gt;&quot;WebApps:SigningKey&quot;&lt;/span&gt;&lt;span&gt;];&lt;/span&gt;&lt;span&gt;   &lt;/span&gt;&lt;span&gt;// PEM, from your secret store&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;&lt;span&gt;    &lt;/span&gt;&lt;/span&gt;&lt;span&gt;o&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;ReleasesDirectory &lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;&quot;/srv/webapps&quot;&lt;/span&gt;&lt;span&gt;;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;});&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;
+&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;app&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;MapWebAppReleases&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;&quot;/webapps&quot;&lt;/span&gt;&lt;span&gt;);&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/figure&gt;&lt;/div&gt;
+&lt;div&gt;&lt;figure&gt;&lt;figcaption&gt;&lt;/figcaption&gt;&lt;pre dir=&quot;ltr&quot;&gt;&lt;code&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;/srv/webapps/field-app/&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;&lt;span&gt;    &lt;/span&gt;&lt;/span&gt;&lt;span&gt;app.json              { &quot;minimumVersion&quot;: &quot;1.2.0&quot; }&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;&lt;span&gt;    &lt;/span&gt;&lt;/span&gt;&lt;span&gt;1.2.0.zip&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;&lt;span&gt;    &lt;/span&gt;&lt;/span&gt;&lt;span&gt;1.3.0-beta.1.zip&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;&lt;span&gt;    &lt;/span&gt;&lt;/span&gt;&lt;span&gt;1.3.0-beta.1.json     { &quot;channel&quot;: &quot;beta&quot;, &quot;minimumHostVersion&quot;: &quot;2.1&quot;, &quot;platforms&quot;: [&quot;ios&quot;, &quot;android&quot;] }&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/figure&gt;&lt;/div&gt;
+&lt;p&gt;At launch the app asks the server whether the installed version is still acceptable:&lt;/p&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;Situation&lt;/th&gt;
+&lt;th&gt;Result&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;strong&gt;Below &lt;code dir=&quot;auto&quot;&gt;minimumVersion&lt;/code&gt;&lt;/strong&gt;&lt;/td&gt;
+&lt;td&gt;the update is required and installs before the app shows. Use it for a broken release.&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;strong&gt;A newer release&lt;/strong&gt;&lt;/td&gt;
+&lt;td&gt;it downloads in the background and applies on the next launch, or when the page calls &lt;code dir=&quot;auto&quot;&gt;POST /_bridge/host/apply-update&lt;/code&gt;.&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;strong&gt;A release that needs a newer native app&lt;/strong&gt;&lt;/td&gt;
+&lt;td&gt;skipped. &lt;code dir=&quot;auto&quot;&gt;minimumHostVersion&lt;/code&gt; stops a web build that depends on a new bridge from reaching an app that doesn’t have that bridge.&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;strong&gt;Offline, or the server is down&lt;/strong&gt;&lt;/td&gt;
+&lt;td&gt;the app serves the newer of the bundled and installed builds. It always starts.&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;p&gt;Every release is signed with ECDSA P-256. Before it can be served, the app checks it against the public key compiled
+into the app, then checks its SHA-256 and size. Old releases are never reinstalled. The app serves the release straight
+out of its zip from a loopback &lt;a href=&quot;https://www.shinylib.net/httpserver/&quot;&gt;Shiny.Net.HttpServer&lt;/a&gt;, without extracting it.&lt;/p&gt;
+&lt;p&gt;Updates are optional. Without an &lt;code dir=&quot;auto&quot;&gt;UpdateServer&lt;/code&gt;, the app serves the zip compiled into it. That’s a complete setup on
+its own, and gives you the rest of this post: hot reload, typed bridges and the simulator.&lt;/p&gt;
+&lt;div&gt;&lt;h3 id=&quot;is-this-allowed&quot;&gt;Is this allowed?&lt;/h3&gt;&lt;/div&gt;
+&lt;p&gt;Yes, within the rules both stores already publish. The downloaded content is HTML and JavaScript running in the
+platform’s WebView. Apple’s guideline 2.5.2 and section 3.3.1(B) of the Developer Program License Agreement allow that
+as long as updates don’t change the app’s primary purpose. Google Play’s policy against downloading executable code
+excludes JavaScript running in a WebView. The native capabilities (the bridges) ship in the binary and go through review
+like any other code. Ship a complete baseline, and use &lt;code dir=&quot;auto&quot;&gt;minimumHostVersion&lt;/code&gt; rather than sending web features to an app
+that can’t support them. See &lt;a href=&quot;https://www.shinylib.net/appdevicebridge/hosting/#app-store-review&quot;&gt;App Store review&lt;/a&gt;.&lt;/p&gt;
+&lt;div&gt;&lt;h2 id=&quot;the-device-as-typed-clients&quot;&gt;The device, as typed clients&lt;/h2&gt;&lt;/div&gt;
+&lt;p&gt;Every native capability is a bridge: a package on the app side, and HTTP endpoints under &lt;code dir=&quot;auto&quot;&gt;/_bridge&lt;/code&gt; on the same origin
+as the page, plus one Server-Sent Events stream for events. Each bridge’s &lt;code dir=&quot;auto&quot;&gt;.Client&lt;/code&gt; package declares a
+&lt;code dir=&quot;auto&quot;&gt;[BridgeClient]&lt;/code&gt; interface, and a source generator implements it. The native bridge serializes the same contracts, so
+the page and the device always agree on the shape of the data.&lt;/p&gt;
+&lt;div&gt;&lt;figure&gt;&lt;figcaption&gt;&lt;/figcaption&gt;&lt;pre dir=&quot;ltr&quot;&gt;&lt;code&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;builder&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;Services&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;    &lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;AddWebAppHostClient&lt;/span&gt;&lt;span&gt;()&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;    &lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;AddWifiBridgeClient&lt;/span&gt;&lt;span&gt;()&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;    &lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;AddGpsBridgeClient&lt;/span&gt;&lt;span&gt;();&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/figure&gt;&lt;/div&gt;
+&lt;div&gt;&lt;figure&gt;&lt;figcaption&gt;&lt;/figcaption&gt;&lt;pre dir=&quot;ltr&quot;&gt;&lt;code&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;@inject&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;IWifiBridge&lt;/span&gt;&lt;span&gt; Wifi&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;@inject&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;IGpsBridge&lt;/span&gt;&lt;span&gt; Gps&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;
+&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;var network = await Wifi.GetCurrentNetworkAsync();   // null when not on Wi-Fi&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;
+&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;await using var readings = await Gps.OnReadingAsync(r =&gt;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;{&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;&lt;span&gt;    &lt;/span&gt;&lt;/span&gt;&lt;span&gt;position = r;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;&lt;span&gt;    &lt;/span&gt;&lt;/span&gt;&lt;span&gt;return Task.CompletedTask;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;});&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/figure&gt;&lt;/div&gt;
+&lt;p&gt;Not using Blazor? The TypeScript clients in &lt;code dir=&quot;auto&quot;&gt;@shinyorg/appdevicebridge&lt;/code&gt; are generated from the same declarations:&lt;/p&gt;
+&lt;div&gt;&lt;figure&gt;&lt;figcaption&gt;&lt;/figcaption&gt;&lt;pre dir=&quot;ltr&quot;&gt;&lt;code&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;import&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;{&lt;/span&gt;&lt;span&gt; WifiBridge &lt;/span&gt;&lt;span&gt;}&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;from&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;&quot;@shinyorg/appdevicebridge&quot;&lt;/span&gt;&lt;span&gt;;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;
+&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;const&lt;/span&gt;&lt;span&gt; network &lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;await&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;new&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;WifiBridge&lt;/span&gt;&lt;span&gt;()&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;getCurrentNetwork&lt;/span&gt;&lt;span&gt;()&lt;/span&gt;&lt;span&gt;;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/figure&gt;&lt;/div&gt;
+&lt;p&gt;Where a platform has no implementation, the bridge answers &lt;code dir=&quot;auto&quot;&gt;501&lt;/code&gt; and &lt;code dir=&quot;auto&quot;&gt;GET /_bridge/host&lt;/code&gt; reports it as unsupported, so
+the page can adapt instead of crashing. Here is the Blazor sample running in the macOS (AppKit) head. Contacts, GPS,
+geofences and health are greyed out because macOS doesn’t have them:&lt;/p&gt;
+&lt;img src=&quot;https://www.shinylib.net/images/appdevicebridge/app-home.png&quot; width=&quot;800&quot; alt=&quot;The Blazor sample inside the macOS app: platform macos, 19 of 26 bridges available, with contacts, geofences, gps and health marked not on this platform&quot;&gt;
+&lt;p&gt;The bridges are guarded. Every route requires &lt;code dir=&quot;auto&quot;&gt;AppDeviceBridgePolicies.Bridges&lt;/code&gt;, which by default admits only callers on
+the device itself, plus the WebView’s launch session. Opening a bridge to a remote caller is a policy you write on
+purpose. See &lt;a href=&quot;https://www.shinylib.net/appdevicebridge/security/&quot;&gt;Security&lt;/a&gt;.&lt;/p&gt;
+&lt;div&gt;&lt;h2 id=&quot;background-work-with-or-without-a-page&quot;&gt;Background work, with or without a page&lt;/h2&gt;&lt;/div&gt;
+&lt;p&gt;A page in a WebView only runs while the app is in front. Mobile apps do real work in the background, though: a scheduled
+sync, a geofence the user just crossed, a push, a notification tap, a download that finished overnight. AppDeviceBridge
+hands each of those to the web app, whether or not a page is open.&lt;/p&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;Situation&lt;/th&gt;
+&lt;th&gt;What happens&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;strong&gt;A page is open and listening&lt;/strong&gt;&lt;/td&gt;
+&lt;td&gt;the call goes to the page, which has 2 seconds to accept it and then posts its result.&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;strong&gt;No page, or it doesn’t accept in time&lt;/strong&gt;&lt;/td&gt;
+&lt;td&gt;the call runs in &lt;code dir=&quot;auto&quot;&gt;background.js&lt;/code&gt; from the web app’s zip, inside an embedded JavaScript engine (&lt;a href=&quot;https://github.com/sebastienros/jint&quot;&gt;Jint&lt;/a&gt;).&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;strong&gt;Never both&lt;/strong&gt;&lt;/td&gt;
+&lt;td&gt;once the page accepts a call, it owns it.&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;p&gt;Register the sources on the bridge builder:&lt;/p&gt;
+&lt;div&gt;&lt;figure&gt;&lt;figcaption&gt;&lt;/figcaption&gt;&lt;pre dir=&quot;ltr&quot;&gt;&lt;code&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;bridge &lt;/span&gt;&lt;span&gt;=&gt;&lt;/span&gt;&lt;span&gt; bridge&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;    &lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;AddWebAppJob&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;&quot;sync&quot;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span&gt; job &lt;/span&gt;&lt;span&gt;=&gt;&lt;/span&gt;&lt;span&gt; job&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;WithInternet&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;InternetAccess&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;Any&lt;/span&gt;&lt;span&gt;))&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;    &lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;AddGeofenceBridge&lt;/span&gt;&lt;span&gt;()&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;    &lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;AddPushBridge&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;o &lt;/span&gt;&lt;span&gt;=&gt;&lt;/span&gt;&lt;span&gt; o&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;DispatchToWebApp &lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;true&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;    &lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;AddNotificationsBridge&lt;/span&gt;&lt;span&gt;()&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/figure&gt;&lt;/div&gt;
+&lt;p&gt;Handle them in the page, in C# from Blazor or in JavaScript from anything else:&lt;/p&gt;
+&lt;div&gt;&lt;figure&gt;&lt;figcaption&gt;&lt;/figcaption&gt;&lt;pre dir=&quot;ltr&quot;&gt;&lt;code&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;await&lt;/span&gt;&lt;span&gt; nativeCalls&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;HandleAsync&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;&quot;job:sync&quot;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span&gt; AppDeviceBridgeJsonContext&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;Default&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;JobRun&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span&gt; MyJson&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;Default&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;SyncResult&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;async&lt;/span&gt;&lt;span&gt; job &lt;/span&gt;&lt;span&gt;=&gt;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;{&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;    &lt;/span&gt;&lt;span&gt;await&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;SyncAsync&lt;/span&gt;&lt;span&gt;();&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;    &lt;/span&gt;&lt;span&gt;return&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;new&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;SyncResult&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;RanIn&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;&quot;page&quot;&lt;/span&gt;&lt;span&gt;);&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;});&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/figure&gt;&lt;/div&gt;
+&lt;p&gt;And in &lt;code dir=&quot;auto&quot;&gt;background.js&lt;/code&gt; at the root of the zip, for when there is no page:&lt;/p&gt;
+&lt;div&gt;&lt;figure&gt;&lt;figcaption&gt;&lt;/figcaption&gt;&lt;pre dir=&quot;ltr&quot;&gt;&lt;code&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;appdevicebridge&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;on&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;&quot;job:sync&quot;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;async&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;({&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;name&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;})&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;=&gt;&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;{&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;    &lt;/span&gt;&lt;span&gt;const&lt;/span&gt;&lt;span&gt; token &lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;await&lt;/span&gt;&lt;span&gt; (&lt;/span&gt;&lt;span&gt;await&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;fetch&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;&quot;/_bridge/settings/secure/token&quot;&lt;/span&gt;&lt;span&gt;))&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;json&lt;/span&gt;&lt;span&gt;()&lt;/span&gt;&lt;span&gt;;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;    &lt;/span&gt;&lt;span&gt;const&lt;/span&gt;&lt;span&gt; data &lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;await&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;fetch&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;&quot;https://api.example.com/sync&quot;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;{&lt;/span&gt;&lt;span&gt; headers&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;{&lt;/span&gt;&lt;span&gt; Authorization&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;`Bearer &lt;/span&gt;&lt;span&gt;${&lt;/span&gt;&lt;span&gt;token&lt;/span&gt;&lt;span&gt;}&lt;/span&gt;&lt;span&gt;`&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;}&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;}&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span&gt;;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;    &lt;/span&gt;&lt;span&gt;await&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;fetch&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;&quot;/_bridge/files/data/content?path=sync.json&quot;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;{&lt;/span&gt;&lt;span&gt; method&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;&quot;PUT&quot;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span&gt; body&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;await&lt;/span&gt;&lt;span&gt; data&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;text&lt;/span&gt;&lt;span&gt;() &lt;/span&gt;&lt;span&gt;}&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span&gt;;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;}&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span&gt;;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/figure&gt;&lt;/div&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;Source&lt;/th&gt;
+&lt;th&gt;Handler&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;Background job&lt;/td&gt;
+&lt;td&gt;&lt;code dir=&quot;auto&quot;&gt;job:{name}&lt;/code&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;GPS reading delivered in the background&lt;/td&gt;
+&lt;td&gt;&lt;code dir=&quot;auto&quot;&gt;gps&lt;/code&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;Geofence transition&lt;/td&gt;
+&lt;td&gt;&lt;code dir=&quot;auto&quot;&gt;geofence&lt;/code&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;Motion activity delivered in the background&lt;/td&gt;
+&lt;td&gt;&lt;code dir=&quot;auto&quot;&gt;motion&lt;/code&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;Push&lt;/td&gt;
+&lt;td&gt;&lt;code dir=&quot;auto&quot;&gt;push.received&lt;/code&gt;, &lt;code dir=&quot;auto&quot;&gt;push.entry&lt;/code&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;Notification tapped&lt;/td&gt;
+&lt;td&gt;&lt;code dir=&quot;auto&quot;&gt;notification.entry&lt;/code&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;HTTP transfer finished&lt;/td&gt;
+&lt;td&gt;&lt;code dir=&quot;auto&quot;&gt;transfer.completed&lt;/code&gt;, &lt;code dir=&quot;auto&quot;&gt;transfer.failed&lt;/code&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;p&gt;&lt;code dir=&quot;auto&quot;&gt;background.js&lt;/code&gt; gets &lt;code dir=&quot;auto&quot;&gt;appdevicebridge.on&lt;/code&gt;, &lt;code dir=&quot;auto&quot;&gt;console&lt;/code&gt; and &lt;code dir=&quot;auto&quot;&gt;fetch&lt;/code&gt;. Relative URLs go to the host’s own &lt;code dir=&quot;auto&quot;&gt;/_bridge&lt;/code&gt;, so a
+background handler reads and writes the same settings and files the page uses, and can send a notification. It has no DOM
+and no timers, keeps no state between calls, and gets 25 seconds and 64 MB per call. It ships in the web app’s zip, so
+your background logic updates over the air with everything else.&lt;/p&gt;
+&lt;p&gt;A Blazor app writes its background handler in JavaScript: Jint doesn’t run WebAssembly, and a hidden WebView is exactly
+what iOS suspends. The handler stores its results through the bridge, and the Blazor app reads them when it next opens.
+The OS still decides when jobs run: at best every 15 minutes on Android, and less predictably on iOS. See
+&lt;a href=&quot;https://www.shinylib.net/appdevicebridge/background/&quot;&gt;Native calls &amp;#x26; background&lt;/a&gt;.&lt;/p&gt;
+&lt;div&gt;&lt;h2 id=&quot;hot-reload-inside-the-real-app&quot;&gt;Hot reload inside the real app&lt;/h2&gt;&lt;/div&gt;
+&lt;p&gt;In a Debug build, set &lt;code dir=&quot;auto&quot;&gt;DevServer&lt;/code&gt; and the app loads its pages from &lt;code dir=&quot;auto&quot;&gt;dotnet watch&lt;/code&gt; on your machine. The bridges,
+settings, files and session stay on the device.&lt;/p&gt;
+&lt;div&gt;&lt;figure&gt;&lt;figcaption&gt;&lt;/figcaption&gt;&lt;pre dir=&quot;ltr&quot;&gt;&lt;code&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;#&lt;/span&gt;&lt;span&gt;if&lt;/span&gt;&lt;span&gt; DEBUG&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;webApp&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;DevServer &lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;new&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;Uri&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;&quot;http://localhost:5288&quot;&lt;/span&gt;&lt;span&gt;);&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;#&lt;/span&gt;&lt;span&gt;endif&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/figure&gt;&lt;/div&gt;
+&lt;div&gt;&lt;figure&gt;&lt;figcaption&gt;&lt;span&gt;&lt;/span&gt;&lt;/figcaption&gt;&lt;pre dir=&quot;ltr&quot;&gt;&lt;code&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;cd&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;MyApp.Web&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;dotnet&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;watch&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;run&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;--launch-profile&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;device&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/figure&gt;&lt;/div&gt;
+&lt;p&gt;Start the app from your IDE as usual. Edit a &lt;code dir=&quot;auto&quot;&gt;.razor&lt;/code&gt; file, save, and the change appears in the running app. The native
+app isn’t rebuilt, and the page keeps its &lt;code dir=&quot;auto&quot;&gt;http://127.0.0.1:5780&lt;/code&gt; origin, so its bridge calls still reach the real
+hardware.&lt;/p&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;Before&lt;/th&gt;
+&lt;th&gt;After a save&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;img src=&quot;https://www.shinylib.net/images/appdevicebridge/app-home.png&quot; width=&quot;420&quot; alt=&quot;The sample&amp;#x27;s heading reads &amp;#x27;Your web app, with a device behind it&amp;#x27;&quot;&gt;&lt;/td&gt;
+&lt;td&gt;&lt;img src=&quot;https://www.shinylib.net/images/appdevicebridge/app-hot-reload.png&quot; width=&quot;420&quot; alt=&quot;The same app, same session, with the heading changed to &amp;#x27;Shipped without an app store review&amp;#x27;&quot;&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;Target&lt;/th&gt;
+&lt;th&gt;Dev server&lt;/th&gt;
+&lt;th&gt;Hot reload&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;Android emulator&lt;/td&gt;
+&lt;td&gt;&lt;code dir=&quot;auto&quot;&gt;http://10.0.2.2:5288&lt;/code&gt; (default)&lt;/td&gt;
+&lt;td&gt;yes&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;iOS simulator, Mac Catalyst, macOS, Windows, Linux&lt;/td&gt;
+&lt;td&gt;&lt;code dir=&quot;auto&quot;&gt;http://localhost:5288&lt;/code&gt; (default)&lt;/td&gt;
+&lt;td&gt;yes&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;Android over USB&lt;/td&gt;
+&lt;td&gt;&lt;code dir=&quot;auto&quot;&gt;adb reverse tcp:5288 tcp:5288&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;yes, with the socket ports reversed too&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;Any device over Wi-Fi&lt;/td&gt;
+&lt;td&gt;your machine’s LAN address&lt;/td&gt;
+&lt;td&gt;pages only; reload to see changes&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;p&gt;If &lt;code dir=&quot;auto&quot;&gt;dotnet watch&lt;/code&gt; isn’t running when the app starts, the app serves its embedded or installed build as usual. See
+&lt;a href=&quot;https://www.shinylib.net/appdevicebridge/hosting/#developing-the-web-app-with-hot-reload&quot;&gt;Hosting&lt;/a&gt;.&lt;/p&gt;
+&lt;div&gt;&lt;h2 id=&quot;test-device-features-without-the-device&quot;&gt;Test device features without the device&lt;/h2&gt;&lt;/div&gt;
+&lt;p&gt;Hot reload shortens the loop, but you still need a phone that is on the right Wi-Fi, has granted the right permission,
+and is walking the right route. &lt;strong&gt;&lt;code dir=&quot;auto&quot;&gt;shiny-bridge-sim&lt;/code&gt;&lt;/strong&gt; removes that dependency.&lt;/p&gt;
+&lt;a href=&quot;https://www.nuget.org/packages/Shiny.AppDeviceBridge.Simulator&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;&lt;img src=&quot;https://img.shields.io/nuget/v/Shiny.AppDeviceBridge.Simulator?style=for-the-badge&amp;#x26;logo=nuget&amp;#x26;label=Shiny.AppDeviceBridge.Simulator&quot; alt=&quot;NuGet package Shiny.AppDeviceBridge.Simulator&quot;&gt;&lt;/a&gt;
+&lt;div&gt;&lt;figure&gt;&lt;figcaption&gt;&lt;span&gt;&lt;/span&gt;&lt;/figcaption&gt;&lt;pre dir=&quot;ltr&quot;&gt;&lt;code&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;dotnet&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;tool&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;install&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;-g&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;Shiny.AppDeviceBridge.Simulator&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;shiny-bridge-sim&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;--dev-server&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;http://localhost:5288&lt;/span&gt;&lt;span&gt;      &lt;/span&gt;&lt;span&gt;# or --app ./publish/wwwroot&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/figure&gt;&lt;/div&gt;
+&lt;p&gt;It’s a terminal app that stands in for the native app. It runs the real bridge server, with the same guard, the same
+bridge policy and the same event stream. Every device bridge is replaced by a simulated one built from its
+&lt;code dir=&quot;auto&quot;&gt;[BridgeClient]&lt;/code&gt; interface, so it answers exactly the routes the typed clients call. You choose the answers.&lt;/p&gt;
+&lt;img src=&quot;https://www.shinylib.net/images/appdevicebridge/sim-bridges.png&quot; width=&quot;800&quot; alt=&quot;The simulator&amp;#x27;s Bridges tab: a tree of every bridge, with the host reporting ios, and quickentry, rpicamera and tray switched off&quot;&gt;
+&lt;p&gt;Open &lt;code dir=&quot;auto&quot;&gt;http://127.0.0.1:5299/&lt;/code&gt; in any browser. The page and the bridges share that origin, so &lt;strong&gt;the page needs no
+changes&lt;/strong&gt;. Here is the same Blazor sample in Chrome on a Mac. It now reports iOS, and has 23 of 26 bridges, because the
+simulator says so:&lt;/p&gt;
+&lt;img src=&quot;https://www.shinylib.net/images/appdevicebridge/browser-home.png&quot; width=&quot;800&quot; alt=&quot;The Blazor sample in Chrome, served by the simulator: platform ios, 23 of 26 bridges, contacts, geofences, gps and health all available&quot;&gt;
+&lt;div&gt;&lt;h3 id=&quot;set-any-answer-including-the-failures&quot;&gt;Set any answer, including the failures&lt;/h3&gt;&lt;/div&gt;
+&lt;p&gt;Pick a route and set what it returns: a value checked against its contract, a &lt;code dir=&quot;auto&quot;&gt;204&lt;/code&gt; null, or any error the bridges use,
+such as &lt;code dir=&quot;auto&quot;&gt;501 not_supported&lt;/code&gt; or &lt;code dir=&quot;auto&quot;&gt;403 access_denied&lt;/code&gt;, with an optional delay. The page’s client gets a &lt;code dir=&quot;auto&quot;&gt;BridgeException&lt;/code&gt;
+with that status and code, just as it would from a real device. Test the permission-denied screen, the loading spinner
+and the “not on Wi-Fi” state without touching a phone.&lt;/p&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;The route in the simulator&lt;/th&gt;
+&lt;th&gt;What the page gets&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;img src=&quot;https://www.shinylib.net/images/appdevicebridge/sim-route.png&quot; width=&quot;420&quot; alt=&quot;The wifi GET current route editor in the simulator, answering a Harbourfront Café network&quot;&gt;&lt;/td&gt;
+&lt;td&gt;&lt;img src=&quot;https://www.shinylib.net/images/appdevicebridge/browser-wifi.png&quot; width=&quot;420&quot; alt=&quot;The sample&amp;#x27;s Wi-Fi page in the browser showing the Harbourfront Café network the simulator returned&quot;&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;p&gt;You can also fire any event at the page, switch a whole bridge off to see its &lt;code dir=&quot;auto&quot;&gt;501&lt;/code&gt; path, and change the platform the
+host reports.&lt;/p&gt;
+&lt;div&gt;&lt;h3 id=&quot;trails-play-a-walk-replay-a-failure&quot;&gt;Trails: play a walk, replay a failure&lt;/h3&gt;&lt;/div&gt;
+&lt;p&gt;A trail is a timed script of those steps. A &lt;code dir=&quot;auto&quot;&gt;.gpx&lt;/code&gt; file plays as a GPS walk at its recorded pace. Each point is fired as
+a &lt;code dir=&quot;auto&quot;&gt;gps.reading&lt;/code&gt; event and becomes what &lt;code dir=&quot;auto&quot;&gt;GET gps/current&lt;/code&gt; answers, so pages that poll and pages that listen see the same
+walk. Ctrl+R records what you do in the Bridges tab as a trail you can replay.&lt;/p&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;Playing a GPX ride&lt;/th&gt;
+&lt;th&gt;The page receiving it&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;img src=&quot;https://www.shinylib.net/images/appdevicebridge/sim-trails.png&quot; width=&quot;420&quot; alt=&quot;The Trails tab playing the Harbourfront ride, step 10 of 36&quot;&gt;&lt;/td&gt;
+&lt;td&gt;&lt;img src=&quot;https://www.shinylib.net/images/appdevicebridge/browser-location.png&quot; width=&quot;420&quot; alt=&quot;The sample&amp;#x27;s Location page showing a live GPS reading with heading and speed from the trail&quot;&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;div&gt;&lt;figure&gt;&lt;figcaption&gt;&lt;/figcaption&gt;&lt;pre dir=&quot;ltr&quot;&gt;&lt;code&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;{&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;  &lt;/span&gt;&lt;span&gt;&quot;&lt;/span&gt;&lt;span&gt;name&lt;/span&gt;&lt;span&gt;&quot;&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;&quot;Lose Wi-Fi&quot;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;  &lt;/span&gt;&lt;span&gt;&quot;&lt;/span&gt;&lt;span&gt;steps&lt;/span&gt;&lt;span&gt;&quot;&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;[&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;    &lt;/span&gt;&lt;span&gt;{&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;&quot;&lt;/span&gt;&lt;span&gt;delayMs&lt;/span&gt;&lt;span&gt;&quot;&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;0&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span&gt;    &lt;/span&gt;&lt;span&gt;&quot;&lt;/span&gt;&lt;span&gt;event&lt;/span&gt;&lt;span&gt;&quot;&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;&quot;wifi.changed&quot;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;&quot;&lt;/span&gt;&lt;span&gt;payload&lt;/span&gt;&lt;span&gt;&quot;&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;{&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;&quot;&lt;/span&gt;&lt;span&gt;current&lt;/span&gt;&lt;span&gt;&quot;&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;null&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;}&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;},&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;    &lt;/span&gt;&lt;span&gt;{&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;&quot;&lt;/span&gt;&lt;span&gt;delayMs&lt;/span&gt;&lt;span&gt;&quot;&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;0&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span&gt;    &lt;/span&gt;&lt;span&gt;&quot;&lt;/span&gt;&lt;span&gt;bridge&lt;/span&gt;&lt;span&gt;&quot;&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;&quot;wifi&quot;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;&quot;&lt;/span&gt;&lt;span&gt;route&lt;/span&gt;&lt;span&gt;&quot;&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;&quot;GET current&quot;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;&quot;&lt;/span&gt;&lt;span&gt;mode&lt;/span&gt;&lt;span&gt;&quot;&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;&quot;null&quot;&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;},&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;    &lt;/span&gt;&lt;span&gt;{&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;&quot;&lt;/span&gt;&lt;span&gt;delayMs&lt;/span&gt;&lt;span&gt;&quot;&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;5000&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;&quot;&lt;/span&gt;&lt;span&gt;bridge&lt;/span&gt;&lt;span&gt;&quot;&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;&quot;wifi&quot;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;&quot;&lt;/span&gt;&lt;span&gt;route&lt;/span&gt;&lt;span&gt;&quot;&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;&quot;POST connection&quot;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;&quot;&lt;/span&gt;&lt;span&gt;mode&lt;/span&gt;&lt;span&gt;&quot;&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;&quot;error&quot;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;&quot;&lt;/span&gt;&lt;span&gt;status&lt;/span&gt;&lt;span&gt;&quot;&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;409&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;&quot;&lt;/span&gt;&lt;span&gt;code&lt;/span&gt;&lt;span&gt;&quot;&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;&quot;conflict&quot;&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;},&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;    &lt;/span&gt;&lt;span&gt;{&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;&quot;&lt;/span&gt;&lt;span&gt;delayMs&lt;/span&gt;&lt;span&gt;&quot;&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;2000&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;&quot;&lt;/span&gt;&lt;span&gt;bridge&lt;/span&gt;&lt;span&gt;&quot;&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;&quot;ble&quot;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;&quot;&lt;/span&gt;&lt;span&gt;supported&lt;/span&gt;&lt;span&gt;&quot;&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;false&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;}&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;  &lt;/span&gt;&lt;span&gt;]&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;}&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/figure&gt;&lt;/div&gt;
+&lt;div&gt;&lt;h3 id=&quot;see-every-call&quot;&gt;See every call&lt;/h3&gt;&lt;/div&gt;
+&lt;p&gt;The Traffic tab shows every request the page made and the response it got, with full headers and bodies. It uses the
+same recorder as the in-app &lt;a href=&quot;https://www.shinylib.net/appdevicebridge/hosting/#traffic-monitor&quot;&gt;traffic monitor&lt;/a&gt;, which you can open over the
+web app in a Debug build.&lt;/p&gt;
+&lt;img src=&quot;https://www.shinylib.net/images/appdevicebridge/sim-traffic.png&quot; width=&quot;800&quot; alt=&quot;The Traffic tab filtered to /_bridge/app, showing GET info returning an iPhone 17 Pro to a request from Chrome on macOS&quot;&gt;
+&lt;div&gt;&lt;h3 id=&quot;in-ci&quot;&gt;In CI&lt;/h3&gt;&lt;/div&gt;
+&lt;p&gt;Ctrl+S saves a &lt;strong&gt;scenario&lt;/strong&gt;: the platform, the bridges switched off, every route and event you changed, and every trail.
+Run it without the TUI in a pipeline and point your browser tests at it:&lt;/p&gt;
+&lt;div&gt;&lt;figure&gt;&lt;figcaption&gt;&lt;span&gt;&lt;/span&gt;&lt;/figcaption&gt;&lt;pre dir=&quot;ltr&quot;&gt;&lt;code&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;shiny-bridge-sim&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;--scenario&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;offline.scenario.json&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;--trail&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;walk.gpx&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;--play&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;walk&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;--speed&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;4&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;--headless&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/figure&gt;&lt;/div&gt;
+&lt;div&gt;&lt;h3 id=&quot;or-use-the-real-hardware-from-your-desk&quot;&gt;Or use the real hardware from your desk&lt;/h3&gt;&lt;/div&gt;
+&lt;p&gt;In a Debug build, the default bridge policy admits any caller that isn’t coming through a tunnel. You can point a
+browser, &lt;code dir=&quot;auto&quot;&gt;curl&lt;/code&gt; or a script on your laptop at the phone’s LAN address and drive the &lt;strong&gt;real&lt;/strong&gt; GPS, camera or Bluetooth
+radio. The camera bridge goes further: a page anywhere can open the device’s camera, watch a live MJPEG viewfinder and
+take photos. The desktop heads (Windows, macOS through AppKit, Linux through GTK4) run the same web app with the
+bridges those platforms support, on the machine you’re already using.&lt;/p&gt;
+&lt;div&gt;&lt;h2 id=&quot;platforms&quot;&gt;Platforms&lt;/h2&gt;&lt;/div&gt;
+&lt;p&gt;Android, iOS, Mac Catalyst and Windows, plus the &lt;a href=&quot;https://github.com/dotnet/maui-labs&quot;&gt;maui-labs&lt;/a&gt; macOS (AppKit) and
+Linux (GTK4) heads. A bridge either works on a platform or answers &lt;code dir=&quot;auto&quot;&gt;501&lt;/code&gt; there. The simulator runs anywhere .NET 10 does.&lt;/p&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;Package&lt;/th&gt;
+&lt;th&gt;What it does&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;a href=&quot;https://www.nuget.org/packages/Shiny.AppDeviceBridge.Maui&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;&lt;img src=&quot;https://img.shields.io/nuget/v/Shiny.AppDeviceBridge.Maui?style=for-the-badge&amp;#x26;logo=nuget&amp;#x26;label=Shiny.AppDeviceBridge.Maui&quot; alt=&quot;NuGet package Shiny.AppDeviceBridge.Maui&quot;&gt;&lt;/a&gt;&lt;/td&gt;
+&lt;td&gt;&lt;code dir=&quot;auto&quot;&gt;UseAppDeviceBridge(bridge =&gt; …)&lt;/code&gt;: the bridge server, started with the app, and the bridge builder, with &lt;code dir=&quot;auto&quot;&gt;UseShiny()&lt;/code&gt; and the UI thread done for you&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;a href=&quot;https://www.nuget.org/packages/Shiny.AppDeviceBridge.WebView&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;&lt;img src=&quot;https://img.shields.io/nuget/v/Shiny.AppDeviceBridge.WebView?style=for-the-badge&amp;#x26;logo=nuget&amp;#x26;label=Shiny.AppDeviceBridge.WebView&quot; alt=&quot;NuGet package Shiny.AppDeviceBridge.WebView&quot;&gt;&lt;/a&gt;&lt;/td&gt;
+&lt;td&gt;&lt;code dir=&quot;auto&quot;&gt;UseAppDeviceBridge(bridge =&gt; …, webApp =&gt; …)&lt;/code&gt;, &lt;code dir=&quot;auto&quot;&gt;WebAppHostPage&lt;/code&gt;: the web app in a WebView, over-the-air updates, the dev server proxy&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;a href=&quot;https://www.nuget.org/packages/Shiny.AppDeviceBridge.Blazor&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;&lt;img src=&quot;https://img.shields.io/nuget/v/Shiny.AppDeviceBridge.Blazor?style=for-the-badge&amp;#x26;logo=nuget&amp;#x26;label=Shiny.AppDeviceBridge.Blazor&quot; alt=&quot;NuGet package Shiny.AppDeviceBridge.Blazor&quot;&gt;&lt;/a&gt;&lt;/td&gt;
+&lt;td&gt;&lt;code dir=&quot;auto&quot;&gt;AddWebAppHostClient()&lt;/code&gt;: the page-side client for Blazor WebAssembly&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;a href=&quot;https://www.nuget.org/packages/Shiny.AppDeviceBridge.AspNetCore&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;&lt;img src=&quot;https://img.shields.io/nuget/v/Shiny.AppDeviceBridge.AspNetCore?style=for-the-badge&amp;#x26;logo=nuget&amp;#x26;label=Shiny.AppDeviceBridge.AspNetCore&quot; alt=&quot;NuGet package Shiny.AppDeviceBridge.AspNetCore&quot;&gt;&lt;/a&gt;&lt;/td&gt;
+&lt;td&gt;&lt;code dir=&quot;auto&quot;&gt;AddWebAppReleases&lt;/code&gt;, &lt;code dir=&quot;auto&quot;&gt;MapWebAppReleases&lt;/code&gt;: the signed release server&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;a href=&quot;https://www.nuget.org/packages/Shiny.AppDeviceBridge.Simulator&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;&lt;img src=&quot;https://img.shields.io/nuget/v/Shiny.AppDeviceBridge.Simulator?style=for-the-badge&amp;#x26;logo=nuget&amp;#x26;label=Shiny.AppDeviceBridge.Simulator&quot; alt=&quot;NuGet package Shiny.AppDeviceBridge.Simulator&quot;&gt;&lt;/a&gt;&lt;/td&gt;
+&lt;td&gt;&lt;code dir=&quot;auto&quot;&gt;shiny-bridge-sim&lt;/code&gt;: the terminal simulator&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;code dir=&quot;auto&quot;&gt;Shiny.AppDeviceBridge.{Bridge}&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;one package per bridge: AppSupport, Locations, BluetoothLE, Wifi, Notifications, Push, Health, Camera, Photos, Contacts, Calendar, Speech, Discovery, OBD, Desktop and more&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;code dir=&quot;auto&quot;&gt;@shinyorg/appdevicebridge&lt;/code&gt;&lt;/td&gt;
+&lt;td&gt;the TypeScript clients&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;p&gt;The full list is on the &lt;a href=&quot;https://www.shinylib.net/appdevicebridge/&quot;&gt;Getting Started&lt;/a&gt; page.&lt;/p&gt;
+&lt;div&gt;&lt;h2 id=&quot;get-started&quot;&gt;Get started&lt;/h2&gt;&lt;/div&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;a href=&quot;https://www.shinylib.net/appdevicebridge/&quot;&gt;Getting Started&lt;/a&gt;: the packages, the app and the page&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://www.shinylib.net/appdevicebridge/updates/&quot;&gt;Updates&lt;/a&gt;: the release server and the update rules&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://www.shinylib.net/appdevicebridge/hosting/&quot;&gt;Hosting&lt;/a&gt;: hot reload, mount points, WebView permissions and App Store review&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://www.shinylib.net/appdevicebridge/simulator/&quot;&gt;Simulator&lt;/a&gt;: every key, option and trail format&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://www.shinylib.net/appdevicebridge/background/&quot;&gt;Native calls &amp;#x26; background&lt;/a&gt;: jobs, pushes, geofences and &lt;code dir=&quot;auto&quot;&gt;background.js&lt;/code&gt;&lt;/li&gt;
+&lt;li&gt;&lt;a href=&quot;https://www.shinylib.net/appdevicebridge/security/&quot;&gt;Security&lt;/a&gt;: the bridge policy and remote access&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;The repository’s &lt;code dir=&quot;auto&quot;&gt;samples/&lt;/code&gt; folder has the Blazor sample shown here, running in every MAUI head, plus a release server
+and a simulator scenario with a GPX ride along Toronto’s harbourfront.&lt;/p&gt;</content:encoded><category>AppDeviceBridge</category><category>MAUI</category><category>Blazor</category><category>Release</category></item><item><title>Shiny Controls 1.3 — Word, Excel and PowerPoint in Your App. Free.</title><link>https://www.shinylib.net/blog/2026/09/shiny-controls-1-3/</link><guid isPermaLink="true">https://www.shinylib.net/blog/2026/09/shiny-controls-1-3/</guid><description>Shiny Controls 1.3 adds IMediaService (a camera you call rather than a screen you build), a free-form OneNote-style Notebook to the Office suite, ribbons and Find across every Office editor, presenting mode for SlideView, a TimelineView, and 69 new motion icons.</description><pubDate>Fri, 04 Sep 2026 00:00:00 GMT</pubDate><content:encoded>&lt;p&gt;&lt;strong&gt;Shiny Controls 1.3&lt;/strong&gt; is the Office release. A fourth editor — a free-form &lt;strong&gt;Notebook&lt;/strong&gt; — joins the
+document, the deck and the workbook; all four wear real &lt;strong&gt;ribbons&lt;/strong&gt;; Find works across every one of
+them; and &lt;code dir=&quot;auto&quot;&gt;SlideView&lt;/code&gt; learned to present to a room. Alongside that, &lt;code dir=&quot;auto&quot;&gt;IMediaService&lt;/code&gt; turns the camera
+from a screen you build into a service you call, &lt;code dir=&quot;auto&quot;&gt;TimelineView&lt;/code&gt; lands on both hosts, and the motion
+icon set nearly triples.&lt;/p&gt;
+&lt;p&gt;Everything below is on &lt;strong&gt;both hosts&lt;/strong&gt; unless the heading says otherwise — native .NET MAUI and real
+Blazor components, same API, same painter, no WebViews.&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;
+&lt;a href=&quot;https://www.nuget.org/packages/Shiny.Maui.Controls&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;&lt;img src=&quot;https://img.shields.io/badge/nuget-Shiny.Maui.Controls-004880?style=for-the-badge&amp;#x26;logo=nuget&quot; alt=&quot;NuGet package Shiny.Maui.Controls&quot;&gt;&lt;/a&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;a href=&quot;https://www.nuget.org/packages/Shiny.Blazor.Controls&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;&lt;img src=&quot;https://img.shields.io/badge/nuget-Shiny.Blazor.Controls-004880?style=for-the-badge&amp;#x26;logo=nuget&quot; alt=&quot;NuGet package Shiny.Blazor.Controls&quot;&gt;&lt;/a&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;a href=&quot;https://www.nuget.org/packages/Shiny.Maui.Controls.Office&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;&lt;img src=&quot;https://img.shields.io/badge/nuget-Shiny.Maui.Controls.Office-004880?style=for-the-badge&amp;#x26;logo=nuget&quot; alt=&quot;NuGet package Shiny.Maui.Controls.Office&quot;&gt;&lt;/a&gt;
+&lt;/li&gt;
+&lt;li&gt;
+&lt;a href=&quot;https://www.nuget.org/packages/Shiny.Blazor.Controls.Office&quot; target=&quot;_blank&quot; rel=&quot;noopener noreferrer&quot;&gt;&lt;img src=&quot;https://img.shields.io/badge/nuget-Shiny.Blazor.Controls.Office-004880?style=for-the-badge&amp;#x26;logo=nuget&quot; alt=&quot;NuGet package Shiny.Blazor.Controls.Office&quot;&gt;&lt;/a&gt;
+&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;Go press things first: the whole Blazor gallery is live at
+&lt;a href=&quot;https://shinyorg.github.io/controls/&quot;&gt;&lt;strong&gt;shinyorg.github.io/controls&lt;/strong&gt;&lt;/a&gt;.&lt;/p&gt;
+&lt;hr&gt;
+&lt;div&gt;&lt;h2 id=&quot;imediaservice--a-camera-you-call-not-a-screen-you-build&quot;&gt;&lt;code dir=&quot;auto&quot;&gt;IMediaService&lt;/code&gt; — a camera you call, not a screen you build&lt;/h2&gt;&lt;/div&gt;
+&lt;p&gt;&lt;em&gt;MAUI only.&lt;/em&gt;&lt;/p&gt;
+&lt;p&gt;Most apps reaching for a camera do not want a camera &lt;em&gt;screen&lt;/em&gt;. They want a &lt;strong&gt;result&lt;/strong&gt;: a photo of a
+receipt, a barcode, the number off a credit card. MAUI’s own &lt;code dir=&quot;auto&quot;&gt;IMediaPicker&lt;/code&gt; gets you there by handing
+the job to the system camera UI — which cannot show a scan reticle, a bounding box, an effect strip,
+or a single word of your own copy. So every app that needs any of that hand-rolls a camera page.&lt;/p&gt;
+&lt;p&gt;That page is now the service.&lt;/p&gt;
+&lt;div&gt;&lt;figure&gt;&lt;figcaption&gt;&lt;/figcaption&gt;&lt;pre dir=&quot;ltr&quot;&gt;&lt;code&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;builder&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;    &lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;UseShinyControls&lt;/span&gt;&lt;span&gt;()&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;    &lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;UseShinyCamera&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;media &lt;/span&gt;&lt;span&gt;=&gt;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;    &lt;/span&gt;&lt;span&gt;{&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;&lt;span&gt;        &lt;/span&gt;&lt;/span&gt;&lt;span&gt;media&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;CompressionQuality &lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;85&lt;/span&gt;&lt;span&gt;;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;&lt;span&gt;        &lt;/span&gt;&lt;/span&gt;&lt;span&gt;media&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;MaxDimension &lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;2048&lt;/span&gt;&lt;span&gt;;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;&lt;span&gt;        &lt;/span&gt;&lt;/span&gt;&lt;span&gt;media&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;OutputFormat &lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span&gt; MediaImageFormat&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;Jpeg&lt;/span&gt;&lt;span&gt;;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;    &lt;/span&gt;&lt;span&gt;});&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/figure&gt;&lt;/div&gt;
+&lt;div&gt;&lt;figure&gt;&lt;figcaption&gt;&lt;/figcaption&gt;&lt;pre dir=&quot;ltr&quot;&gt;&lt;code&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;public&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;class&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;DeliveryViewModel&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;IMediaService&lt;/span&gt;&lt;span&gt; media&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;{&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;    &lt;/span&gt;&lt;span&gt;public&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;async&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;Task&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;CapturePod&lt;/span&gt;&lt;span&gt;()&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;    &lt;/span&gt;&lt;span&gt;{&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;        &lt;/span&gt;&lt;span&gt;var&lt;/span&gt;&lt;span&gt; photo &lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;await&lt;/span&gt;&lt;span&gt; media&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;TakePhotoAsync&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;new&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;PhotoCaptureOptions&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;        &lt;/span&gt;&lt;span&gt;{&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;&lt;span&gt;            &lt;/span&gt;&lt;/span&gt;&lt;span&gt;Title &lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;&quot;Proof of delivery&quot;&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;&lt;span&gt;            &lt;/span&gt;&lt;/span&gt;&lt;span&gt;Instructions &lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;&quot;Fit the whole label in frame&quot;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;        &lt;/span&gt;&lt;span&gt;});&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;
+&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;        &lt;/span&gt;&lt;span&gt;if&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;photo &lt;/span&gt;&lt;span&gt;is&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;not&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;null&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;            &lt;/span&gt;&lt;span&gt;await&lt;/span&gt;&lt;span&gt; photo&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;SaveAsync&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;Path&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;Combine&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;FileSystem&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;AppDataDirectory&lt;/span&gt;&lt;span&gt;,&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;&quot;pod.jpg&quot;&lt;/span&gt;&lt;span&gt;));&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;    &lt;/span&gt;&lt;span&gt;}&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;}&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/figure&gt;&lt;/div&gt;
+&lt;p&gt;You get camera and gallery permissions, &lt;code dir=&quot;auto&quot;&gt;TakePhotoAsync&lt;/code&gt; / &lt;code dir=&quot;auto&quot;&gt;RecordVideoAsync&lt;/code&gt; through a modal built
+from &lt;a href=&quot;https://www.shinylib.net/controls/cameraview/&quot;&gt;&lt;code dir=&quot;auto&quot;&gt;CameraView&lt;/code&gt;&lt;/a&gt;, &lt;code dir=&quot;auto&quot;&gt;PickPhotoAsync&lt;/code&gt; / &lt;code dir=&quot;auto&quot;&gt;PickPhotosAsync&lt;/code&gt; / &lt;code dir=&quot;auto&quot;&gt;PickVideoAsync&lt;/code&gt;,
+and — from the analyzer add-ons — a one-line verb per document type.&lt;/p&gt;
+&lt;div&gt;&lt;figure&gt;&lt;figcaption&gt;&lt;/figcaption&gt;&lt;pre dir=&quot;ltr&quot;&gt;&lt;code&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;var&lt;/span&gt;&lt;span&gt; code     &lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;await&lt;/span&gt;&lt;span&gt; media&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;ScanBarcodeAsync&lt;/span&gt;&lt;span&gt;();&lt;/span&gt;&lt;span&gt;          &lt;/span&gt;&lt;span&gt;// closes on the first hit&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;var&lt;/span&gt;&lt;span&gt; card     &lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;await&lt;/span&gt;&lt;span&gt; media&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;ScanCreditCardAsync&lt;/span&gt;&lt;span&gt;();&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;var&lt;/span&gt;&lt;span&gt; licence  &lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;await&lt;/span&gt;&lt;span&gt; media&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;ScanDriversLicenseAsync&lt;/span&gt;&lt;span&gt;();&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;var&lt;/span&gt;&lt;span&gt; passport &lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;await&lt;/span&gt;&lt;span&gt; media&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;ScanPassportAsync&lt;/span&gt;&lt;span&gt;();&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;var&lt;/span&gt;&lt;span&gt; contact  &lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;await&lt;/span&gt;&lt;span&gt; media&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;ScanBusinessCardAsync&lt;/span&gt;&lt;span&gt;();&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;
+&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;await&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;foreach&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;var&lt;/span&gt;&lt;span&gt; scanned &lt;/span&gt;&lt;span&gt;in&lt;/span&gt;&lt;span&gt; media&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;ScanBarcodesAsync&lt;/span&gt;&lt;span&gt;())&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;// stays up and streams&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;    &lt;/span&gt;&lt;span&gt;this&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;Codes&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;Add&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;scanned&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;Value&lt;/span&gt;&lt;span&gt;);&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/figure&gt;&lt;/div&gt;
+&lt;p&gt;Every scan comes in &lt;strong&gt;two shapes&lt;/strong&gt;, and the plural one is the real one: the modal opens when
+enumeration &lt;em&gt;starts&lt;/em&gt; and closes when it ends, so the singular overload is literally “take the first,
+then stop enumerating”. Cancellation, the user tapping ✓, &lt;code dir=&quot;auto&quot;&gt;MaxResults&lt;/code&gt; and &lt;code dir=&quot;auto&quot;&gt;Timeout&lt;/code&gt; all end it the
+same way. Duplicate filtering is on by default — a code sitting in front of the lens is otherwise
+re-read every time it drifts out of view and back — and the key is chosen per type rather than by
+generic equality: symbology &lt;strong&gt;plus&lt;/strong&gt; value for a barcode, since the same digits as an EAN-13 and as a
+QR code are two different scans.&lt;/p&gt;
+&lt;p&gt;A few decisions worth calling out, because they are the ones you would otherwise hit later:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Anything that presents UI asks for its own permissions first&lt;/strong&gt;, and returns &lt;code dir=&quot;auto&quot;&gt;null&lt;/code&gt; on a cancel or
+a refusal rather than throwing. A cancelled camera is an ordinary outcome, not an exception.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;The modal ships no localizable strings of its own.&lt;/strong&gt; Close, torch, flip, flash, retake and accept
+are drawn vector paths, not font glyphs or emoji — so there is nothing on the page to translate, and
+the only text it shows is the &lt;code dir=&quot;auto&quot;&gt;Title&lt;/code&gt; and &lt;code dir=&quot;auto&quot;&gt;Instructions&lt;/code&gt; you supply already localized.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;A scan modal has no capture button at all.&lt;/strong&gt; The camera is on and streaming results; a shutter
+would invite a tap with nothing for a still to be the result of.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Compression defaults live at registration.&lt;/strong&gt; “Our photos are 85% JPEG capped at 2048px” is stated
+once rather than at twenty call sites, and the per-call options are nullable so &lt;em&gt;unset&lt;/em&gt; is
+distinguishable from &lt;em&gt;deliberately 92&lt;/em&gt;. Nothing is re-encoded when nothing was asked for.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;The service knows nothing about barcodes.&lt;/strong&gt; It exposes one primitive — &lt;code dir=&quot;auto&quot;&gt;ScanAsync&amp;#x3C;T&gt;&lt;/code&gt; — and each
+analyzer package contributes its typed verb on top. It is public, so an analyzer we ship no verb for
+is a dozen lines rather than a fork.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;→ &lt;a href=&quot;https://www.shinylib.net/controls/cameraview/media-service&quot;&gt;IMediaService&lt;/a&gt;&lt;/p&gt;
+&lt;hr&gt;
+&lt;div&gt;&lt;h2 id=&quot;a-free-form-notebook-in-the-office-packages&quot;&gt;A free-form Notebook, in the Office packages&lt;/h2&gt;&lt;/div&gt;
+&lt;p&gt;&lt;code dir=&quot;auto&quot;&gt;NotebookEditor&lt;/code&gt; is the lone canvas; &lt;code dir=&quot;auto&quot;&gt;NotebookEditorView&lt;/code&gt; wraps it in a ribbon, section tabs and a page
+list. A OneNote-style page you write anywhere on, draw over, and fill with the same shapes, pictures
+and rich text as the &lt;code dir=&quot;auto&quot;&gt;.docx&lt;/code&gt; and &lt;code dir=&quot;auto&quot;&gt;.pptx&lt;/code&gt; editors.&lt;/p&gt;
+&lt;div&gt;&lt;figure&gt;&lt;figcaption&gt;&lt;/figcaption&gt;&lt;pre dir=&quot;ltr&quot;&gt;&lt;code&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;var&lt;/span&gt;&lt;span&gt; notebook &lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span&gt; NotebookDocument&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;Create&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;&quot;Field notebook&quot;&lt;/span&gt;&lt;span&gt;);&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;using&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;var&lt;/span&gt;&lt;span&gt; opened &lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;await&lt;/span&gt;&lt;span&gt; NotebookDocument&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;OpenAsync&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span&gt;&quot;field.shinynote&quot;&lt;/span&gt;&lt;span&gt;);&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/figure&gt;&lt;/div&gt;
+&lt;div&gt;&lt;figure&gt;&lt;figcaption&gt;&lt;/figcaption&gt;&lt;pre dir=&quot;ltr&quot;&gt;&lt;code&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;&amp;#x3C;&lt;/span&gt;&lt;span&gt;div&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;style&lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span&gt;&quot;&lt;/span&gt;&lt;span&gt;height:640px&quot;&lt;/span&gt;&lt;span&gt;&gt;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;    &lt;/span&gt;&lt;span&gt;&amp;#x3C;&lt;/span&gt;&lt;span&gt;NotebookEditorView&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;Notebook&lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span&gt;&quot;notebook&quot;&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;@bind-Tool&lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span&gt;&quot;tool&quot;&lt;/span&gt;&lt;span&gt; /&gt;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;&amp;#x3C;/&lt;/span&gt;&lt;span&gt;div&lt;/span&gt;&lt;span&gt;&gt;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/figure&gt;&lt;/div&gt;
+&lt;div&gt;&lt;figure&gt;&lt;figcaption&gt;&lt;/figcaption&gt;&lt;pre dir=&quot;ltr&quot;&gt;&lt;code&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;&amp;#x3C;&lt;/span&gt;&lt;span&gt;office&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span&gt;NotebookEditorView&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;x&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span&gt;Name&lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span&gt;&quot;Editor&quot;&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;/&gt;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/figure&gt;&lt;/div&gt;
+&lt;p&gt;The one structural difference from a slide is that &lt;strong&gt;a page has no edges&lt;/strong&gt;. A slide is a fixed artboard
+the viewer fits to the window; a page grows to hold whatever is on it — its extent is the minimum
+unioned with every item’s bounds plus padding — and the canvas scrolls and zooms instead, so there is
+always blank room past the furthest thing to keep writing into. Everything else is machinery the other
+three editors already run on: the same shape geometry, the same rich-text layout engine, the same
+SkiaSharp painter shared verbatim by both hosts, the same transactional undo stack.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;MAUI&lt;/strong&gt; (iOS)&lt;/p&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;Ribbon, section tabs, page list&lt;/th&gt;
+&lt;th&gt;Shapes and ink on a page&lt;/th&gt;
+&lt;th&gt;The Draw tab&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;img src=&quot;https://www.shinylib.net/images/notebook/s1.png&quot; width=&quot;220&quot; alt=&quot;The notebook with its ribbon, the Kick-off and Research section tabs and the page list open on iOS&quot;&gt;&lt;/td&gt;
+&lt;td&gt;&lt;img src=&quot;https://www.shinylib.net/images/notebook/s2.png&quot; width=&quot;220&quot; alt=&quot;A grid-ruled page carrying shapes and a pen stroke on iOS&quot;&gt;&lt;/td&gt;
+&lt;td&gt;&lt;img src=&quot;https://www.shinylib.net/images/notebook/s3.png&quot; width=&quot;220&quot; alt=&quot;The Draw tab with the pointer, lasso, hand, pen, highlighter and eraser on iOS&quot;&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;p&gt;&lt;strong&gt;Blazor&lt;/strong&gt;&lt;/p&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;&lt;code dir=&quot;auto&quot;&gt;NotebookEditorView&lt;/code&gt;&lt;/th&gt;
+&lt;th&gt;The Draw tab on a sketch page&lt;/th&gt;
+&lt;th&gt;&lt;code dir=&quot;auto&quot;&gt;NotebookEditor&lt;/code&gt;, no chrome&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;img src=&quot;https://www.shinylib.net/images/notebook/blazor-s1.png&quot; width=&quot;320&quot; alt=&quot;The notebook with its ribbon, section tabs and page list on Blazor&quot;&gt;&lt;/td&gt;
+&lt;td&gt;&lt;img src=&quot;https://www.shinylib.net/images/notebook/blazor-s2.png&quot; width=&quot;320&quot; alt=&quot;The Draw tab over a grid-ruled page of shapes, arrows and a pen stroke on Blazor&quot;&gt;&lt;/td&gt;
+&lt;td&gt;&lt;img src=&quot;https://www.shinylib.net/images/notebook/blazor-s3.png&quot; width=&quot;320&quot; alt=&quot;NotebookEditor with no chrome — a ruled page with highlighted text, an ink annotation and a shape on Blazor&quot;&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;p&gt;&lt;strong&gt;Three layers of state, kept apart deliberately.&lt;/strong&gt; The &lt;em&gt;tool&lt;/em&gt; decides what a press starts — Select,
+Text, Shape, Pen, Highlighter, Eraser, Lasso, Pan. The &lt;em&gt;selection&lt;/em&gt; is a &lt;strong&gt;set&lt;/strong&gt; of item ids rather than
+a single index, because a lasso routinely catches thirty strokes and a picture and they all have to
+move together. &lt;em&gt;Text editing&lt;/em&gt; is a caret inside exactly one item. Escape steps back out one layer at a
+time — leaves the text, puts the tool down, clears the selection — which is the only affordance that
+makes a modal canvas safe to hand someone.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Ink is a real model, not a stroke overlay.&lt;/strong&gt; Pressure is normalised 0..1 where &lt;strong&gt;0.5 means “no
+idea”&lt;/strong&gt; — the value a mouse, a finger on a screen with no force sensor and a stylus mid-flick all
+report — and it multiplies the pen’s nominal width rather than replacing it, so switching device does
+not change how thick the pen looks. The highlighter paints &lt;em&gt;beneath&lt;/em&gt; every other item, because ink over
+text greys the glyphs even at 40% alpha, which is exactly what a highlighter is not for. The point
+eraser &lt;strong&gt;splits a stroke into separate items&lt;/strong&gt; where it passes through rather than leaving a hole in
+the point list. Hit-testing and lasso capture both work against a stroke’s &lt;strong&gt;path&lt;/strong&gt;, not its bounding
+box — a stroke’s rectangle is mostly empty, so treating it as solid makes one flourish swallow every
+click in that corner.&lt;/p&gt;
+&lt;p&gt;&lt;code dir=&quot;auto&quot;&gt;.shinynote&lt;/code&gt; is a zip holding JSON and the pictures: &lt;code dir=&quot;auto&quot;&gt;notebook.json&lt;/code&gt; for the notebook, its sections and
+each page’s settings, &lt;code dir=&quot;auto&quot;&gt;pages/{pageId}.json&lt;/code&gt; for that page’s items in z-order, pictures as files under
+&lt;code dir=&quot;auto&quot;&gt;media/&lt;/code&gt;. Pages are separate entries because a notebook is the one Office-shaped thing here that
+genuinely grows without bound, and it makes a page recoverable when a neighbour is corrupt. This is
+also the one editor whose &lt;strong&gt;model is the truth&lt;/strong&gt; rather than a projection of an OOXML package, so there
+is no byte-identical promise — the equivalent guarantee is that everything survives a save and reopen.&lt;/p&gt;
+&lt;p&gt;It is also the one Office surface whose &lt;strong&gt;page follows the app theme&lt;/strong&gt;. A document and a deck are
+pictures of something printed, so tinting the paper misrepresents the file; a notebook page was never
+printed and has no canonical appearance. Existing ink is never recoloured, though — repainting a user’s
+strokes is not theming.&lt;/p&gt;
+&lt;p&gt;→ &lt;a href=&quot;https://www.shinylib.net/controls/notebook/&quot;&gt;Notebook&lt;/a&gt;&lt;/p&gt;
+&lt;hr&gt;
+&lt;div&gt;&lt;h2 id=&quot;the-office-editors-got-their-ribbons&quot;&gt;The Office editors got their ribbons&lt;/h2&gt;&lt;/div&gt;
+&lt;p&gt;The Spreadsheet, Document Editor, Slide Editor and Image Editor were each a single scrolling strip of
+two dozen icons separated by anonymous hairlines. They are &lt;strong&gt;titled groups on tabs&lt;/strong&gt; now, with undo and
+redo in a quick access row where they never move.&lt;/p&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;Control&lt;/th&gt;
+&lt;th&gt;Tabs&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;strong&gt;Spreadsheet&lt;/strong&gt;&lt;/td&gt;
+&lt;td&gt;Home (Clipboard · Font · Alignment · Number · Editing) · &lt;strong&gt;Data&lt;/strong&gt; (Cells · Columns · Functions)&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;strong&gt;Document Editor&lt;/strong&gt;&lt;/td&gt;
+&lt;td&gt;Home (Font · Paragraph · Proofing) · Layout (Page Setup · Insert · Zoom) · Shapes&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;strong&gt;Slide Editor&lt;/strong&gt;&lt;/td&gt;
+&lt;td&gt;Home (Slide · Font · Paragraph) · Insert · Shapes&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;strong&gt;Image Editor&lt;/strong&gt;&lt;/td&gt;
+&lt;td&gt;Home (Tools · Shapes · Image) · View · contextual &lt;em&gt;Drawing / Shape / Text Tools&lt;/em&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;p&gt;&lt;strong&gt;Blazor&lt;/strong&gt;&lt;/p&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;Home tab, in named groups&lt;/th&gt;
+&lt;th&gt;Insert tab&lt;/th&gt;
+&lt;th&gt;Narrow — low-priority groups folded&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;img src=&quot;https://www.shinylib.net/images/ribbon/blazor-s1.png&quot; width=&quot;640&quot; alt=&quot;The Home tab with Clipboard, Font, Paragraph and Editing groups&quot;&gt;&lt;/td&gt;
+&lt;td&gt;&lt;img src=&quot;https://www.shinylib.net/images/ribbon/blazor-s2.png&quot; width=&quot;640&quot; alt=&quot;The Insert tab with the Tables and Illustrations groups&quot;&gt;&lt;/td&gt;
+&lt;td&gt;&lt;img src=&quot;https://www.shinylib.net/images/ribbon/blazor-s3.png&quot; width=&quot;640&quot; alt=&quot;The same bar in a narrow window with low-priority groups folded into buttons&quot;&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;p&gt;&lt;strong&gt;MAUI&lt;/strong&gt; (iOS)&lt;/p&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;Phone width — every group a button&lt;/th&gt;
+&lt;th&gt;A contextual tab&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;img src=&quot;https://www.shinylib.net/images/ribbon/s1.png&quot; width=&quot;220&quot; alt=&quot;Every group collapsed to a single button on a phone-width window&quot;&gt;&lt;/td&gt;
+&lt;td&gt;&lt;img src=&quot;https://www.shinylib.net/images/ribbon/s2.png&quot; width=&quot;220&quot; alt=&quot;The Format tab appearing once a picture is selected&quot;&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;p&gt;&lt;em&gt;The &lt;code dir=&quot;auto&quot;&gt;Ribbon&lt;/code&gt; on its own demo page — the same bar the four Office editors now wear.&lt;/em&gt;&lt;/p&gt;
+&lt;p&gt;The tab strip stays off by default where there is a single tab to show — these are bars a host drops
+above a surface, not an application’s whole chrome, and a strip carrying one “Home” is noise.&lt;/p&gt;
+&lt;p&gt;The split is by &lt;strong&gt;what a command changes&lt;/strong&gt;, not by how often it is reached. On the spreadsheet, &lt;em&gt;Home&lt;/em&gt;
+changes how a cell looks and &lt;em&gt;Data&lt;/em&gt; changes the shape of the sheet under it — which is what let the
+structural half finally grow past its ceiling. Delete rows and columns now sit beside the insert pair
+whose icons they mirror; a &lt;strong&gt;Width&lt;/strong&gt; split button fits columns to their contents and offers four fixed
+widths behind its chevron, including the sheet’s own default (the only way back once a column has been
+dragged); hide and unhide columns; and a &lt;strong&gt;function library&lt;/strong&gt; gives SUM, AVERAGE, COUNT, MIN and MAX a
+button each. All of those existed on &lt;code dir=&quot;auto&quot;&gt;SpreadsheetController&lt;/code&gt; with nothing on the bar to reach them.&lt;/p&gt;
+&lt;p&gt;The document editor was tried with four tabs, and Insert, Layout and Review each ended up holding a
+single group — a click to reach a bar with one button on it. Proofing rides on Home instead, because
+spelling is something you do while writing rather than a separate pass. The slide editor stops at two,
+because a slide is a fixed artboard always scaled to fit: there is nothing to pan to or zoom in on, so
+nothing to fill a third tab with.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Shapes are a tab in both editors, not a dropdown.&lt;/strong&gt; Twenty shapes behind one button is a panel large
+enough to cover the document it is about to draw on. Every button is drawn as the shape it inserts,
+using the same polygon, star and arrow maths the painter uses to lay that shape into the document —
+hand-drawn icons drift from what actually gets inserted the first time either side is adjusted.&lt;/p&gt;
+&lt;p&gt;Two ribbon features came out of this and belong to &lt;code dir=&quot;auto&quot;&gt;Ribbon&lt;/code&gt; itself:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;&lt;code dir=&quot;auto&quot;&gt;Ribbon.SimplifyBelowWidth&lt;/code&gt;&lt;/strong&gt; switches the bar to the dense one-row layout on its own. Group
+collapsing is the wrong answer at phone width — it folds groups into dropdowns worst-first, which is
+right when a window is a little too narrow, but on a phone there is room for no group at all and
+every command ends up behind a dropdown. A collapse the user asked for is never overridden.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;A ribbon that scrolls now says so.&lt;/strong&gt; Where collapsing is off, or the collapsed groups still do not
+fit, the body scrolls — and a scrolling bar looked exactly like one that did not. Both hosts draw a
+fade on whichever edge still has content past it. The platform scroll indicator is not the answer: on
+iOS and Android it only appears once a scroll is under way, which is after the moment the user needed
+to be told.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;aside aria-label=&quot;Breaking — MAUI only&quot;&gt;&lt;p aria-hidden=&quot;true&quot;&gt;Breaking — MAUI only&lt;/p&gt;&lt;div&gt;&lt;p&gt;The MAUI &lt;code dir=&quot;auto&quot;&gt;Ribbon&lt;/code&gt; moved from &lt;code dir=&quot;auto&quot;&gt;Shiny.Maui.Controls.Desktop&lt;/code&gt; into &lt;code dir=&quot;auto&quot;&gt;Shiny.Maui.Controls&lt;/code&gt;, and its
+namespace with it: &lt;code dir=&quot;auto&quot;&gt;Shiny.Maui.Controls.Desktop.Ribbons&lt;/code&gt; → &lt;code dir=&quot;auto&quot;&gt;Shiny.Maui.Controls.Ribbons&lt;/code&gt;. The desktop
+package’s target frameworks stop at the desktop ones, which put the ribbon out of reach of every core
+control that wanted it. &lt;strong&gt;XAML is unaffected&lt;/strong&gt; — it was always mapped onto the
+&lt;code dir=&quot;auto&quot;&gt;http://shiny.net/maui/controls&lt;/code&gt; URI, so &lt;code dir=&quot;auto&quot;&gt;shiny:Ribbon&lt;/code&gt; reads exactly as before and only a C# &lt;code dir=&quot;auto&quot;&gt;using&lt;/code&gt;
+needs changing. Blazor already had it in core and does not move.&lt;/p&gt;&lt;/div&gt;&lt;/aside&gt;
+&lt;p&gt;→ &lt;a href=&quot;https://www.shinylib.net/controls/ribbon/&quot;&gt;Ribbon&lt;/a&gt; · &lt;a href=&quot;https://www.shinylib.net/controls/spreadsheet/&quot;&gt;Spreadsheet&lt;/a&gt; ·
+&lt;a href=&quot;https://www.shinylib.net/controls/document-editor/&quot;&gt;Document Editor&lt;/a&gt; · &lt;a href=&quot;https://www.shinylib.net/controls/slide-editor/&quot;&gt;Slide Editor&lt;/a&gt; ·
+&lt;a href=&quot;https://www.shinylib.net/controls/imageeditor/&quot;&gt;Image Editor&lt;/a&gt;&lt;/p&gt;
+&lt;hr&gt;
+&lt;div&gt;&lt;h2 id=&quot;find-on-all-three-office-controls&quot;&gt;Find, on all three Office controls&lt;/h2&gt;&lt;/div&gt;
+&lt;p&gt;Home ▸ Find carries a box, a &lt;code dir=&quot;auto&quot;&gt;3/12&lt;/code&gt; readout and a previous/next pair on the Word, PowerPoint and Excel
+toolbars — one &lt;code dir=&quot;auto&quot;&gt;OfficeFindBar&lt;/code&gt; per host over one &lt;code dir=&quot;auto&quot;&gt;IFindController&lt;/code&gt;, which all three finders implement.
+The bar has no idea whether “the next one” is a paragraph below the fold, a shape on slide nine, or a
+cell three sheets over.&lt;/p&gt;
+&lt;p&gt;Typing searches as you type and &lt;strong&gt;steps onto the first hit at or after the caret&lt;/strong&gt;, not the top of the
+content — a find that always restarted at the beginning takes the user away from what they were
+reading. The arrows wrap, because a “next” that goes quiet at the last hit looks identical to one that
+has finished the document. A hit is &lt;strong&gt;selected&lt;/strong&gt; rather than merely scrolled to: everything a person
+does after finding a word operates on the word. Finding changes nothing, so it stays live in a
+read-only editor.&lt;/p&gt;
+&lt;p&gt;What each search covers is decided by what its arrows can reach. Word searches paragraphs and not table
+cells — a document position is a block and an offset, and a table has neither, so counting those hits
+would promise something “next” could never step to. PowerPoint searches the whole deck but only the
+shapes a slide itself owns, since a hit inside a layout or master would count the company name once per
+slide and step the user into something they cannot select. Excel searches cell text &lt;strong&gt;as the formula bar
+shows it&lt;/strong&gt;, which is the only choice under which searching &lt;code dir=&quot;auto&quot;&gt;SUM&lt;/code&gt; finds the cells that total something.&lt;/p&gt;
+&lt;p&gt;Every hit is washed amber and the one you are on is drawn as the &lt;strong&gt;selection&lt;/strong&gt; instead of stacking the
+two — stacking made the current match a muddy blend and the hardest thing on the page to pick out,
+which is the opposite of what it is for.&lt;/p&gt;
+&lt;p&gt;→ &lt;a href=&quot;https://www.shinylib.net/controls/office-find/&quot;&gt;Find in Office Documents&lt;/a&gt;&lt;/p&gt;
+&lt;hr&gt;
+&lt;div&gt;&lt;h2 id=&quot;slideview-presents&quot;&gt;&lt;code dir=&quot;auto&quot;&gt;SlideView&lt;/code&gt; presents&lt;/h2&gt;&lt;/div&gt;
+&lt;p&gt;A viewer shows a deck to the person holding the device. Presenting mode shows it to a room.&lt;/p&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;Blazor — &lt;code dir=&quot;auto&quot;&gt;SlideView&lt;/code&gt; inline&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;img src=&quot;https://www.shinylib.net/images/document-viewer/blazor-s2.png&quot; width=&quot;420&quot; alt=&quot;SlideView showing a .pptx slide inline on Blazor, fitted inside a bordered dark surround&quot;&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;p&gt;&lt;em&gt;&lt;code dir=&quot;auto&quot;&gt;SlideView&lt;/code&gt; inline. Presenting takes the border off, blacks the surround out and fits the slide edge
+to edge with the control bar over it.&lt;/em&gt;&lt;/p&gt;
+&lt;div&gt;&lt;figure&gt;&lt;figcaption&gt;&lt;/figcaption&gt;&lt;pre dir=&quot;ltr&quot;&gt;&lt;code&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;this&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;Viewer&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;StartPresenting&lt;/span&gt;&lt;span&gt;();&lt;/span&gt;&lt;span&gt;   &lt;/span&gt;&lt;span&gt;// MAUI&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/figure&gt;&lt;/div&gt;
+&lt;div&gt;&lt;figure&gt;&lt;figcaption&gt;&lt;/figcaption&gt;&lt;pre dir=&quot;ltr&quot;&gt;&lt;code&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;&amp;#x3C;&lt;/span&gt;&lt;span&gt;SlideView&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;@ref&lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span&gt;&quot;viewer&quot;&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;Deck&lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span&gt;&quot;deck&quot;&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;@bind-IsPresenting&lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span&gt;&quot;presenting&quot;&lt;/span&gt;&lt;span&gt; /&gt;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;@code&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;{&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;    &lt;/span&gt;&lt;span&gt;Task&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;PresentAsync&lt;/span&gt;&lt;span&gt;()&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;=&gt;&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;this&lt;/span&gt;&lt;span&gt;.&lt;/span&gt;&lt;span&gt;viewer&lt;/span&gt;&lt;span&gt;!.&lt;/span&gt;&lt;span&gt;StartPresentingAsync&lt;/span&gt;&lt;span&gt;();&lt;/span&gt;&lt;span&gt;   &lt;/span&gt;&lt;span&gt;// Blazor&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;}&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/figure&gt;&lt;/div&gt;
+&lt;p&gt;&lt;code dir=&quot;auto&quot;&gt;IsPresenting&lt;/code&gt; fits the slide &lt;strong&gt;edge to edge on black&lt;/strong&gt; with no border and no margin, drops the app’s
+chrome, and lays an auto-hiding control bar over it — previous, a counter, next, &lt;strong&gt;Notes&lt;/strong&gt;, Exit — that
+fades after a few seconds and comes back on a touch or a pointer move. Tapping advances, except in the
+left quarter of the surface, which goes back. &lt;code dir=&quot;auto&quot;&gt;Mode&lt;/code&gt; is ignored for the length of the show and restored
+when it ends, because a thumbnail wall is how you find a slide rather than how you show one, and the
+inline viewer is left on the slide the show &lt;em&gt;ended&lt;/em&gt; on.&lt;/p&gt;
+&lt;p&gt;Presenting also pins the theme: black surround whatever the app is set to, and the slide’s border
+dropped. A viewer’s chrome is part of an app, but on a projector any lift at all reads as a grey frame
+around the deck.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;Speaker notes&lt;/strong&gt; are in the show. The Notes button appears only when some slide in the deck actually
+has them, and the panel does &lt;em&gt;not&lt;/em&gt; fade with the bar — notes are read while you are talking rather than
+while you are moving the pointer, so putting them on the chrome’s timer would mean wiggling the mouse
+to finish a sentence.&lt;/p&gt;
+&lt;p&gt;On MAUI the show is a &lt;strong&gt;modal page carrying its own &lt;code dir=&quot;auto&quot;&gt;SlideView&lt;/code&gt;&lt;/strong&gt;, not a re-parented viewer: moving a
+view in the tree rebuilds its platform view, which is a visible stall on a canvas. Its own controller
+too — a controller owns a viewport, and sharing one would leave the inline viewer laid out for the
+projector after the show ended, with nothing to resize it back. Only the index crosses back. A modal
+page is also what makes the platform back gesture work, and the display is kept awake for the duration.&lt;/p&gt;
+&lt;p&gt;On Blazor the CSS covers the viewport &lt;strong&gt;and then&lt;/strong&gt; the Fullscreen API is asked for on top of it, in that
+order — &lt;code dir=&quot;auto&quot;&gt;requestFullscreen&lt;/code&gt; can be refused, and a refusal still has to give the room a full-window deck
+rather than nothing at all. &lt;code dir=&quot;auto&quot;&gt;F5&lt;/code&gt; starts a show and &lt;code dir=&quot;auto&quot;&gt;Escape&lt;/code&gt; leaves one, which are PowerPoint’s keys.
+Prefer &lt;code dir=&quot;auto&quot;&gt;StartPresentingAsync()&lt;/code&gt; over setting the bound parameter: a browser grants fullscreen only
+inside the gesture that asked for it, and a round trip through a parameter loses that gesture.&lt;/p&gt;
+&lt;p&gt;→ &lt;a href=&quot;https://www.shinylib.net/controls/document-viewer/presenting&quot;&gt;Presenting mode&lt;/a&gt;&lt;/p&gt;
+&lt;hr&gt;
+&lt;div&gt;&lt;h2 id=&quot;the-rest-of-the-office-work&quot;&gt;The rest of the Office work&lt;/h2&gt;&lt;/div&gt;
+&lt;p&gt;Individually small, collectively the difference between a demo and something you would hand a user:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Page orientation.&lt;/strong&gt; Layout ▸ Page carries Portrait and Landscape as two toggles rather than one,
+because a page is one of two things rather than on or off. Turning the paper swaps the dimensions
+&lt;strong&gt;and&lt;/strong&gt; writes &lt;code dir=&quot;auto&quot;&gt;w:orient&lt;/code&gt; — do one without the other and Word either shows the wrong state or
+re-swaps on open.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Page numbering, headers, footers, page breaks and print layout&lt;/strong&gt; are on the ribbon. All four were
+already in the controller and reachable only from code. The page number is a menu rather than a
+button, because a number has a place and a form, and it &lt;em&gt;appends&lt;/em&gt; to a header already there rather
+than replacing it.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Page margins&lt;/strong&gt; are four buttons — Normal, Narrow, Moderate, Wide — rather than one button that
+opens a sheet of four. Four is few enough to show, and the whole point of a ribbon is that the
+choices are on it.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Zoom, and a fit-width that makes a page readable on a phone.&lt;/strong&gt; Pinch on touch, ctrl-wheel on the
+desktop, and a Zoom group stepping 50 – 300%. &lt;strong&gt;Fit width&lt;/strong&gt; sets the zoom so the page exactly spans
+the window, which on a phone is the difference between a document you can read and one you pan across
+a line at a time.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Cut, copy, paste, insert row and insert column on the spreadsheet&lt;/strong&gt; — whole rows and columns, not
+just cell ranges, taking values, formulas and formatting as one undoable step. A &lt;strong&gt;marching-ants
+border&lt;/strong&gt; marks what is on the clipboard, in its own colour rather than a dashed version of the
+selection green, since marking a source and moving to a destination is the whole shape of a paste.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Both editable surfaces can be panned with a finger.&lt;/strong&gt; A drag meant “extend the selection”, which is
+right for a mouse and left touch with no gesture to scroll with — on a phone there was no way to
+reach a column off the right-hand edge at all. Under touch a tap selects, a drag &lt;strong&gt;pans&lt;/strong&gt;, and the
+selection is extended by dragging the round handles on its ends. Nothing changes for a mouse. The
+kind is read off each pointer event rather than decided per platform, because both turn up in one
+session on an iPad with a trackpad.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Spelling suggestions on the keyboard accessory bar&lt;/strong&gt; &lt;em&gt;(iOS/Android)&lt;/em&gt;. The red underline was the
+whole of what a phone user got, since the menu that acts on one hangs off a long press — and a long
+press is not a gesture anyone performs on a word they were not already suspicious of. Corrections now
+appear above the keyboard while the caret is inside a misspelling, with Ignore and Add beside them.
+From the toolbar, Home ▸ Proofing walks the errors in either direction for a complete review loop.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Watermarks, on the viewers as well as the editors.&lt;/strong&gt; &lt;code dir=&quot;auto&quot;&gt;Watermark&lt;/code&gt; draws a picture behind the content
+on all six controls, defaulting to a 0.15 wash because the failure people actually hit is one drawn
+at full strength that makes the page unusable. It is a &lt;strong&gt;display&lt;/strong&gt; watermark — drawn, not written
+into the file — which is deliberate: Word keeps a VML shape in the header part, Excel has no
+watermark at all and fakes it with a header image, and PowerPoint expects a picture on the slide
+master, so persisting means three unrelated mechanisms where drawing means one.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Each Office control wears its own colour.&lt;/strong&gt; &lt;code dir=&quot;auto&quot;&gt;Accent&lt;/code&gt; paints the ribbon’s header band, tab ink and
+underline, and defaults to the colour Microsoft’s own application wears — Excel green &lt;code dir=&quot;auto&quot;&gt;#107C41&lt;/code&gt;, Word
+blue &lt;code dir=&quot;auto&quot;&gt;#185ABD&lt;/code&gt;, PowerPoint red &lt;code dir=&quot;auto&quot;&gt;#C43E1C&lt;/code&gt;. A user reads those colours as “spreadsheet” and “slides”
+before any label has been looked at. It is the one part of an Office control’s appearance
+deliberately &lt;em&gt;not&lt;/em&gt; taken from the app’s theme; set your own brand colour, or &lt;code dir=&quot;auto&quot;&gt;null&lt;/code&gt; to leave the bar
+on the theme.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;hr&gt;
+&lt;div&gt;&lt;h2 id=&quot;timelineview&quot;&gt;&lt;code dir=&quot;auto&quot;&gt;TimelineView&lt;/code&gt;&lt;/h2&gt;&lt;/div&gt;
+&lt;p&gt;A vertical rail of markers with arbitrary content beside each one — the wizard’s three-state marker
+turned on its side and made item-driven. An activity feed, an order’s progress, an audit trail, a
+changelog.&lt;/p&gt;
+&lt;div&gt;&lt;figure&gt;&lt;figcaption&gt;&lt;/figcaption&gt;&lt;pre dir=&quot;ltr&quot;&gt;&lt;code&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;&amp;#x3C;&lt;/span&gt;&lt;span&gt;shiny&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span&gt;TimelineView&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;ItemsSource&lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span&gt;&quot;{Binding Events}&quot;&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;ActiveIndex&lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span&gt;&quot;2&quot;&lt;/span&gt;&lt;span&gt;&gt;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;    &lt;/span&gt;&lt;span&gt;&amp;#x3C;&lt;/span&gt;&lt;span&gt;shiny&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span&gt;TimelineView.ItemTemplate&lt;/span&gt;&lt;span&gt;&gt;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;        &lt;/span&gt;&lt;span&gt;&amp;#x3C;&lt;/span&gt;&lt;span&gt;DataTemplate&lt;/span&gt;&lt;span&gt;&gt;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;            &lt;/span&gt;&lt;span&gt;&amp;#x3C;&lt;/span&gt;&lt;span&gt;VerticalStackLayout&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;Spacing&lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span&gt;&quot;2&quot;&lt;/span&gt;&lt;span&gt;&gt;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;                &lt;/span&gt;&lt;span&gt;&amp;#x3C;&lt;/span&gt;&lt;span&gt;Label&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;Text&lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span&gt;&quot;{Binding Title}&quot;&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;FontAttributes&lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span&gt;&quot;Bold&quot;&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;/&gt;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;                &lt;/span&gt;&lt;span&gt;&amp;#x3C;&lt;/span&gt;&lt;span&gt;Label&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;Text&lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span&gt;&quot;{Binding Detail}&quot;&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;FontSize&lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span&gt;&quot;13&quot;&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;Opacity&lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span&gt;&quot;0.75&quot;&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;/&gt;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;            &lt;/span&gt;&lt;span&gt;&amp;#x3C;/&lt;/span&gt;&lt;span&gt;VerticalStackLayout&lt;/span&gt;&lt;span&gt;&gt;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;        &lt;/span&gt;&lt;span&gt;&amp;#x3C;/&lt;/span&gt;&lt;span&gt;DataTemplate&lt;/span&gt;&lt;span&gt;&gt;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;    &lt;/span&gt;&lt;span&gt;&amp;#x3C;/&lt;/span&gt;&lt;span&gt;shiny&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span&gt;TimelineView.ItemTemplate&lt;/span&gt;&lt;span&gt;&gt;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;&amp;#x3C;/&lt;/span&gt;&lt;span&gt;shiny&lt;/span&gt;&lt;span&gt;:&lt;/span&gt;&lt;span&gt;TimelineView&lt;/span&gt;&lt;span&gt;&gt;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/figure&gt;&lt;/div&gt;
+&lt;div&gt;&lt;figure&gt;&lt;figcaption&gt;&lt;/figcaption&gt;&lt;pre dir=&quot;ltr&quot;&gt;&lt;code&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;&amp;#x3C;&lt;/span&gt;&lt;span&gt;TimelineView&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;TItem&lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span&gt;&quot;Delivery&quot;&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;ItemsSource&lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span&gt;&quot;events&quot;&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;ActiveIndex&lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span&gt;&quot;2&quot;&lt;/span&gt;&lt;span&gt;&gt;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;    &lt;/span&gt;&lt;span&gt;&amp;#x3C;&lt;/span&gt;&lt;span&gt;ItemTemplate&lt;/span&gt;&lt;span&gt;&gt;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;        &lt;/span&gt;&lt;span&gt;&amp;#x3C;&lt;/span&gt;&lt;span&gt;div&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;class&lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span&gt;&quot;entry-title&quot;&lt;/span&gt;&lt;span&gt;&gt;&lt;/span&gt;&lt;span&gt;@&lt;/span&gt;&lt;span&gt;context.Title&lt;/span&gt;&lt;span&gt;&amp;#x3C;/&lt;/span&gt;&lt;span&gt;div&lt;/span&gt;&lt;span&gt;&gt;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;        &lt;/span&gt;&lt;span&gt;&amp;#x3C;&lt;/span&gt;&lt;span&gt;div&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;class&lt;/span&gt;&lt;span&gt;=&lt;/span&gt;&lt;span&gt;&quot;entry-body&quot;&lt;/span&gt;&lt;span&gt;&gt;&lt;/span&gt;&lt;span&gt;@&lt;/span&gt;&lt;span&gt;context.Detail&lt;/span&gt;&lt;span&gt;&amp;#x3C;/&lt;/span&gt;&lt;span&gt;div&lt;/span&gt;&lt;span&gt;&gt;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;    &lt;/span&gt;&lt;span&gt;&amp;#x3C;/&lt;/span&gt;&lt;span&gt;ItemTemplate&lt;/span&gt;&lt;span&gt;&gt;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;&amp;#x3C;/&lt;/span&gt;&lt;span&gt;TimelineView&lt;/span&gt;&lt;span&gt;&gt;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/figure&gt;&lt;/div&gt;
+&lt;p&gt;&lt;code dir=&quot;auto&quot;&gt;ActiveIndex&lt;/code&gt; says how far along it is: nodes before it are complete, the one at it is current and
+draws a ring, everything after is pending, and the connector fills to match so the rail reads as a
+progress bar rather than a set of unrelated links. It &lt;strong&gt;defaults to -1&lt;/strong&gt; — a timeline handed no
+position should not silently claim its first entry has happened — and &lt;code dir=&quot;auto&quot;&gt;AllActive&lt;/code&gt; fills every node for
+a history where everything has already happened.&lt;/p&gt;
+&lt;p&gt;Rows size to their content, which is what decides how the rail is built: each node is one row whose
+height comes from whatever the template produced, and the connector stretches to fill it. That is why
+the rail is built &lt;strong&gt;per row&lt;/strong&gt; rather than drawn as one continuous line behind the stack — a single line
+would have to be measured against a total height nothing knows until after layout. The marker sits a
+little below the top of its row so it lines up with the &lt;em&gt;first line of text&lt;/em&gt; rather than the middle of
+the content box. Not virtualized on either host: the deliberate trade for rows of differing height,
+which is exactly what a recycling list is worst at.&lt;/p&gt;
+&lt;p&gt;The three templates bind to different things on purpose. &lt;code dir=&quot;auto&quot;&gt;ItemTemplate&lt;/code&gt; and &lt;code dir=&quot;auto&quot;&gt;OppositeTemplate&lt;/code&gt; take the
+&lt;strong&gt;item&lt;/strong&gt;, because content beside a timeline is ordinary content and should not reach through a wrapper
+to say &lt;code dir=&quot;auto&quot;&gt;Item.Title&lt;/code&gt;. &lt;code dir=&quot;auto&quot;&gt;MarkerTemplate&lt;/code&gt; takes a &lt;strong&gt;&lt;code dir=&quot;auto&quot;&gt;TimelineNode&lt;/code&gt;&lt;/strong&gt; — index, state, whether it caps either
+end — because everything deciding how a marker is drawn is a property of position and none of it exists
+on the item.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;MAUI&lt;/strong&gt; (iOS)&lt;/p&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;Rail left, active at index 2&lt;/th&gt;
+&lt;th&gt;&lt;code dir=&quot;auto&quot;&gt;AllActive&lt;/code&gt;&lt;/th&gt;
+&lt;th&gt;&lt;code dir=&quot;auto&quot;&gt;RailPosition=&quot;Right&quot;&lt;/code&gt;&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;img src=&quot;https://www.shinylib.net/images/timeline/s1.png&quot; width=&quot;220&quot; alt=&quot;Timestamps opposite the rail, two nodes complete and the third current on iOS&quot;&gt;&lt;/td&gt;
+&lt;td&gt;&lt;img src=&quot;https://www.shinylib.net/images/timeline/s2.png&quot; width=&quot;220&quot; alt=&quot;Every node filled with AllActive on iOS&quot;&gt;&lt;/td&gt;
+&lt;td&gt;&lt;img src=&quot;https://www.shinylib.net/images/timeline/s3.png&quot; width=&quot;220&quot; alt=&quot;The rail on the right with the content on the left on iOS&quot;&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;p&gt;&lt;strong&gt;Blazor&lt;/strong&gt;&lt;/p&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;Rail left, active at index 2&lt;/th&gt;
+&lt;th&gt;&lt;code dir=&quot;auto&quot;&gt;AllActive&lt;/code&gt;&lt;/th&gt;
+&lt;th&gt;&lt;code dir=&quot;auto&quot;&gt;RailPosition=&quot;Right&quot;&lt;/code&gt;&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;img src=&quot;https://www.shinylib.net/images/timeline/blazor-s1.png&quot; width=&quot;320&quot; alt=&quot;Timestamps opposite the rail, two nodes complete and the third current on Blazor&quot;&gt;&lt;/td&gt;
+&lt;td&gt;&lt;img src=&quot;https://www.shinylib.net/images/timeline/blazor-s2.png&quot; width=&quot;320&quot; alt=&quot;Every node filled with AllActive on Blazor&quot;&gt;&lt;/td&gt;
+&lt;td&gt;&lt;img src=&quot;https://www.shinylib.net/images/timeline/blazor-s3.png&quot; width=&quot;320&quot; alt=&quot;The rail on the right with the content on the left on Blazor&quot;&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;p&gt;The third entry is long on purpose: its rail segment stretches to the row instead of assuming a fixed
+height, which is the whole reason the rail is built per row.&lt;/p&gt;
+&lt;p&gt;→ &lt;a href=&quot;https://www.shinylib.net/controls/timeline/&quot;&gt;Timeline&lt;/a&gt;&lt;/p&gt;
+&lt;hr&gt;
+&lt;div&gt;&lt;h2 id=&quot;motion-icons-42--111&quot;&gt;Motion icons: 42 → 111&lt;/h2&gt;&lt;/div&gt;
+&lt;p&gt;Sixty-nine new icons, each with motion &lt;strong&gt;authored&lt;/strong&gt; for it rather than a preset applied to it: a folder
+tab that lifts off its crease, a page that turns by squashing about the spine, three raindrops that
+fall, vanish and reappear above the cloud, a compass needle that settles in progressively smaller
+swings, a credit card that flips through a horizontal scale of zero.&lt;/p&gt;
+&lt;p&gt;The additions fill the gaps the original set had — a complete set of arrows and chevrons, the rest of
+the transport bar (&lt;code dir=&quot;auto&quot;&gt;stop&lt;/code&gt;, &lt;code dir=&quot;auto&quot;&gt;record&lt;/code&gt;, &lt;code dir=&quot;auto&quot;&gt;skip-back&lt;/code&gt;, &lt;code dir=&quot;auto&quot;&gt;skip-forward&lt;/code&gt;, &lt;code dir=&quot;auto&quot;&gt;shuffle&lt;/code&gt;, &lt;code dir=&quot;auto&quot;&gt;repeat&lt;/code&gt;, &lt;code dir=&quot;auto&quot;&gt;mute&lt;/code&gt;), files
+and folders, weather, and the round status glyphs — grouped in the docs as &lt;strong&gt;Actions, Navigation,
+Objects, Media, Files, Weather and Indicators&lt;/strong&gt;. Names stay one flat, case-insensitive namespace, so
+nothing about lookup or &lt;code dir=&quot;auto&quot;&gt;MotionIconLibrary.Names&lt;/code&gt; changes and no existing icon was renamed or redrawn.&lt;/p&gt;
+&lt;p&gt;Directional icons are &lt;strong&gt;matched sets&lt;/strong&gt;: every arrow travels the way it points and pulls its shaft in
+behind the head, every chevron bounces once in its own direction — so swapping &lt;code dir=&quot;auto&quot;&gt;arrow-right&lt;/code&gt; for
+&lt;code dir=&quot;auto&quot;&gt;arrow-left&lt;/code&gt; in a right-to-left layout gets the mirrored motion for free.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;MAUI&lt;/strong&gt; (iOS)&lt;/p&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;Triggers &amp;#x26; code-driven playback&lt;/th&gt;
+&lt;th&gt;Presets &amp;#x26; scrubbing&lt;/th&gt;
+&lt;th&gt;Browsing the set in the sample&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;img src=&quot;https://www.shinylib.net/images/motion-icons/s1.png&quot; width=&quot;220&quot; alt=&quot;Trigger, code-driven and preset demos on MAUI&quot;&gt;&lt;/td&gt;
+&lt;td&gt;&lt;img src=&quot;https://www.shinylib.net/images/motion-icons/s2.png&quot; width=&quot;220&quot; alt=&quot;Presets applied to any icon, and progress scrubbing&quot;&gt;&lt;/td&gt;
+&lt;td&gt;&lt;img src=&quot;https://www.shinylib.net/images/motion-icons/s3.png&quot; width=&quot;220&quot; alt=&quot;The built-in icon set on MAUI&quot;&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;p&gt;&lt;strong&gt;Blazor&lt;/strong&gt;&lt;/p&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;Triggers&lt;/th&gt;
+&lt;th&gt;Driven from code&lt;/th&gt;
+&lt;th&gt;Colour &amp;#x26; accent&lt;/th&gt;
+&lt;th&gt;Presets on any icon&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;&lt;img src=&quot;https://www.shinylib.net/images/motion-icons/blazor-s1.png&quot; width=&quot;220&quot; alt=&quot;Loop, hover, press and appear triggers on Blazor&quot;&gt;&lt;/td&gt;
+&lt;td&gt;&lt;img src=&quot;https://www.shinylib.net/images/motion-icons/blazor-s2.png&quot; width=&quot;220&quot; alt=&quot;IsPlaying bound to a busy flag on Blazor&quot;&gt;&lt;/td&gt;
+&lt;td&gt;&lt;img src=&quot;https://www.shinylib.net/images/motion-icons/blazor-s3.png&quot; width=&quot;220&quot; alt=&quot;Colour and accent colour on Blazor&quot;&gt;&lt;/td&gt;
+&lt;td&gt;&lt;img src=&quot;https://www.shinylib.net/images/motion-icons/blazor-s4.png&quot; width=&quot;220&quot; alt=&quot;Motion presets applied to any icon on Blazor&quot;&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;p&gt;Every one of those is a single frame of something that only makes sense moving — the
+&lt;a href=&quot;https://shinyorg.github.io/controls/&quot;&gt;playground&lt;/a&gt; is the honest version.&lt;/p&gt;
+&lt;p&gt;→ &lt;a href=&quot;https://www.shinylib.net/controls/motion-icons/&quot;&gt;Motion Icons&lt;/a&gt; · &lt;a href=&quot;https://www.shinylib.net/controls/motion-icons/icons/&quot;&gt;the icon set&lt;/a&gt;&lt;/p&gt;
+&lt;hr&gt;
+&lt;div&gt;&lt;h2 id=&quot;getting-started&quot;&gt;Getting started&lt;/h2&gt;&lt;/div&gt;
+&lt;div&gt;&lt;figure&gt;&lt;figcaption&gt;&lt;span&gt;&lt;/span&gt;&lt;/figcaption&gt;&lt;pre dir=&quot;ltr&quot;&gt;&lt;code&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;dotnet&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;add&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;package&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;Shiny.Maui.Controls&lt;/span&gt;&lt;span&gt;            &lt;/span&gt;&lt;span&gt;# .NET MAUI&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;dotnet&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;add&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;package&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;Shiny.Blazor.Controls&lt;/span&gt;&lt;span&gt;          &lt;/span&gt;&lt;span&gt;# Blazor&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;
+&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;dotnet&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;add&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;package&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;Shiny.Maui.Controls.Office&lt;/span&gt;&lt;span&gt;     &lt;/span&gt;&lt;span&gt;# Word, Excel, PowerPoint, Notebook&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;div&gt;&lt;div&gt;&lt;span&gt;dotnet&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;add&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;package&lt;/span&gt;&lt;span&gt; &lt;/span&gt;&lt;span&gt;Shiny.Maui.Controls.Camera&lt;/span&gt;&lt;span&gt;     &lt;/span&gt;&lt;span&gt;# CameraView + IMediaService&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;&lt;/code&gt;&lt;/pre&gt;&lt;/figure&gt;&lt;/div&gt;
+&lt;p&gt;The &lt;a href=&quot;https://www.shinylib.net/controls/release-notes/&quot;&gt;full 1.3 release notes&lt;/a&gt; carry everything, including the fixes this post
+skipped. Then go press things in the &lt;a href=&quot;https://shinyorg.github.io/controls/&quot;&gt;&lt;strong&gt;playground&lt;/strong&gt;&lt;/a&gt;, and see
+the &lt;a href=&quot;https://www.shinylib.net/controls/&quot;&gt;controls documentation&lt;/a&gt; for the rest.&lt;/p&gt;</content:encoded><category>Controls</category><category>MAUI</category><category>Blazor</category><category>Feature</category></item></channel></rss>
