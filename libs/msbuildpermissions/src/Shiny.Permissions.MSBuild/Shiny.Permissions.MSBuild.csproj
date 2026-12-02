@@ -9,8 +9,8 @@
         <Description>Android Manifest Permissions and Features - iOS PList Values - MAUI Collective Permissions - but from your CSPROJ</Description>
         <Authors>aritchie;ShinyLib</Authors>
         <PackageLicenseExpression>MIT</PackageLicenseExpression>
-        <PackageProjectUrl>https://github.com/shinyorg/msbuildpermissions</PackageProjectUrl>
-        <RepositoryUrl>https://github.com/shinyorg/msbuildpermissions</RepositoryUrl>
+        <PackageProjectUrl>https://github.com/shinyorg/shinyplatform/tree/main/libs/msbuildpermissions</PackageProjectUrl>
+        <RepositoryUrl>https://github.com/shinyorg/shinyplatform</RepositoryUrl>
         <RepositoryType>git</RepositoryType>
 
         <PackageIcon>icon.png</PackageIcon>

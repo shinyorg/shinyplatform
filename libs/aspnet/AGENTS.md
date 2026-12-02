@@ -2,10 +2,10 @@
 
 Guidance for maintaining this repo. Code lives in `src/`, tests in `tests/`, samples in `samples/`,
 the published Claude Code skills in `skills/`, and the public documentation site in a **separate**
-repo at `~/Desktop/dev/documentation` (rendered to https://shinylib.net/aspnet).
+repo at `docs` (rendered to https://shinylib.net/aspnet).
 
 **Shiny.AspNet** is a set of independent libraries for ASP.NET Core (`net10.0`), one package per concern.
-Most are ports of the `Shiny.Net.HttpServer` add-ons (`~/Desktop/dev/httpserver`) re-hosted on Kestrel.
+Most are ports of the `Shiny.Net.HttpServer` add-ons (`libs/httpserver`) re-hosted on Kestrel.
 Every shipping package is trim and Native AOT clean. Repo: https://github.com/shinyorg/aspnet.
 
 ## Layout
@@ -22,7 +22,7 @@ Every shipping package is trim and Native AOT clean. Repo: https://github.com/sh
 
 ```bash
 dotnet build Build.slnf -c Release       # the shipping set; packs .nupkg + .snupkg
-dotnet test AspNet.slnx                  # every test project
+dotnet test aspnet.slnf                  # every test project
 dotnet publish samples/Sample.Aot -r osx-arm64 -c Release   # Native AOT check (warnings are errors)
 ```
 
@@ -45,9 +45,9 @@ there's a reason not to.
      dependency is a regression, not a warning to suppress. A new library must be referenced and *used*
      from `Sample.Aot` — the analyzers on the library alone do not see every path an app reaches (a
      collection expression on a `JsonArray`, for one, binds to a `RequiresDynamicCode` overload).
-   - A new project goes in `AspNet.slnx`, and shipping projects also in `Build.slnf`.
+   - A new project goes in `aspnet.slnf`, and shipping projects also in `Build.slnf`.
 
-2. **Documentation site** (`~/Desktop/dev/documentation/src/content/docs/`)
+2. **Documentation site** (`docs/src/content/docs/`)
    - Update the library's page (see the map below).
    - Add a **release note** — see the release-note rules below.
    - A brand new page needs a sidebar entry in `src/sidebar-topics.mjs` (under *Server & Cloud → ASP.NET
@@ -63,7 +63,7 @@ there's a reason not to.
 
 ## Library ↔ docs ↔ skill map
 
-| `src/` project | Docs page (`~/Desktop/dev/documentation/src/content/docs/`) | Skill (`skills/`) |
+| `src/` project | Docs page (`docs/src/content/docs/`) | Skill (`skills/`) |
 | --- | --- | --- |
 | `Shiny.AspNet.WebHosting` | `webhost/` (own release notes) | `shiny-web-hosting` |
 | `Shiny.AspNet.WebDav` | `aspnet/webdav.mdx` | `shiny-aspnet` |
@@ -83,7 +83,7 @@ there's a reason not to.
 | `Shiny.AspNet.Tunnels` | `aspnet/tunnel-agents.mdx` | `shiny-aspnet` |
 
 Every `aspnet/` page shares one release-notes file, `aspnet/release-notes.mdx`. The docs are the Astro/Starlight
-source at `~/Desktop/dev/documentation`, not the built `shinyorg.github.io`.
+source at `docs`, not the built `shinyorg.github.io`.
 
 ## Conventions for libraries (and for porting from Shiny.Net.HttpServer)
 
@@ -125,7 +125,7 @@ Nerdbank.GitVersioning, configured by `version.json`:
 ## CI (`.github/workflows/`)
 
 - **build.yml** — on `main`/`v*` pushes (ignoring `skills/` and `.claude-plugin/`) and manual runs, on macOS:
-  build `Build.slnf` → test `AspNet.slnx` (trx uploaded as `test-results`, failures surfaced inline) → Native AOT
+  build `Build.slnf` → test `aspnet.slnf` (trx uploaded as `test-results`, failures surfaced inline) → Native AOT
   publish of `Sample.Aot` → upload packages → publish to nuget.org through trusted publishing (OIDC, user
   `aritchie`, no API key secret).
 - **sync-skills.yml** — on `main`/`v*` pushes touching `skills/`: copies every `skills/*` directory into the
@@ -133,8 +133,8 @@ Nerdbank.GitVersioning, configured by `version.json`:
 
 ## Release notes
 
-Release notes live in the documentation repo at
-`~/Desktop/dev/documentation/src/content/docs/aspnet/release-notes.mdx` (and `webhost/release-notes.mdx` for
+Release notes live in the docs site (`docs/`) at
+`docs/src/content/docs/aspnet/release-notes.mdx` (and `webhost/release-notes.mdx` for
 WebHosting).
 
 **Which version does a note go against?** The `version` field in `version.json` — **the raw version portion

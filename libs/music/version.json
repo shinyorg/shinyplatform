@@ -1,12 +1,15 @@
 {
-    "$schema": "https://raw.githubusercontent.com/dotnet/Nerdbank.GitVersioning/main/src/NerdBank.GitVersioning/version.schema.json",
-    "version": "4.1.0",
-    "assemblyVersion": {
-        "precision": "revision"
-    },
-    "publicReleaseRefSpec": [
-        "^refs/heads/main$",
-        "^refs/tags/v\\d+\\.\\d+",
-        "^refs/tags/v\\d+\\.\\d+\\.\\d+"
-    ]
+  "$schema": "https://raw.githubusercontent.com/dotnet/Nerdbank.GitVersioning/main/src/NerdBank.GitVersioning/version.schema.json",
+  "version": "4.1.0",
+  "pathFilters": [
+    "."
+  ],
+  "assemblyVersion": {
+    "precision": "revision"
+  },
+  "publicReleaseRefSpec": [
+    "^refs/heads/main$",
+    "^refs/tags/music/v\\d+\\.\\d+",
+    "^refs/tags/music/v\\d+\\.\\d+\\.\\d+"
+  ]
 }

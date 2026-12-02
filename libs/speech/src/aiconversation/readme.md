@@ -123,7 +123,7 @@ agentSession = AgentSession.Create(session.SessionId, session.RunAgUiAsync);
 ```
 
 `Shiny.Blazor.Controls.Agents` isn't on NuGet yet, so the sample takes it from a sibling checkout of
-[shinyorg/controls](https://github.com/shinyorg/controls) (`../controls` next to this repo, or `-p:ShinyControlsRepo=<path>`).
+[shinyorg/controls](https://github.com/shinyorg/shinyplatform) (`../controls` next to this repo, or `-p:ShinyControlsRepo=<path>`).
 Without it the page and its tab are left out and the sample builds as before.
 
 ## API Overview

@@ -324,7 +324,7 @@ delivery. Registered additively via `IPushBuilder.AddEventReceiver<T>()` (as `IE
 Two workflows in `.github/workflows/` (brought over from `shinyorg/extensions` and adapted):
 
 - **`build.yml`** — on push to `main`/`dev`/`preview`/`v*` (and manual dispatch). Runs on `ubuntu-latest`
-  (pure server libs — no MAUI workload, unlike the extensions repo). Builds `ServerPush.slnx` in Release
+  (pure server libs — no MAUI workload, unlike the extensions repo). Builds `pushextensions.slnf` in Release
   with `PublicRelease=true`, runs the test project, uploads `**/*.nupkg`, and pushes to nuget.org on
   `main`/`v*`. **Requires repo secret `NUGETAPIKEY`.** A second job **`aot-smoke`** native-AOT-publishes
   `samples/AotSmokeTest` (installs clang) and runs the binary — `TreatWarningsAsErrors` there makes any
@@ -365,15 +365,15 @@ unless there's a reason not to):
 1. **Code + tests** (`src/`, `tests/`) — run `dotnet test tests/Shiny.Extensions.Push.Tests/Shiny.Extensions.Push.Tests.csproj`.
 2. **Skill** (`skills/shiny-extensions-push/SKILL.md`) — keep aligned; update `triggers:` for new public API.
 3. **README.md** (repo root) — packed into every NuGet package; update the feature list when behavior changes.
-4. **Documentation site** — a **separate** repo at `~/Desktop/dev/documentation` (rendered to https://shinylib.net).
+4. **Documentation site** — is the monorepo's `docs/` folder (rendered to https://shinylib.net).
    - The existing `src/content/docs/push/` is the **client** `Shiny.Push` (MAUI) library. This server
      library needs its **own** section (e.g. `src/content/docs/extensions-push/`) — confirm the slug with
      the maintainer before creating it.
    - Pages are `.mdx`. Add a **release note** per the rules below.
 
 ### Release notes
-Live in the documentation repo, under this library's docs section (e.g.
-`~/Desktop/dev/documentation/src/content/docs/extensions-push/release-notes.mdx`).
+Live in the docs site (`docs/`), under this library's docs section (e.g.
+`docs/src/content/docs/extensions-push/release-notes.mdx`).
 - **Version** for a note = the `version` field in `version.json`, raw portion only (strip any
   prerelease/build suffix, e.g. `0.2.0-beta` → `0.2.0`).
 - **Heading style**: feature/minor releases headed by `major.minor` (`## 0.2 - Jul 1, 2026`); patch
@@ -386,7 +386,7 @@ Live in the documentation repo, under this library's docs section (e.g.
 
 ### Blog posts (only when explicitly requested)
 Do **not** write blog posts as part of a fix/feature — only when the user asks. When asked, produce **two**:
-1. **Docs site** — `~/Desktop/dev/documentation/src/content/docs/blog/YYYY/MM/<slug>.mdx`; frontmatter
+1. **Docs site** — `docs/src/content/docs/blog/YYYY/MM/<slug>.mdx`; frontmatter
    `title`/`description`/`date`/`authors: [allanritchie]`/`tags`; product/release-note voice; reuse
    components like `<NugetBadge name="Shiny.Extensions.Push" />`; **no hero image** on this site.
 2. **Personal blog** — `~/Desktop/dev/blog/src/content/blog/YYYY/MM/<slug>.mdx` (different schema:

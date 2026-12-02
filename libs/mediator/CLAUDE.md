@@ -1,8 +1,8 @@
 # Shiny Mediator — Working Notes
 
 Guidance for maintaining this repo. Code lives in `src/`, tests in `tests/`, the published Claude
-Code skill in `skills/`, and the public documentation site in a **separate** repo at
-`~/Desktop/dev/documentation` (rendered to https://shinylib.net/mediator).
+Code skill in `skills/`, and the public documentation site in is the monorepo's
+`docs/` folder (rendered to https://shinylib.net/mediator).
 
 ## After every new feature or fix
 
@@ -15,7 +15,7 @@ change unless there's a reason not to.
    - Run the full suite (`dotnet test tests/Shiny.Mediator.Tests/Shiny.Mediator.Tests.csproj`)
      before considering the change complete.
 
-2. **Documentation site** (`~/Desktop/dev/documentation/src/content/docs/mediator/`)
+2. **Documentation site** (`docs/src/content/docs/mediator/`)
    - Update the relevant feature page (e.g. `sourcegeneration.mdx`, `requests.mdx`, `http/…`).
    - Add a **release note** — see the release-note rules below.
    - Pages are `.mdx`; release notes use the `<RN>` component
@@ -36,8 +36,8 @@ change unless there's a reason not to.
 
 ## Release notes
 
-Release notes live in the documentation repo at
-`~/Desktop/dev/documentation/src/content/docs/mediator/release-notes.mdx`.
+Release notes live in the docs site (`docs/`) at
+`docs/src/content/docs/mediator/release-notes.mdx`.
 
 **Which version does a note go against?** The repo has no version - releases come from git tags (see
 [Releasing](#releasing)). Unreleased work goes under the `## <version> TBD` section at the top of
@@ -99,7 +99,7 @@ Example: `ShinyMediatorGenerateJsonContext` (request/result auto JSON serializat
 
 Do **not** write blog posts automatically as part of a fix/feature. Write them **only when the user asks**. When asked to blog a feature, produce **two** posts — first the docs-site version, then adapt it for the personal blog.
 
-### 1. Docs site — `~/Desktop/dev/documentation`
+### 1. Docs site — `docs`
 
 - File: `src/content/docs/blog/YYYY/MM/<slug>.mdx` (current year/month folders; create the month folder if needed).
 - Frontmatter:
@@ -137,10 +137,10 @@ Do **not** write blog posts automatically as part of a fix/feature. Write them *
 
 ## Blazor sample embedded in the docs ("Try It In Blazor")
 
-The docs site (`~/Desktop/dev/documentation`, shinylib.net) hosts pages of `samples/Sample.Blazor` live inside documentation pages. The sample stays deployed **cross-origin** at `https://shinyorg.github.io/mediator/` (`.github/workflows/deploy-blazor-sample.yml`); the docs load a page in an iframe with `<BlazorSample app="mediator" route="<route>" />` (`src/components/BlazorSample.astro`, sample URLs in `BLAZOR_SAMPLES` in `src/consts.ts`). Pages embedded today: the mediator home page.
+The docs site (`docs`, shinylib.net) hosts pages of `samples/Sample.Blazor` live inside documentation pages. The sample stays deployed at `https://www.shinylib.net/samples/mediator/` (`.github/workflows/mediator-deploy-blazor-sample.yml` at the repo root, published to the shared gh-pages branch); the docs load a page in an iframe with `<BlazorSample app="mediator" route="<route>" />` (`src/components/BlazorSample.astro`, sample URLs in `BLAZOR_SAMPLES` in `src/consts.ts`). Pages embedded today: the mediator home page.
 
 - **`?embed=1`** makes `App.razor` swap `MainLayout` for `Layout/EmbedLayout.razor` (detected once by `Layout/EmbedMode.cs`, so in-app links stay embedded). EmbedLayout drops the sample's navigation and hides a page's first `<h1>` (the docs page has the title). Anything a page needs from `MainLayout` (a service host, a startup call) must be in EmbedLayout too.
 - **`wwwroot/js/embed.js`** talks to the docs page over `postMessage`: it sends `shiny-embed:ready` and `{ type: 'shiny-embed:size', height, fill }`, and accepts `{ type: 'shiny-embed:theme', mode }` (put on `<html data-theme>`) and `{ type: 'shiny-embed:navigate', route }` (a sample route only) from shinylib.net / localhost. `?theme=` sets the starting scheme. The same protocol is used by every shinyorg sample — change it in all of them and in the docs component together.
 - **Sizing:** It sizes to its content: the docs grows the frame to fit, so the embedded document never scrolls. A page that scrolls itself marks its root `.demo-fill` and the docs keeps the frame at its fixed height instead.
-- **Routes are a public contract.** The docs link these routes; renaming or removing a page breaks a docs page, so update the docs repo in the same change.
+- **Routes are a public contract.** The docs link these routes; renaming or removing a page breaks a docs page, so update the docs site (`docs/`) in the same change.
 

@@ -378,7 +378,7 @@ Gluetun supports 30+ VPN providers. See the [Gluetun wiki](https://github.com/qd
 
 A public address for something that is only listening on localhost.
 
-The problem is the same one [Shiny.Net.HttpServer](https://github.com/shinyorg/httpserver) solves for
+The problem is the same one [Shiny.Net.HttpServer](https://github.com/shinyorg/shinyplatform) solves for
 an embedded server, and the pieces are the same pieces: a pluggable `ITunnelProvider`, the Shiny
 relay at both ends, SSH remote forwarding, zero-account quick tunnels, and Azure Relay. What changes
 is who runs them — here it is the AppHost, on behalf of a resource in the app model.

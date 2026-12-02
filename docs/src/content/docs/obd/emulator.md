@@ -71,7 +71,7 @@ configured one when you configured a non-zero one.
 
 ## The sample app
 
-[shinyorg/obd](https://github.com/shinyorg/obd/tree/main/samples/Sample.Maui) wraps the package in a
+[shinyorg/obd](https://github.com/shinyorg/shinyplatform/tree/main/libs/obd/samples/Sample.Maui) wraps the package in a
 full front-end and runs both roles at once:
 
 | Component | Description |
@@ -80,7 +80,7 @@ full front-end and runs both roles at once:
 | **Adapter** | the Adapter, Drive, Values and Faults tabs drive the emulator, answering with whatever values you set — or with a scenario driving them for you. |
 
 ```bash
-git clone https://github.com/shinyorg/obd
+git clone https://github.com/shinyorg/shinyplatform
 cd obd
 dotnet build samples/Sample.Maui/Sample.Maui.csproj -f net11.0-android   # or -f net11.0-ios
 ```
@@ -358,12 +358,12 @@ The Faults tab holds the fault memory and the adapter's identity:
 A vehicle, a scenario or a fault state built in code lives in one project. `ObdEmulatorProfile` puts
 them in a JSON file instead, so the same setup can be checked into several repos, attached to a bug
 report, or handed to a tester. The format is published as
-[`obd-emulator.schema.json`](https://raw.githubusercontent.com/shinyorg/obd/main/obd-emulator.schema.json)
+[`obd-emulator.schema.json`](https://raw.githubusercontent.com/shinyorg/shinyplatform/main/libs/obd/obd-emulator.schema.json)
 — reference it with `$schema` and VS Code, Rider and Visual Studio validate and autocomplete the file.
 
 ```json
 {
-  "$schema": "https://raw.githubusercontent.com/shinyorg/obd/main/obd-emulator.schema.json",
+  "$schema": "https://raw.githubusercontent.com/shinyorg/shinyplatform/main/libs/obd/obd-emulator.schema.json",
   "formatVersion": 1,
   "vehicle": {
     "name": "2017 Ford F-150 XLT",

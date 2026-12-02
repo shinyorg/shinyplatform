@@ -1,10 +1,10 @@
 {
-    "solution": {
-        "path": "Music.slnx",
-        "projects": [
-            "macios\\ShinyMusicKit.Binding\\ShinyMusicKit.Binding.csproj",
-            "src\\Shiny.Music\\Shiny.Music.csproj",
-            "src\\Shiny.Music.Extensions.AI\\Shiny.Music.Extensions.AI.csproj"
-        ]
-    }
+  "solution": {
+    "path": "../../shinyplatform.slnx",
+    "projects": [
+      "libs\\music\\macios\\ShinyMusicKit.Binding\\ShinyMusicKit.Binding.csproj",
+      "libs\\music\\src\\Shiny.Music\\Shiny.Music.csproj",
+      "libs\\music\\src\\Shiny.Music.Extensions.AI\\Shiny.Music.Extensions.AI.csproj"
+    ]
+  }
 }

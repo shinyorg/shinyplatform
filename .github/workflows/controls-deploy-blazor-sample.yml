@@ -1,0 +1,85 @@
+name: 'controls: Deploy Blazor Sample'
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'main'
+    paths:
+      - 'libs/controls/samples/Sample.Blazor/**'
+      - 'libs/controls/src/Shiny.Blazor.Controls*/**'
+      - 'libs/controls/src/Shiny.Controls.*.Shared/**'
+      - 'libs/controls/Directory.Build.props'
+      - 'libs/controls/Directory.Packages.props'
+      - '.github/workflows/controls-deploy-blazor-sample.yml'
+
+concurrency:
+  group: controls-blazor-sample
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  BASE_HREF: /samples/controls/
+  SAMPLE_CSPROJ: samples/Sample.Blazor/Sample.Blazor.csproj
+
+defaults:
+  run:
+    working-directory: libs/controls
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      # pinned to SDK 11.0.100 and workload set 11.0.100.1, the same as global.json — the workload commands
+      # below take the set from global.json's workloadVersion and must not pass --version (the SDK rejects both)
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '11.0.100'
+
+      # wasm-tools has to be named explicitly: `dotnet workload restore` installs nothing for a
+      # Blazor WebAssembly project, and without the workload the SkiaSharp native relink is skipped
+      # silently — the publish succeeds and every Office view then throws
+      # "DllNotFoundException: libSkiaSharp" in the browser. The guard imported by Sample.Blazor.csproj
+      # turns that back into a build failure, but the workload is what actually fixes it.
+      - name: Restore workloads
+        run: |
+          dotnet workload install wasm-tools
+          dotnet workload restore "${{ env.SAMPLE_CSPROJ }}"
+
+      - name: Publish
+        run: dotnet publish "${{ env.SAMPLE_CSPROJ }}" -c Release -o publish
+
+      - name: Rewrite base href + add SPA fallback
+        run: |
+          sed -i -E 's|<base href="/" ?/>|<base href="${{ env.BASE_HREF }}" />|g' publish/wwwroot/index.html
+          cp publish/wwwroot/index.html publish/wwwroot/404.html
+          touch publish/wwwroot/.nojekyll
+
+      # Pages only serves the root 404.html (the docs'), so each static route gets its own copy of index.html
+      - name: Write route shells
+        run: $GITHUB_WORKSPACE/.github/scripts/blazor-route-shells.sh publish/wwwroot "$(dirname "${{ env.SAMPLE_CSPROJ }}")"
+
+      - name: Upload sample
+        uses: actions/upload-artifact@v7
+        with:
+          name: pages-controls
+          path: libs/controls/publish/wwwroot
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 3
+
+  # published at https://www.shinylib.net/samples/controls/ - see _pages-publish.yml
+  publish:
+    needs: build
+    uses: ./.github/workflows/_pages-publish.yml
+    with:
+      artifact: pages-controls
+      destination: samples/controls
+    permissions:
+      contents: write

@@ -1,6 +1,6 @@
 # Shiny.Speech.MauiDevFlow
 
-A [DevFlow](https://github.com/dotnet/maui-labs) plugin for [Shiny.Speech](https://github.com/shinyorg/speech).
+A [DevFlow](https://github.com/dotnet/maui-labs) plugin for [Shiny.Speech](https://github.com/shinyorg/shinyplatform).
 While a .NET MAUI app runs, the `maui devflow` CLI, MCP clients and the DevFlow Inspector can see what the
 app hears and says, and an AI agent can talk to a voice app running on a simulator, where there is no
 microphone or recognizer.

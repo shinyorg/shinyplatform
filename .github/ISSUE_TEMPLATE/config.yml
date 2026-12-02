@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Shiny Community Forums
+    url: https://github.com/shinyorg/shinyplatform/discussions
+    about: Please ask and answer questions here.
+  - name: Documentation
+    url: https://www.shinylib.net
+    about: Guides, API docs and release notes for every library.

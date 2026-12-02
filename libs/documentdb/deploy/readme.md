@@ -77,7 +77,7 @@ on volumes, so that is a restart and a dropped SignalR circuit, not lost state.
 
 ### Setting it up
 
-1. **Stacks → Add git stack**, repository `https://github.com/shinyorg/DocumentDb`, branch = the default
+1. **Stacks → Add git stack**, repository `https://github.com/shinyorg/shinyplatform`, branch = the default
    branch (currently `v13`).
 2. **Compose file path** `compose.yaml`. No env file - the image pin is in the compose file.
 3. Turn on the **webhook** and add it to the GitHub repo (Settings → Webhooks, content type

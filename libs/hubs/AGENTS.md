@@ -7,7 +7,7 @@ transport someone writes. Every client shares the hub's groups and pushes, which
 Shiny.BluetoothLE.Hubs (the BLE-only product, once a separate repo - its history is in `~/Desktop/dev/blehubs`) no longer
 exists on its own: its hubs, generator, files and media channels are the core here, and BLE is one transport package.
 
-- **Related repos:** httpserver (`~/Desktop/dev/httpserver`), consumed from NuGet. Versions are in
+- **Related repos:** httpserver (`libs/httpserver`), consumed from NuGet. Versions are in
   `Directory.Packages.props`.
 - **Docs:** `README.md` is every package's NuGet readme. The design detail lives on the docs site
   (https://shinylib.net/universalhubs/).
@@ -139,7 +139,7 @@ A change is not "done" until these are in sync:
    a new public API is introduced. Skills sync to `shinyorg/skills` (plugin `shiny`) through
    `.github/workflows/sync-skills.yml` when a release ships. The docs site lists them in
    `src/content/docs/foundation/ai-skills.mdx` and `src/components/AiSkill.astro`.
-4. **Docs site** (`~/Desktop/dev/documentation`, Astro / Starlight):
+4. **Docs site** (`docs`, Astro / Starlight):
    - **Universal Hubs** (https://shinylib.net/universalhubs/): `src/content/docs/universalhubs/*.mdx`.
    - **Release notes**: `universalhubs/release-notes.mdx`, with `<RN type="feature|enhancement|fix|chore">`
      (optional `breaking`, `platform`), grouped `## v<major>` → `### <version> - <date>`. Use `### <version> - TBD` for
@@ -148,7 +148,7 @@ A change is not "done" until these are in sync:
      `src/data/libraryCatalog.ts` (its `label` must match the sidebar).
    - The old `/blehubs/` pages redirect to Universal Hubs in `astro.config.mjs`; moving or renaming a page needs a
      redirect there too.
-   - Run `npm run build` in the docs repo after changes, because MDX errors only surface at build time.
+   - Run `npm run build` in the docs site (`docs/`) after changes, because MDX errors only surface at build time.
 
 **Never write a release note for a sample-app fix.** Release notes describe the shipped libraries. Changes confined to
 `samples/` get no note.
@@ -216,7 +216,7 @@ doesn't".
 ## Blog posts (only when explicitly requested)
 
 Do **not** write blog posts automatically as part of a fix or feature. Write them **only when the user asks**:
-1. A docs-site post first (`~/Desktop/dev/documentation`, no hero image), with `<NugetBadge name="..." />` for the
+1. A docs-site post first (`docs`, no hero image), with `<NugetBadge name="..." />` for the
    package it is about.
 2. Then a personal-blog adaptation (`~/Desktop/dev/blog`): first-person, and a hero SVG is required
    (`src/assets/<slug>-hero.svg`).

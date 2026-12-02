@@ -200,7 +200,7 @@ sealed class InMemoryChatStore
                 new ReadReceipt("alice", now.AddMinutes(-236)),
                 new ReadReceipt("bob", now.AddMinutes(-235))
             ]);
-        Add("alice", "Check out https://github.com/shinyorg/controls for the latest updates.", null, -120);
+        Add("alice", "Check out https://github.com/shinyorg/shinyplatform for the latest updates.", null, -120);
         Add("alice", "The scheduler component is my favorite so far.", null, -119,
             reactions: [new Reaction(MeId, "\U0001F4AF", now.AddMinutes(-118))]);
         Add("bob", "Same here! Really clean API.", null, -90);

@@ -5,7 +5,7 @@ third-party binding — see `plans/mobile-firestore-provider.md` (binding policy
 
 Status: **DONE — builds green, verified end-to-end on the emulator.** A device test app drove
 Insert/Get/Upsert/Remove through this binding + the DocumentDb adapter against the Firestore emulator and
-logged `overall: ALLPASS`. Not yet in `Firebase.slnx` (the android head is referenced directly by
+logged `overall: ALLPASS`. Not yet in `firebase.slnf` (the android head is referenced directly by
 `Shiny.DocumentDb.Firestore.Mobile`).
 
 ## Runtime dependency closure (the hard-won part)
@@ -48,7 +48,7 @@ binding generator will report missing types — satisfy each with the matching `
    `FirebaseFirestore`, `CollectionReference`/`Query`, `DocumentReference`, `SetOptions`,
    `DocumentSnapshot`/`QuerySnapshot`, `ListenerRegistration`, `Transaction`/`RunTransaction`,
    `FirebaseFirestoreSettings` (persistence), `UseEmulator`; plus `FirebaseAuth`, `FirebaseUser`.
-6. Add to `Firebase.slnx` and reference from `Shiny.DocumentDb.Firestore.Mobile` under a
+6. Add to `firebase.slnf` and reference from `Shiny.DocumentDb.Firestore.Mobile` under a
    `net11.0-android` condition.
 
 ## Concrete progress (2026-07)
@@ -79,7 +79,7 @@ Real build attempt done; the path is proven and characterized. What's establishe
 2. Re-run `dotnet build -p:BuildFirebaseBinding=true`; expect a second transitive layer
    (`play-services-base`/`-tasks`, `grpc`, `protobuf-javalite`, AndroidX) → satisfy each with the matching
    `Xamarin.AndroidX.*` / `Xamarin.GooglePlayServices.*` binding NuGet or `<AndroidMavenLibrary>`.
-3. When green, remove the `$(BuildFirebaseBinding)` gate, add to `Firebase.slnx`, and reference from
+3. When green, remove the `$(BuildFirebaseBinding)` gate, add to `firebase.slnf`, and reference from
    `Shiny.DocumentDb.Firestore.Mobile` under `net11.0-android`.
 
 ## Config

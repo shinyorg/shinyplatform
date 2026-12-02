@@ -1,0 +1,70 @@
+name: "🐛 Other library: Bug report"
+description: Something is wrong with a Shiny library that has no form of its own above
+title: "[Bug]: "
+labels: ["bug", "unverified"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for filing an issue. Please only file issues against the LATEST STABLE or LATEST BETA version from NuGet (alphas are not accepted).
+        If you have questions, please post them in [GitHub Discussions](https://github.com/shinyorg/shinyplatform/discussions). Documentation is at https://shinylib.net
+
+        > ⭐ **Finding these libraries useful? Please give the repository a [Star](https://github.com/shinyorg/shinyplatform) - it's free and it's how the project gets seen.**
+  - type: dropdown
+    id: library
+    attributes:
+      label: Library
+      options:
+        - Actors (Shiny.Actors)
+        - AppDeviceBridge (Shiny.AppDeviceBridge)
+        - Aspire (Shiny.Aspire.*)
+        - DevFlow plugins
+        - Firebase (Shiny.Push.FirebaseMessaging, Shiny.DocumentDb.Firestore.Mobile)
+        - Localization generator (Shiny.Extensions.Localization.Generator)
+        - MAUI platforms - tvOS / web (Platform.Maui.*)
+        - MSBuild permissions (Shiny.Permissions.MSBuild)
+        - Music (Shiny.Music)
+        - Push extensions - server (Shiny.Extensions.Push)
+        - Recognition intelligence (Shiny.FaceIntelligence, Shiny.VoiceIntelligence, Shiny.DocumentIntelligence)
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: package
+    attributes:
+      label: Package and version
+      description: The NuGet package(s) and version(s) you are filing against.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Platform(s) and OS version(s)
+      description: e.g. iOS 26.1, Android 16, Windows 11, net10.0 console
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Steps To Reproduce
+      placeholder: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Expected Behavior
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Actual Behavior
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Exception or Log output
+  - type: textarea
+    attributes:
+      label: Code Sample
+      description: Please include a GitHub repo with a reproducible sample.

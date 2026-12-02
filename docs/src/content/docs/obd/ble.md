@@ -2,7 +2,7 @@
 title: BLE Transport
 ---
 
-The `Shiny.Obd.Ble` package provides a Bluetooth LE transport for communicating with ELM327-compatible OBD adapters using [Shiny.BluetoothLE](https://github.com/shinyorg/shiny).
+The `Shiny.Obd.Ble` package provides a Bluetooth LE transport for communicating with ELM327-compatible OBD adapters using [Shiny.BluetoothLE](https://github.com/shinyorg/shinyplatform).
 
 ## Setup
 

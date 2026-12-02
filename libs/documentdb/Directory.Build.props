@@ -1,25 +1,20 @@
 <Project>
+  <!-- shared defaults for every library (repo root Directory.Build.props); everything below overrides them -->
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+
     <PropertyGroup>
         <BaseTargetFramework>net11.0</BaseTargetFramework>
         <!-- Shipping library packages build for every supported .NET; apps, tests and samples stay on BaseTargetFramework. -->
         <LibraryTargetFrameworks>net10.0;net11.0</LibraryTargetFrameworks>
         <LangVersion>latest</LangVersion>
-        <Nullable>enable</Nullable>
         <ImplicitUsings>enable</ImplicitUsings>
         <EnableAotAnalyzer>true</EnableAotAnalyzer>
         <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
-        <Authors>aritchie;ShinyLib</Authors>
 
-        <PackageLicenseExpression>MIT</PackageLicenseExpression>
-        <Copyright>Copyright (c) $([System.DateTime]::Now.Year) Allan Ritchie</Copyright>
-        <PackageProjectUrl>https://github.com/shinyorg/DocumentDb</PackageProjectUrl>
-        <RepositoryUrl>https://github.com/shinyorg/DocumentDb</RepositoryUrl>
-        <RepositoryType>git</RepositoryType>
 
         <PackageIcon>icon.png</PackageIcon>
         <PackageReadmeFile>readme.md</PackageReadmeFile>
         <PackageReleaseNotes>https://shinylib.net/release-notes</PackageReleaseNotes>
-        <PackageProjectUrl>https://shinylib.net</PackageProjectUrl>
         <PackageTags>sqlite mysql sqlserver postgresql document documentdb shiny aot</PackageTags>
 
         <!-- local / CI builds only - release.yml stamps the real version from the v* tag with -p:Version -->

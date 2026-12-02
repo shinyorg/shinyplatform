@@ -147,7 +147,7 @@ export const sidebarTopics = [
               ]
           },
           { label: 'Try It In Blazor', link: 'mediator/try-blazor', dateCreated: '2026-11-18', platform: 'blazor' },
-          { label: 'Blazor Playground', link: 'https://shinyorg.github.io/mediator/', attrs: { target: '_blank' } },
+          { label: 'Blazor Playground', link: 'https://www.shinylib.net/samples/mediator/', attrs: { target: '_blank' } },
           { label: 'Release Notes', link: 'mediator/release-notes', dateCreated: '2024-06-14', dateUpdated: '2024-06-14' }
         ]
       },
@@ -243,7 +243,7 @@ export const sidebarTopics = [
           { label: 'Background Operations', link: 'client/ble/background', dateCreated: '2023-07-06', dateUpdated: '2023-07-06' },
           { label: 'Best Practice/FAQ', link: 'client/ble/best-practices', dateCreated: '2023-07-06', dateUpdated: '2023-07-06' },
           { label: 'Try It In Blazor', link: 'client/ble/try-blazor', dateCreated: '2026-11-18', platform: 'blazor' },
-          { label: 'Blazor Playground', link: 'https://shinyorg.github.io/shiny/', attrs: { target: '_blank' } },
+          { label: 'Blazor Playground', link: 'https://www.shinylib.net/samples/shiny/', attrs: { target: '_blank' } },
           { label: 'Release Notes', link: 'client/release-notes', dateCreated: '2023-07-06', dateUpdated: '2023-07-06' }
         ]
       },
@@ -345,7 +345,7 @@ export const sidebarTopics = [
           { label: 'AI Tools', link: 'client/locations/ai-tools', dateCreated: '2026-07-06', dateUpdated: '2026-09-17' },
           { label: 'Architecture', link: 'client/locations/architecture', dateCreated: '2026-06-09', dateUpdated: '2026-06-09' },
           { label: 'Try It In Blazor', link: 'client/locations/try-blazor', dateCreated: '2026-11-18', platform: 'blazor' },
-          { label: 'Blazor Playground', link: 'https://shinyorg.github.io/shiny/', attrs: { target: '_blank' } },
+          { label: 'Blazor Playground', link: 'https://www.shinylib.net/samples/shiny/', attrs: { target: '_blank' } },
           { label: 'Release Notes', link: 'client/release-notes', dateCreated: '2023-07-06', dateUpdated: '2023-07-06' }
         ]
       },
@@ -445,7 +445,7 @@ export const sidebarTopics = [
           { label: 'Full-Duplex Calls', link: 'audio/duplex', showNew: false, dateCreated: '2026-10-30', dateUpdated: '2026-11-05' },
           { label: 'Linux', link: 'audio/linux', showNew: false, dateCreated: '2026-07-30', dateUpdated: '2026-11-05' },
           { label: 'Try It In Blazor', link: 'audio/try-blazor', dateCreated: '2026-11-18', platform: 'blazor' },
-          { label: 'Blazor Playground', link: 'https://shinyorg.github.io/speech/', attrs: { target: '_blank' } },
+          { label: 'Blazor Playground', link: 'https://www.shinylib.net/samples/speech/', attrs: { target: '_blank' } },
           { label: 'Release Notes', link: 'speech/release-notes', dateCreated: '2026-05-02', dateUpdated: '2026-11-05' }
         ]
       },
@@ -627,7 +627,7 @@ export const sidebarTopics = [
           { label: 'Camera Tool', link: 'aiconversation/camera', dateCreated: '2026-10-29', dateUpdated: '2026-10-29' },
           { label: 'AG-UI & A2UI', link: 'aiconversation/ag-ui', showNew: true, dateCreated: '2026-11-12', dateUpdated: '2026-11-12' },
           { label: 'Try It In Blazor', link: 'aiconversation/try-blazor', dateCreated: '2026-11-18', platform: 'blazor' },
-          { label: 'Blazor Playground', link: 'https://shinyorg.github.io/speech/', attrs: { target: '_blank' } },
+          { label: 'Blazor Playground', link: 'https://www.shinylib.net/samples/speech/', attrs: { target: '_blank' } },
         ]
       },
       {
@@ -645,7 +645,7 @@ export const sidebarTopics = [
           { label: 'Whisper (Linux, On-Device)', link: 'speech/whisper', dateCreated: '2026-07-30', dateUpdated: '2026-07-30' },
           { label: 'Custom Provider', link: 'speech/custom-provider', dateCreated: '2026-05-02', dateUpdated: '2026-05-02' },
           { label: 'Try It In Blazor', link: 'speech/try-blazor', dateCreated: '2026-11-18', platform: 'blazor' },
-          { label: 'Blazor Playground', link: 'https://shinyorg.github.io/speech/', attrs: { target: '_blank' } },
+          { label: 'Blazor Playground', link: 'https://www.shinylib.net/samples/speech/', attrs: { target: '_blank' } },
           { label: 'Release Notes', link: 'speech/release-notes', dateCreated: '2026-05-02', dateUpdated: '2026-10-30' }
         ]
       },
@@ -736,7 +736,7 @@ export const sidebarTopics = [
           { label: 'Firebase (iOS)', link: 'client/push/firebase-ios', dateCreated: '2026-03-27', dateUpdated: '2026-03-27' },
           { label: 'FAQ', link: 'client/push/faq', dateCreated: '2023-07-06', dateUpdated: '2023-07-06' },
           { label: 'Try It In Blazor', link: 'client/push/try-blazor', dateCreated: '2026-11-18', platform: 'blazor' },
-          { label: 'Blazor Playground', link: 'https://shinyorg.github.io/shiny/', attrs: { target: '_blank' } },
+          { label: 'Blazor Playground', link: 'https://www.shinylib.net/samples/shiny/', attrs: { target: '_blank' } },
           { label: 'Release Notes', link: 'client/release-notes', dateCreated: '2023-07-06', dateUpdated: '2023-07-06' }
         ]
       },
@@ -776,7 +776,7 @@ export const sidebarTopics = [
           { label: 'Monitoring', link: 'client/httptransfers/monitoring', dateCreated: '2026-03-26', dateUpdated: '2026-03-26' },
           { label: 'Transfer Progress', link: 'client/httptransfers/progress', dateCreated: '2026-08-21', dateUpdated: '2026-08-21' },
           { label: 'Try It In Blazor', link: 'client/httptransfers/try-blazor', dateCreated: '2026-11-18', platform: 'blazor' },
-          { label: 'Blazor Playground', link: 'https://shinyorg.github.io/shiny/', attrs: { target: '_blank' } },
+          { label: 'Blazor Playground', link: 'https://www.shinylib.net/samples/shiny/', attrs: { target: '_blank' } },
           { label: 'Release Notes', link: 'client/release-notes', dateCreated: '2023-07-06', dateUpdated: '2023-07-06' }
         ]
       },
@@ -809,10 +809,10 @@ export const sidebarTopics = [
         label: 'MAUI Platforms',
         jumpTo: true,
         items: [
-          { label: 'Overview', link: 'mauiplatforms/', dateCreated: '2026-11-30', dateUpdated: '2026-11-30' },
-          { label: 'Web (WebAssembly)', link: 'mauiplatforms/web', dateCreated: '2026-11-30', dateUpdated: '2026-11-30' },
+          { label: 'Overview', link: 'mauiplatforms/', dateCreated: '2026-11-30', dateUpdated: '2026-12-02' },
+          { label: 'Web (WebAssembly)', link: 'mauiplatforms/web', dateCreated: '2026-11-30', dateUpdated: '2026-12-02' },
           { label: 'Apple TV (tvOS)', link: 'mauiplatforms/tvos', dateCreated: '2026-11-30', dateUpdated: '2026-11-30' },
-          { label: 'Web Sample', link: 'https://shinyorg.github.io/mauiplatforms/', attrs: { target: '_blank' } },
+          { label: 'Web Sample', link: 'https://www.shinylib.net/samples/mauiplatforms/', attrs: { target: '_blank' } },
           { label: 'MAUI Gallery (Web)', link: 'https://gallery.dotnetmaui.com/', attrs: { target: '_blank' } }
         ]
       },
@@ -1518,7 +1518,7 @@ export const sidebarTopics = [
           { label: 'Try It In Blazor', link: 'controls/try-blazor/other-controls', dateCreated: '2026-11-18', platform: 'blazor' },
         ]
       },
-      { label: 'Blazor Playground', link: 'https://shinyorg.github.io/controls/', attrs: { target: '_blank' } },
+      { label: 'Blazor Playground', link: 'https://www.shinylib.net/samples/controls/', attrs: { target: '_blank' } },
       { label: 'Release Notes', link: 'controls/release-notes', dateCreated: '2026-04-15', dateUpdated: '2026-04-15' },
     ]
   },
@@ -1926,11 +1926,11 @@ export const sidebarTopics = [
     icon: 'laptop',
     homeNavOnly: true,
     items: [
-      { label: 'AI Conversation + Speech', link: 'https://shinyorg.github.io/speech/', attrs: { target: '_blank' } },
-      { label: 'Controls',        link: 'https://shinyorg.github.io/controls/',       attrs: { target: '_blank' } },
+      { label: 'AI Conversation + Speech', link: 'https://www.shinylib.net/samples/speech/', attrs: { target: '_blank' } },
+      { label: 'Controls',        link: 'https://www.shinylib.net/samples/controls/',       attrs: { target: '_blank' } },
       { label: 'DocumentDb',      link: 'https://docdbmyadmin.acrhome.ca/',          attrs: { target: '_blank' } },
-      { label: 'Mediator',        link: 'https://shinyorg.github.io/mediator/',       attrs: { target: '_blank' } },
-      { label: 'Shiny Core',      link: 'https://shinyorg.github.io/shiny/',          attrs: { target: '_blank' } },
+      { label: 'Mediator',        link: 'https://www.shinylib.net/samples/mediator/',       attrs: { target: '_blank' } },
+      { label: 'Shiny Core',      link: 'https://www.shinylib.net/samples/shiny/',          attrs: { target: '_blank' } },
     ],
   }
 ];

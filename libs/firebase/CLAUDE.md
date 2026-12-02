@@ -1,7 +1,7 @@
 # Shiny Firebase — Working Notes
 
-Guidance for maintaining this repo. The public documentation site is a **separate** repo at
-`~/Desktop/dev/documentation` (rendered to https://shinylib.net).
+Guidance for maintaining this repo. The public documentation site is the monorepo's
+`docs/` folder (rendered to https://shinylib.net).
 
 ## Layout
 
@@ -19,7 +19,7 @@ firebase_ios/                               # NOT .NET — native Xcode/Swift wr
   Firebase-ios.targets                      #   Firebase-ios.targets (xcodebuild)
   merge-privacy-manifests.py                #   merges SPM privacy manifests into each framework
 tests/                                      # managed-surface tests (IsPackable=false)
-samples/                                    # device/emulator verification harnesses (NOT in the .slnx)
+samples/                                    # device/emulator verification harnesses (NOT in the solution)
 skills/                                     # published Claude Code skills, synced to shinyorg/skills
 ```
 
@@ -114,7 +114,7 @@ change unless there's a reason not to.
      provider logic in `Platforms/iOS/`. Keep the `#if IOS` / `#if ANDROID` paths in sync — the
      Android path delegates to `Shiny.Push`'s `FirebaseConfig`, the iOS path registers
      `FirebasePushProvider`.
-   - Verify with `dotnet build Firebase.slnx`. iOS binding builds invoke `xcodebuild` to produce the
+   - Verify with `dotnet build firebase.slnf`. iOS binding builds invoke `xcodebuild` to produce the
      xcframeworks, so they require a Mac with the matching Xcode/iOS SDK.
    - There is no test project for the Push code — `tests/` only covers the Firestore provider's managed
      surface. Samples are **not** in the `.slnx` (they are app heads), so a solution build does not catch a
@@ -123,7 +123,7 @@ change unless there's a reason not to.
      (the `IPushDelegate` / `IPushProvider` / `FirebaseConfig` signatures) and that the platform
      SDK versions line up with what `Shiny.Push` targets.
 
-2. **Documentation site** (`~/Desktop/dev/documentation/src/content/docs/client/push/`)
+2. **Documentation site** (`docs/src/content/docs/client/push/`)
    - Update the relevant page — the Firebase iOS guide is `firebase-ios.mdx`; cross-cutting push
      behavior may also touch `native.mdx`, `architecture.mdx`, or `faq.mdx`.
    - Add a **release note** — see the release-note rules below.
@@ -147,8 +147,8 @@ change unless there's a reason not to.
 
 ## Release notes
 
-Firebase ships as part of the Push module, so release notes live in the documentation repo alongside the rest
-of the Shiny client packages, at `~/Desktop/dev/documentation/src/content/docs/client/release-notes.mdx`. Each
+Firebase ships as part of the Push module, so release notes live in the docs site (`docs/`) alongside the rest
+of the Shiny client packages, at `docs/src/content/docs/client/release-notes.mdx`. Each
 release there is broken down by component — put Firebase notes under a `#### Push Notifications` subheading.
 
 **Which version does a note go against?** The next tag on that product's line — one past the latest
@@ -176,12 +176,12 @@ Each note is a single `<RN>` line. Use `type="breaking"` for breaking changes (i
 type here, not a flag) and `platform="iOS"` / `platform="Android"` when a change is platform-specific.
 Newest version group stays at the top of the file.
 
-**MDX build gotchas** (these only surface at build time, so always run `npm run build` in the
-documentation repo after editing content):
+**MDX build gotchas** (these only surface at build time, so always run `npm run build` in
+`docs/` after editing content):
 - An `<RN>` entry that contains a code fence needs its opening/closing tags on their own lines, or
   the MDX build fails.
 - When documenting an API, verify it against the real code in this repo rather than inventing
-  surface — the docs repo has no access to the library source.
+  surface — the docs site (`docs/`) has no access to the library source.
 
 ## Firestore Mobile provider
 
@@ -189,7 +189,7 @@ documentation repo after editing content):
 
 - **Version:** its own `firestore-v*` tag line (`FirestoreVersion`), not the Push `v*` tags — see
   [Versioning and releases](#versioning-and-releases--tags-not-files).
-- **Docs + release notes:** `~/Desktop/dev/documentation/src/content/docs/documentdb/firestore-mobile.mdx`. Its
+- **Docs + release notes:** `docs/src/content/docs/documentdb/firestore-mobile.mdx`. Its
   releases are listed in that page's own `## Release notes` section as `### <version> - <date|TBD>` (no
   `## v<major>` grouping) — **not** in `documentdb/release-notes.mdx`, which versions DocumentDB itself.
 - **Skill:** `skills/shiny-firestore-mobile/SKILL.md`.
@@ -201,7 +201,7 @@ documentation repo after editing content):
 
 Do **not** write blog posts automatically as part of a fix/feature. Write them **only when the user asks**. When asked to blog a feature, produce **two** posts — first the docs-site version, then adapt it for the personal blog.
 
-### 1. Docs site — `~/Desktop/dev/documentation`
+### 1. Docs site — `docs`
 
 - File: `src/content/docs/blog/YYYY/MM/<slug>.mdx` (current year/month folders; create the month folder if needed).
 - Frontmatter:

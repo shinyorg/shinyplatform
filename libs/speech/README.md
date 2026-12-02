@@ -8,7 +8,7 @@ This repository is the home for two complementary library families:
 
 All packages share a single version, defined by `version.json` at the repo root (Nerdbank.GitVersioning).
 
-👉 **[Try the live Blazor WebAssembly playground](https://shinyorg.github.io/speech/)** — speech-to-text, text-to-speech, and
+👉 **[Try the live Blazor WebAssembly playground](https://www.shinylib.net/samples/speech/)** — speech-to-text, text-to-speech, and
 the AI conversation loop running in the browser. Source: [`samples/BlazorSample`](samples/BlazorSample).
 
 📚 **Documentation:** [Speech](https://shinylib.net/speech/) · [Audio](https://shinylib.net/audio/) · [AI Conversations](https://shinylib.net/aiconversation/)
@@ -1087,7 +1087,7 @@ await foreach (var e in session.GetEvents(ct))   // first item is always a Snaps
 ## Samples
 
 - [MAUI sample](samples/MauiSample) — chat, voice (Aura), settings and assistant memory, sharing one session through a small `ConversationHost`
-- [Blazor sample](samples/BlazorSample) — the same over browser speech (deployed to https://shinyorg.github.io/speech/)
+- [Blazor sample](samples/BlazorSample) — the same over browser speech (deployed to https://www.shinylib.net/samples/speech/)
 
 ## License
 

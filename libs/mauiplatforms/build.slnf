@@ -1,16 +1,16 @@
 {
   "solution": {
-    "path": "MAUI Platforms.slnx",
+    "path": "../../shinyplatform.slnx",
     "projects": [
-      "src\\Platform.Maui.Essentials.TvOS\\Platform.Maui.Essentials.TvOS.csproj",
-      "src\\Platform.Maui.Essentials.Web\\Platform.Maui.Essentials.Web.csproj",
-      "src\\Platform.Maui.TvOS\\Platform.Maui.TvOS.csproj",
-      "src\\Platform.Maui.Web\\Platform.Maui.Web.csproj",
-      "src\\Platform.Maui.Web.SkiaSharp\\Platform.Maui.Web.SkiaSharp.csproj",
-      "src\\Platform.Maui.Web.Maps\\Platform.Maui.Web.Maps.csproj",
-      "src\\Platform.Maui.Web.Sdk\\Platform.Maui.Web.Sdk.csproj",
-      "templates\\Platform.Maui.Web.Templates\\Platform.Maui.Web.Templates.csproj",
-      "tests\\Platform.Maui.Web.Tests\\Platform.Maui.Web.Tests.csproj"
+      "libs\\mauiplatforms\\src\\Platform.Maui.Essentials.TvOS\\Platform.Maui.Essentials.TvOS.csproj",
+      "libs\\mauiplatforms\\src\\Platform.Maui.Essentials.Web\\Platform.Maui.Essentials.Web.csproj",
+      "libs\\mauiplatforms\\src\\Platform.Maui.TvOS\\Platform.Maui.TvOS.csproj",
+      "libs\\mauiplatforms\\src\\Platform.Maui.Web\\Platform.Maui.Web.csproj",
+      "libs\\mauiplatforms\\src\\Platform.Maui.Web.SkiaSharp\\Platform.Maui.Web.SkiaSharp.csproj",
+      "libs\\mauiplatforms\\src\\Platform.Maui.Web.Maps\\Platform.Maui.Web.Maps.csproj",
+      "libs\\mauiplatforms\\src\\Platform.Maui.Web.Sdk\\Platform.Maui.Web.Sdk.csproj",
+      "libs\\mauiplatforms\\templates\\Platform.Maui.Web.Templates\\Platform.Maui.Web.Templates.csproj",
+      "libs\\mauiplatforms\\tests\\Platform.Maui.Web.Tests\\Platform.Maui.Web.Tests.csproj"
     ]
   }
 }

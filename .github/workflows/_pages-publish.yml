@@ -1,0 +1,51 @@
+name: 'pages: Publish'
+
+# One repo gets one GitHub Pages site, so everything shares the gh-pages branch:
+#   /                     the documentation site (docs.yml)
+#   /samples/<library>/   each library's web sample (<library>-deploy-blazor-sample.yml, mauiplatforms-build.yml)
+# Each caller replaces only its own folder, so a library's sample redeploys without rebuilding the docs or the other
+# samples. Needs Settings > Pages > Source: "Deploy from a branch", gh-pages, / (root).
+on:
+  workflow_call:
+    inputs:
+      artifact:
+        description: Name of the uploaded artifact holding the site files
+        required: true
+        type: string
+      destination:
+        description: Folder in gh-pages to replace - '' for the docs site at the root, samples/<library> for a sample
+        required: false
+        type: string
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    # serialize every write to gh-pages, and never cut one off midway
+    concurrency:
+      group: gh-pages
+      cancel-in-progress: false
+    steps:
+      - name: Checkout scripts
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout: .github/scripts
+
+      - name: Download site
+        uses: actions/download-artifact@v7
+        with:
+          name: ${{ inputs.artifact }}
+          path: ${{ runner.temp }}/site
+
+      - name: Publish to gh-pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          SITE: ${{ runner.temp }}/site
+          DEST: ${{ inputs.destination }}
+          WORK: ${{ runner.temp }}/gh-pages
+        run: .github/scripts/publish-pages.sh

@@ -39,7 +39,7 @@ You are an expert in the Shiny.AspNet libraries: independent ASP.NET Core packag
 Shiny.Net.HttpServer add-ons re-hosted on Kestrel.
 
 **Documentation**: https://shinylib.net/aspnet/
-**Repository**: https://github.com/shinyorg/aspnet
+**Repository**: https://github.com/shinyorg/shinyplatform
 **Target**: `net10.0`, ASP.NET Core. All packages are trim and Native AOT clean.
 
 For `IWebModule` / `AddInfrastructureModules` use the `shiny-web-hosting` skill instead.

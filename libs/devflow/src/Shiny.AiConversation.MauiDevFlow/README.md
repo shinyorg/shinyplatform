@@ -1,7 +1,7 @@
 # Shiny.AiConversation.MauiDevFlow
 
 A [DevFlow](https://github.com/dotnet/maui-labs) plugin for
-[Shiny.AiConversation](https://github.com/shinyorg/speech). While a .NET MAUI app runs, the `maui devflow` CLI,
+[Shiny.AiConversation](https://github.com/shinyorg/shinyplatform). While a .NET MAUI app runs, the `maui devflow` CLI,
 MCP clients and the DevFlow Inspector can see the app's live conversations, follow each turn's tool calls and
 model requests with durations and tokens, follow the voice conversation, and send messages to the assistant.
 

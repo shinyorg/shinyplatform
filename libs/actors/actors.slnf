@@ -1,0 +1,20 @@
+{
+  "solution": {
+    "path": "../../shinyplatform.slnx",
+    "projects": [
+      "libs\\actors\\samples\\Sample.Console\\Sample.Console.csproj",
+      "libs\\actors\\samples\\Sample.Blazor\\Sample.Blazor.csproj",
+      "libs\\actors\\samples\\Sample.Maui\\Sample.Maui.csproj",
+      "libs\\actors\\tests\\Shiny.Actors.Tests\\Shiny.Actors.Tests.csproj",
+      "libs\\actors\\src\\Shiny.Actors.Discovery\\Shiny.Actors.Discovery.csproj",
+      "libs\\actors\\src\\Shiny.Actors.DocumentDb\\Shiny.Actors.DocumentDb.csproj",
+      "libs\\actors\\src\\Shiny.Actors.HttpServer\\Shiny.Actors.HttpServer.csproj",
+      "libs\\actors\\src\\Shiny.Actors.Mesh\\Shiny.Actors.Mesh.csproj",
+      "libs\\actors\\src\\Shiny.Actors.Jobs\\Shiny.Actors.Jobs.csproj",
+      "libs\\actors\\src\\Shiny.Actors.Notifications\\Shiny.Actors.Notifications.csproj",
+      "libs\\actors\\src\\Shiny.Actors.SourceGenerators\\Shiny.Actors.SourceGenerators.csproj",
+      "libs\\actors\\src\\Shiny.Actors.Testing\\Shiny.Actors.Testing.csproj",
+      "libs\\actors\\src\\Shiny.Actors\\Shiny.Actors.csproj"
+    ]
+  }
+}

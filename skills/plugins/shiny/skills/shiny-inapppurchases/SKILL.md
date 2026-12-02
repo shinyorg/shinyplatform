@@ -329,4 +329,4 @@ await db.Grant(user.GetUserId(), result.Platform, result.TransactionId!, result.
   Apple JWS can't be forged - use `RequestTestNotificationAsync(sandbox: true)` or real sandbox purchases. Apple `Xcode`/`LocalTesting`
   transactions are rejected. Unit test `IPurchaseEventHandler` by constructing a `PurchaseEvent` (required: `NotificationId`, `Platform`, `Type`, `RawType`).
 - Step-by-step testing (mobile + server, both stores): https://shinylib.net/client/inapppurchases/testing
-- Full walkthrough, production and testing: `samples/Sample.InAppPurchases.Maui/readme.md` in https://github.com/shinyorg/shiny
+- Full walkthrough, production and testing: `samples/Sample.InAppPurchases.Maui/readme.md` in https://github.com/shinyorg/shinyplatform

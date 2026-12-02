@@ -1,6 +1,6 @@
 # Shiny.Health.MauiDevFlow
 
-A [DevFlow](https://github.com/dotnet/maui-labs) plugin for [Shiny.Health](https://github.com/shinyorg/health).
+A [DevFlow](https://github.com/dotnet/maui-labs) plugin for [Shiny.Health](https://github.com/shinyorg/shinyplatform).
 While a .NET MAUI app runs, the `maui devflow` CLI, MCP clients and the DevFlow Inspector can see what the
 app reads from and writes to HealthKit or Health Connect, read any data type on demand, watch for new
 samples, and write samples, so an app on the iOS Simulator or an Android emulator has health data to show.

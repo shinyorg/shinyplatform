@@ -1,8 +1,8 @@
 # Shiny.AppDeviceBridge — Working Notes
 
 Guidance for maintaining this repo. Code lives in `src/`, tests in `tests/`, samples in `samples/`, the
-published Claude Code skill in `skills/`, and the public documentation site in a **separate** repo at
-`~/Desktop/dev/documentation` (rendered to https://shinylib.net/appdevicebridge).
+published Claude Code skill in `skills/`, and the public documentation site in is the monorepo's
+`docs/` folder (rendered to https://shinylib.net/appdevicebridge).
 
 AppDeviceBridge hosts a web app — typically Blazor WebAssembly — inside a native .NET MAUI app, serves it
 from a loopback HTTP server built on Shiny.Net.HttpServer, updates it over the air from a signed release
@@ -70,13 +70,13 @@ change unless there's a reason not to.
      answering a real page, a tray icon in the menu bar, the page loading under a moved mount point.
      Apple builds need `-p:ValidateXcodeVersion=false` on this machine.
 
-2. **Documentation site** (`~/Desktop/dev/documentation/src/content/docs/appdevicebridge/`)
+2. **Documentation site** (`docs/src/content/docs/appdevicebridge/`)
    - Update the relevant feature page (a bridge's page, hosting, security, updates, …).
    - Add a **release note** — see the release-note rules below.
    - Pages are `.mdx`; release notes use the `<RN>` component
      (`import RN from '/src/components/ReleaseNote.astro'`), with `type="feature|enhancement|fix|breaking"`.
    - A brand new page also needs a sidebar entry in `astro.config.mjs` in that repo.
-   - Check the site still builds (`npx astro build` in the documentation repo) — MDX that does not compile
+   - Check the site still builds (`npx astro build` in the docs site (`docs/`)) — MDX that does not compile
      breaks every page, not just the one edited.
 
 3. **Skill** (`skills/shiny-appdevicebridge/SKILL.md`)
@@ -110,8 +110,8 @@ repo — there is no `version.json` / Nerdbank.GitVersioning:
 
 ## Release notes
 
-Release notes live in the documentation repo at
-`~/Desktop/dev/documentation/src/content/docs/appdevicebridge/release-notes.mdx`.
+Release notes live in the docs site (`docs/`) at
+`docs/src/content/docs/appdevicebridge/release-notes.mdx`.
 
 **Which version does a note go against?** The next version to be tagged (see *Releasing* above) — the
 existing `## <version> TBD` section at the top of the file. There is no version in the repo; if no TBD
@@ -140,7 +140,7 @@ type here, not a flag). Newest version section stays at the top of the file.
 
 Do **not** write blog posts automatically as part of a fix/feature. Write them **only when the user asks**. When asked to blog a feature, produce **two** posts — first the docs-site version, then adapt it for the personal blog.
 
-### 1. Docs site — `~/Desktop/dev/documentation`
+### 1. Docs site — `docs`
 
 - File: `src/content/docs/blog/YYYY/MM/<slug>.mdx` (current year/month folders; create the month folder if needed).
 - Frontmatter:

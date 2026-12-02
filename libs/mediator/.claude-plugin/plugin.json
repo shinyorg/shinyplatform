@@ -8,7 +8,7 @@
     "url": "https://shinylib.net"
   },
   "homepage": "https://shinylib.net/mediator",
-  "repository": "https://github.com/shinyorg/mediator",
+  "repository": "https://github.com/shinyorg/shinyplatform",
   "license": "MIT",
   "keywords": [
     "mediator",

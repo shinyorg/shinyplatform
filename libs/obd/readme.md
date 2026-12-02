@@ -35,9 +35,9 @@ A .NET library for communicating with vehicles through OBD-II (On-Board Diagnost
 | Package | Target | Description |
 |---------|--------|-------------|
 | `Shiny.Obd` | `net11.0` | Core library — commands, connection, transport abstraction |
-| `Shiny.Obd.Ble` | `net11.0`, `-android`, `-ios`, `-maccatalyst`, `-macos`, `-windows` | BLE transport using [Shiny.BluetoothLE](https://github.com/shinyorg/shiny) |
+| `Shiny.Obd.Ble` | `net11.0`, `-android`, `-ios`, `-maccatalyst`, `-macos`, `-windows` | BLE transport using [Shiny.BluetoothLE](https://github.com/shinyorg/shinyplatform) |
 | `Shiny.Obd.Ble.Linux` | `net11.0` | Linux (BlueZ) BLE registration — `AddShinyObdLinuxBluetoothLE()` via Shiny.BluetoothLE.Linux |
-| `Shiny.Obd.Bluetooth` | `net11.0`, `net11.0-android` | Classic Bluetooth (RFCOMM/SPP) transport using [Shiny.Bluetooth](https://github.com/shinyorg/shiny) — Android, Windows, macOS, Linux (not iOS) |
+| `Shiny.Obd.Bluetooth` | `net11.0`, `net11.0-android` | Classic Bluetooth (RFCOMM/SPP) transport using [Shiny.Bluetooth](https://github.com/shinyorg/shinyplatform) — Android, Windows, macOS, Linux (not iOS) |
 | `Shiny.Obd.Serial` | `net11.0` | Serial (USB/UART) transport — Windows, Linux, macOS, Mac Catalyst |
 | `Shiny.Obd.Wifi` | `net11.0` | WiFi (TCP) transport — every platform, including iOS and Android |
 | `Shiny.Obd.Emulator` | `net11.0` | Adapter emulator — be a vehicle instead of reading one, over TCP |
@@ -1058,7 +1058,7 @@ ATTRS{idVendor}=="10c4", ENV{ID_MM_DEVICE_IGNORE}="1"   # CP210x
 `Shiny.Obd.Bluetooth` connects to ELM327-compatible adapters over **classic** Bluetooth — the ELM327
 v1.5 "Bluetooth" clones, OBDLink LX/MX+, Vgate iCar, Veepeak BT. These speak the Serial Port Profile,
 not BLE, so `Shiny.Obd.Ble` cannot see them. It is built on
-[Shiny.Bluetooth](https://github.com/shinyorg/shiny) and runs on **Android, Windows, macOS and Linux**.
+[Shiny.Bluetooth](https://github.com/shinyorg/shinyplatform) and runs on **Android, Windows, macOS and Linux**.
 
 **Not on iOS or Mac Catalyst.** Classic Bluetooth there is ExternalAccessory, which only reaches
 MFi-certified accessories, and no ELM327 clone is one. Use a BLE or WiFi adapter on Apple mobile.

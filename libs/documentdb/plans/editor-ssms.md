@@ -3,7 +3,7 @@
 **Status:** Designed, not started. **Gated on a spike — read "The support problem" first.**
 **Target version:** `13.7` (after the VS Code client has proved the server).
 **Depends on:** `plans/editor-language-server.md` phases 1–2, and `plans/editor-vscode.md` having shipped.
-**New tree:** `editors/visualstudio/` (VSIX, not in `DocumentDb.slnx` — it needs a Windows/VS build).
+**New tree:** `editors/visualstudio/` (VSIX, not in `documentdb.slnf` — it needs a Windows/VS build).
 
 > Self-contained build spec. Read `CLAUDE.md` (repo root) for the four-artifact rule before considering any
 > commit "done". Branch off `v13`.

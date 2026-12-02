@@ -166,6 +166,6 @@ if (client.CanOpenMediaChannel)
 | `DisposeAsync()` | Closes the channel at both ends |
 
 The packet format is yours: add sequence numbers and timestamps as your media needs. The library moves whole packets in
-order and never looks inside. The [sample](https://github.com/shinyorg/hubs/tree/main/samples)'s calls show one way to
+order and never looks inside. The [sample](https://github.com/shinyorg/shinyplatform/tree/main/libs/hubs/samples)'s calls show one way to
 use it: its packets carry signalling and media, the host relays calls between its clients, video is latest-wins, and
 audio is PCM16 over Wi-Fi and IMA ADPCM over Bluetooth.

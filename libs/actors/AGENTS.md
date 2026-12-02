@@ -2,7 +2,7 @@
 
 Guidance for maintaining this repo. Code lives in `src/`, tests in `tests/`, samples in `samples/`,
 design docs in `docs/`, the published Claude Code skill in `skills/`. The public documentation site
-lives in a **separate** repo at `~/Desktop/dev/documentation` (rendered to https://shinylib.net/actors).
+lives in is the monorepo's `docs/` folder (rendered to https://shinylib.net/actors).
 
 This is an Orleans-style virtual actor framework that runs in one process anywhere .NET runs: .NET
 MAUI, Blazor WebAssembly, console and server. It is AOT/trim-clean. Other processes and devices call
@@ -37,7 +37,7 @@ unless there's a reason not to.
      (e.g. concurrency), not wall-clock time under full-suite load. `ActivityListener`/`MeterListener`
      are process-wide, so scope telemetry assertions by trace id or by an actor type only that test uses.
 
-2. **Documentation site** (`~/Desktop/dev/documentation/src/content/docs/actors/`)
+2. **Documentation site** (`docs/src/content/docs/actors/`)
    - One page per feature area (`lifecycle`, `state`, `concurrency`, `event-sourcing`, `streams`, `reminders`, `filters`,
      `remoting`, `mesh`, `platforms`, `testing`, `diagnostics`) plus `index.mdx` and `release-notes.mdx`. A new page also needs an entry
      under the Actors node in `src/sidebar-topics.mjs` in that repo.
@@ -59,7 +59,7 @@ unless there's a reason not to.
 
 ## Release notes
 
-Release notes go in `~/Desktop/dev/documentation/src/content/docs/actors/release-notes.mdx`.
+Release notes go in `docs/src/content/docs/actors/release-notes.mdx`.
 
 **Which version?** The next version you intend to tag (see Branches and releases), raw version only: strip any
 prerelease suffix, so a `v1.0.0-beta.3` tag still files under `1.0.0`. The heading already at the top of the file is

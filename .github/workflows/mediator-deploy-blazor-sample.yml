@@ -1,0 +1,75 @@
+name: 'mediator: Deploy Blazor Sample'
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'main'
+    paths:
+      - 'libs/mediator/samples/Sample.Blazor/**'
+      - 'libs/mediator/src/Shiny.Mediator*/**'
+      - 'libs/mediator/Directory.Build.props'
+      - 'libs/mediator/Directory.Packages.props'
+      - '.github/workflows/mediator-deploy-blazor-sample.yml'
+
+concurrency:
+  group: mediator-blazor-sample
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  BASE_HREF: /samples/mediator/
+  SAMPLE_CSPROJ: samples/Sample.Blazor/Sample.Blazor.csproj
+
+defaults:
+  run:
+    working-directory: libs/mediator
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Restore workloads
+        run: dotnet workload restore "${{ env.SAMPLE_CSPROJ }}"
+
+      - name: Publish
+        run: dotnet publish "${{ env.SAMPLE_CSPROJ }}" -c Release -o publish
+
+      - name: Rewrite base href + add SPA fallback
+        run: |
+          sed -i -E 's|<base href="/" ?/>|<base href="${{ env.BASE_HREF }}" />|g' publish/wwwroot/index.html
+          cp publish/wwwroot/index.html publish/wwwroot/404.html
+          touch publish/wwwroot/.nojekyll
+
+      # Pages only serves the root 404.html (the docs'), so each static route gets its own copy of index.html
+      - name: Write route shells
+        run: $GITHUB_WORKSPACE/.github/scripts/blazor-route-shells.sh publish/wwwroot "$(dirname "${{ env.SAMPLE_CSPROJ }}")"
+
+      - name: Upload sample
+        uses: actions/upload-artifact@v7
+        with:
+          name: pages-mediator
+          path: libs/mediator/publish/wwwroot
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 3
+
+  # published at https://www.shinylib.net/samples/mediator/ - see _pages-publish.yml
+  publish:
+    needs: build
+    uses: ./.github/workflows/_pages-publish.yml
+    with:
+      artifact: pages-mediator
+      destination: samples/mediator
+    permissions:
+      contents: write

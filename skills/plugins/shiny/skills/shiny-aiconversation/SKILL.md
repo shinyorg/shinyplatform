@@ -137,7 +137,7 @@ send input, and consume streamed turn events. The core package has no audio depe
 
 ## Library Overview
 
-**GitHub**: https://github.com/shinyorg/speech (under `src/aiconversation/`)
+**GitHub**: https://github.com/shinyorg/shinyplatform (under `src/aiconversation/`)
 **NuGet**: `Shiny.AiConversation`
 **Namespace**: `Shiny.AiConversation` (registration extensions live in `Shiny`)
 **Infrastructure Namespace**: `Shiny.AiConversation.Infrastructure` (implementations)

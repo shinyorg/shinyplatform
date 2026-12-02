@@ -57,7 +57,7 @@ MCP clients see each tool as `ext_{prefix}_{tool}`, e.g. `ext_mediator_messages`
 # Once, and again whenever the maui-labs branch changes: packs the DevFlow packages into artifacts/feed
 eng/pack-maui-devflow.sh ../maui-labs
 
-dotnet test devflow.slnx
+dotnet test devflow.slnf
 ```
 
 ## Layout

@@ -1,15 +1,12 @@
 <Project>
+  <!-- shared defaults for every library (repo root Directory.Build.props); everything below overrides them -->
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+
     <PropertyGroup>
         <ImplicitUsings>enable</ImplicitUsings>
-        <Nullable>enable</Nullable>
         <LangVersion>latest</LangVersion>
 
-        <Authors>aritchie;ShinyLib</Authors>
-        <PackageLicenseExpression>MIT</PackageLicenseExpression>
-        <Copyright>Copyright (c) $([System.DateTime]::Now.Year) Allan Ritchie</Copyright>
-        <PackageProjectUrl>https://github.com/shinyorg/recogintelligence</PackageProjectUrl>
-        <RepositoryUrl>https://github.com/shinyorg/recogintelligence</RepositoryUrl>
-        <RepositoryType>git</RepositoryType>
+        <PackageProjectUrl>https://github.com/shinyorg/shinyplatform/tree/main/libs/recogintelligence</PackageProjectUrl>
 
         <PackageIcon>icon.png</PackageIcon>
         <PackageReadmeFile>README.md</PackageReadmeFile>

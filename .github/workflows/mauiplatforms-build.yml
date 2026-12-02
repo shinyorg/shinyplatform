@@ -1,0 +1,187 @@
+name: 'mauiplatforms: Build'
+
+# Builds and tests the tvOS and web backends on every push and pull request.
+# - Pushes to main publish preview packages to nuget.org: <NextVersion>-preview.<run number>.
+# - Pushing a tag vX.Y.Z (or vX.Y.Z-beta.1 and so on) publishes exactly that version to nuget.org
+#   and creates a GitHub Release with the packages and the web sample attached.
+# - Pushes to main also deploy the web sample to GitHub Pages (https://www.shinylib.net/samples/mauiplatforms/).
+# NextVersion lives in Directory.build.props.
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'main'
+    tags:
+      - 'mauiplatforms/v*'
+    paths:
+      - 'libs/mauiplatforms/**'
+      - 'Directory.Build.props'
+      - '.github/workflows/mauiplatforms-build.yml'
+  pull_request:
+    branches:
+      - 'main'
+    paths:
+      - 'libs/mauiplatforms/**'
+      - 'Directory.Build.props'
+      - '.github/workflows/mauiplatforms-build.yml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # Only superseded pull request runs are cancelled; a publishing run is never cut off midway.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    working-directory: libs/mauiplatforms
+
+jobs:
+  build:
+    permissions:
+      id-token: write   # required for NuGet trusted publishing (OIDC)
+      contents: write   # required to create GitHub Releases for tags
+
+    runs-on: xcode-27
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v7
+      with:
+          fetch-depth: 0
+
+    - name: Select Xcode
+      run: sudo xcode-select -s /Applications/Xcode_27.2.app/Contents/Developer
+
+    - name: Setup .NET 11.0
+      uses: actions/setup-dotnet@v6
+      with:
+          dotnet-version: '11.0.x'
+
+    - name: Add .NET Workloads
+      run: dotnet workload install maui tvos wasm-tools
+
+    - name: Version
+      id: version
+      run: |
+        if [[ "$GITHUB_REF" == refs/tags/mauiplatforms/v* ]]; then
+          version="${GITHUB_REF_NAME#mauiplatforms/v}"
+          echo "args=-p:ReleaseVersion=$version" >> "$GITHUB_OUTPUT"
+          echo "release=true" >> "$GITHUB_OUTPUT"
+          if [[ "$version" == *-* ]]; then echo "prerelease=true" >> "$GITHUB_OUTPUT"; else echo "prerelease=false" >> "$GITHUB_OUTPUT"; fi
+          echo "Release $version"
+        else
+          echo "args=-p:PreviewLabel=preview.${{ github.run_number }}" >> "$GITHUB_OUTPUT"
+          echo "release=false" >> "$GITHUB_OUTPUT"
+          echo "Preview build ${{ github.run_number }}"
+        fi
+
+    - name: Build
+      run: dotnet build build.slnf -m -c Release ${{ steps.version.outputs.args }}
+
+    - name: Test
+      run: dotnet test build.slnf --no-build -c Release ${{ steps.version.outputs.args }} --logger "console;verbosity=normal"
+
+    - name: Build Single Project Sample
+      # One MAUI project for Mac Catalyst and net11.0-browser (Platform.Maui.Web.Sdk), using a multi-targeted library
+      # that ships web assets (TypeScript, CSS, a library initializer and an image).
+      run: dotnet build samples/SampleSingle/SampleSingle.csproj -c Release -p:GeneratePackageOnBuild=false ${{ steps.version.outputs.args }}
+
+    - name: Publish Web Sample
+      # No packing here: the packages were built above, and a rebuild would add -dev copies to artifacts/nuget.
+      run: dotnet publish samples/SampleWeb/SampleWeb.csproj -c Release -o artifacts/SampleWeb -p:GeneratePackageOnBuild=false ${{ steps.version.outputs.args }}
+
+    - name: Web Smoke Test (headless Chrome)
+      if: github.event_name == 'pull_request'
+      run: node tests/browser/smoke.mjs artifacts/SampleWeb/wwwroot
+      env:
+        CHROME: /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
+
+    # Playwright end-to-end tests are off in CI for now; run them locally (see tests/playwright).
+    # - name: Setup Node
+    #   uses: actions/setup-node@v5
+    #   with:
+    #     node-version: '22'
+
+    # - name: Web End-to-End Tests (Playwright)
+    #   working-directory: tests/playwright
+    #   run: |
+    #     npm ci
+    #     npx playwright install chromium webkit
+    #     npx playwright test
+
+    # - name: Post Playwright Report
+    #   if: failure()
+    #   uses: actions/upload-artifact@v7
+    #   with:
+    #     name: playwright-report
+    #     path: |
+    #       tests/playwright/playwright-report
+    #       tests/playwright/test-results
+
+    - name: Post NuGet Artifacts
+      if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+      uses: actions/upload-artifact@v7
+      with:
+        name: nuget-artifacts
+        path: |
+          libs/mauiplatforms/artifacts/nuget/*.nupkg
+          libs/mauiplatforms/artifacts/nuget/*.snupkg
+
+    - name: Post Web Sample
+      uses: actions/upload-artifact@v7
+      with:
+        name: SampleWeb
+        path: 'libs/mauiplatforms/artifacts/SampleWeb/wwwroot'
+
+    - name: Prepare GitHub Pages Site
+      if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+      # The same trimmed, AOT-compiled build the smoke test just ran. Pages can't serve the
+      # precompressed .br/.gz copies, so they're left out. Relative URLs in index.html and main.js
+      # let the app run below the site root (/samples/mauiplatforms/).
+      run: |
+        mkdir -p artifacts/pages
+        rsync -a --exclude '*.br' --exclude '*.gz' artifacts/SampleWeb/wwwroot/ artifacts/pages/
+        touch artifacts/pages/.nojekyll
+
+    - name: Post GitHub Pages Site
+      if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+      uses: actions/upload-artifact@v7
+      with:
+        name: pages-mauiplatforms
+        path: libs/mauiplatforms/artifacts/pages
+        include-hidden-files: true
+        retention-days: 3
+
+    - name: NuGet Login (OIDC)
+      id: nuget-login
+      if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || steps.version.outputs.release == 'true')
+      uses: NuGet/login@v1
+      with:
+        user: aritchie
+
+    - name: Publish NuGets
+      if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || steps.version.outputs.release == 'true')
+      # Symbol packages (.snupkg) next to each .nupkg are pushed with it.
+      run: dotnet nuget push "artifacts/nuget/*.nupkg" --source https://api.nuget.org/v3/index.json --api-key ${{ steps.nuget-login.outputs.NUGET_API_KEY }} --skip-duplicate
+
+    - name: Create GitHub Release
+      if: steps.version.outputs.release == 'true'
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        (cd artifacts/SampleWeb && zip -qr ../SampleWeb-wwwroot.zip wwwroot)
+        flags=(--title "$GITHUB_REF_NAME" --generate-notes)
+        if [[ "${{ steps.version.outputs.prerelease }}" == "true" ]]; then flags+=(--prerelease); fi
+        gh release create "$GITHUB_REF_NAME" "${flags[@]}" \
+          artifacts/nuget/*.nupkg artifacts/nuget/*.snupkg artifacts/SampleWeb-wwwroot.zip
+
+  # Publishes the web sample to https://www.shinylib.net/samples/mauiplatforms/ - see _pages-publish.yml
+  pages:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/_pages-publish.yml
+    with:
+      artifact: pages-mauiplatforms
+      destination: samples/mauiplatforms
+    permissions:
+      contents: write

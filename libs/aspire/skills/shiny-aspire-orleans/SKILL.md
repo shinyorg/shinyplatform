@@ -107,7 +107,7 @@ Invoke this skill when the user wants to:
 
 ## Library Overview
 
-- **Repository**: https://github.com/shinyorg/aspire
+- **Repository**: https://github.com/shinyorg/shinyplatform
 - **Target**: `net10.0`
 - **Aspire**: 13.1+
 - **Orleans**: 10.0+ (Orleans packages only)

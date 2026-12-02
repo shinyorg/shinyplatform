@@ -558,7 +558,7 @@ const MAUI_PARAMS: TemplateParam[] = [
     },
     { id: 'uxdivers', label: 'UX Divers Dialogs', type: 'bool', defaultValue: false, category: 'ui',
         version: VERSIONS.shinyShell,
-        description: 'Popups IDialogs implementation for Shiny MAUI Shell https://github.com/shinyorg/mauishell',
+        description: 'Popups IDialogs implementation for Shiny MAUI Shell https://github.com/shinyorg/shinyplatform',
         visibleWhen: (s) => s.mvvmframework === 'Shiny MAUI Shell' },
 
     // Blazor components

@@ -18,7 +18,7 @@ public class EmulatorProfileTests
 
     const string FullProfile = """
     {
-      "$schema": "https://raw.githubusercontent.com/shinyorg/obd/main/obd-emulator.schema.json",
+      "$schema": "https://raw.githubusercontent.com/shinyorg/shinyplatform/main/libs/obd/obd-emulator.schema.json",
       "formatVersion": 1,
       "vehicle": {
         "name": "2017 Ford F-150 XLT",

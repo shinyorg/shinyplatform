@@ -1,8 +1,8 @@
 # Shiny DocumentDb — Working Notes
 
 Guidance for maintaining this repo. Code lives in `src/`, tests in `tests/`, the published Claude
-Code skill in `skills/`, and the public documentation site in a **separate** repo at
-`~/Desktop/dev/documentation` (rendered to https://shinylib.net/documentdb).
+Code skill in `skills/`, and the public documentation site in is the monorepo's
+`docs/` folder (rendered to https://shinylib.net/documentdb).
 
 DocumentDb is a schema-free, multi-provider JSON document store. The core contract is
 `IDocumentStore` in `Shiny.DocumentDb`; each backend (SQLite, LiteDB, MongoDB, Cosmos, DuckDB,
@@ -52,7 +52,7 @@ change unless there's a reason not to.
      `QueryNode` IR, so parity is expected. Add the function name to `IsPredicateFunction`/`IsValueFunction`
      and emit the same call the LINQ path produces. Cover both surfaces (LINQ + string) in tests.
 
-2. **Documentation site** (`~/Desktop/dev/documentation/src/content/docs/documentdb/`)
+2. **Documentation site** (`docs/src/content/docs/documentdb/`)
    - Update the relevant feature page (e.g. `crud.mdx`, `querying.mdx`, `orleans.mdx`,
      `<provider>.mdx`).
    - Add a **release note** — see the release-note rules below.
@@ -72,8 +72,8 @@ change unless there's a reason not to.
 
 ## Release notes
 
-Release notes live in the documentation repo at
-`~/Desktop/dev/documentation/src/content/docs/documentdb/release-notes.mdx`.
+Release notes live in the docs site (`docs/`) at
+`docs/src/content/docs/documentdb/release-notes.mdx`.
 
 **Which version does a note go against?** There is no version file — the git tag *is* the version
 (see "Branching & releases" above). Use the **next** version to be tagged: if the top of
@@ -103,7 +103,7 @@ type here, not a flag). Newest version section stays at the top of the file.
 
 Do **not** write blog posts automatically as part of a fix/feature. Write them **only when the user asks**. When asked to blog a feature, produce **two** posts — first the docs-site version, then adapt it for the personal blog.
 
-### 1. Docs site — `~/Desktop/dev/documentation`
+### 1. Docs site — `docs`
 
 - File: `src/content/docs/blog/YYYY/MM/<slug>.mdx` (current year/month folders; create the month folder if needed).
 - Frontmatter:

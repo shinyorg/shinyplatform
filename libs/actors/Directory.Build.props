@@ -1,17 +1,13 @@
 <Project>
+  <!-- shared defaults for every library (repo root Directory.Build.props); everything below overrides them -->
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
 
     <PropertyGroup>
         <LangVersion>latest</LangVersion>
-        <Nullable>enable</Nullable>
         <ImplicitUsings>enable</ImplicitUsings>
         <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-        <Authors>aritchie;ShinyLib</Authors>
         <Product>Shiny.Actors</Product>
 
-        <PackageLicenseExpression>MIT</PackageLicenseExpression>
-        <Copyright>Copyright (c) $([System.DateTime]::Now.Year) Allan Ritchie</Copyright>
-        <RepositoryUrl>https://github.com/shinyorg/actors</RepositoryUrl>
-        <RepositoryType>git</RepositoryType>
 
         <PackageIcon>icon.png</PackageIcon>
         <PackageReadmeFile>readme.md</PackageReadmeFile>

@@ -1,0 +1,42 @@
+name: "💡 Other library: Feature request"
+description: An idea for a Shiny library that has no form of its own above
+title: "[Feature Request]: "
+labels: ["feature request", "unverified"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        > ⭐ **Finding these libraries useful? Please give the repository a [Star](https://github.com/shinyorg/shinyplatform) - it's free and it's how the project gets seen.**
+  - type: dropdown
+    id: library
+    attributes:
+      label: Library
+      options:
+        - Actors (Shiny.Actors)
+        - AppDeviceBridge (Shiny.AppDeviceBridge)
+        - Aspire (Shiny.Aspire.*)
+        - DevFlow plugins
+        - Firebase (Shiny.Push.FirebaseMessaging, Shiny.DocumentDb.Firestore.Mobile)
+        - Localization generator (Shiny.Extensions.Localization.Generator)
+        - MAUI platforms - tvOS / web (Platform.Maui.*)
+        - MSBuild permissions (Shiny.Permissions.MSBuild)
+        - Music (Shiny.Music)
+        - Push extensions - server (Shiny.Extensions.Push)
+        - Recognition intelligence (Shiny.FaceIntelligence, Shiny.VoiceIntelligence, Shiny.DocumentIntelligence)
+        - A new library
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: What would you like?
+      description: The feature, and the problem it solves for you.
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Proposed API or usage
+      description: Optional - a code sketch of how you'd use it.
+      render: csharp
+  - type: textarea
+    attributes:
+      label: Alternatives you've considered

@@ -4,7 +4,7 @@
 **Target version:** `13.6`, alongside the server.
 **Depends on:** `plans/editor-language-server.md` phases 1–2. This document is transport plus UI only; the
 grammar, the schema inference and the execution all live in the server.
-**New tree:** `editors/vscode/` (TypeScript, its own `package.json`, not in `DocumentDb.slnx`).
+**New tree:** `editors/vscode/` (TypeScript, its own `package.json`, not in `documentdb.slnf`).
 
 > Self-contained build spec. Read `CLAUDE.md` (repo root) for the four-artifact rule before considering any
 > commit "done". Branch off `v13`.

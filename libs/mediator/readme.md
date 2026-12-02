@@ -20,7 +20,7 @@ Starting in v6.6 JSON flows through [`Shiny.Extensions.Serialization`](https://w
 - Docs
   - [Main](https://shinylib.net/mediator/)
   - [Getting Started](https://shinylib.net/mediator/getting-started/)
-- [Sample](https://github.com/shinyorg/mediator/tree/main/Sample)
+- [Sample](https://github.com/shinyorg/shinyplatform/tree/main/libs/mediator/Sample)
 - [End-to-End Architectural Layout Sample](https://github.com/shinyorg/mediatorsample)
 - [A Cool Offline Capable App with Mediator and Shiny](https://github.com/shinyorg/wonderland)
 

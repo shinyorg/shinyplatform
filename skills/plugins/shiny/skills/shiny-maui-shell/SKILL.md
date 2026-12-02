@@ -179,7 +179,7 @@ Invoke this skill when the user wants to:
 ## Library Overview
 
 **Documentation**: https://shinylib.net/maui
-**GitHub**: https://github.com/shinyorg/mauishell
+**GitHub**: https://github.com/shinyorg/shinyplatform
 **NuGet**: `Shiny.Maui.Shell`
 **Namespace**: `Shiny`
 

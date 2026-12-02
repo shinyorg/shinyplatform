@@ -1,15 +1,12 @@
 <Project>
+  <!-- shared defaults for every library (repo root Directory.Build.props); everything below overrides them -->
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+
     <PropertyGroup>
         <BaseTargetFramework>net10.0</BaseTargetFramework>
-        <Nullable>enable</Nullable>
         <ImplicitUsings>enable</ImplicitUsings>
         <PackageReadmeFile>readme.md</PackageReadmeFile>
         <PackageIcon>icon.png</PackageIcon>
-        <PackageLicenseExpression>MIT</PackageLicenseExpression>
-        <Copyright>Copyright (c) $([System.DateTime]::Now.Year) Allan Ritchie</Copyright>
-        <RepositoryType>git</RepositoryType>
-        <RepositoryUrl>https://github.com/shinyorg/extensions</RepositoryUrl>
-        <PackageProjectUrl>https://shinylib.net</PackageProjectUrl>
 
         <MauiVersion>10.0.41</MauiVersion>
         <!-- dotnet/maui-labs backends (macOS AppKit, Linux GTK4). Experimental preview packages. -->

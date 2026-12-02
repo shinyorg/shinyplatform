@@ -151,7 +151,7 @@ recording that silently came out without the microphone is worse than one that r
 
 | Item      | Value |
 |-----------|-------|
-| GitHub    | https://github.com/shinyorg/shiny |
+| GitHub    | https://github.com/shinyorg/shinyplatform |
 | NuGet     | `Shiny.ScreenRecorder` (its `net11.0` build holds the Blazor WebAssembly recorder - `Shiny.ScreenRecorder.Blazor` no longer exists), plus `Shiny.ScreenRecorder.Linux` on Linux |
 | Namespace | `Shiny.ScreenRecorder` (types); `Shiny` (registration extensions) |
 | Platforms | Android, iOS, Mac Catalyst, macOS, Windows, Linux, Blazor WebAssembly |

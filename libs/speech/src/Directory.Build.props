@@ -13,7 +13,7 @@
         <PackageIcon>icon.png</PackageIcon>
         <PackageReadmeFile>readme.md</PackageReadmeFile>
         <PackageReleaseNotes>https://shinylib.net</PackageReleaseNotes>
-        <RepositoryUrl>https://github.com/shinyorg/speech</RepositoryUrl>
+        <RepositoryUrl>https://github.com/shinyorg/shinyplatform</RepositoryUrl>
         <RepositoryType>git</RepositoryType>
         <CI Condition="'$(GITHUB_ACTIONS)' == 'true'">true</CI>
         <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>

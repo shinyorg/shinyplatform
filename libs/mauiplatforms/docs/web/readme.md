@@ -566,7 +566,7 @@ for its `Microsoft.Maui.Controls` reference, so the app doesn't see a package do
 From the repository root:
 
 ```bash
-dotnet build "MAUI Platforms.slnx"
+dotnet build mauiplatforms.slnf
 dotnet test tests/Platform.Maui.Web.Tests                      # unit tests (CSS conversion, canvas encoding, ...)
 dotnet run --project samples/SampleSingle -f net11.0-browser   # the single-project sample (or -f net11.0-maccatalyst)
 

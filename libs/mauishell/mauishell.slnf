@@ -1,0 +1,14 @@
+{
+  "solution": {
+    "path": "../../shinyplatform.slnx",
+    "projects": [
+      "libs\\mauishell\\Sample\\Sample.csproj",
+      "libs\\mauishell\\src\\Shiny.Maui.Shell.ShinyDialogs\\Shiny.Maui.Shell.ShinyDialogs.csproj",
+      "libs\\mauishell\\src\\Shiny.Maui.Shell.UxDiversDialogs\\Shiny.Maui.Shell.UxDiversDialogs.csproj",
+      "libs\\mauishell\\src\\Shiny.Maui.Shell.SourceGenerators\\Shiny.Maui.Shell.SourceGenerators.csproj",
+      "libs\\mauishell\\src\\Shiny.Maui.Shell\\Shiny.Maui.Shell.csproj",
+      "libs\\mauishell\\tests\\Shiny.Maui.Shell.Tests\\Shiny.Maui.Shell.Tests.csproj",
+      "libs\\mauishell\\tests\\Sample.UITests\\Sample.UITests.csproj"
+    ]
+  }
+}

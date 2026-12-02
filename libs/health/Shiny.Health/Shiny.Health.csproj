@@ -17,7 +17,7 @@
         <PackageReleaseNotes>https://shinylib.net/release-notes</PackageReleaseNotes>
         <PackageTags>shiny applehealth healthconnect healthkit</PackageTags>
         <PackageReadmeFile>readme.md</PackageReadmeFile>
-        <RepositoryUrl>https://github.com/shinyorg/health</RepositoryUrl>
+        <RepositoryUrl>https://github.com/shinyorg/shinyplatform</RepositoryUrl>
         <RepositoryType>git</RepositoryType>
     </PropertyGroup>
 

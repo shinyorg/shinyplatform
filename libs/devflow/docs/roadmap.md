@@ -26,7 +26,7 @@ lists and what each wave found. This page tracks what remains.
 - [ ] Get dotnet/maui-labs#782 merged and `Microsoft.Maui.DevFlow.Extensibility` published to nuget.org.
 - [ ] Switch `Directory.Packages.props` from the local feed to the published DevFlow version, and drop
   `eng/pack-maui-devflow.sh` from the normal build.
-- [ ] Add CI: build, `dotnet test devflow.slnx`, pack. This repo has no workflows yet.
+- [ ] Add CI: build, `dotnet test devflow.slnf`, pack. This repo has no workflows yet.
 - [ ] Publish the 17 packages, as previews first. Decide whether they version with DevFlow, with each
   library, or on their own. Decorator plugins break with `TypeLoadException` when the wrapped interface
   grows, so a plugin release has to follow each library release (see "What wave 2 found").

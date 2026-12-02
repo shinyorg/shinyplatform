@@ -1,0 +1,39 @@
+<Project>
+  <!--
+    Shared by every library. Each libs/<library>/Directory.Build.props imports this file first, so anything set here is
+    a default that a library overrides just by setting it again. Libraries with no props file of their own (health,
+    localizegen, msbuildpermissions) get this file directly.
+
+    Keep this to properties that are genuinely the same everywhere. Anything library-specific (versions, target
+    frameworks, MAUI versions, package tags, icons, readmes) belongs in the library's own props.
+  -->
+
+  <PropertyGroup Label="Package metadata">
+    <Authors>aritchie;ShinyLib</Authors>
+    <Owners>aritchie;shinylib</Owners>
+    <Copyright>Copyright (c) $([System.DateTime]::Now.Year) Allan Ritchie</Copyright>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageProjectUrl>https://shinylib.net</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/shinyorg/shinyplatform</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Code defaults">
+    <!-- every library already enables nullable reference types; LangVersion and ImplicitUsings differ, so they stay per library -->
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <!--
+    NuGet reads its config from the solution's folder when restoring through a solution. Every solution filter points at
+    the root shinyplatform.slnx, which would make every library restore from the root nuget.config and lose its own
+    package sources. Pin each project to the nearest nuget.config above it instead, which is what a restore from the
+    library's own folder always used. (Every library's nuget.config starts with <clear />, so the nearest one is the
+    whole config.) The file name's casing varies between libraries, and Linux file systems are case-sensitive.
+  -->
+  <PropertyGroup Label="NuGet config per library" Condition="'$(RestoreConfigFile)' == ''">
+    <_ShinyNuGetConfig>$([MSBuild]::GetPathOfFileAbove('nuget.config', '$(MSBuildProjectDirectory)'))</_ShinyNuGetConfig>
+    <_ShinyNuGetConfig Condition="'$(_ShinyNuGetConfig)' == ''">$([MSBuild]::GetPathOfFileAbove('NuGet.config', '$(MSBuildProjectDirectory)'))</_ShinyNuGetConfig>
+    <_ShinyNuGetConfig Condition="'$(_ShinyNuGetConfig)' == ''">$([MSBuild]::GetPathOfFileAbove('Nuget.config', '$(MSBuildProjectDirectory)'))</_ShinyNuGetConfig>
+    <RestoreConfigFile Condition="'$(_ShinyNuGetConfig)' != ''">$(_ShinyNuGetConfig)</RestoreConfigFile>
+  </PropertyGroup>
+</Project>

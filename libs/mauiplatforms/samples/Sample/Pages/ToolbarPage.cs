@@ -684,7 +684,7 @@ public class ToolbarPage : ContentPage
 			share.ShareItemsProvider = () => new object[]
 			{
 				"Check out this MAUI macOS app!",
-				new Uri("https://github.com/shinyorg/mauiplatforms"),
+				new Uri("https://github.com/shinyorg/shinyplatform"),
 			};
 			MacOSToolbar.SetShareItem(this, share);
 			SetStatus("Added Share toolbar button");

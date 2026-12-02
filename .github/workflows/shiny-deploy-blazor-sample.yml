@@ -1,0 +1,82 @@
+name: 'shiny: Deploy Blazor Sample'
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - 'main'
+    paths:
+      - 'libs/shiny/samples/Sample.Blazor/**'
+      - 'libs/shiny/src/**/*.Blazor/**'
+      - 'libs/shiny/Directory.Build.props'
+      - 'libs/shiny/Directory.Packages.props'
+      - 'libs/shiny/Directory.Build.targets'
+      - '.github/workflows/shiny-deploy-blazor-sample.yml'
+
+concurrency:
+  group: shiny-blazor-sample
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  BASE_HREF: /samples/shiny/
+  SAMPLE_CSPROJ: samples/Sample.Blazor/Sample.Blazor.csproj
+
+defaults:
+  run:
+    working-directory: libs/shiny
+
+jobs:
+  build:
+    # macOS so the multi-target src libs (net11.0-ios, net11.0-android, …) can
+    # resolve their workload packs during project-graph restore. Linux runners
+    # fail with NETSDK1178 on Microsoft.iOS.Sdk.net11.0_27.x packs.
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Restore workloads
+        run: dotnet workload restore "${{ env.SAMPLE_CSPROJ }}"
+
+      - name: Publish
+        run: dotnet publish "${{ env.SAMPLE_CSPROJ }}" -c Release -o publish
+
+      - name: Rewrite base href + add SPA fallback
+        run: |
+          # -i.bak is the only -i form that works the same on both BSD (macOS) and GNU sed.
+          sed -i.bak -E 's|<base href="/" ?/>|<base href="${{ env.BASE_HREF }}" />|g' publish/wwwroot/index.html
+          rm publish/wwwroot/index.html.bak
+          grep -q '<base href="${{ env.BASE_HREF }}"' publish/wwwroot/index.html || { echo "base href rewrite failed"; exit 1; }
+          cp publish/wwwroot/index.html publish/wwwroot/404.html
+          touch publish/wwwroot/.nojekyll
+
+      # Pages only serves the root 404.html (the docs'), so each static route gets its own copy of index.html
+      - name: Write route shells
+        run: $GITHUB_WORKSPACE/.github/scripts/blazor-route-shells.sh publish/wwwroot "$(dirname "${{ env.SAMPLE_CSPROJ }}")"
+
+      - name: Upload sample
+        uses: actions/upload-artifact@v7
+        with:
+          name: pages-shiny
+          path: libs/shiny/publish/wwwroot
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 3
+
+  # published at https://www.shinylib.net/samples/shiny/ - see _pages-publish.yml
+  publish:
+    needs: build
+    uses: ./.github/workflows/_pages-publish.yml
+    with:
+      artifact: pages-shiny
+      destination: samples/shiny
+    permissions:
+      contents: write

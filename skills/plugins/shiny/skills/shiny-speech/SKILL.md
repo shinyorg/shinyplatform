@@ -267,7 +267,7 @@ Invoke this skill when the user wants to:
 
 ## Library Overview
 
-**GitHub**: https://github.com/shinyorg/speech
+**GitHub**: https://github.com/shinyorg/shinyplatform
 **NuGet Packages**:
 - `Shiny.Speech` — Core library with platform-native STT, TTS, audio capture, and playback
 - `Shiny.Speech.Cloud` — Cloud provider abstractions

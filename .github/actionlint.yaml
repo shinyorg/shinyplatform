@@ -1,0 +1,4 @@
+self-hosted-runner:
+  # GitHub larger runner with Xcode 27 preinstalled (configured at the org level)
+  labels:
+    - xcode-27

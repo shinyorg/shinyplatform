@@ -43,12 +43,12 @@ Each library demo lives in its own sibling repo and deploys to its own GitHub Pa
 | Shiny Core         | https://shinyorg.github.io/shiny/              | [shinyorg/shiny][r-sh]                          |
 | Speech             | https://shinyorg.github.io/speech/             | [shinyorg/speech][r-sp]                         |
 
-[r-ai]: https://github.com/shinyorg/speech/tree/v2/samples/BlazorSample
-[r-ctl]: https://github.com/shinyorg/controls/tree/main/samples/Sample.Blazor
-[r-db]:  https://github.com/shinyorg/DocumentDb/tree/v12/src/ShinyDocDbMyAdmin
-[r-med]: https://github.com/shinyorg/mediator/tree/main/samples/Sample.Blazor
-[r-sh]:  https://github.com/shinyorg/shiny/tree/v5/samples/Sample.Blazor
-[r-sp]:  https://github.com/shinyorg/speech/tree/v2/samples/BlazorSample
+[r-ai]: https://github.com/shinyorg/shinyplatform/tree/main/libs/speech/samples/BlazorSample
+[r-ctl]: https://github.com/shinyorg/shinyplatform/tree/main/libs/controls/samples/Sample.Blazor
+[r-db]:  https://github.com/shinyorg/shinyplatform/tree/main/libs/documentdb/src/ShinyDocDbMyAdmin
+[r-med]: https://github.com/shinyorg/shinyplatform/tree/main/libs/mediator/samples/Sample.Blazor
+[r-sh]:  https://github.com/shinyorg/shinyplatform/tree/main/libs/shiny/samples/Sample.Blazor
+[r-sp]:  https://github.com/shinyorg/shinyplatform/tree/main/libs/speech/samples/BlazorSample
 
 `public/playground/index.html` is a static landing page on this site that cards out to those URLs — kept so old `/playground/` bookmarks still resolve. Each library's sidebar in Starlight also has a direct "Blazor Playground" link to the corresponding external URL.
 

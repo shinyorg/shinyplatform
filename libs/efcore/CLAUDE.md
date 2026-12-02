@@ -1,11 +1,11 @@
 # Shiny EF Core Extensions — Working Notes
 
 Guidance for maintaining this repo. Code lives in `src/`, tests in `tests/`, the published Claude Code
-skill in `skills/`, and the public documentation site in a **separate** repo at
-`~/Desktop/dev/documentation` (rendered to https://shinylib.net/efcore).
+skill in `skills/`, and the public documentation site in is the monorepo's
+`docs/` folder (rendered to https://shinylib.net/efcore).
 
 Feature packages for EF Core 10 (`net10.0` only), ported from Shiny.DocumentDb
-(`~/Desktop/dev/DocumentDb`). Each package is independent — there is no shared core assembly.
+(`libs/documentdb`). Each package is independent — there is no shared core assembly.
 
 | Package | What it does |
 |---|---|
@@ -50,14 +50,14 @@ change unless there's a reason not to.
    - Relational features (Outbox, Temporal, AI, Seeding) must be proven on **SQLite, PostgreSQL,
      SQL Server and MySQL**, or explicitly scoped away from a provider with the scope stated in the
      release note. `Sqlite.Mobile` is SQLite-only by design.
-   - **Always run the full suite** (`dotnet test EntityFrameworkCore.slnx`) — not a filtered subset.
+   - **Always run the full suite** (`dotnet test efcore.slnf`) — not a filtered subset.
    - **The full suite needs Docker** (PostgreSQL / SQL Server / MySQL via Testcontainers). If Docker is
      not running, **do not report success from a subset** — tell the user Docker is off, ask them to
      start it, and only claim "all tests pass" once the full suite has actually run.
    - Tests run on Microsoft.Testing.Platform (xunit v3): pass runner options after `--`
-     (e.g. `dotnet test EntityFrameworkCore.slnx -- --report-trx`).
+     (e.g. `dotnet test efcore.slnf -- --report-trx`).
 
-2. **Documentation site** (`~/Desktop/dev/documentation/src/content/docs/efcore/`)
+2. **Documentation site** (`docs/src/content/docs/efcore/`)
    - Update the relevant feature page.
    - Add a **release note** — see the release-note rules below.
    - Pages are `.mdx`; release notes use the `<RN>` component
@@ -90,8 +90,8 @@ change unless there's a reason not to.
 
 ## Release notes
 
-Release notes live in the documentation repo at
-`~/Desktop/dev/documentation/src/content/docs/efcore/release-notes.mdx`.
+Release notes live in the docs site (`docs/`) at
+`docs/src/content/docs/efcore/release-notes.mdx`.
 
 **Which version does a note go against?** Use the `version` field in `version.json` — **the raw
 version portion only** (strip any prerelease/build-metadata suffix, e.g. `1.0.0-beta.{height}` →
@@ -118,5 +118,5 @@ type here, not a flag). Newest version section stays at the top of the file.
 ## Blog posts (only when explicitly requested)
 
 Do **not** write blog posts automatically as part of a fix/feature. Follow the blog-post rules in
-`~/Desktop/dev/DocumentDb/CLAUDE.md` (docs-site post first, then the personal-blog adaptation with a
+`libs/documentdb/CLAUDE.md` (docs-site post first, then the personal-blog adaptation with a
 hero SVG) when the user asks for one.

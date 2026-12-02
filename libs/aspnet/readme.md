@@ -62,7 +62,7 @@ Documentation: https://shinylib.net/aspnet/
    app.UseInfrastructureModules();
    ```
 
-> Previously shipped as `Shiny.Extensions.WebHosting` from [shinyorg/extensions](https://github.com/shinyorg/extensions). The API and `Shiny` namespace are unchanged — swap the package reference to migrate.
+> Previously shipped as `Shiny.Extensions.WebHosting` from [shinyorg/extensions](https://github.com/shinyorg/shinyplatform). The API and `Shiny` namespace are unchanged — swap the package reference to migrate.
 
 ### Shiny.AspNet.Acme
 Automatic HTTPS for Kestrel from Let's Encrypt, ZeroSSL or any ACME (RFC 8555) CA — a maintained replacement for LettuceEncrypt.

@@ -1,6 +1,6 @@
 # Shiny.Net.HttpServer.MauiDevFlow
 
-A [DevFlow](https://github.com/dotnet/maui-labs) plugin for [Shiny.Net.HttpServer](https://github.com/shinyorg/httpserver).
+A [DevFlow](https://github.com/dotnet/maui-labs) plugin for [Shiny.Net.HttpServer](https://github.com/shinyorg/shinyplatform).
 While a .NET MAUI app runs, the `maui devflow` CLI, MCP clients and the DevFlow Inspector can see every
 request the embedded server handles, its state and lifecycle, its routes and its tracked WebSockets.
 

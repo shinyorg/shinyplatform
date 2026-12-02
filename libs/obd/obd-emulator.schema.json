@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/shinyorg/obd/main/obd-emulator.schema.json",
+  "$id": "https://raw.githubusercontent.com/shinyorg/shinyplatform/main/libs/obd/obd-emulator.schema.json",
   "title": "Shiny.Obd emulator profile",
   "description": "A vehicle, driving scenarios and starting state for the Shiny.Obd.Emulator OBD-II adapter emulator. Every section is optional, so a file can carry just a vehicle, just a scenario, or a fault state to apply on top of whatever vehicle is selected. Load with ObdEmulatorProfile.Parse / Load and apply with ApplyTo.",
   "type": "object",

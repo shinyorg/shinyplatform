@@ -28,7 +28,7 @@ Invoke this skill when the user wants to:
 ## Library Overview
 
 **Documentation**: https://shinylib.net/serialization/
-**Repository**: https://github.com/shinyorg/extensions
+**Repository**: https://github.com/shinyorg/shinyplatform
 **Package**: `Shiny.Extensions.Serialization`
 
 `Shiny.Extensions.Serialization` ships a runtime + Roslyn source generator. The runtime owns one shared `JsonSerializerOptions` whose `TypeInfoResolverChain` collects every contributed `JsonSerializerContext` and custom resolver. The generator emits `[ModuleInitializer]`s that auto-register user contexts at load time, and AOT-safe collection wrappers for opted-in types.

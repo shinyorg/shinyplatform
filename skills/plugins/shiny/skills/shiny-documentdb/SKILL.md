@@ -702,7 +702,7 @@ Invoke this skill when the user wants to:
 
 ## Library Overview
 
-- **Repository**: https://github.com/shinyorg/DocumentDb
+- **Repository**: https://github.com/shinyorg/shinyplatform
 - **Core namespace**: `Shiny.DocumentDb`
 - **NuGet packages**:
   - `Shiny.DocumentDb` — core (abstractions, `DocumentStore`, `IDocumentStore`, expression visitor)

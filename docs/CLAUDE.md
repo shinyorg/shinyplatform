@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-Documentation site for [shinylib.net](https://www.shinylib.net) — an **Astro + Starlight** static site deployed to GitHub Pages. This repo hosts docs only; the Blazor playground demos and library source live in sibling `shinyorg/*` repos.
+Documentation site for [shinylib.net](https://www.shinylib.net) — an **Astro + Starlight** static site deployed to GitHub Pages. It lives in the `docs/` folder of the shinyorg monorepo; the library source and the Blazor playground samples are under `libs/` (see the root `AGENTS.md`).
 
 See `README.md` for deeper detail on giscus comments, the playground demos, and CI/CD.
 
@@ -33,7 +33,7 @@ Always run `npm run build` after non-trivial content/config changes — MDX erro
 - Each doc page starts with frontmatter (`title:` required). Add `comments: true` to opt a page into the giscus widget.
 - `.mdx` is used when a page needs components; plain `.md` otherwise.
 - Release-note `<RN>` entries that contain a code fence need their opening/closing tags on their own lines, or the MDX build fails.
-- This is a docs repo, not the library source — when documenting Shiny APIs, verify against the real library/sample code in the sibling `shinyorg/*` repos rather than inventing API surface.
+- This folder is docs only — when documenting Shiny APIs, verify against the real library/sample code in `libs/` (the library source lives in this monorepo) rather than inventing API surface.
 
 ## How to update
 
@@ -77,12 +77,12 @@ generator. A new library therefore needs all three, or the build stops (`src/dat
 
 ### Embed a live Blazor demo ("Try It In Blazor")
 
-`src/components/BlazorSample.astro` hosts a page of a `shinyorg/*` Blazor sample in an iframe. The samples stay
-deployed **cross-origin** on their own GitHub Pages sites, listed in `BLAZOR_SAMPLES` in `src/consts.ts`: `controls`,
+`src/components/BlazorSample.astro` hosts a page of a library's Blazor sample (`libs/<library>/samples/…`) in an iframe. The samples are
+published beside the docs at `https://www.shinylib.net/samples/<library>/` (same gh-pages branch), listed in `BLAZOR_SAMPLES` in `src/consts.ts`: `controls`,
 `shiny` (BLE, GPS, push, HTTP transfers, printing, screen recording), `speech` (speech, AI conversations, audio) and
 `mediator`. The iframe loads `<route>?embed=1&theme=…`; the sample's `EmbedLayout` drops its own
 chrome and reports its height over `postMessage`, and the component sends the Starlight theme back. The protocol is
-documented at the top of the component and in each sample repo's CLAUDE.md, so keep the two sides in step.
+documented at the top of the component and in each library's CLAUDE.md (`libs/<library>/CLAUDE.md`), so keep the two sides in step.
 
 - A library or control group gets a **`<folder>/try-blazor.mdx`** page; Controls category sections of single-page
   controls (Other Controls, Office, …) share **`controls/try-blazor/<section>.mdx`** with a tab per demo
@@ -121,6 +121,6 @@ the C# `[BridgeClient]` interfaces (C# method names).
 where the browser has `document.modelContext` (Chrome/Edge `#enable-webmcp-testing`). They read
 `/webmcp/index.json` (`src/pages/webmcp/index.json.ts`: pages, libraries from `libraryCatalog.ts`, skills) and Pagefind.
 
-`src/data/skills.json` is **generated** from the sibling repo `~/Desktop/dev/shinyorg/skills`; never hand-edit it.
+`src/data/skills.json` is **generated** from the repo-root `skills/` folder; never hand-edit it.
 After skills are added or changed there, run `node scripts/extract-skills.mjs` and `npm run build`. Category, library
 and docs link for each skill come from the tables on `foundation/ai-skills.mdx`, so add a row there for a new skill.

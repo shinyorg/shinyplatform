@@ -1,24 +1,19 @@
 <Project>
+  <!-- shared defaults for every library (repo root Directory.Build.props); everything below overrides them -->
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+
     <PropertyGroup>
         <BaseTargetFramework>net11.0</BaseTargetFramework>
         <LangVersion>latest</LangVersion>
-        <Nullable>enable</Nullable>
         <ImplicitUsings>enable</ImplicitUsings>
         <EnableAotAnalyzer>true</EnableAotAnalyzer>
         <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
-        <Authors>aritchie;ShinyLib</Authors>
 
-        <PackageLicenseExpression>MIT</PackageLicenseExpression>
-        <Copyright>Copyright (c) $([System.DateTime]::Now.Year) Allan Ritchie</Copyright>
-        <PackageProjectUrl>https://github.com/shinyorg/obd</PackageProjectUrl>
-        <RepositoryUrl>https://github.com/shinyorg/obd</RepositoryUrl>
-        <RepositoryType>git</RepositoryType>
 
         <MauiVersion>11.0.10</MauiVersion>
         <PackageIcon>icon.png</PackageIcon>
         <PackageReadmeFile>readme.md</PackageReadmeFile>
         <PackageReleaseNotes>https://shinylib.net/client/obd/release-notes</PackageReleaseNotes>
-        <PackageProjectUrl>https://shinylib.net</PackageProjectUrl>
         <PackageTags>obd obd2 elm327 obdlink vehicle diagnostics shiny bluetooth ble</PackageTags>
         <!-- local / CI builds only - release.yml stamps the real version from the v* tag with -p:Version -->
         <Version Condition="'$(Version)' == ''">0.0.0-dev</Version>

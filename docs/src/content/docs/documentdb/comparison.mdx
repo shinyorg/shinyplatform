@@ -55,7 +55,7 @@ The benchmarks below run EF Core with **pre-compiled, no-tracking async queries*
 
 ## Benchmarks
 
-Measured with [BenchmarkDotNet](https://benchmarkdotnet.org/) v0.15.8 on Apple M5 Pro, .NET 10.0.8, macOS. All four contenders run against SQLite. EF Core uses its fastest read path: pre-compiled `EF.CompileAsyncQuery` queries with `AsNoTracking`; Dapper runs hand-written SQL over a raw `Microsoft.Data.Sqlite` connection. Source lives in the [`benchmarks/`](https://github.com/shinyorg/DocumentDb/tree/main/benchmarks) folder of the repo.
+Measured with [BenchmarkDotNet](https://benchmarkdotnet.org/) v0.15.8 on Apple M5 Pro, .NET 10.0.8, macOS. All four contenders run against SQLite. EF Core uses its fastest read path: pre-compiled `EF.CompileAsyncQuery` queries with `AsNoTracking`; Dapper runs hand-written SQL over a raw `Microsoft.Data.Sqlite` connection. Source lives in the [`benchmarks/`](https://github.com/shinyorg/shinyplatform/tree/main/libs/documentdb/benchmarks) folder of the repo.
 
 ### Flat POCO (single table)
 

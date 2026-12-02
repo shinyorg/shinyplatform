@@ -1,10 +1,11 @@
 <Project>
+  <!-- shared defaults for every library (repo root Directory.Build.props); everything below overrides them -->
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+
     <PropertyGroup>
         <Authors>Allan Ritchie</Authors>
-        <Owners>aritchie;shinylib</Owners>
         <LangVersion>latest</LangVersion>
         <ImplicitUsings>enable</ImplicitUsings>
-        <Nullable>enable</Nullable>
 
         <BaseTargetFramework>net11.0</BaseTargetFramework>
         <MauiVersion>11.0.10</MauiVersion>
@@ -15,15 +16,11 @@
         <TargetPlatformMinVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'windows'">10.0.17763.0</TargetPlatformMinVersion>
 
         <Description>Shiny Controls for Blazor and .NET MAUI - Makes your UI shine beautifully with complex controls for free</Description>
-        <PackageLicenseExpression>MIT</PackageLicenseExpression>
-        <Copyright>Copyright (c) $([System.DateTime]::Now.Year) Allan Ritchie</Copyright>
         <PackageProjectUrl>https://shinylib.net/controls/</PackageProjectUrl>
         <PackageIcon>icon.png</PackageIcon>
         <PackageReadmeFile>readme.md</PackageReadmeFile>
         <PackageReleaseNotes>https://shinylib.net/controls/release-notes/</PackageReleaseNotes>
         <PackageTags>maui blazor shiny scheduler agenda calendar pill fab securitypin markdown imagezoom</PackageTags>
-        <RepositoryUrl>https://github.com/shinyorg/controls</RepositoryUrl>
-        <RepositoryType>git</RepositoryType>
         <CI Condition="'$(GITHUB_ACTIONS)' == 'true'">true</CI>
         <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
         <!-- releases stamp the version from the git tag (release.yml passes -p:Version); everything else is a dev build -->

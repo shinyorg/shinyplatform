@@ -10,7 +10,7 @@ Three on-device intelligence stacks for .NET (MAUI + native), built on the Shiny
 2. **Voice intelligence** — speaker (voice biometric) **enrollment + recognition**, the audio twin of the face stack: store ECAPA-TDNN speaker embeddings ("voiceprints") per person, recognition is the same nearest-neighbor vector lookup + cosine-distance threshold. Same four-package split (core + `.Onnx` + `.DocumentDb` + `.DocumentDb.Sqlite`), same registration-builder shape. See [Voice intelligence](#voice-intelligence-speaker-recognition--shinyvoiceintelligence).
 3. **Document intelligence** — a native **modal document scanner** (`Shiny.DocumentIntelligence`) behind a single `IDocumentScanner`. Multi-targeted with a platform-native implementation per OS; no MAUI dependency (it gets platform context natively).
 
-Note on naming: types/namespaces use **FaceIntelligence** as the product brand (`Shiny.FaceIntelligence`, `IFaceIntelligence`, `FaceIntelligenceManager`, `AddFaceIntelligence`), but the **operation verbs and result types keep their recognition names** — `Enroll`/`Recognize` and `RecognitionResult`/`FaceMatch` describe the action and data, not the brand. The concrete orchestrator is `FaceIntelligenceManager` (not `FaceIntelligence`, which would collide with the namespace). Solution: `Recognition Intelligence.slnx`. The **voice** stack follows the identical convention (`Shiny.VoiceIntelligence`, `IVoiceIntelligence`, `VoiceIntelligenceManager`, `AddVoiceIntelligence`; verbs `Enroll`/`Recognize`; results `RecognitionResult`/`VoiceMatch`; document `Speaker`; embedder `ISpeakerEmbedder`).
+Note on naming: types/namespaces use **FaceIntelligence** as the product brand (`Shiny.FaceIntelligence`, `IFaceIntelligence`, `FaceIntelligenceManager`, `AddFaceIntelligence`), but the **operation verbs and result types keep their recognition names** — `Enroll`/`Recognize` and `RecognitionResult`/`FaceMatch` describe the action and data, not the brand. The concrete orchestrator is `FaceIntelligenceManager` (not `FaceIntelligence`, which would collide with the namespace). Solution: `recogintelligence.slnf`. The **voice** stack follows the identical convention (`Shiny.VoiceIntelligence`, `IVoiceIntelligence`, `VoiceIntelligenceManager`, `AddVoiceIntelligence`; verbs `Enroll`/`Recognize`; results `RecognitionResult`/`VoiceMatch`; document `Speaker`; embedder `ISpeakerEmbedder`).
 
 | Project | TFM(s) | Role / deps |
 |---|---|---|
@@ -38,7 +38,7 @@ Note on naming: types/namespaces use **FaceIntelligence** as the product brand (
 
 ```bash
 # Everything (solution name has a space in it)
-dotnet build "Recognition Intelligence.slnx"
+dotnet build recogintelligence.slnf
 
 # What CI builds: the 11 shippable packages only, packed on build (see Packaging & CI)
 dotnet build build.slnf /restore -m -property:Configuration=Release -property:PublicRelease=true
@@ -94,7 +94,7 @@ Notes: the tunnel (`iproxy`) must stay up for the whole session — relaunching 
 
 ## Tests & benchmarks
 
-`tests/` mirrors the sibling `~/Desktop/dev/DocumentDb` repo's conventions: **xUnit v3**, and the sqlite-vec native binary committed at `tests/runtimes/osx-arm64/native/vec0.dylib` (osx-arm64 only — CI must provision other RIDs). Three projects:
+`tests/` mirrors the sibling `libs/documentdb` repo's conventions: **xUnit v3**, and the sqlite-vec native binary committed at `tests/runtimes/osx-arm64/native/vec0.dylib` (osx-arm64 only — CI must provision other RIDs). Three projects:
 
 - `Shiny.FaceIntelligence.TestKit` — shared, no test deps: `FakeEmbedder` (deterministic `IFaceEmbedder`), `TestFaces`, `Vec0Locator`.
 - `Shiny.FaceIntelligence.Tests` — E2E. Builds an `IFaceIntelligence` through the **real builder wiring** (`AddFaceIntelligence(face => { face.UseEmbedder(new FakeEmbedder(dim)); face.UseSqliteStore(...); })`) against the **real sqlite-vec store** (file-backed temp DB), fake embedder for controlled geometry. Refs core + `.Sqlite` + TestKit (no ONNX). Covers match/no-match, the cosine-distance threshold (confirms sqlite-vec's `0 = identical` convention the code relies on), multi-shot nearest-neighbor, the name-as-identity conflation (the TODO), `Forget`/`GetAll`, and that the vector dimension is read from the embedder.
@@ -110,7 +110,7 @@ Key design points when extending:
 
 ## Packaging & CI
 
-`.github/workflows/build.yml` (macos-latest, `ios/android/maccatalyst/macos` workloads — `macos` is there for `Shiny.DocumentIntelligence`'s AppKit target) builds **`build.slnf`** in Release and pushes to nuget.org from `main` and `v*` branches using the `NUGETAPIKEY` secret. Adapted from `~/Desktop/dev/music`, which is the reference layout for every Shiny repo.
+`.github/workflows/build.yml` (macos-latest, `ios/android/maccatalyst/macos` workloads — `macos` is there for `Shiny.DocumentIntelligence`'s AppKit target) builds **`build.slnf`** in Release and pushes to nuget.org from `main` and `v*` branches using the `NUGETAPIKEY` secret. Adapted from `libs/music`, which is the reference layout for every Shiny repo.
 
 - **`build.slnf` is the shipping surface** — the 11 `src/` projects, nothing else. The Sample never builds in CI (it needs the gitignored ONNX models), and neither do the tests. **Add a new package to `build.slnf` or it is silently never published.**
 - **Versioning is Nerdbank.GitVersioning** (`version.json`, `1.0.0-beta.{height}`), referenced globally from `Directory.Build.props`. The workflow needs `fetch-depth: 0` — a shallow clone has no height. `PublicRelease=true` is passed on the command line, which is what drops the `-g<commit>` suffix.
@@ -119,7 +119,7 @@ Key design points when extending:
 
 ## Documentation site
 
-The public documentation lives in a **separate** repo at `~/Desktop/dev/documentation` (Astro + Starlight, rendered to https://shinylib.net). This repo's pages are under `src/content/docs/`:
+The public documentation lives in is the monorepo's `docs/` folder (Astro + Starlight, rendered to https://shinylib.net). This repo's pages are under `src/content/docs/`:
 
 | Folder | Covers |
 |---|---|
@@ -127,7 +127,7 @@ The public documentation lives in a **separate** repo at `~/Desktop/dev/document
 | `voiceintelligence/` | `Shiny.VoiceIntelligence` + `.Onnx` / `.DocumentDb` / `.DocumentDb.Sqlite` / `.Maui` |
 | `documentintelligence/` | `Shiny.DocumentIntelligence` (scanner + extraction) |
 
-Sidebar entries live in `~/Desktop/dev/documentation/src/sidebar-topics.mjs` (topic **On-Device Intelligence**) and the homepage card is in `src/content/docs/index.mdx`. **A new page is invisible until it is added to `sidebar-topics.mjs`.**
+Sidebar entries live in `docs/src/sidebar-topics.mjs` (topic **On-Device Intelligence**) and the homepage card is in `src/content/docs/index.mdx`. **A new page is invisible until it is added to `sidebar-topics.mjs`.**
 
 A change is not "done" until code, tests, and the docs are in sync — do them in the same change unless there's a reason not to:
 
@@ -135,11 +135,11 @@ A change is not "done" until code, tests, and the docs are in sync — do them i
 2. **Documentation site** — update the relevant feature page, plus a **release note** (rules below).
 3. **README.md** (repo root) — packed into every NuGet package via `PackageReadmeFile` in `Directory.Build.props`. Update the feature list/table when behavior or packaging changes.
 
-Pages are `.mdx`. Conventions to match: frontmatter `title:` is required; `PlatformSupport`, `NugetBadge`/`NugetDownloads`, `GitHubStars` and `Alert`/`Aside` components are imported with absolute `/src/components/...` paths. Run `npm run build` in the documentation repo after non-trivial edits — MDX errors only surface at build time. **Verify API surface against `src/` here rather than inventing it** — the docs repo has no way to check.
+Pages are `.mdx`. Conventions to match: frontmatter `title:` is required; `PlatformSupport`, `NugetBadge`/`NugetDownloads`, `GitHubStars` and `Alert`/`Aside` components are imported with absolute `/src/components/...` paths. Run `npm run build` in the docs site (`docs/`) after non-trivial edits — MDX errors only surface at build time. **Verify API surface against `src/` here rather than inventing it** — the docs site (`docs/`) has no way to check.
 
 ### Release notes
 
-Release notes live per-library in the documentation repo: `src/content/docs/{faceintelligence,voiceintelligence,documentintelligence}/release-notes.mdx`.
+Release notes live per-library in the docs site (`docs/`): `src/content/docs/{faceintelligence,voiceintelligence,documentintelligence}/release-notes.mdx`.
 
 **Which version does a note go against?** The `version` field in `version.json` (Nerdbank.GitVersioning) — the **raw version portion only** (strip the prerelease/height suffix, e.g. `1.0.0-beta.{height}` → `1.0.0`).
 
@@ -157,7 +157,7 @@ Each note is a single `<RN>` line (`import RN from '/src/components/ReleaseNote.
 
 Do **not** write blog posts automatically as part of a fix/feature. Write them **only when the user asks**. When asked to blog a feature, produce **two** posts — first the docs-site version, then adapt it for the personal blog.
 
-### 1. Docs site — `~/Desktop/dev/documentation`
+### 1. Docs site — `docs`
 
 - File: `src/content/docs/blog/YYYY/MM/<slug>.mdx` (current year/month folders; create the month folder if needed).
 - Frontmatter:
@@ -364,7 +364,7 @@ Keep the **face** packages at **`net10.0` only**. They already serve every consu
 
 ## Voice intelligence (speaker recognition — `Shiny.VoiceIntelligence`)
 
-The audio twin of the face stack, deliberately built to the **same architecture** so the two read alike. Speaker (voice biometric) enrollment + recognition: an ECAPA-TDNN / x-vector ONNX model turns a mono utterance into an L2-normalized "voiceprint", stored and matched by the **same sqlite-vec nearest-neighbor + cosine-distance** machinery as faces. It originated as a scaffold in the `~/Desktop/dev/speech` repo (`Shiny.Speech.Biometrics`, brute-force cosine over Shiny.DocumentDb) and was **moved here and re-based on this repo's real ANN vector store** — a strict upgrade — then that scaffold was deleted from the speech repo.
+The audio twin of the face stack, deliberately built to the **same architecture** so the two read alike. Speaker (voice biometric) enrollment + recognition: an ECAPA-TDNN / x-vector ONNX model turns a mono utterance into an L2-normalized "voiceprint", stored and matched by the **same sqlite-vec nearest-neighbor + cosine-distance** machinery as faces. It originated as a scaffold in the `libs/speech` repo (`Shiny.Speech.Biometrics`, brute-force cosine over Shiny.DocumentDb) and was **moved here and re-based on this repo's real ANN vector store** — a strict upgrade — then that scaffold was deleted from the speech repo.
 
 **Parallel to face, one-to-one.** Same builder + validation (`AddVoiceIntelligence` throws unless an `ISpeakerEmbedder` and an `IVoiceStore` are registered, naming `UseOnnxEmbedder`/`UseSqliteStore`), same lazy-model and lazy-store deferral, same "vector dimension read from the embedder" (`MapVectorProperty<Speaker>(s => s.Embedding, embedder.Dimensions, VectorDistance.Cosine)`), same `[JsonIgnore]` embedding living only in the vec0 sidecar, same "one document = one utterance, keyed by `PersonIdentifier`" model. `VoicesJsonContext` is the source-gen `JsonSerializerContext` for `Speaker`. Registration reads identically:
 
@@ -516,7 +516,7 @@ Voice now has three Sample tabs — **Voice ID** (`VoiceRecognizePage`), **Voice
 
 **Voice Enroll is now just the control**: the page hosts [`VoiceEnrollmentView`](#the-voice-enrollment-control-shinyvoiceintelligencemaui), supplies the name as the identifier, and reports `Completed`/`Failed` — no recording loop, no prompt rotation, no Record button. It mirrors the face `EnrollPage` exactly (page starts the control, VM renders the outcome). `VoiceEnrollPage` sets `RecordFor` from `VoiceTuning.RecordFor` rather than leaving the control's default, so enroll and identify can't drift apart. (`IsNotEnrolling` on the VM exists purely so the XAML can hide the name entry without an inverse-bool converter.)
 
-**Mic capture is vendored — but only until the next `Shiny.Audio` beta lands (2026-07-27).** `Shiny.Audio` *is* published now (`3.0.0-beta-0017`), so the vendored copies are going away. What blocked the swap: its `AppleAudioSource` hard-coded `AVAudioSessionMode.VoiceChat` + `AllowBluetooth`/`A2DP` — precisely the two settings [measured here](#audio-capture-is-the-fragile-part-not-the-threshold-settled--measured-2026-07-22) as the cause of speaker-match failure, and `AudioProcessingOptions.None` didn't turn them off. `~/Desktop/dev/speech` has been patched (mode is `Measurement` unless processing is requested; new `AudioProcessingOptions.AllowBluetooth` + `AudioProcessingOptions.Analysis`); once a beta ships with it, delete `Sample/Platforms/{iOS,Android}/*AudioSource.cs` + `Features/Voice/Audio/{IAudioSource,PipeStream,NullAudioSource,AudioCaptureRegistration}.cs`, call `AddAudioServices()`, and reduce `VoiceRecorder` to permission + PCM16→float (the package already emits **16 kHz mono PCM16** via `AVAudioConverter`, so the hand-rolled resampler goes too). **Pass `AudioProcessingOptions.Analysis`** — the default still allows Bluetooth. Until then, the vendored path below is what ships: `Sample/Platforms/iOS/AppleAudioSource.cs` (`AVAudioEngine` tap) + `Sample/Platforms/Android/AndroidAudioSource.cs` (`AudioRecord`), both `public class … : IAudioSource` in namespace `Sample.Features.Voice.Audio` so `AddAudioCapture()` picks the right one per-TFM via `#if IOS/ANDROID` (a `NullAudioSource` stub covers MacCatalyst/Windows). **Format normalization is deliberate**: the shared `IAudioSource` contract yields **float32 mono** at the device's native rate (the vendored Apple source's `desiredFormat` was never applied — it taps at hardware rate), and **`VoiceRecorder` resamples to the 16 kHz** the embedder needs (Android is already 16 kHz → no-op; Apple ~48 kHz → linear resample). `VoiceRecorder.RecordAsync(TimeSpan)` is the single seam the pages use: it owns the **MAUI `Permissions.Microphone`** request, capture lifetime, and PCM→float→resample. Needs `NSMicrophoneUsageDescription` (iOS) + `RECORD_AUDIO` (Android), both added. Still needs a real ECAPA `.onnx` bundled at `Sample/Resources/Raw/ecapa.onnx` (gitignored, supplied per build, same as `arcface.onnx`); missing model surfaces as a "model missing" message on the voice pages, not a crash.
+**Mic capture is vendored — but only until the next `Shiny.Audio` beta lands (2026-07-27).** `Shiny.Audio` *is* published now (`3.0.0-beta-0017`), so the vendored copies are going away. What blocked the swap: its `AppleAudioSource` hard-coded `AVAudioSessionMode.VoiceChat` + `AllowBluetooth`/`A2DP` — precisely the two settings [measured here](#audio-capture-is-the-fragile-part-not-the-threshold-settled--measured-2026-07-22) as the cause of speaker-match failure, and `AudioProcessingOptions.None` didn't turn them off. `libs/speech` has been patched (mode is `Measurement` unless processing is requested; new `AudioProcessingOptions.AllowBluetooth` + `AudioProcessingOptions.Analysis`); once a beta ships with it, delete `Sample/Platforms/{iOS,Android}/*AudioSource.cs` + `Features/Voice/Audio/{IAudioSource,PipeStream,NullAudioSource,AudioCaptureRegistration}.cs`, call `AddAudioServices()`, and reduce `VoiceRecorder` to permission + PCM16→float (the package already emits **16 kHz mono PCM16** via `AVAudioConverter`, so the hand-rolled resampler goes too). **Pass `AudioProcessingOptions.Analysis`** — the default still allows Bluetooth. Until then, the vendored path below is what ships: `Sample/Platforms/iOS/AppleAudioSource.cs` (`AVAudioEngine` tap) + `Sample/Platforms/Android/AndroidAudioSource.cs` (`AudioRecord`), both `public class … : IAudioSource` in namespace `Sample.Features.Voice.Audio` so `AddAudioCapture()` picks the right one per-TFM via `#if IOS/ANDROID` (a `NullAudioSource` stub covers MacCatalyst/Windows). **Format normalization is deliberate**: the shared `IAudioSource` contract yields **float32 mono** at the device's native rate (the vendored Apple source's `desiredFormat` was never applied — it taps at hardware rate), and **`VoiceRecorder` resamples to the 16 kHz** the embedder needs (Android is already 16 kHz → no-op; Apple ~48 kHz → linear resample). `VoiceRecorder.RecordAsync(TimeSpan)` is the single seam the pages use: it owns the **MAUI `Permissions.Microphone`** request, capture lifetime, and PCM→float→resample. Needs `NSMicrophoneUsageDescription` (iOS) + `RECORD_AUDIO` (Android), both added. Still needs a real ECAPA `.onnx` bundled at `Sample/Resources/Raw/ecapa.onnx` (gitignored, supplied per build, same as `arcface.onnx`); missing model surfaces as a "model missing" message on the voice pages, not a crash.
 
 ### Not yet built (voice)
 
@@ -532,7 +532,7 @@ The Sample is organized **by feature (vertical slices)**, mirroring `~/Desktop/d
 - `Features/Documents/` — `DocumentsModule` (`AddDocumentIntelligence`), `Pages/` (Scan).
 - `Infrastructure/BundledAssets.cs` — `LoadBundledModel(...)` shared by the Face + Voice modules.
 
-**Branding**: the app icon and splash are the Shiny mark, copied from `~/Desktop/dev/shiny/art/` (`appicon.png`, `appiconfg.png`, `splash.png` — all the same source image) and declared exactly as the Shiny sample does: `<MauiIcon Include="Resources\AppIcon\appicon.png" ForegroundFile="...appiconfg.png"/>` with **no `Color`** (the artwork carries its own background) and `<MauiSplashScreen ... Color="#0B0E17" BaseSize="200,200"/>`. The .NET template SVGs were removed. Note the resizetizer does **not** clean up after a changed `BaseSize` — a stale `splash_<hash>` set at the old size lingers in `bin/`, so `rm -rf Sample/bin/Debug/net10.0-ios Sample/obj/Debug/net10.0-ios` after changing icon/splash inputs if you want to confirm what actually ships.
+**Branding**: the app icon and splash are the Shiny mark, copied from `libs/shiny/art/` (`appicon.png`, `appiconfg.png`, `splash.png` — all the same source image) and declared exactly as the Shiny sample does: `<MauiIcon Include="Resources\AppIcon\appicon.png" ForegroundFile="...appiconfg.png"/>` with **no `Color`** (the artwork carries its own background) and `<MauiSplashScreen ... Color="#0B0E17" BaseSize="200,200"/>`. The .NET template SVGs were removed. Note the resizetizer does **not** clean up after a changed `BaseSize` — a stale `splash_<hash>` set at the old size lingers in `bin/`, so `rm -rf Sample/bin/Debug/net10.0-ios Sample/obj/Debug/net10.0-ios` after changing icon/splash inputs if you want to confirm what actually ships.
 
 `MauiProgram.cs` stays thin: `.UseShinyShell(...).UseShinyControls().UseShinyCamera().AddInfrastructureModules(new FaceModule(), new VoiceModule(), new DocumentsModule())`. `IMauiModule`/`AddInfrastructureModules` come from **`Shiny.Extensions.MauiHosting`** (5.1.2). VM↔Page maps still use `[ShellMap<TPage>("Route", registerRoute: false)]`; tab layout lives in `AppShell.xaml` with one `xmlns` alias per feature `.Pages` namespace. The `Sample.csproj` `<Import>`s **both** ONNX linker `.targets` (face + voice; the voice target name is `_Voice`-suffixed so they coexist — verified: both heads link clean).
 

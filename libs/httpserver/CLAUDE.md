@@ -2,7 +2,7 @@
 
 Guidance for maintaining this repo. Code lives in `src/`, tests in `tests/`, samples in `samples/`,
 the published Claude Code skill in `skills/`, and the public documentation site in a **separate**
-repo at `~/Desktop/dev/documentation` (rendered to https://shinylib.net/httpserver).
+repo at `docs` (rendered to https://shinylib.net/httpserver).
 
 This is a dependency-light, AOT/trim-clean HTTP/1.1 & HTTP/2 server that runs anywhere .NET runs,
 including .NET MAUI, where ASP.NET Core cannot. The core is `Shiny.Net.HttpServer`; the source
@@ -20,7 +20,7 @@ change unless there's a reason not to.
    - The trim/AOT analyzers are on for every shipping project. A change that introduces reflection or
      an unannotated dynamic dependency is a regression, not a warning to suppress.
 
-2. **Documentation site** (`~/Desktop/dev/documentation/src/content/docs/httpserver/`)
+2. **Documentation site** (`docs/src/content/docs/httpserver/`)
    - Update the relevant feature page.
    - Add a **release note** — see the release-note rules below.
    - Pages are `.mdx`; release notes use the `<RN>` component
@@ -44,8 +44,8 @@ change unless there's a reason not to.
 
 ## Release notes
 
-Release notes live in the documentation repo at
-`~/Desktop/dev/documentation/src/content/docs/httpserver/release-notes.mdx`.
+Release notes live in the docs site (`docs/`) at
+`docs/src/content/docs/httpserver/release-notes.mdx`.
 
 **Which version does a note go against?** Releases come from git tags on `main` (`v3.0.0`, or
 `v3.0.0-beta.1` for a prerelease; a tag on a commit that is not on `main` fails the release): `.github/workflows/release.yml` builds, tests and publishes at the tag's version,

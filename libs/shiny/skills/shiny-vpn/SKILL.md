@@ -107,7 +107,7 @@ Without `Status`, `Connect` returns as soon as the OS accepts the start and `Get
 
 | Item       | Value |
 |------------|-------|
-| GitHub     | https://github.com/shinyorg/shiny |
+| GitHub     | https://github.com/shinyorg/shinyplatform |
 | NuGet      | `Shiny.Net.Vpn`, plus `Shiny.Net.Vpn.Linux` on Linux |
 | Namespace  | `Shiny.Net.Vpn` (types); `Shiny` (registration) |
 | Platforms  | iOS, Mac Catalyst, macOS, Android, Linux. **No Windows** and no tvOS target |

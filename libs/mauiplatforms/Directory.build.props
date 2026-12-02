@@ -1,4 +1,7 @@
 <Project>
+  <!-- shared defaults for every library (repo root Directory.Build.props); everything below overrides them -->
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+
     <PropertyGroup>
         <BaseTargetFramework>net11.0</BaseTargetFramework>
         <!-- Web apps and libraries: the SDK's browser platform (BROWSER constants, browser asset selection in NuGet). -->
@@ -6,7 +9,6 @@
         <MauiVersion>11.0.10</MauiVersion>
         <ShinyControlsVersion>3.0.0-beta.2</ShinyControlsVersion>
         <SkiaSharpVersion>4.151.1</SkiaSharpVersion>
-        <Nullable>enable</Nullable>
         <ImplicitUsings>enable</ImplicitUsings>
 
         <!--
@@ -23,13 +25,10 @@
         <TvOSPackageVersion>$(PlatformsPackageVersion)</TvOSPackageVersion>
         <WebPackageVersion>$(PlatformsPackageVersion)</WebPackageVersion>
         <Description>MAUI Platforms</Description>
-        <PackageLicenseExpression>MIT</PackageLicenseExpression>
-        <Copyright>Copyright (c) $([System.DateTime]::Now.Year) Allan Ritchie</Copyright>
         <PackageIcon>icon.png</PackageIcon>
         <PackageReadmeFile>readme.md</PackageReadmeFile>
-        <PackageProjectUrl>https://github.com/shinyorg/mauiplatforms</PackageProjectUrl>
-        <PackageReleaseNotes>https://github.com/shinyorg/mauiplatforms</PackageReleaseNotes>
-        <RepositoryUrl>https://github.com/shinyorg/mauiplatforms</RepositoryUrl>
+        <PackageProjectUrl>https://github.com/shinyorg/shinyplatform/tree/main/libs/mauiplatforms</PackageProjectUrl>
+        <PackageReleaseNotes>https://github.com/shinyorg/shinyplatform</PackageReleaseNotes>
         <PackageTags>shiny maui platforms essentials tvos web</PackageTags>
         <Authors>aritchie;redth</Authors>
 

@@ -2,7 +2,7 @@
 
 Guidance for maintaining this repo. The library lives in `src/Shiny.Music/`, the published
 Claude Code skill in `skills/shiny-music/`, and the public documentation site in a **separate**
-repo at `~/Desktop/dev/documentation` (rendered under the Music section of https://shinylib.net).
+repo at `docs` (rendered under the Music section of https://shinylib.net).
 
 Shiny.Music is a unified API for the device music library on **Android**, **iOS**, and
 **Mac Catalyst** — permissions, metadata querying, filtering, playback, lyrics, album art,
@@ -51,7 +51,7 @@ published/documented surface untouched.
 
 ## Documentation site
 
-The public docs live in a **separate repo**: `~/Desktop/dev/documentation` (Astro / Starlight).
+The public docs live in the monorepo's `docs/` folder (Astro / Starlight).
 
 - Feature pages: `src/content/docs/music/*.md(x)` — e.g. `index.mdx` (Getting Started),
   `permissions.md`, `querying.md`, `playback.md`, `lyrics.md`, `album-art.md`, `copying.md`.
@@ -80,7 +80,7 @@ unreleased work and promote it to a dated heading (`### 3.1 - July 4, 2026`) whe
 
 Do **not** write blog posts automatically as part of a fix/feature. Write them **only when the user asks**. When asked to blog a feature, produce **two** posts — first the docs-site version, then adapt it for the personal blog.
 
-### 1. Docs site — `~/Desktop/dev/documentation`
+### 1. Docs site — `docs`
 
 - File: `src/content/docs/blog/YYYY/MM/<slug>.mdx` (current year/month folders; create the month folder if needed).
 - Frontmatter:

@@ -152,7 +152,7 @@ Invoke this skill when the user wants to:
 
 ## Library Overview
 
-**GitHub**: https://github.com/shinyorg/health
+**GitHub**: https://github.com/shinyorg/shinyplatform
 **NuGet**: `Shiny.Health`
 **Namespace**: `Shiny.Health`
 

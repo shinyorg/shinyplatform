@@ -18,7 +18,7 @@
         <IsRoslynComponent>true</IsRoslynComponent>
         <PackageTags>shiny localization sourcegeneration</PackageTags>
         <RepositoryType>git</RepositoryType>
-        <RepositoryUrl>https://github.com/shinyorg/localizegen</RepositoryUrl>
+        <RepositoryUrl>https://github.com/shinyorg/shinyplatform</RepositoryUrl>
         <PackageProjectUrl>https://shinylib.net</PackageProjectUrl>
 	    <!--
         <IncludeBuildOutput>false</IncludeBuildOutput>

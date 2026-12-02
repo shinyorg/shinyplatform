@@ -8,7 +8,7 @@
 Custom .NET MAUI backends for platforms MAUI doesn't officially support: **Apple TV** (tvOS via UIKit) and
 the **web** (WebAssembly, rendering real DOM elements, without Blazor).
 
-**▶ Try the web sample live: [shinyorg.github.io/mauiplatforms](https://shinyorg.github.io/mauiplatforms/)**: the MAUI
+**▶ Try the web sample live: [shinylib.net/samples/mauiplatforms](https://www.shinylib.net/samples/mauiplatforms/)**: the MAUI
 gallery plus a Shiny Controls tab, running entirely in your browser. The
 [.NET MAUI Gallery](https://gallery.dotnetmaui.com/) also runs on the web with `Platform.Maui.Web`.
 
@@ -579,7 +579,7 @@ All layouts work on both platforms: `VerticalStackLayout`, `HorizontalStackLayou
 
 Controls built from standard MAUI views run unchanged; controls that ship their own platform
 handlers only for iOS, Android or Windows need a web handler first. As a check, the core
-[Shiny.Maui.Controls](https://github.com/shinyorg/controls) 2.3.1 package was run against the
+[Shiny.Maui.Controls](https://github.com/shinyorg/shinyplatform) 2.3.1 package was run against the
 backend unmodified: 71 of its 74 controls render and run without errors, from TableView, DataGrid,
 the schedulers and Chat to dialogs, toasts, floating panels and walkthroughs. `CarouselGallery`,
 `StaggeredGrid` and `VirtualizedGrid` use native recycler views and have no web handler. A few

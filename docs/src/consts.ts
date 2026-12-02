@@ -1,7 +1,7 @@
 import { VERSIONS } from './components/TemplateBuilder/templateData';
 
 
-export const GITHUB_EDIT_URL = `https://github.com/shinyorg/documentation/tree/main/`;
+export const GITHUB_EDIT_URL = `https://github.com/shinyorg/shinyplatform/tree/main/docs/`;
 export const COMMUNITY_INVITE_URL = `https://github.com/shinyorg/shiny/discussions/`;
 export const SPONSOR_URL = 'https://sponsor.shinylib.net';
 export const GITHUB_URL = 'https://github.com/shinyorg';
@@ -12,20 +12,20 @@ export const GITHUB_URL = 'https://github.com/shinyorg';
  */
 export const BLAZOR_SAMPLES = {
     controls: {
-        url: import.meta.env?.PUBLIC_BLAZOR_CONTROLS_URL ?? 'https://shinyorg.github.io/controls/',
-        sourceUrl: 'https://github.com/shinyorg/controls/blob/main/samples/Sample.Blazor',
+        url: import.meta.env?.PUBLIC_BLAZOR_CONTROLS_URL ?? 'https://www.shinylib.net/samples/controls/',
+        sourceUrl: 'https://github.com/shinyorg/shinyplatform/blob/main/libs/controls/samples/Sample.Blazor',
     },
     shiny: {
-        url: import.meta.env?.PUBLIC_BLAZOR_SHINY_URL ?? 'https://shinyorg.github.io/shiny/',
-        sourceUrl: 'https://github.com/shinyorg/shiny/tree/main/samples/Sample.Blazor',
+        url: import.meta.env?.PUBLIC_BLAZOR_SHINY_URL ?? 'https://www.shinylib.net/samples/shiny/',
+        sourceUrl: 'https://github.com/shinyorg/shinyplatform/tree/main/libs/shiny/samples/Sample.Blazor',
     },
     speech: {
-        url: import.meta.env?.PUBLIC_BLAZOR_SPEECH_URL ?? 'https://shinyorg.github.io/speech/',
-        sourceUrl: 'https://github.com/shinyorg/speech/blob/v3/samples/BlazorSample',
+        url: import.meta.env?.PUBLIC_BLAZOR_SPEECH_URL ?? 'https://www.shinylib.net/samples/speech/',
+        sourceUrl: 'https://github.com/shinyorg/shinyplatform/blob/main/libs/speech/samples/BlazorSample',
     },
     mediator: {
-        url: import.meta.env?.PUBLIC_BLAZOR_MEDIATOR_URL ?? 'https://shinyorg.github.io/mediator/',
-        sourceUrl: 'https://github.com/shinyorg/mediator/blob/v6.0/samples/Sample.Blazor',
+        url: import.meta.env?.PUBLIC_BLAZOR_MEDIATOR_URL ?? 'https://www.shinylib.net/samples/mediator/',
+        sourceUrl: 'https://github.com/shinyorg/shinyplatform/blob/main/libs/mediator/samples/Sample.Blazor',
     },
 } as const;
 export type BlazorSampleApp = keyof typeof BLAZOR_SAMPLES;

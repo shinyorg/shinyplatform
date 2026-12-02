@@ -17,7 +17,7 @@ export interface Props {
 
 const { preset, height = '760px' } = Astro.props as Props;
 
-const base = 'https://shinyorg.github.io/controls/themes';
+const base = 'https://www.shinylib.net/samples/controls/themes';
 const src = preset ? `${base}?preset=${preset}` : base;
 
 /**
@@ -71,7 +71,7 @@ const presets = [
 
         host.querySelectorAll<HTMLButtonElement>('.composer-embed__chip').forEach(chip => {
             chip.addEventListener('click', () => {
-                const url = `https://shinyorg.github.io/controls/themes?preset=${chip.dataset.preset}`;
+                const url = `https://www.shinylib.net/samples/controls/themes?preset=${chip.dataset.preset}`;
                 frame.src = url;
                 if (pop) pop.href = url;
 

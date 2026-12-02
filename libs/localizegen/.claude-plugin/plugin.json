@@ -7,8 +7,8 @@
     "email": "hello@shinylib.net",
     "url": "https://shinylib.net"
   },
-  "homepage": "https://github.com/shinyorg/localizegen",
-  "repository": "https://github.com/shinyorg/localizegen",
+  "homepage": "https://github.com/shinyorg/shinyplatform",
+  "repository": "https://github.com/shinyorg/shinyplatform",
   "license": "MIT",
   "keywords": [
     "localization",

@@ -334,7 +334,7 @@ Per `CLAUDE.md`, on the way through:
   rendering limits are currently listed.
 - Docs repo (`~/Desktop/dev/documentation`): release-notes entry; `controls/slide-editor/` content;
   new menu nodes in `src/sidebar-topics.mjs` if the media add-on gets its own page.
-- New packages: `Shiny.Controls.slnx`, `Build.slnf`, both dropdowns in
+- New packages: `controls.slnf`, `Build.slnf`, both dropdowns in
   `.github/ISSUE_TEMPLATE/bug_report.yml` and `feature_request.yml`, and the Repo layout bullet in
   `CLAUDE.md`.
 - Samples: a video on the sample deck in `SampleOfficeDocuments.cs`, so `SlideViewerPage` (MAUI) and

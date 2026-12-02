@@ -1,6 +1,6 @@
 # ShinyDocDbMyAdmin
 
-A phpMyAdmin-style web front end for [Shiny.DocumentDb](https://github.com/shinyorg/DocumentDb)
+A phpMyAdmin-style web front end for [Shiny.DocumentDb](https://github.com/shinyorg/shinyplatform)
 stores. Connect to a database, browse the documents in it, edit them, query it with DocumentDb's own
 filter grammar or raw SQL, read query plans and manage indexes, search full text, inspect geometry,
 blobs, history and vectors, ask an AI assistant about the data, and move data in and out. No user

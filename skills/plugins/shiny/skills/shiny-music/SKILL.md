@@ -169,7 +169,7 @@ Invoke this skill when the user wants to:
 
 ## Library Overview
 
-- **Repository**: https://github.com/shinyorg/music
+- **Repository**: https://github.com/shinyorg/shinyplatform
 - **Namespace**: `Shiny.Music`
 - **NuGet**: `Shiny.Music`
 - **Targets**: `net10.0-android`, `net10.0-ios26.2`, `net10.0-maccatalyst26.2`

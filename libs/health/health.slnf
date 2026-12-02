@@ -1,0 +1,10 @@
+{
+  "solution": {
+    "path": "../../shinyplatform.slnx",
+    "projects": [
+      "libs\\health\\Sample\\Sample.csproj",
+      "libs\\health\\Shiny.Health.Extensions.AI\\Shiny.Health.Extensions.AI.csproj",
+      "libs\\health\\Shiny.Health\\Shiny.Health.csproj"
+    ]
+  }
+}

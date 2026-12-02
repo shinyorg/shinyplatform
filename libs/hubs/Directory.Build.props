@@ -1,20 +1,16 @@
 <Project>
+  <!-- shared defaults for every library (repo root Directory.Build.props); everything below overrides them -->
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+
     <PropertyGroup>
         <LangVersion>latest</LangVersion>
-        <Nullable>enable</Nullable>
         <ImplicitUsings>enable</ImplicitUsings>
         <Authors>Allan Ritchie</Authors>
-        <Owners>aritchie;shinylib</Owners>
         <Product>Shiny.UniversalHubs</Product>
-        <PackageLicenseExpression>MIT</PackageLicenseExpression>
-        <Copyright>Copyright (c) $([System.DateTime]::Now.Year) Allan Ritchie</Copyright>
-        <PackageProjectUrl>https://shinylib.net</PackageProjectUrl>
         <PackageIcon>icon.png</PackageIcon>
         <PackageReadmeFile>README.md</PackageReadmeFile>
         <PackageReadmeSource Condition="'$(PackageReadmeSource)' == ''">README.md</PackageReadmeSource>
         <PackageTags>hub hubs signalr realtime ble bluetooth http websocket mdns multipeer nearby ios android maui</PackageTags>
-        <RepositoryUrl>https://github.com/shinyorg/hubs</RepositoryUrl>
-        <RepositoryType>git</RepositoryType>
 
         <!-- the platforms with a Shiny BLE stack - Shiny.UniversalHubs.BluetoothLE registers it there; plain net11.0 brings its own -->
         <PlatformTargetFrameworks>net11.0;net11.0-android;net11.0-ios;net11.0-maccatalyst</PlatformTargetFrameworks>

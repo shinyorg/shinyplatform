@@ -221,6 +221,6 @@ held mutation lease, and a plugin's error message was lost on the way to the CLI
 
 To repeat:
 
-- Unit: every plugin's tests pass with `dotnet test devflow.slnx`.
+- Unit: every plugin's tests pass with `dotnet test devflow.slnf`.
 - Live: the playground MAUI app (`samples/DevFlowPlayground`), checked with
   `maui devflow extensions list`, `call` and `watch`, and through `maui devflow mcp-serve` (`ext_*` tools).

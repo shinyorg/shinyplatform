@@ -24,7 +24,7 @@ Invoke this skill when the user wants to:
 ## Library Overview
 
 **Documentation**: https://shinylib.net/extensions/webhost/
-**Repository**: https://github.com/shinyorg/aspnet
+**Repository**: https://github.com/shinyorg/shinyplatform
 **Package**: `Shiny.AspNet.WebHosting`
 **Namespace**: `Shiny`
 

@@ -35,7 +35,7 @@ leaves the assemblies out of the apk for fast deployment, and an apk installed w
 
 From an IDE or a plain `dotnet test`, the app has to be installed on the simulator already, or set
 `SAMPLE_UITEST_INSTALL=true` (reinstall the last build) or `SAMPLE_UITEST_BUILD=true` (build it too).
-Add `SAMPLE_UITEST_PLATFORM=android` for the emulator. `dotnet test MauiShell.slnx` includes this project,
+Add `SAMPLE_UITEST_PLATFORM=android` for the emulator. `dotnet test mauishell.slnf` includes this project,
 so it needs the simulator as well. CI builds
 `Build.slnf`, which leaves it out.
 

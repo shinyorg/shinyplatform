@@ -13,7 +13,7 @@ Android emulator and the iOS simulator. Nothing is committed.
 | `tests/Shiny.DeviceTests/run.sh` | Build, install and run per platform. |
 | `tests/Shiny.DeviceTests/readme.md` | How it works, how to run it, how to write a test. |
 
-- Both projects are in `Shiny.slnx` but not in `Build.slnf`, so CI is unaffected.
+- Both projects are in `shiny.slnf` but not in `Build.slnf`, so CI is unaffected.
 - `Directory.Packages.props` gains `xunit.assert`.
 - `CLAUDE.md` has a "Device tests" section covering the traps below.
 

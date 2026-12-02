@@ -175,7 +175,7 @@ package to restyle the control set.
 2. Add whichever personality blocks you want to differ (see the table above). Everything you omit
    keeps the shared default, so a colour-only pack is still a one-block file.
 3. Run the generator. New slugs emit to `src/Shiny.{Maui,Blazor}.Controls.Themes.{Name}/`.
-4. Add the two project files (model them on the Ocean pack) and register in `Shiny.Controls.slnx` / `Build.slnf`.
+4. Add the two project files (model them on the Ocean pack) and register in `controls.slnf` / `Build.slnf`.
 
 `shiny-theme.schema.json` documents every field with its default, and editors will complete it from
 the `$schema` reference at the top of each theme file.

@@ -1,6 +1,6 @@
 # Shiny.Mediator.MauiDevFlow
 
-A [DevFlow](https://github.com/dotnet/maui-labs) plugin for [Shiny.Mediator](https://github.com/shinyorg/mediator).
+A [DevFlow](https://github.com/dotnet/maui-labs) plugin for [Shiny.Mediator](https://github.com/shinyorg/shinyplatform).
 While a .NET MAUI app runs, the `maui devflow` CLI, MCP clients and the DevFlow Inspector can see every
 request, command, event and stream the mediator handles.
 

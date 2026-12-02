@@ -51,7 +51,7 @@ Invoke this skill when the user wants to:
 
 ## Library Overview
 
-**GitHub**: https://github.com/shinyorg/shiny
+**GitHub**: https://github.com/shinyorg/shinyplatform
 **NuGet**: `Shiny.Calendar`
 **Namespace**: `Shiny.Calendar`
 

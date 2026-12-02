@@ -481,7 +481,7 @@ export default defineConfig({
       favicon: '/favicon.png',
       // tableOfContents: { minHeadingLevel: 2, maxHeadingLevel: 2 },
       editLink: {
-        baseUrl: 'https://github.com/shinyorg/documentation/edit/main/'
+        baseUrl: 'https://github.com/shinyorg/shinyplatform/edit/main/docs/'
       },
       logo: {
         src: '/src/assets/logo.png'

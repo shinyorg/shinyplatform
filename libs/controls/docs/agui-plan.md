@@ -499,7 +499,7 @@ New packages and new controls, so the full checklist in `CLAUDE.md` applies:
 - `docs/controls/agent-view.md`, `docs/controls/a2ui-surface.md` + README index rows; README
   summary paragraph and NuGet badges for the three packages.
 - Skill: `SKILLS/shiny-controls/agent-view.md`, `a2ui-surface.md`, referenced from `SKILL.md`.
-- `Shiny.Controls.slnx`, `Build.slnf`, both issue-template package dropdowns, CLAUDE.md repo layout.
+- `controls.slnf`, `Build.slnf`, both issue-template package dropdowns, CLAUDE.md repo layout.
 - Docs site: `controls/agent-view/` and `controls/a2ui/` folders, release notes, sidebar nodes,
   homepage "UI Controls" card (Flagship group).
 - Jon Dick nitpick checklist on both hosts (see [Layout](#layout-and-the-nitpick-checklist)).

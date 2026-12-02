@@ -26,7 +26,7 @@ public sealed class ObdEmulatorProfile
     public const int CurrentFormatVersion = 1;
 
     /// <summary>Where the published schema lives. Written into saved files so editors can validate them.</summary>
-    public const string SchemaUrl = "https://raw.githubusercontent.com/shinyorg/obd/main/obd-emulator.schema.json";
+    public const string SchemaUrl = "https://raw.githubusercontent.com/shinyorg/shinyplatform/main/libs/obd/obd-emulator.schema.json";
 
     public int FormatVersion { get; init; } = CurrentFormatVersion;
 

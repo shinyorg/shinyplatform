@@ -1,8 +1,8 @@
 # Shiny.Obd — Working Notes
 
 Guidance for maintaining this repo. Code lives in `src/`, tests in `tests/`, the published Claude
-Code skill in `skills/`, and the public documentation site in a **separate** repo at
-`~/Desktop/dev/documentation` (rendered to https://shinylib.net/client/obd).
+Code skill in `skills/`, and the public documentation site in is the monorepo's
+`docs/` folder (rendered to https://shinylib.net/client/obd).
 
 Shiny.Obd is an OBD-II vehicle communication library for .NET built on a command-object pattern with
 generic return types. The core lives in `src/Shiny.Obd`: an `IObdCommand<T>` / `ObdCommand<T>` issues
@@ -25,7 +25,7 @@ change unless there's a reason not to.
    - Run the suite before considering the change complete:
      `dotnet test tests/Shiny.Obd.Tests/Shiny.Obd.Tests.csproj` (the core libs build via `build.slnf`).
 
-2. **Documentation site** (`~/Desktop/dev/documentation/src/content/docs/obd/`)
+2. **Documentation site** (`docs/src/content/docs/obd/`)
    - Update the relevant feature page (`index.mdx`, `commands.md`, `connection.md`, `transports.md`,
      `ble.md`).
    - Add a **release note** — see the release-note rules below.
@@ -46,8 +46,8 @@ change unless there's a reason not to.
 
 ## Release notes
 
-Release notes live in the documentation repo at
-`~/Desktop/dev/documentation/src/content/docs/obd/release-notes.mdx`.
+Release notes live in the docs site (`docs/`) at
+`docs/src/content/docs/obd/release-notes.mdx`.
 
 **Which version does a note go against?** The next release tag. Releases are tag based (see
 `.github/workflows/release.yml`): pushing `v2.0.0` (or `v2.0.0-beta.1`) to `main` builds, tests and pushes every
@@ -76,7 +76,7 @@ type here, not a flag).
 
 Do **not** write blog posts automatically as part of a fix/feature. Write them **only when the user asks**. When asked to blog a feature, produce **two** posts — first the docs-site version, then adapt it for the personal blog.
 
-### 1. Docs site — `~/Desktop/dev/documentation`
+### 1. Docs site — `docs`
 
 - File: `src/content/docs/blog/YYYY/MM/<slug>.mdx` (current year/month folders; create the month folder if needed).
 - Frontmatter:

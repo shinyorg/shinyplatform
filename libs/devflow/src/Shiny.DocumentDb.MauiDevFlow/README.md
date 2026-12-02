@@ -1,6 +1,6 @@
 # Shiny.DocumentDb.MauiDevFlow
 
-A [DevFlow](https://github.com/dotnet/maui-labs) plugin for [Shiny.DocumentDb](https://github.com/shinyorg/DocumentDb).
+A [DevFlow](https://github.com/dotnet/maui-labs) plugin for [Shiny.DocumentDb](https://github.com/shinyorg/shinyplatform).
 While a .NET MAUI app runs, the `maui devflow` CLI, MCP clients and the DevFlow Inspector can see every
 operation the app's document stores perform, list the collections in each store, and query and read any
 collection as JSON.

@@ -4,12 +4,12 @@ Guidance for maintaining this repo. This is the **core monorepo** — many modul
 (e.g. Core/Foundation, Jobs, Locations, Notifications, Push, BluetoothLE + BLE Hosting, HTTP
 Transfers, Stores, Configuration, DI). Code lives in `src/`, tests in `tests/`, the published Claude
 Code skills in `skills/` (one per module, e.g. `shiny-jobs`, `shiny-locations`, `shiny-push`, …),
-and the public documentation site in a **separate** repo at `~/Desktop/dev/documentation` (rendered
+and the public documentation site in is the monorepo's `docs/` folder (rendered
 to https://shinylib.net).
 
 ## Documentation site
 
-The public docs live in a **separate repo**: `~/Desktop/dev/documentation` (Astro / Starlight).
+The public docs live in the monorepo's `docs/` folder (Astro / Starlight).
 Every module in this monorepo lives under **one docs folder**, `src/content/docs/client/`, with one
 subfolder per module (URLs are `/client/<module>/...`):
 
@@ -42,7 +42,7 @@ A change is not "done" until these are in sync:
 3. **Docs site** — update the relevant module's feature page and add a **release note** under that
    module's component heading in `client/release-notes.mdx`.
 
-### AppDeviceBridge (`~/Desktop/dev/appdevicebridge`)
+### AppDeviceBridge (`libs/appdevicebridge`)
 
 AppDeviceBridge exposes Shiny modules to a hosted web app as HTTP **bridges** (`Shiny.AppDeviceBridge.<Bridge>` +
 `.<Bridge>.Client`, consuming Shiny packages at `$(ShinyVersion)` in its `Directory.Packages.props`). When a public API
@@ -249,7 +249,7 @@ has the details; `tests/Shiny.DeviceTests/run.sh <ios|android|maccatalyst>` buil
 
 Do **not** write blog posts automatically as part of a fix/feature. Write them **only when the user asks**. When asked to blog a feature, produce **two** posts — first the docs-site version, then adapt it for the personal blog.
 
-### 1. Docs site — `~/Desktop/dev/documentation`
+### 1. Docs site — `docs`
 
 - File: `src/content/docs/blog/YYYY/MM/<slug>.mdx` (current year/month folders; create the month folder if needed).
 - Frontmatter:
@@ -287,10 +287,10 @@ Do **not** write blog posts automatically as part of a fix/feature. Write them *
 
 ## Blazor sample embedded in the docs ("Try It In Blazor")
 
-The docs site (`~/Desktop/dev/documentation`, shinylib.net) hosts pages of `samples/Sample.Blazor` live inside documentation pages. The sample stays deployed **cross-origin** at `https://shinyorg.github.io/shiny/` (`.github/workflows/deploy-blazor-sample.yml`); the docs load a page in an iframe with `<BlazorSample app="shiny" route="<route>" />` (`src/components/BlazorSample.astro`, sample URLs in `BLAZOR_SAMPLES` in `src/consts.ts`). Pages embedded today: BLE scan, GPS, push, HTTP transfers, printing and screen recording.
+The docs site (`docs`, shinylib.net) hosts pages of `samples/Sample.Blazor` live inside documentation pages. The sample stays deployed at `https://www.shinylib.net/samples/shiny/` (`.github/workflows/shiny-deploy-blazor-sample.yml` at the repo root, published to the shared gh-pages branch); the docs load a page in an iframe with `<BlazorSample app="shiny" route="<route>" />` (`src/components/BlazorSample.astro`, sample URLs in `BLAZOR_SAMPLES` in `src/consts.ts`). Pages embedded today: BLE scan, GPS, push, HTTP transfers, printing and screen recording.
 
 - **`?embed=1`** makes `App.razor` swap `MainLayout` for `Layout/EmbedLayout.razor` (detected once by `Layout/EmbedMode.cs`, so in-app links stay embedded). EmbedLayout drops the sample's navigation and hides a page's first `<h1>` (the docs page has the title). Anything a page needs from `MainLayout` (a service host, a startup call) must be in EmbedLayout too.
 - **`wwwroot/js/embed.js`** talks to the docs page over `postMessage`: it sends `shiny-embed:ready` and `{ type: 'shiny-embed:size', height, fill }`, and accepts `{ type: 'shiny-embed:theme', mode }` (put on `<html data-theme>`) and `{ type: 'shiny-embed:navigate', route }` (a sample route only) from shinylib.net / localhost. `?theme=` sets the starting scheme. The same protocol is used by every shinyorg sample — change it in all of them and in the docs component together.
 - **Sizing:** It sizes to its content: the docs grows the frame to fit, so the embedded document never scrolls. A page that scrolls itself marks its root `.demo-fill` and the docs keeps the frame at its fixed height instead.
-- **Routes are a public contract.** The docs link these routes; renaming or removing a page breaks a docs page, so update the docs repo in the same change.
+- **Routes are a public contract.** The docs link these routes; renaming or removing a page breaks a docs page, so update the docs site (`docs/`) in the same change.
 

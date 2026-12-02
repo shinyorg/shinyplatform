@@ -100,7 +100,7 @@ speak the others.
 
 | Item       | Value                                                                                     |
 |------------|-------------------------------------------------------------------------------------------|
-| GitHub     | https://github.com/shinyorg/shiny                                                          |
+| GitHub     | https://github.com/shinyorg/shinyplatform                                                          |
 | NuGet      | `Shiny.Net.Discovery`                                                                      |
 | Namespace  | `Shiny.Net.Discovery` (types); `Shiny` (registration extensions)                            |
 | Platforms  | iOS, tvOS, Mac Catalyst, macOS, Android, Windows, Linux, server .NET                        |

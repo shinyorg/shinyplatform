@@ -186,7 +186,7 @@ Then a small suite of its own (`tests/Shiny.DocumentDb.Testing.Tests`):
 
 ## Four-artifact checklist
 
-- **Code + tests** — as above; project into `DocumentDb.slnx` and `build.slnf`.
+- **Code + tests** — as above; project into `documentdb.slnf` and `build.slnf`.
 - **Docs** — new `testing.mdx`: the capability table above (verbatim — it is the contract), the "this does not
   replace provider integration tests" warning up top, fault-injection recipes, and a comparison with SQLite
   `:memory:` (when each is the right call). Add a row to `providers.mdx` marking it **test-only, never for

@@ -1,15 +1,15 @@
 # Shiny.Health — Working Notes
 
 Guidance for maintaining this repo. Code lives in `src/`, tests in `tests/`, the published Claude
-Code skill in `skills/`, and the public documentation site in a **separate** repo at
-`~/Desktop/dev/documentation` (rendered to https://shinylib.net/health).
+Code skill in `skills/`, and the public documentation site in is the monorepo's
+`docs/` folder (rendered to https://shinylib.net/health).
 
 `Shiny.Health` is a unified cross-platform health data API for .NET MAUI over Apple HealthKit and
 Android Health Connect.
 
 ## Documentation site
 
-The public docs live in a **separate repo**: `~/Desktop/dev/documentation` (Astro / Starlight).
+The public docs live in the monorepo's `docs/` folder (Astro / Starlight).
 
 - Feature pages: `src/content/docs/health/*.mdx` (e.g. `reading.mdx`, `writing.mdx`,
   `observing.mdx`, `platform-notes.mdx`).
@@ -37,7 +37,7 @@ an `### <version> - TBD` heading for unreleased work and promote it to a dated h
 
 Do **not** write blog posts automatically as part of a fix/feature. Write them **only when the user asks**. When asked to blog a feature, produce **two** posts — first the docs-site version, then adapt it for the personal blog.
 
-### 1. Docs site — `~/Desktop/dev/documentation`
+### 1. Docs site — `docs`
 
 - File: `src/content/docs/blog/YYYY/MM/<slug>.mdx` (current year/month folders; create the month folder if needed).
 - Frontmatter:

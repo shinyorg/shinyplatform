@@ -1,0 +1,59 @@
+name: 'skills: Sync from library'
+
+# Copies a library's skills (libs/<library>/skills/<skill>/) into the shiny plugin (skills/plugins/shiny/skills/) and
+# opens a pull request in this repo. Called by a library's release workflow once its packages are on NuGet (so the
+# published skills describe a shipped version), by skills-sync.yml for the libraries that sync on every skills change,
+# or by hand. Merging the pull request is what publishes it: skills-mirror.yml pushes skills/ to shinyorg/skills.
+#
+# Needs Settings > Actions > General > "Allow GitHub Actions to create and approve pull requests".
+on:
+  workflow_call:
+    inputs:
+      library:
+        description: Folder name under libs/
+        required: true
+        type: string
+  workflow_dispatch:
+    inputs:
+      library:
+        description: Folder name under libs/ (e.g. httpserver)
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          ref: main
+
+      - name: Copy skills into the shiny plugin
+        env:
+          LIBRARY: ${{ inputs.library }}
+        run: .github/scripts/sync-skills.sh "$LIBRARY"
+
+      - name: Create Pull Request
+        uses: peter-evans/create-pull-request@v8
+        with:
+          token: ${{ github.token }}
+          base: main
+          branch: skills/sync-${{ inputs.library }}
+          delete-branch: true
+          add-paths: skills/plugins/shiny/skills
+          commit-message: "skills: sync from libs/${{ inputs.library }}"
+          title: "skills: sync from libs/${{ inputs.library }}"
+          body: |
+            Updates the `shiny` plugin skills from `libs/${{ inputs.library }}`.
+
+            **Source ref:** `${{ github.ref_name }}`
+            **Source commit:** ${{ github.sha }}
+            **Triggered by:** ${{ github.actor }}
+          labels: |
+            automated
+            skills-update

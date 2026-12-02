@@ -1,0 +1,26 @@
+{
+  "solution": {
+    "path": "../../shinyplatform.slnx",
+    "projects": [
+      "libs\\recogintelligence\\tests\\Shiny.DocumentIntelligence.Tests\\Shiny.DocumentIntelligence.Tests.csproj",
+      "libs\\recogintelligence\\Sample\\Sample.csproj",
+      "libs\\recogintelligence\\src\\Shiny.FaceIntelligence\\Shiny.FaceIntelligence.csproj",
+      "libs\\recogintelligence\\src\\Shiny.FaceIntelligence.Onnx\\Shiny.FaceIntelligence.Onnx.csproj",
+      "libs\\recogintelligence\\src\\Shiny.FaceIntelligence.DocumentDb\\Shiny.FaceIntelligence.DocumentDb.csproj",
+      "libs\\recogintelligence\\src\\Shiny.FaceIntelligence.Maui\\Shiny.FaceIntelligence.Maui.csproj",
+      "libs\\recogintelligence\\src\\Shiny.DocumentIntelligence\\Shiny.DocumentIntelligence.csproj",
+      "libs\\recogintelligence\\src\\Shiny.FaceIntelligence.DocumentDb.Sqlite\\Shiny.FaceIntelligence.DocumentDb.Sqlite.csproj",
+      "libs\\recogintelligence\\src\\Shiny.VoiceIntelligence\\Shiny.VoiceIntelligence.csproj",
+      "libs\\recogintelligence\\src\\Shiny.VoiceIntelligence.Onnx\\Shiny.VoiceIntelligence.Onnx.csproj",
+      "libs\\recogintelligence\\src\\Shiny.VoiceIntelligence.DocumentDb\\Shiny.VoiceIntelligence.DocumentDb.csproj",
+      "libs\\recogintelligence\\src\\Shiny.VoiceIntelligence.DocumentDb.Sqlite\\Shiny.VoiceIntelligence.DocumentDb.Sqlite.csproj",
+      "libs\\recogintelligence\\src\\Shiny.VoiceIntelligence.Maui\\Shiny.VoiceIntelligence.Maui.csproj",
+      "libs\\recogintelligence\\tests\\Shiny.FaceIntelligence.TestKit\\Shiny.FaceIntelligence.TestKit.csproj",
+      "libs\\recogintelligence\\tests\\Shiny.FaceIntelligence.Tests\\Shiny.FaceIntelligence.Tests.csproj",
+      "libs\\recogintelligence\\tests\\Shiny.FaceIntelligence.Benchmarks\\Shiny.FaceIntelligence.Benchmarks.csproj",
+      "libs\\recogintelligence\\tests\\Shiny.VoiceIntelligence.TestKit\\Shiny.VoiceIntelligence.TestKit.csproj",
+      "libs\\recogintelligence\\tests\\Shiny.VoiceIntelligence.Tests\\Shiny.VoiceIntelligence.Tests.csproj",
+      "libs\\recogintelligence\\tests\\Shiny.RecognitionIntelligence.IntegrationTests\\Shiny.RecognitionIntelligence.IntegrationTests.csproj"
+    ]
+  }
+}

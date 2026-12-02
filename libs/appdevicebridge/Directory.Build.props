@@ -1,23 +1,18 @@
 <Project>
+  <!-- shared defaults for every library (repo root Directory.Build.props); everything below overrides them -->
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
 
     <PropertyGroup>
         <LangVersion>latest</LangVersion>
-        <Nullable>enable</Nullable>
         <ImplicitUsings>enable</ImplicitUsings>
         <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
         <NoWarn>$(NoWarn);CS1591</NoWarn>
-        <Authors>aritchie;ShinyLib</Authors>
         <Product>Shiny.AppDeviceBridge</Product>
 
-        <PackageLicenseExpression>MIT</PackageLicenseExpression>
-        <Copyright>Copyright (c) $([System.DateTime]::Now.Year) Allan Ritchie</Copyright>
-        <RepositoryUrl>https://github.com/shinyorg/appdevicebridge</RepositoryUrl>
-        <RepositoryType>git</RepositoryType>
 
         <PackageIcon>icon.png</PackageIcon>
         <PackageReadmeFile>readme.md</PackageReadmeFile>
         <PackageReleaseNotes>https://shinylib.net/release-notes</PackageReleaseNotes>
-        <PackageProjectUrl>https://shinylib.net</PackageProjectUrl>
         <PackageTags>maui webview blazor react spa hybrid ota update httpserver shiny</PackageTags>
 
         <!-- local / CI builds only - release.yml stamps the real version from the v* tag with -p:Version -->

@@ -246,7 +246,7 @@ Invoke this skill when the user wants to:
 
 ## Library Overview
 
-- **Repository**: https://github.com/shinyorg/obd
+- **Repository**: https://github.com/shinyorg/shinyplatform
 - **Namespaces**: `Shiny.Obd`, `Shiny.Obd.Ble`, `Shiny.Obd.Bluetooth`, `Shiny.Obd.Wifi`, `Shiny.Obd.Serial`, `Shiny.Obd.Commands`, `Shiny.Obd.Emulator`
 - **NuGet**: `Shiny.Obd` (core), `Shiny.Obd.Ble` (BLE), `Shiny.Obd.Bluetooth` (classic Bluetooth/SPP — Android, Windows, macOS, Linux; not iOS), `Shiny.Obd.Wifi` (WiFi/TCP), `Shiny.Obd.Serial` (USB/UART), `Shiny.Obd.Emulator` (+ `.Ble`) — be an adapter instead of reading one
 - **Targets**: `net11.0` throughout (`Shiny.Obd.Bluetooth` adds `net11.0-android`)
@@ -1375,7 +1375,7 @@ service listed, iOS 14+ blocks the mDNS advertisement outright rather than promp
 
 When the user wants an emulator vehicle, scenario or fault state reused across projects, generate a JSON file
 validated by `obd-emulator.schema.json` (repo root,
-`https://raw.githubusercontent.com/shinyorg/obd/main/obd-emulator.schema.json`) and load it, rather than
+`https://raw.githubusercontent.com/shinyorg/shinyplatform/main/libs/obd/obd-emulator.schema.json`) and load it, rather than
 copying `EmulatedVehicle`/`DrivingScenario` initializers between repos.
 
 ```csharp

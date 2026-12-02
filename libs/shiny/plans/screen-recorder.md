@@ -379,7 +379,7 @@ Per `CLAUDE.md`, a change is not done until these are in sync:
 - **Docs site** (`~/Desktop/dev/documentation`) — a new `src/content/docs/screenrecorder/` folder
   with the feature page and `release-notes.mdx`, plus a node in `src/sidebar-topics.mjs` under
   **App Essentials**.
-- **`Shiny.slnx`** — the three new `src/` projects and the test project; `Linux.slnf` gets the
+- **`shiny.slnf`** — the three new `src/` projects and the test project; `Linux.slnf` gets the
   Linux package.
 - **Samples** — `Sample.Maui` (iOS/Android/Windows/Mac Catalyst), `Sample.MacOS`, `Sample.Linux`
   and `Sample.Blazor` each get a recorder page. No release notes for sample-only changes.

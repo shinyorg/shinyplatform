@@ -1,17 +1,17 @@
 <Project>
+  <!-- shared defaults for every library (repo root Directory.Build.props); everything below overrides them -->
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <LangVersion>latest</LangVersion>
-    <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <IsPackable>false</IsPackable>
 
     <Authors>Allan Ritchie</Authors>
     <Copyright>Copyright (c) Allan Ritchie</Copyright>
-    <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <PackageProjectUrl>https://github.com/shinyorg/devflow</PackageProjectUrl>
-    <RepositoryUrl>https://github.com/shinyorg/devflow</RepositoryUrl>
+    <PackageProjectUrl>https://github.com/shinyorg/shinyplatform/tree/main/libs/devflow</PackageProjectUrl>
     <PackageTags>shiny;maui;devflow;debugging;mcp</PackageTags>
     <Version>1.0.0-preview.1</Version>
   </PropertyGroup>

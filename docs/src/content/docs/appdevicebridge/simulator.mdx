@@ -155,9 +155,9 @@ the app's C#, not by the page.
 
 ## OBD vehicles
 
-The `obd` bridge can be backed by an emulated vehicle from a [Shiny.Obd](https://github.com/shinyorg/obd) emulator
+The `obd` bridge can be backed by an emulated vehicle from a [Shiny.Obd](https://github.com/shinyorg/shinyplatform) emulator
 profile: a JSON file matching
-[`obd-emulator.schema.json`](https://raw.githubusercontent.com/shinyorg/obd/main/obd-emulator.schema.json) that carries
+[`obd-emulator.schema.json`](https://raw.githubusercontent.com/shinyorg/shinyplatform/main/libs/obd/obd-emulator.schema.json) that carries
 a vehicle (its VIN, ECU, supported PIDs, fault memory, mass, gearing and fuel), driving scenarios and a fault state. Load
 one with `--obd f150.obd.json`, the **OBD** tab, the web panel or the `load_obd_profile` tool.
 

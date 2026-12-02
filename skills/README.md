@@ -171,4 +171,4 @@ Apply compatibility fixes in the owning source repo as well; otherwise a later s
 
 ## License
 
-[MIT](LICENSE)
+[MIT](https://github.com/shinyorg/shinyplatform/blob/main/LICENSE)

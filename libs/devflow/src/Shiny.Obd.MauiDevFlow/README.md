@@ -1,6 +1,6 @@
 # Shiny.Obd.MauiDevFlow
 
-A [DevFlow](https://github.com/dotnet/maui-labs) plugin for [Shiny.Obd](https://github.com/shinyorg/obd).
+A [DevFlow](https://github.com/dotnet/maui-labs) plugin for [Shiny.Obd](https://github.com/shinyorg/shinyplatform).
 While a .NET MAUI app runs, the `maui devflow` CLI, MCP clients and the DevFlow Inspector can see every
 command the app sends to its OBD-II adapter and the reply, send raw commands, and, with the in-process
 emulator, put the app in a virtual car whose values, fault codes and drive an AI agent controls.
