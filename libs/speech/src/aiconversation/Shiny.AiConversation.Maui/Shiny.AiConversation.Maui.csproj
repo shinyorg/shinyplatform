@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <UseMaui>true</UseMaui>
+        <IsAotCompatible>true</IsAotCompatible>
+        <Description>Shiny AI Conversation for .NET MAUI - AiChatView (a ChatView bound to an AI session), push-to-talk, choice chips and an assistant memory view</Description>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\Shiny.AiConversation\Shiny.AiConversation.csproj"/>
+        <ProjectReference Include="..\Shiny.AiConversation.Voice\Shiny.AiConversation.Voice.csproj"/>
+        <PackageReference Include="Microsoft.Maui.Controls"/>
+        <PackageReference Include="Shiny.Maui.Controls"/>
+    </ItemGroup>
+
+</Project>
