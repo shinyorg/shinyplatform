@@ -1,0 +1,195 @@
+/* _content/Shiny.Blazor.Controls.Markdown/MarkdownEditor.razor.rz.scp.css */
+.shiny-md-editor[b-xykzt9rdia] {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-height: 320px;
+    border: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant, #BBC7DF);
+    border-radius: var(--shiny-shape-corner-small, 8px);
+    overflow: hidden;
+    background: var(--shiny-color-surface, #F6FAFE);
+}
+
+/* Side by side while each pane gets 260px; below that (a phone) the preview wraps under the source
+   instead of both being crushed into slivers. The container query moves the divider to match. */
+.shiny-md-editor.is-split[b-xykzt9rdia] {
+    flex-direction: row;
+    flex-wrap: wrap;
+    container-type: inline-size;
+}
+
+.shiny-md-editor-pane[b-xykzt9rdia] {
+    flex: 1 1 0;
+    display: flex;
+    min-width: 0;
+    min-height: 0;
+}
+
+.shiny-md-editor.is-split .shiny-md-editor-pane[b-xykzt9rdia] {
+    flex: 1 1 260px;
+}
+
+.shiny-md-editor.is-split .shiny-md-editor-input[b-xykzt9rdia] {
+    border-right: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant, #BBC7DF);
+}
+
+@container (max-width: 519.98px) {
+    .shiny-md-editor.is-split .shiny-md-editor-input[b-xykzt9rdia] {
+        border-right: 0;
+        border-bottom: var(--shiny-border-thin, 1px) solid var(--shiny-color-outline-variant, #BBC7DF);
+    }
+}
+
+.shiny-md-editor-textarea[b-xykzt9rdia] {
+    flex: 1;
+    width: 100%;
+    border: 0;
+    outline: none;
+    padding: var(--shiny-spacing-3, 12px) calc(14px * var(--shiny-density-scale, 1));
+    resize: none;
+    font-family: var(--shiny-type-font-family-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+    font-size: calc(13px * var(--shiny-type-scale, 1));
+    line-height: 1.5;
+    color: var(--shiny-color-on-surface, #161C23);
+    background: var(--shiny-color-surface, #F6FAFE);
+}
+
+.shiny-md-editor-preview[b-xykzt9rdia] {
+    overflow: auto;
+    padding: var(--shiny-spacing-3, 12px) calc(14px * var(--shiny-density-scale, 1));
+}
+/* _content/Shiny.Blazor.Controls.Markdown/MarkdownView.razor.rz.scp.css */
+.shiny-md[b-01z6c746gk] {
+    width: 100%;
+    color: var(--md-text);
+    font-family: var(--shiny-type-font-family, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif);
+    line-height: 1.6;
+}
+
+.shiny-md-scroll[b-01z6c746gk] {
+    overflow: auto;
+}
+
+/* A long unbroken word - a namespace in a heading, a bare URL - wraps instead of pushing the view a
+   few pixels wider than its host, which turned the whole view into a sideways scroller that only
+   moved those few pixels. Code blocks keep their own horizontal scroll. */
+[b-01z6c746gk] .shiny-md-content {
+    overflow-wrap: break-word;
+}
+
+[b-01z6c746gk] .shiny-md-content > *:first-child {
+    margin-top: 0;
+}
+
+[b-01z6c746gk] .shiny-md-content > *:last-child {
+    margin-bottom: 0;
+}
+
+[b-01z6c746gk] .shiny-md-content h1,
+[b-01z6c746gk] .shiny-md-content h2,
+[b-01z6c746gk] .shiny-md-content h3,
+[b-01z6c746gk] .shiny-md-content h4,
+[b-01z6c746gk] .shiny-md-content h5,
+[b-01z6c746gk] .shiny-md-content h6 {
+    color: var(--md-text);
+    font-weight: 700;
+    line-height: 1.25;
+    margin: var(--md-block-spacing) 0;
+}
+
+[b-01z6c746gk] .shiny-md-content h1 { font-size: var(--md-h1); }
+[b-01z6c746gk] .shiny-md-content h2 { font-size: var(--md-h2); }
+[b-01z6c746gk] .shiny-md-content h3 { font-size: var(--md-h3); }
+[b-01z6c746gk] .shiny-md-content h4 { font-size: var(--md-h4); }
+[b-01z6c746gk] .shiny-md-content h5 { font-size: var(--md-h5); }
+[b-01z6c746gk] .shiny-md-content h6 { font-size: var(--md-h6); color: var(--md-muted); }
+
+[b-01z6c746gk] .shiny-md-content p {
+    margin: var(--md-block-spacing) 0;
+}
+
+[b-01z6c746gk] .shiny-md-content a {
+    color: var(--md-link);
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+[b-01z6c746gk] .shiny-md-content a:hover {
+    text-decoration: none;
+}
+
+[b-01z6c746gk] .shiny-md-content code {
+    background: var(--md-code-bg);
+    color: var(--md-code-fg);
+    padding: calc(2px * var(--shiny-density-scale, 1)) calc(6px * var(--shiny-density-scale, 1));
+    border-radius: var(--shiny-shape-corner-extra-small, 4px);
+    font-family: var(--md-code-font);
+    font-size: var(--md-code-size);
+}
+
+[b-01z6c746gk] .shiny-md-content pre {
+    background: var(--md-codeblock-bg);
+    color: var(--md-codeblock-fg);
+    padding: var(--shiny-spacing-3, 12px) calc(14px * var(--shiny-density-scale, 1));
+    border-radius: var(--shiny-shape-corner-small, 8px);
+    overflow-x: auto;
+    margin: var(--md-block-spacing) 0;
+}
+
+[b-01z6c746gk] .shiny-md-content pre code {
+    background: transparent;
+    color: inherit;
+    padding: 0;
+    font-size: var(--md-code-size);
+    font-family: var(--md-code-font);
+}
+
+[b-01z6c746gk] .shiny-md-content blockquote {
+    border-left: var(--shiny-border-thick, 4px) solid var(--md-quote-border);
+    background: var(--md-quote-bg);
+    margin: var(--md-block-spacing) 0;
+    padding: var(--shiny-spacing-2, 8px) calc(14px * var(--shiny-density-scale, 1));
+    color: var(--md-muted);
+}
+
+[b-01z6c746gk] .shiny-md-content hr {
+    border: none;
+    border-top: var(--shiny-border-thin, 1px) solid var(--md-hr);
+    margin: calc(var(--md-block-spacing) * 1.5) 0;
+}
+
+[b-01z6c746gk] .shiny-md-content ul,
+[b-01z6c746gk] .shiny-md-content ol {
+    padding-left: var(--md-list-indent);
+    margin: var(--md-block-spacing) 0;
+}
+
+[b-01z6c746gk] .shiny-md-content li {
+    margin: 4px 0;
+}
+
+[b-01z6c746gk] .shiny-md-content table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: var(--md-block-spacing) 0;
+}
+
+[b-01z6c746gk] .shiny-md-content th,
+[b-01z6c746gk] .shiny-md-content td {
+    border: var(--shiny-border-thin, 1px) solid var(--md-table-border);
+    padding: calc(6px * var(--shiny-density-scale, 1)) calc(10px * var(--shiny-density-scale, 1));
+    text-align: left;
+}
+
+[b-01z6c746gk] .shiny-md-content th {
+    background: var(--md-table-header-bg);
+    font-weight: 600;
+}
+
+[b-01z6c746gk] .shiny-md-content img {
+    max-width: 100%;
+    height: auto;
+}
+
+[b-01z6c746gk] .shiny-md-content strong { font-weight: 700; }
+[b-01z6c746gk] .shiny-md-content em { font-style: italic; }
