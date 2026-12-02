@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- This machine's Xcode is newer than the one the Apple SDK packs expect; builds work, the check just refuses them. -->
+    <ValidateXcodeVersion>false</ValidateXcodeVersion>
+
+    <!-- A true AppKit app via dotnet/maui-labs — not Mac Catalyst. -->
+    <TargetFramework>net11.0-macos</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <UseMaui>true</UseMaui>
+    <SingleProject>true</SingleProject>
+    <SupportedOSPlatformVersion>14.0</SupportedOSPlatformVersion>
+    <RootNamespace>Sample.MacOS</RootNamespace>
+
+    <ApplicationTitle>App Bridge</ApplicationTitle>
+    <ApplicationId>org.shinylib.appdevicebridge.sample</ApplicationId>
+    <ApplicationDisplayVersion>1.0.0</ApplicationDisplayVersion>
+    <ApplicationVersion>1</ApplicationVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Maui.Controls" />
+    <PackageReference Include="Microsoft.Maui.Platforms.MacOS" />
+    <PackageReference Include="Microsoft.Maui.Platforms.MacOS.Essentials" />
+  </ItemGroup>
+
+  <!-- MAUI DevFlow: lets an agent inspect and drive the app without the real mouse and keyboard. Debug only. -->
+  <ItemGroup Condition="'$(Configuration)' == 'Debug'">
+    <PackageReference Include="Microsoft.Maui.DevFlow.Agent" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Sample.App/Sample.App.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Desktop/Shiny.AppDeviceBridge.Desktop.csproj" />
+  </ItemGroup>
+
+</Project>

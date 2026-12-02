@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- Cleared: src/Directory.Build.props sets the single target. -->
+    <TargetFramework></TargetFramework>
+
+    <!-- Multi-targeted because Shiny.Contacts only ships AddContactStore in its Android and iOS builds. Every
+         other head resolves net11.0, where the endpoints answer 501. -->
+    <TargetFrameworks>net11.0;net11.0-android;net11.0-ios</TargetFrameworks>
+
+    <RootNamespace>Shiny.AppDeviceBridge.Contacts</RootNamespace>
+    <Description>Device contacts for a Shiny.AppDeviceBridge web app, backed by Shiny.Contacts — access, paged search, read, photos, create, update and delete. One call: bridge.AddContactsBridge().</Description>
+
+    <SupportedOSPlatformVersion Condition="$(TargetFramework.Contains('-android'))">24.0</SupportedOSPlatformVersion>
+    <SupportedOSPlatformVersion Condition="$(TargetFramework.Contains('-ios'))">15.0</SupportedOSPlatformVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Shiny.Contacts" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Shiny.AppDeviceBridge/Shiny.AppDeviceBridge.csproj" />
+    <ProjectReference Include="../Shiny.AppDeviceBridge.Contacts.Client/Shiny.AppDeviceBridge.Contacts.Client.csproj" />
+  </ItemGroup>
+
+</Project>

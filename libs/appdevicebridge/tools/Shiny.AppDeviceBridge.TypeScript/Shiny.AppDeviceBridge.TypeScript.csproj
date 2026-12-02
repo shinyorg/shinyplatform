@@ -1,0 +1,61 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Writes clients/typescript/src from the bridges' [BridgeClient] interfaces, so a React, Vue or plain TypeScript page
+    gets the same typed access a Blazor page does — and cannot drift from it, because both come from one declaration.
+
+    Run it with dotnet run, passing this project as the project to run.
+
+    A test fails when the committed output is out of date. Add a bridge's client project here when one is created.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <RootNamespace>Shiny.AppDeviceBridge.TypeScript</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Client/Shiny.AppDeviceBridge.Client.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Calendar.Client/Shiny.AppDeviceBridge.Calendar.Client.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Camera.Client/Shiny.AppDeviceBridge.Camera.Client.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Photos.Client/Shiny.AppDeviceBridge.Photos.Client.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Folders.Client/Shiny.AppDeviceBridge.Folders.Client.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Obd.Client/Shiny.AppDeviceBridge.Obd.Client.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Printers.Client/Shiny.AppDeviceBridge.Printers.Client.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Printing.Client/Shiny.AppDeviceBridge.Printing.Client.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Notifications.Client/Shiny.AppDeviceBridge.Notifications.Client.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Desktop.Client/Shiny.AppDeviceBridge.Desktop.Client.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.RpiCamera.Client/Shiny.AppDeviceBridge.RpiCamera.Client.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Discovery.Client/Shiny.AppDeviceBridge.Discovery.Client.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Hubs.Client/Shiny.AppDeviceBridge.Hubs.Client.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.HttpTransfers.Client/Shiny.AppDeviceBridge.HttpTransfers.Client.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.RegionGeofencing.Client/Shiny.AppDeviceBridge.RegionGeofencing.Client.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Geofencing.Client/Shiny.AppDeviceBridge.Geofencing.Client.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Gps.Client/Shiny.AppDeviceBridge.Gps.Client.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.ScreenRecorder.Client/Shiny.AppDeviceBridge.ScreenRecorder.Client.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Speech.Client/Shiny.AppDeviceBridge.Speech.Client.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Audio.Client/Shiny.AppDeviceBridge.Audio.Client.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.AiConversation.Client/Shiny.AppDeviceBridge.AiConversation.Client.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Health.Client/Shiny.AppDeviceBridge.Health.Client.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.BluetoothLE.Client/Shiny.AppDeviceBridge.BluetoothLE.Client.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Beacons.Client/Shiny.AppDeviceBridge.Beacons.Client.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Contacts.Client/Shiny.AppDeviceBridge.Contacts.Client.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Wifi.Client/Shiny.AppDeviceBridge.Wifi.Client.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Push.Client/Shiny.AppDeviceBridge.Push.Client.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Wearables.Client/Shiny.AppDeviceBridge.Wearables.Client.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.InAppPurchases.Client/Shiny.AppDeviceBridge.InAppPurchases.Client.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.CallDirectory.Client/Shiny.AppDeviceBridge.CallDirectory.Client.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.AgeSignals.Client/Shiny.AppDeviceBridge.AgeSignals.Client.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Barcodes.Client/Shiny.AppDeviceBridge.Barcodes.Client.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Biometrics.Client/Shiny.AppDeviceBridge.Biometrics.Client.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Nfc.Client/Shiny.AppDeviceBridge.Nfc.Client.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Vpn.Client/Shiny.AppDeviceBridge.Vpn.Client.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.GameCenter.Client/Shiny.AppDeviceBridge.GameCenter.Client.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.LiveActivities.Client/Shiny.AppDeviceBridge.LiveActivities.Client.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.ShareTarget.Client/Shiny.AppDeviceBridge.ShareTarget.Client.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Maps.Client/Shiny.AppDeviceBridge.Maps.Client.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Database.Client/Shiny.AppDeviceBridge.Database.Client.csproj" />
+  </ItemGroup>
+
+</Project>

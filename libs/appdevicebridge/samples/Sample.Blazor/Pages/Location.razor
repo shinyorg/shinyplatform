@@ -1,0 +1,116 @@
+@page "/location"
+@inherits BridgePage
+@inject IGpsBridge GpsBridge
+@inject IGeofencesBridge GeofencesBridge
+@inject IRegionGeofencesBridge RegionGeofencesBridge
+@inject IMotionBridge MotionBridge
+@inject IGeocodingBridge GeocodingBridge
+
+<h1>Location</h1>
+
+<h2>GPS</h2>
+<div class="actions">
+    <button @onclick="Current">Current position</button>
+    <button @onclick="WhereAmI">Address here</button>
+    <button @onclick="StartListening">Listen (background)</button>
+    <button @onclick="@(() => Run(() => GpsBridge.StopListenerAsync(), "Stopped."))">Stop</button>
+</div>
+
+<h2>Geofences</h2>
+<div class="actions">
+    <button @onclick="WatchHere">Watch 200 m around me</button>
+    <button @onclick="@(() => Run(() => GeofencesBridge.GetRegionsAsync(), GeofenceJson.IReadOnlyListGeofenceRegion))">Regions</button>
+    <button @onclick="@(() => Run(() => GeofencesBridge.StopAllMonitoringAsync(), "Cleared."))">Clear</button>
+</div>
+
+<h2>States, provinces and cities</h2>
+<p class="muted">
+    Region geofencing over Shiny.Geofencing.Regions.DocumentDb's US and Canadian reference data: the state or province you are in, and
+    any city within 25 km. It rides the same GPS listener as above, so Stop there stops this too.
+</p>
+<div class="actions">
+    <button @onclick="StartRegions">Start</button>
+    <button @onclick="@(() => Run(() => RegionGeofencesBridge.GetCurrentAsync(), RegionJson.IReadOnlyListCurrentRegion))">Where am I</button>
+    <button @onclick="@(() => Run(() => RegionGeofencesBridge.GetStatusAsync(), RegionJson.RegionGeofenceStatus))">Status</button>
+    <button @onclick="@(() => Run(() => RegionGeofencesBridge.StopAsync(), "Stopped."))">Stop</button>
+</div>
+
+<h2>Motion activity</h2>
+<p class="muted">Needs AddMotionActivityBridge(). Readings reach the page while it is open.</p>
+<div class="actions">
+    <button @onclick="CurrentActivity">Current activity</button>
+    <button @onclick="ListenForActivity">Listen</button>
+    <button @onclick="@(() => Run(() => MotionBridge.StopListenerAsync(), "Stopped."))">Stop</button>
+</div>
+
+<Output Value="@Output" Error="@Error" />
+
+@code {
+    static GpsJsonContext Json => GpsJsonContext.Default;
+    static GeofencingJsonContext GeofenceJson => GeofencingJsonContext.Default;
+    static RegionGeofencingJsonContext RegionJson => RegionGeofencingJsonContext.Default;
+
+    // Standard background mode: readings keep arriving with the app in the background. The page gets them while it is
+    // open; the app's own Shiny GPS delegate gets them either way.
+    static readonly GpsListenerSettings Background = new(GpsBackgroundMode.Standard);
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Listen<GpsReading>(GpsBridge.OnReadingAsync, e => Output = Compact(e, Json.GpsReading));
+        await Listen<MotionActivity>(MotionBridge.OnActivityAsync, e => Output = Compact(e, Json.MotionActivity));
+        await Listen<RegionChange>(RegionGeofencesBridge.OnChangeAsync, e => Output = Compact(e, RegionJson.RegionChange));
+    }
+
+    Task CurrentActivity() => Run(async () =>
+    {
+        await MotionBridge.RequestAccessAsync();
+        return await MotionBridge.GetCurrentAsync();
+    }, Json.MotionActivity);
+
+    Task ListenForActivity() => Run(async () =>
+    {
+        await MotionBridge.RequestAccessAsync();
+        await MotionBridge.StartListenerAsync();
+        return await MotionBridge.GetListenerAsync();
+    }, Json.MotionListener);
+
+    Task Current() => Run(async () =>
+    {
+        await GpsBridge.RequestAccessAsync(new GpsListenerSettings());
+        return await GpsBridge.GetCurrentPositionAsync();
+    }, Json.GpsReading);
+
+    // Reverse geocoding needs no permission of its own; the position does.
+    Task WhereAmI() => Run(async () =>
+    {
+        await GpsBridge.RequestAccessAsync(new GpsListenerSettings());
+
+        var here = await GpsBridge.GetCurrentPositionAsync() ?? throw new InvalidOperationException("No position yet.");
+        return await GeocodingBridge.ReverseGeocodeAsync(here.Latitude, here.Longitude);
+    }, Json.IReadOnlyListPlacemark);
+
+    Task StartListening() => Run(async () =>
+    {
+        await GpsBridge.RequestAccessAsync(Background);
+        await GpsBridge.StartListenerAsync(Background);
+        return await GpsBridge.GetListenerAsync();
+    }, Json.GpsListenerSettings);
+
+    Task WatchHere() => Run(async () =>
+    {
+        await GpsBridge.RequestAccessAsync(new GpsListenerSettings());
+        await GeofencesBridge.RequestAccessAsync();
+
+        var here = await GpsBridge.GetCurrentPositionAsync() ?? throw new InvalidOperationException("No position yet.");
+        await GeofencesBridge.StartMonitoringAsync(new GeofenceRegion("sample-here", here.Latitude, here.Longitude, 200));
+
+        return await GeofencesBridge.GetRegionsAsync();
+    }, GeofenceJson.IReadOnlyListGeofenceRegion);
+
+    Task StartRegions() => Run(async () =>
+    {
+        await RegionGeofencesBridge.RequestAccessAsync();
+        await RegionGeofencesBridge.StartAsync();
+        return await RegionGeofencesBridge.GetStatusAsync();
+    }, RegionJson.RegionGeofenceStatus);
+}

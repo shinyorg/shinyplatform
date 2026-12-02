@@ -1,0 +1,80 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- This machine's Xcode is newer than the one the Apple SDK packs expect; builds work, the check just refuses them. -->
+    <ValidateXcodeVersion>false</ValidateXcodeVersion>
+
+    <TargetFrameworks>net11.0-android;net11.0-ios;net11.0-maccatalyst</TargetFrameworks>
+    <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('windows'))">$(TargetFrameworks);net11.0-windows10.0.19041.0</TargetFrameworks>
+
+    <OutputType>Exe</OutputType>
+    <UseMaui>true</UseMaui>
+    <SingleProject>true</SingleProject>
+    <RootNamespace>Sample.Maui</RootNamespace>
+
+    <ApplicationTitle>App Bridge</ApplicationTitle>
+    <ApplicationId>org.shinylib.appdevicebridge.sample</ApplicationId>
+    <ApplicationDisplayVersion>1.0.0</ApplicationDisplayVersion>
+    <ApplicationVersion>1</ApplicationVersion>
+
+    <!-- 26: the Health bridge's Health Connect client requires it. -->
+    <SupportedOSPlatformVersion Condition="$(TargetFramework.Contains('-android'))">26.0</SupportedOSPlatformVersion>
+    <SupportedOSPlatformVersion Condition="$(TargetFramework.Contains('-ios'))">15.0</SupportedOSPlatformVersion>
+    <SupportedOSPlatformVersion Condition="$(TargetFramework.Contains('-maccatalyst'))">17.0</SupportedOSPlatformVersion>
+    <SupportedOSPlatformVersion Condition="$(TargetFramework.Contains('-windows'))">10.0.17763.0</SupportedOSPlatformVersion>
+    <TargetPlatformMinVersion Condition="$(TargetFramework.Contains('-windows'))">10.0.17763.0</TargetPlatformMinVersion>
+    <WindowsPackageType>None</WindowsPackageType>
+
+    <!-- Live activities bridge: compiles Shiny.Mobile.LiveActivities' stock Lock Screen / Dynamic Island widget into the app. -->
+    <ShinyLiveActivityWidget Condition="$(TargetFramework.Contains('-ios'))">true</ShinyLiveActivityWidget>
+
+    <CodesignEntitlements Condition="$(TargetFramework.Contains('-maccatalyst'))">Platforms/MacCatalyst/Entitlements.plist</CodesignEntitlements>
+  </PropertyGroup>
+
+  <!--
+    iOS capabilities that need a provisioning profile carrying them. Each is on for this repo's App ID
+    (org.shinylib.appdevicebridge.sample). To run the sample under your own team, change ApplicationId, enable the
+    capability on your App ID in the Apple developer portal and download a fresh development profile - or comment out
+    the entitlement for a bridge you don't need: a profile without the capability fails the signing step.
+
+    Or deploy under your team's wildcard profile with both left out: -p:SampleWildcardSigning=true. Health and NFC then
+    fail on the device; everything else works.
+  -->
+  <ItemGroup Condition="$(TargetFramework.Contains('-ios')) And '$(SampleWildcardSigning)' != 'true'">
+    <!-- Health bridge: HealthKit capability. (healthkit.access is only for clinical health records, which it doesn't read.) -->
+    <CustomEntitlements Include="com.apple.developer.healthkit" Type="Boolean" Value="true" Visible="false" />
+
+    <!-- NFC bridge: NFC Tag Reading capability. TAG, not NDEF - App Store Connect rejects NDEF since the iOS 18 SDK. -->
+    <CustomEntitlements Include="com.apple.developer.nfc.readersession.formats" Type="StringArray" Value="TAG" Visible="false" />
+  </ItemGroup>
+
+  <!--
+    Push bridge: the Push Notifications capability. Commented out by default because a profile without it - a plain
+    wildcard or automatic one - fails the signing step, which would break deploying the sample for everyone else. Enable
+    Push Notifications on your App ID, download a fresh profile, then uncomment to receive pushes.
+
+  <ItemGroup Condition="$(TargetFramework.Contains('-ios')) Or $(TargetFramework.Contains('-maccatalyst'))">
+    <CustomEntitlements Include="aps-environment" Type="String" Value="development" Condition="'$(Configuration)' == 'Debug'" Visible="false" />
+    <CustomEntitlements Include="aps-environment" Type="String" Value="production" Condition="'$(Configuration)' == 'Release'" Visible="false" />
+  </ItemGroup>
+  -->
+
+  <ItemGroup>
+    <MauiIcon Include="Resources/AppIcon/appicon.svg" ForegroundFile="Resources/AppIcon/appiconfg.svg" ForegroundScale="0.75" Color="#4F46E5" />
+    <MauiSplashScreen Include="Resources/Splash/splash.svg" Color="#4F46E5" BaseSize="128,128" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Maui.Controls" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Sample.App/Sample.App.csproj" />
+  </ItemGroup>
+
+  <!-- Desktop only, and Windows is the only desktop this head builds. -->
+  <ItemGroup Condition="$(TargetFramework.Contains('-windows'))">
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Desktop/Shiny.AppDeviceBridge.Desktop.csproj" />
+  </ItemGroup>
+
+</Project>

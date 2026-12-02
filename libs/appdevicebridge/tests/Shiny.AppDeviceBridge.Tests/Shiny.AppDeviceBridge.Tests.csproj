@@ -1,0 +1,104 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <RootNamespace>Shiny.AppDeviceBridge.Tests</RootNamespace>
+
+    <!-- xunit v3 runs on Microsoft.Testing.Platform v2: the test assembly is its own runner, and global.json puts
+         dotnet test in MTP mode, so it takes the project through its project option. -->
+    <UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <Using Include="Shiny.AppDeviceBridge.WebView" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Microsoft.Testing.Extensions.TrxReport" />
+    <PackageReference Include="Microsoft.AspNetCore.TestHost" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
+    <!-- Test-only: BlazorInteropTests runs the page-side appdevicebridge.js under it. Nothing that ships references Jint. -->
+    <PackageReference Include="Jint" />
+    <!-- a real Universal Hubs client for the hubs bridge; Shiny.UniversalHubs directly, for its proxy generator -->
+    <PackageReference Include="Shiny.UniversalHubs" />
+    <PackageReference Include="Shiny.UniversalHubs.Http" />
+  </ItemGroup>
+
+  <!--
+    A web app zipped into the test assembly, exactly as a real app embeds its own: it is what proves an app
+    can ship with nothing but an embedded build — no update server, no manifest, no signing key.
+  -->
+  <Target Name="EmbedBaseline" BeforeTargets="AssignTargetPaths">
+    <PropertyGroup>
+      <BaselineZip>$(IntermediateOutputPath)baseline.zip</BaselineZip>
+    </PropertyGroup>
+    <ZipDirectory SourceDirectory="$(MSBuildThisFileDirectory)baseline" DestinationFile="$(BaselineZip)" Overwrite="true" />
+    <ItemGroup>
+      <EmbeddedResource Include="$(BaselineZip)" LogicalName="Shiny.AppDeviceBridge.Tests.baseline.zip" Visible="false" />
+    </ItemGroup>
+  </Target>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Core/Shiny.AppDeviceBridge.Core.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge/Shiny.AppDeviceBridge.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.WebView/Shiny.AppDeviceBridge.WebView.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.AutoUpdate/Shiny.AppDeviceBridge.AutoUpdate.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.HttpTransfers/Shiny.AppDeviceBridge.HttpTransfers.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Database/Shiny.AppDeviceBridge.Database.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Discovery/Shiny.AppDeviceBridge.Discovery.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Hubs/Shiny.AppDeviceBridge.Hubs.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Notifications/Shiny.AppDeviceBridge.Notifications.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Desktop/Shiny.AppDeviceBridge.Desktop.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.RpiCamera/Shiny.AppDeviceBridge.RpiCamera.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.AspNetCore/Shiny.AppDeviceBridge.AspNetCore.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Blazor/Shiny.AppDeviceBridge.Blazor.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Client/Shiny.AppDeviceBridge.Client.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Calendar.Client/Shiny.AppDeviceBridge.Calendar.Client.csproj" />
+    <ProjectReference Include="../../tools/Shiny.AppDeviceBridge.TypeScript/Shiny.AppDeviceBridge.TypeScript.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Folders/Shiny.AppDeviceBridge.Folders.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Photos/Shiny.AppDeviceBridge.Photos.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Tunnel/Shiny.AppDeviceBridge.Tunnel.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Camera/Shiny.AppDeviceBridge.Camera.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Simulator/Shiny.AppDeviceBridge.Simulator.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Wearables/Shiny.AppDeviceBridge.Wearables.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.InAppPurchases/Shiny.AppDeviceBridge.InAppPurchases.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.CallDirectory/Shiny.AppDeviceBridge.CallDirectory.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.AgeSignals/Shiny.AppDeviceBridge.AgeSignals.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Barcodes/Shiny.AppDeviceBridge.Barcodes.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Biometrics/Shiny.AppDeviceBridge.Biometrics.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Nfc/Shiny.AppDeviceBridge.Nfc.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Vpn/Shiny.AppDeviceBridge.Vpn.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.GameCenter/Shiny.AppDeviceBridge.GameCenter.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.LiveActivities/Shiny.AppDeviceBridge.LiveActivities.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.ShareTarget/Shiny.AppDeviceBridge.ShareTarget.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Printers/Shiny.AppDeviceBridge.Printers.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Printing/Shiny.AppDeviceBridge.Printing.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Beacons/Shiny.AppDeviceBridge.Beacons.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Gps/Shiny.AppDeviceBridge.Gps.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.RegionGeofencing/Shiny.AppDeviceBridge.RegionGeofencing.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.ScreenRecorder/Shiny.AppDeviceBridge.ScreenRecorder.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Audio/Shiny.AppDeviceBridge.Audio.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.AiConversation/Shiny.AppDeviceBridge.AiConversation.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Speech/Shiny.AppDeviceBridge.Speech.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Maps/Shiny.AppDeviceBridge.Maps.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Maps.Valhalla/Shiny.AppDeviceBridge.Maps.Valhalla.csproj" SetTargetFramework="TargetFramework=net11.0" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Maps.Blazor/Shiny.AppDeviceBridge.Maps.Blazor.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.MapPacks/Shiny.AppDeviceBridge.MapPacks.csproj" />
+    <!-- As an analyzer, for the test-only [BridgeClient] interface; and as an assembly, to run it against bad declarations. -->
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Client.SourceGenerators/Shiny.AppDeviceBridge.Client.SourceGenerators.csproj"
+                      OutputItemType="Analyzer" ReferenceOutputAssembly="true" />
+  </ItemGroup>
+
+  <!-- The page-side script, run under Jint by BlazorInteropTests: the file that ships, not a copy of it. -->
+  <ItemGroup>
+    <None Include="../../src/Shiny.AppDeviceBridge.Blazor/wwwroot/appdevicebridge.js" Link="appdevicebridge.js" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Maps/Fixtures/*" CopyToOutputDirectory="PreserveNewest" LinkBase="Maps/Fixtures" />
+  </ItemGroup>
+
+</Project>

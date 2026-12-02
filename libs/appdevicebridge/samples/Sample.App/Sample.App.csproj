@@ -1,0 +1,133 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- Shared by every head. Plain net11.0 because the Linux GTK4 head is plain net11.0 — each head
+         still resolves its own platform build of the bridges, whose extension methods keep one
+         signature across targets. -->
+    <TargetFramework>net11.0</TargetFramework>
+    <UseMaui>true</UseMaui>
+    <SingleProject>false</SingleProject>
+    <RootNamespace>Sample</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Maui.Controls" />
+    <!-- The region geofencing demo: US states / Canadian provinces and their cities, in a SQLite store. -->
+    <PackageReference Include="Shiny.DocumentDb.Sqlite" />
+    <PackageReference Include="Shiny.Geofencing.Regions.DocumentDb" />
+    <!-- The AI page's model: any OpenAI-compatible endpoint, configured by environment variable. -->
+    <PackageReference Include="Shiny.AiConversation.OpenAi" />
+    <!-- The Hubs page: hosting and joining between Apple devices with no shared network. -->
+    <PackageReference Include="Shiny.UniversalHubs.Multipeer" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.WebView/Shiny.AppDeviceBridge.WebView.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.AppLinks/Shiny.AppDeviceBridge.AppLinks.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.AutoUpdate/Shiny.AppDeviceBridge.AutoUpdate.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.BluetoothLE/Shiny.AppDeviceBridge.BluetoothLE.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Beacons/Shiny.AppDeviceBridge.Beacons.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Calendar/Shiny.AppDeviceBridge.Calendar.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Contacts/Shiny.AppDeviceBridge.Contacts.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Discovery/Shiny.AppDeviceBridge.Discovery.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Hubs/Shiny.AppDeviceBridge.Hubs.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Folders/Shiny.AppDeviceBridge.Folders.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Database/Shiny.AppDeviceBridge.Database.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Health/Shiny.AppDeviceBridge.Health.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.HttpTransfers/Shiny.AppDeviceBridge.HttpTransfers.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.RegionGeofencing/Shiny.AppDeviceBridge.RegionGeofencing.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Geofencing/Shiny.AppDeviceBridge.Geofencing.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Gps/Shiny.AppDeviceBridge.Gps.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Notifications/Shiny.AppDeviceBridge.Notifications.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Obd/Shiny.AppDeviceBridge.Obd.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Printers/Shiny.AppDeviceBridge.Printers.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Printing/Shiny.AppDeviceBridge.Printing.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Photos/Shiny.AppDeviceBridge.Photos.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Camera/Shiny.AppDeviceBridge.Camera.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Push/Shiny.AppDeviceBridge.Push.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Wearables/Shiny.AppDeviceBridge.Wearables.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.InAppPurchases/Shiny.AppDeviceBridge.InAppPurchases.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Barcodes/Shiny.AppDeviceBridge.Barcodes.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Biometrics/Shiny.AppDeviceBridge.Biometrics.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Nfc/Shiny.AppDeviceBridge.Nfc.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.LiveActivities/Shiny.AppDeviceBridge.LiveActivities.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.RpiCamera/Shiny.AppDeviceBridge.RpiCamera.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Speech/Shiny.AppDeviceBridge.Speech.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Audio/Shiny.AppDeviceBridge.Audio.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.AiConversation/Shiny.AppDeviceBridge.AiConversation.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.ScreenRecorder/Shiny.AppDeviceBridge.ScreenRecorder.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Wifi/Shiny.AppDeviceBridge.Wifi.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Maps/Shiny.AppDeviceBridge.Maps.csproj" />
+    <ProjectReference Include="../../src/Shiny.AppDeviceBridge.Maps.Valhalla/Shiny.AppDeviceBridge.Maps.Valhalla.csproj" />
+  </ItemGroup>
+
+  <!--
+    The Folders bridge's Linux build references GirCore, whose packages carry source generators that reach this
+    project in spite of their dependency exclusions. Their output references GObject, so this assembly would demand
+    GTK's assemblies on every head; iOS's AOT loader refuses to start without them. Nothing here subclasses GObject.
+  -->
+  <Target Name="_DropGirCoreGenerators" AfterTargets="ResolveLockFileAnalyzers">
+    <ItemGroup>
+      <Analyzer Remove="@(Analyzer)" Condition="$([System.String]::Copy('%(Analyzer.NuGetPackageId)').StartsWith('GirCore.'))" />
+    </ItemGroup>
+  </Target>
+
+  <ItemGroup>
+    <EmbeddedResource Include="../keys/dev-public.pem" LogicalName="Sample.dev-public.pem" Visible="false" />
+  </ItemGroup>
+
+  <!-- Where Debug builds look for `dotnet watch` on the development machine. Pass
+       -p:WebAppDevServer=http://192.168.1.20:5288 for a physical device, or -p:WebAppDevServer=off to always
+       use the embedded build. Left empty, the app picks the emulator or simulator default at runtime. -->
+  <ItemGroup Condition="'$(WebAppDevServer)' != ''">
+    <AssemblyMetadata Include="WebAppDevServer" Value="$(WebAppDevServer)" />
+  </ItemGroup>
+
+  <!--
+    Sample.Blazor is published, zipped and embedded as the baseline, so the app runs offline on first launch.
+    It is deliberately not a ProjectReference: referencing a Blazor WebAssembly app from a library drags its
+    runtime in. It is built out of band and consumed purely as a zip.
+
+    The hook is AssignTargetPaths rather than BeforeCompile: resource manifest names are assigned before
+    BeforeCompile runs, so an EmbeddedResource added there is silently dropped. Build with
+    -p:SkipWebAppBuild=true to skip the publish during inner-loop work on the native side.
+  -->
+  <Target Name="_WebAppProps">
+    <PropertyGroup>
+      <WebAppProject>$(MSBuildThisFileDirectory)../Sample.Blazor/Sample.Blazor.csproj</WebAppProject>
+      <!-- No trailing separator: it is a quoted argument below, and on Windows a trailing backslash escapes the quote. -->
+      <WebAppPublishDir>$(IntermediateOutputPath)webapp-publish</WebAppPublishDir>
+      <WebAppPlaceholderDir>$(IntermediateOutputPath)webapp-placeholder/</WebAppPlaceholderDir>
+      <WebAppZip>$(IntermediateOutputPath)webapp.zip</WebAppZip>
+    </PropertyGroup>
+    <ItemGroup>
+      <WebAppSource Include="$(MSBuildThisFileDirectory)../Sample.Blazor/**/*.razor;$(MSBuildThisFileDirectory)../Sample.Blazor/**/*.cs;$(MSBuildThisFileDirectory)../Sample.Blazor/**/*.css;$(MSBuildThisFileDirectory)../Sample.Blazor/**/*.js;$(MSBuildThisFileDirectory)../Sample.Blazor/**/*.html;$(MSBuildThisFileDirectory)../Sample.Blazor/*.csproj;$(MSBuildThisFileDirectory)../../src/Shiny.AppDeviceBridge.Blazor/**/*.cs;$(MSBuildThisFileDirectory)../../src/Shiny.AppDeviceBridge.Blazor/**/*.js;$(MSBuildThisFileDirectory)../../src/Shiny.AppDeviceBridge.Maps.Blazor/**/*.cs;$(MSBuildThisFileDirectory)../../src/Shiny.AppDeviceBridge.Maps.Blazor/**/*.razor;$(MSBuildThisFileDirectory)../../src/Shiny.AppDeviceBridge.Maps.Blazor/**/*.js"
+                    Exclude="$(MSBuildThisFileDirectory)../Sample.Blazor/bin/**;$(MSBuildThisFileDirectory)../Sample.Blazor/obj/**;$(MSBuildThisFileDirectory)../../src/Shiny.AppDeviceBridge.Blazor/bin/**;$(MSBuildThisFileDirectory)../../src/Shiny.AppDeviceBridge.Blazor/obj/**;$(MSBuildThisFileDirectory)../../src/Shiny.AppDeviceBridge.Maps.Blazor/bin/**;$(MSBuildThisFileDirectory)../../src/Shiny.AppDeviceBridge.Maps.Blazor/obj/**" />
+    </ItemGroup>
+  </Target>
+
+  <Target Name="_PublishWebApp"
+          DependsOnTargets="_WebAppProps"
+          Condition="'$(SkipWebAppBuild)' != 'true'"
+          Inputs="@(WebAppSource)"
+          Outputs="$(WebAppZip)">
+    <RemoveDir Directories="$(WebAppPublishDir)" />
+    <Exec Command="dotnet publish &quot;$(WebAppProject)&quot; -c $(Configuration) -o &quot;$(WebAppPublishDir)&quot; --nologo" StandardOutputImportance="low" />
+    <Delete Files="$(WebAppZip)" />
+    <ZipDirectory SourceDirectory="$(WebAppPublishDir)/wwwroot" DestinationFile="$(WebAppZip)" Overwrite="true" />
+  </Target>
+
+  <Target Name="EmbedWebApp" DependsOnTargets="_WebAppProps;_PublishWebApp" BeforeTargets="AssignTargetPaths">
+    <!-- A placeholder so the app still builds with SkipWebAppBuild; the host refuses it and says why. -->
+    <MakeDir Directories="$(WebAppPlaceholderDir)" Condition="!Exists('$(WebAppZip)')" />
+    <WriteLinesToFile File="$(WebAppPlaceholderDir)README.txt" Overwrite="true"
+                      Lines="Sample.Blazor was not built into this app. Build without -p:SkipWebAppBuild=true."
+                      Condition="!Exists('$(WebAppZip)')" />
+    <ZipDirectory SourceDirectory="$(WebAppPlaceholderDir)" DestinationFile="$(WebAppZip)" Overwrite="true" Condition="!Exists('$(WebAppZip)')" />
+
+    <ItemGroup>
+      <EmbeddedResource Include="$(WebAppZip)" LogicalName="Sample.webapp.zip" Visible="false" />
+    </ItemGroup>
+  </Target>
+
+</Project>

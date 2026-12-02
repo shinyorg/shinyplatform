@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>Shiny.AppDeviceBridge</RootNamespace>
+    <Description>The bridge server: native device services as HTTP endpoints on your app's own Shiny.Net.HttpServer, added with http.AddAppDeviceBridge() and callable from a web page, a script or another app. Bridges answer callers on this device only by default (any caller in a debug build), and who may call them is an authorization policy you can replace. No MAUI dependency; Shiny.AppDeviceBridge.WebView adds a WebView host with over-the-air updates.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Shiny.Net.HttpServer" />
+
+    <!-- One AddShinyStores signature on every target, so this net11.0 build can call it and each head
+         still gets its platform store: Keychain, Android KeyStore, DPAPI, or a file on Linux. -->
+    <PackageReference Include="Shiny.Extensions.Stores" />
+
+    <!-- The app bridge. Every registration it calls has one signature on every target, so this net11.0 build can call
+         it and each head still gets its platform's implementation. Not AddBattery or AddConnectivity: those return
+         void on the platform targets, so Shiny.AppDeviceBridge.Maui, which builds for each, calls them. -->
+    <PackageReference Include="Shiny.Core" />
+    <PackageReference Include="Shiny.AppStore" />
+
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Shiny.AppDeviceBridge.Core/Shiny.AppDeviceBridge.Core.csproj" />
+    <ProjectReference Include="../Shiny.AppDeviceBridge.Client/Shiny.AppDeviceBridge.Client.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Shiny.AppDeviceBridge.Tests" />
+  </ItemGroup>
+
+</Project>

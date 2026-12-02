@@ -1,0 +1,47 @@
+@page "/links"
+@inherits BridgePage
+@inject ILinksBridge LinksBridge
+@inject NavigationManager Navigation
+
+<h1>Links</h1>
+<p class="muted">
+    Open a link from outside the app. It arrives here as <code>app.link</code> while this page is open, and waits at
+    <code>links/pending</code> otherwise. Consuming it takes it off the host, so it is acted on once.
+</p>
+
+<pre>@commands</pre>
+
+<div class="actions">
+    <button @onclick="@(() => Run(() => LinksBridge.GetPendingAsync(), Json.AppLink))">Pending</button>
+    <button @onclick="@(() => Run(() => LinksBridge.ConsumeAsync(), Json.AppLink))">Consume</button>
+    <button @onclick="ConsumeAndOpen">Consume and open</button>
+</div>
+
+<Output Value="@Output" Error="@Error" />
+<pre class="log">@log</pre>
+
+@code {
+    const string commands = """
+        iOS simulator      xcrun simctl openurl booted "sample://device"
+        Android emulator   adb shell am start -a android.intent.action.VIEW -d "sample://links?from=adb"
+        macOS              open "sample://links?from=terminal"
+        Linux              xdg-open "sample://links?from=terminal"
+        """;
+
+    static AppDeviceBridgeJsonContext Json => AppDeviceBridgeJsonContext.Default;
+
+    string log = String.Empty;
+
+    protected override Task OnInitializedAsync()
+        => Listen<AppLink>(LinksBridge.OnLinkAsync, e => log = Prepend(log, $"{DateTime.Now:T}  {e.Url}  →  {e.Route}"));
+
+    async Task ConsumeAndOpen()
+    {
+        AppLink? link = null;
+        await Run(async () => link = await LinksBridge.ConsumeAsync(), Json.AppLink);
+
+        // The host only ever hands out local paths, so the route is safe to navigate to as it is.
+        if (link is not null)
+            Navigation.NavigateTo(link.Route);
+    }
+}

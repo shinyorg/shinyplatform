@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Plain HTTP to 127.0.0.1, where the web app is served. -->
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsLocalNetworking</key>
+		<true/>
+	</dict>
+
+	<!-- Discovery bridge: iOS only browses and advertises the service types listed here. -->
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>The sample web app finds and advertises services, and OBD adapters, on your local network.</string>
+	<key>NSBonjourServices</key>
+	<array>
+		<string>_http._tcp</string>
+		<string>_appdevicebridge._tcp</string>
+		<!-- the Hubs page: the chat hub over Wi-Fi, and Multipeer between Apple devices -->
+		<string>_adbsample._tcp</string>
+		<string>_adbsample-mc._tcp</string>
+		<string>_adbsample-mc._udp</string>
+		<!-- network receipt printers, for the printers bridge -->
+		<string>_pdl-datastream._tcp</string>
+		<string>_printer._tcp</string>
+	</array>
+
+	<key>NSLocationUsageDescription</key>
+	<string>The sample web app shows your position.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>The sample web app shows your position.</string>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>The sample web app scans for Bluetooth LE devices.</string>
+
+	<!-- WebView camera and microphone (AllowWebPermissions), and the Speech bridge -->
+	<key>NSCameraUsageDescription</key>
+	<string>The sample web app shows the camera and takes photos.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>The sample web app shows a microphone level and recognizes speech.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>The sample web app turns what you say into text.</string>
+
+	<!-- Calendar bridge -->
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>The web app browses your photo library when you ask it to.</string>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>The sample web app lists, adds and removes calendar events.</string>
+	<key>NSCalendarsWriteOnlyAccessUsageDescription</key>
+	<string>The sample web app adds events to your calendar.</string>
+
+	<!-- App links bridge: sample://… -->
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>org.shinylib.appdevicebridge.sample</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>sample</string>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>
