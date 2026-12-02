@@ -715,7 +715,7 @@ This file lists the available documentation pages so language models can quickly
 - [Extraction](https://www.shinylib.net/documentintelligence/extraction/): Turning scanned pages into typed data — receipts, invoices, licenses, passports and payment cards, all on-device.
 - [Document Intelligence Releases](https://www.shinylib.net/documentintelligence/release-notes/)
 - [Scanning](https://www.shinylib.net/documentintelligence/scanning/): IDocumentScanner — the native modal document camera on each platform, its options and its results.
-- [Getting Started](https://www.shinylib.net/efcore/): Feature packages for EF Core 10 — spatial, vector and full-text search for SQLite on mobile, a transactional outbox, temporal history on every provider, scoped AI tools and MCP, versioned seeding and an Aspire seed gate
+- [Getting Started](https://www.shinylib.net/efcore/): Feature packages for EF Core 11 — spatial, vector and full-text search for SQLite on mobile, a transactional outbox, temporal history on every provider, scoped AI tools and MCP, versioned seeding and an Aspire seed gate
 - [AI Tools](https://www.shinylib.net/efcore/ai-tools/)
 - [Aspire Seed Gate](https://www.shinylib.net/efcore/aspire/)
 - [MCP Server](https://www.shinylib.net/efcore/mcp/)

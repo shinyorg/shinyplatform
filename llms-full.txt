@@ -75948,7 +75948,7 @@ platform minimum is an accessibility bug, not a design choice.
    each theme file.
 3. Run `dotnet run --project tools/ShinyThemeGen` to regenerate both platforms.
 4. For a new pack, add the two project files (model them on the Ocean pack) and register them in
-   `Shiny.Controls.slnx` / `Build.slnf`.
+   `Shiny.Controls.slnx` / `controls.build.slnf`.
 
 ---
 
@@ -98376,7 +98376,7 @@ See [Extraction](/documentintelligence/extraction/).
 
 Source: https://www.shinylib.net/efcore/
 
-> Feature packages for EF Core 10 — spatial, vector and full-text search for SQLite on mobile, a transactional outbox, temporal history on every provider, scoped AI tools and MCP, versioned seeding and an Aspire seed gate
+> Feature packages for EF Core 11 — spatial, vector and full-text search for SQLite on mobile, a transactional outbox, temporal history on every provider, scoped AI tools and MCP, versioned seeding and an Aspire seed gate
 
 EF Core covers the core of data access well, but some features are missing on some providers and others are
 missing everywhere. SpatiaLite can't run on iOS or Android, so spatial queries on SQLite stop at the desktop.
@@ -98405,7 +98405,7 @@ They are ported from [Shiny DocumentDb](/documentdb/), where every one of these 
 
 ## Requirements
 
-- .NET 10 and EF Core 10.
+- .NET 11 and EF Core 11.
 - The outbox, temporal history, AI tools and seeding support **SQLite, PostgreSQL, SQL Server and MySQL**
   (MySQL via `MySql.EntityFrameworkCore`, because Pomelo has no EF 10 build yet). The `Sqlite.Mobile`
   package targets SQLite only.
@@ -101915,7 +101915,7 @@ Source: https://www.shinylib.net/faceintelligence/controls/
 frame arrives as a native buffer, so this is the one package with per-platform code.
 
 When built **on a Windows machine** the project also targets `net10.0-windows10.0.19041.0`, with a converter
-for `WindowsCameraFrame`. The published NuGet package is built on macOS and does not include that target yet,
+for `WindowsVideoFrame`. The published NuGet package is built on macOS and does not include that target yet,
 and the Windows path has not been verified against a physical camera.
 
 ```bash
@@ -105033,7 +105033,7 @@ JWT, OpenAPI, HPACK, QPACK — is built on what is in the box.
 |  | [An in-memory `HttpClient`](/httpserver/testing/) — endpoint tests with no port and no listener |
 |  | [A .NET tool](/httpserver/cli/) — `shinyhttpserver` — that serves a directory over WebDAV: a browser file manager and a mountable drive at one address, with a QR code in the banner |
 
-Everything shipping targets `net10.0` and `net11.0` and has the trim, AOT and single-file analyzers turned on, so
+Everything shipping targets `net11.0` and has the trim, AOT and single-file analyzers turned on, so
 "AOT-clean" is enforced by the build rather than claimed in a readme.
 
 ## Install
@@ -117590,8 +117590,8 @@ An Apple TV is a device on the network that is always plugged in, always on the 
 browser and no address bar. That combination makes it an unusually good place to put a small server
 and an unusually bad place to debug one, which is most of what this page is about.
 
-The core server needs nothing special. `Shiny.Net.HttpServer` targets plain `net10.0` and `net11.0`, so a tvOS app
-(`net10.0-tvos` or `net11.0-tvos`)
+The core server needs nothing special. `Shiny.Net.HttpServer` targets plain `net11.0`, so a tvOS app
+(`net11.0-tvos`)
 references it the way any other project does, and it compiles against the tvOS platform surface with
 the trim and AOT analyzers on and no platform-compatibility warnings at all.
 
@@ -117605,7 +117605,7 @@ see [lifecycle](#lifecycle) below.
 ```xml
 
   <PropertyGroup>
-    <TargetFramework>net10.0-tvos</TargetFramework>
+    <TargetFramework>net11.0-tvos</TargetFramework>
     <SupportedOSPlatformVersion>17.0</SupportedOSPlatformVersion>
     <OutputType>Exe</OutputType>
     <ApplicationId>com.example.myapp</ApplicationId>
@@ -136020,7 +136020,7 @@ New **Shiny.Speech.Typecast** provider — cloud text-to-speech via the official
 Audio capture and playback extracted into a new standalone **Shiny.Audio** package. `IAudioSource`, `IAudioPlayer`, and `PipeStream` moved from the `Shiny.Speech` namespace to the new `Shiny.Audio` namespace — add `using Shiny.Audio;` where you consume them. `Shiny.Speech` references `Shiny.Audio` automatically, so `AddSpeechServices()` still registers everything; no package reference changes are needed for existing speech apps
 `Shiny.Audio` is usable on its own for recording/playback without the speech stack — register via the new `AddAudioServices()` (or `AddAudioSource()` / `AddAudioPlayer()`) extension methods
 `IAudioPlayer.PlayAsync(string source)` — play audio from a remote `http`/`https` URL or a local file path. You pass a plain URL/path and each platform resolves the source natively (no platform-specific file URI required); remote sources stream progressively on Android, Windows, and Browser, and are buffered on Apple
-All Shiny.Speech / Shiny.Audio / Shiny.AiConversation packages now share a single version defined by the repo-root `version.json`
+All Shiny.Speech / Shiny.Audio / Shiny.AiConversation packages now share a single version
 **Speech recognition reported itself unsupported on every modern device.** `SpeechRecognizer.isRecognitionAvailable()` resolves the recognition service through `PackageManager.queryIntentServices`, which API 30+ filters by package visibility — so without a `<queries>` declaration the lookup came back empty, `ISpeechToTextService.IsSupported` was `false`, and `RequestAccess()` returned `AccessState.NotSupported` before the microphone permission was ever requested. That reads like "speech recognition is broken", and every consumer had to rediscover the manifest declaration to fix it. `Shiny.Speech` now ships its own Android library manifest carrying the declaration, merged into your app automatically — remove it from your own manifest if you added it. Permissions are deliberately still yours to declare: `RECORD_AUDIO` is a dangerous permission and would otherwise surface in the store listing of an app that only uses text-to-speech.
 **A continuous session no longer dies silently on one transient error.** Both native recognizers are single-utterance underneath and the service re-arms them to keep the mic open — but a hard error (the mic taken by another capture, a busy recognizer, a dropped round trip) skipped that re-arm. The session stopped recognizing while `IsListening` stayed `true`, so nothing downstream could tell it was dead: one blip early on and the rest of the session detected nothing. Recoverable errors are now still surfaced through `Error`, then re-armed behind the new **`SpeechRetryPolicy`** backoff — 250ms doubling to a 4 second ceiling, reset by the next result. After 5 consecutive failures, or immediately on an error retrying cannot fix (missing permission, unsupported language), the session stops itself rather than looping.
 **`SpeechRecognitionOptions.PreferOnDevice` was silently ignored.** It worked on Apple and did nothing on Android, which quietly put long or offline sessions on the network path. Android now uses the on-device recognizer when the device has one installed (API 31+) and otherwise falls back to the system recognizer with `EXTRA_PREFER_OFFLINE` set — best-effort either way, never a failure.
@@ -136997,7 +136997,7 @@ The transport seams carry resume for other transports: `IBleHubTransportEndpoint
 ### 2.0 - November 22, 2026
 
 Built on .NET 11 and Shiny 7: every package targets `net11.0` (and its `-android`, `-ios` and `-maccatalyst` builds), on `Shiny.BluetoothLE` and `Shiny.BluetoothLE.Hosting` 7.0.0. Apps must target .NET 11 (MAUI 11) and move their Shiny packages to 7.0.0. Wire compatible with 1.5
-Releases now come from git tags: package versions no longer come from Nerdbank.GitVersioning
+Releases now come from git tags
 
 ## v1
 
