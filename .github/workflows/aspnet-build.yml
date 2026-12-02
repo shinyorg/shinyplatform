@@ -12,6 +12,8 @@ on:
       - 'main'
     paths:
       - 'libs/aspnet/**'
+      - 'aspnet.build.slnf'
+      - 'aspnet.slnf'
       - 'Directory.Build.props'
       - '.github/workflows/aspnet-build.yml'
 
@@ -25,19 +27,8 @@ defaults:
 
 jobs:
   build:
-    # Nerdbank.GitVersioning appends Git*Version lines to $GITHUB_ENV once per project. With parallel
-    # MSBuild (-m) the worker processes race on that file and tear lines, which the runner then rejects
-    # with "Invalid format '1.0.0'" at the end of the step. Nothing here consumes those variables.
-    #
-    # PublicRelease applies to every step, not just Build: the Test and AOT publish steps rebuild the
-    # src projects, and GeneratePackageOnBuild would otherwise emit a second, non-public
-    # (1.x.y-g<commit>) .nupkg next to the real one, which the push glob then publishes too.
-    env:
-      NBGV_SetCloudBuildVersionVars: false
-      PublicRelease: true
 
     permissions:
-      id-token: write   # required for NuGet trusted publishing (OIDC)
       contents: read
 
     # macOS for the same reasons the suite is developed there: the SSH end-to-end tests drive a real
@@ -48,25 +39,21 @@ jobs:
     steps:
     - name: Checkout
       uses: actions/checkout@v7
-      with:
-          fetch-depth: 0   # nbgv computes {height} from full history
 
-    - name: Setup .NET 10.0
+    - name: Setup .NET 11.0
       uses: actions/setup-dotnet@v6
       with:
-          dotnet-version: '10.0.x'
+          dotnet-version: '11.0.x'
 
     - name: Build
-      run: dotnet build Build.slnf /restore -m -property:Configuration=Release
+      run: dotnet build ../../aspnet.build.slnf /restore -m -property:Configuration=Release
 
-    # No --no-build: Build.slnf deliberately excludes the test projects, so the previous step never
-    # produced their output. xunit v3 runs on Microsoft.Testing.Platform, so trx comes from
-    # --report-trx (the VSTest "--logger trx" spelling is silently ignored here), one file per test
-    # project under its own TestResults. TestingPlatformShowTestsFailure surfaces the failing test
-    # name, assertion and stack as MSBuild errors; without it the run reports only a count and points
-    # at a log file that lives on the runner, which makes a CI-only failure impossible to diagnose.
+    # xunit.v3 4 runs on Microsoft.Testing.Platform 2, which has no VSTest bridge, so `dotnet test` (VSTest without a
+    # global.json opt-in) can't run it. run-tests.sh runs each test project with `dotnet run --project`, keeps going
+    # after a failing project and fails the step if any failed. Failures print in full in the log; each project's trx
+    # lands in its own TestResults.
     - name: Test
-      run: dotnet test aspnet.slnf --configuration Release -p:TestingPlatformShowTestsFailure=true -p:TestingPlatformCaptureOutput=false -- --report-trx --report-trx-filename test-results.trx
+      run: ../../.github/scripts/run-tests.sh tests -- -c Release --- --report-trx
 
     # always(): the point of these is the run where the Test step failed.
     - name: Post Test Results
@@ -94,15 +81,3 @@ jobs:
           libs/aspnet/**/*.nupkg
           libs/aspnet/**/*.snupkg
         retention-days: 5
-
-    - name: NuGet Login (OIDC)
-      id: nuget-login
-      if: ${{ github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/v') }}
-      uses: NuGet/login@v1
-      with:
-        user: aritchie
-
-    # Pushing a .nupkg also pushes the .snupkg that sits next to it.
-    - name: Publish NuGets
-      if: ${{ github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/v') }}
-      run: dotnet nuget push "**/*.nupkg" --source https://api.nuget.org/v3/index.json --api-key ${{ steps.nuget-login.outputs.NUGET_API_KEY }} --skip-duplicate

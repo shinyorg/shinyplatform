@@ -8,11 +8,10 @@
         <IsTestProject>true</IsTestProject>
         <NoWarn>$(NoWarn);xUnit1051</NoWarn>
 
-        <!-- xunit v3 runs on Microsoft.Testing.Platform: the test assembly is its own runner, so
-             `dotnet test` and running the executable directly do exactly the same thing. Runner
-             options (such as report-trx) go after the double-dash separator. -->
+        <!-- xunit v3 runs on Microsoft.Testing.Platform: each test project is its own runner. Run it with
+             dotnet run (CI: .github/scripts/run-tests.sh), not `dotnet test`;
+             runner options (such as report-trx) go after the separator. -->
         <UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
-        <TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
     </PropertyGroup>
 
     <ItemGroup>

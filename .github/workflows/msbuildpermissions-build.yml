@@ -12,6 +12,8 @@ on:
       - 'main'
     paths:
       - 'libs/msbuildpermissions/**'
+      - 'msbuildpermissions.build.slnf'
+      - 'msbuildpermissions.slnf'
       - 'Directory.Build.props'
       - '.github/workflows/msbuildpermissions-build.yml'
     
@@ -31,16 +33,14 @@ jobs:
     steps:
     - name: Checkout
       uses: actions/checkout@v4
-      with:
-          fetch-depth: 0
 
     - name: Setup .NET
       uses: actions/setup-dotnet@v4
       with:
-          dotnet-version: '10.0.x'
+          dotnet-version: '11.0.x'
 
     - name: Build
-      run: dotnet build Build.slnf /restore -m -property:Configuration=Release -property:PublicRelease=true
+      run: dotnet build ../../msbuildpermissions.build.slnf /restore -m -property:Configuration=Release
 
     - name: Test
       run: dotnet test tests/Shiny.Permissions.MSBuild.Tests/Shiny.Permissions.MSBuild.Tests.csproj -c Release --no-build --nologo --no-restore --verbosity normal
@@ -57,7 +57,3 @@ jobs:
         name: nugets
         path: ${{ github.workspace }}/libs/msbuildpermissions/artifacts
         retention-days: 5
-
-    - name: Publish NuGets
-      if: ${{ github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/v') }}
-      run: dotnet nuget push **\*.nupkg --source https://api.nuget.org/v3/index.json --api-key ${{ secrets.NUGETAPIKEY }} --skip-duplicate

@@ -1,0 +1,22 @@
+{
+  "solution": {
+    "path": "shinyplatform.slnx",
+    "projects": [
+      "libs\\mauiplatforms\\samples\\SampleTv\\SampleTv.csproj",
+      "libs\\mauiplatforms\\samples\\SampleWeb\\SampleWeb.csproj",
+      "libs\\mauiplatforms\\samples\\SampleSingle\\SampleSingle.csproj",
+      "libs\\mauiplatforms\\samples\\SampleLibrary\\SampleLibrary.csproj",
+      "libs\\mauiplatforms\\tests\\Platform.Maui.Web.Tests\\Platform.Maui.Web.Tests.csproj",
+      "libs\\mauiplatforms\\src\\Platform.Maui.Essentials.TvOS\\Platform.Maui.Essentials.TvOS.csproj",
+      "libs\\mauiplatforms\\src\\Platform.Maui.Essentials.Web\\Platform.Maui.Essentials.Web.csproj",
+      "libs\\mauiplatforms\\src\\Platform.Maui.TvOS\\Platform.Maui.TvOS.csproj",
+      "libs\\mauiplatforms\\src\\Platform.Maui.Web\\Platform.Maui.Web.csproj",
+      "libs\\mauiplatforms\\src\\Platform.Maui.Web.SkiaSharp\\Platform.Maui.Web.SkiaSharp.csproj",
+      "libs\\mauiplatforms\\src\\Platform.Maui.Web.Maps\\Platform.Maui.Web.Maps.csproj",
+      "libs\\mauiplatforms\\src\\Platform.Maui.Web.Sdk\\Platform.Maui.Web.Sdk.csproj",
+      "libs\\mauiplatforms\\templates\\Platform.Maui.Web.Templates\\Platform.Maui.Web.Templates.csproj",
+      "libs\\mauiplatforms\\src\\Shiny.Maui.Controls.Camera.Web\\Shiny.Maui.Controls.Camera.Web.csproj",
+      "libs\\mauiplatforms\\src\\Shiny.Maui.Controls.MediaElement.Web\\Shiny.Maui.Controls.MediaElement.Web.csproj"
+    ]
+  }
+}

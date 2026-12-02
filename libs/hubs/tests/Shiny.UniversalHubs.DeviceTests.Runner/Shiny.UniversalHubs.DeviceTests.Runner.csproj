@@ -3,7 +3,7 @@
     <!--
         Builds, installs and launches the device-test app on every device in the matrix, checks they are all there, runs
         every cell (pair x transport x direction) through each app's DevFlow agent and writes JUnit. See
-        ../Shiny.UniversalHubs.DeviceTests/readme.md. Not in Build.slnf.
+        ../Shiny.UniversalHubs.DeviceTests/readme.md. Not in hubs.build.slnf.
     -->
     <PropertyGroup>
         <TargetFramework>net11.0</TargetFramework>

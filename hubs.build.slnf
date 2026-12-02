@@ -1,0 +1,16 @@
+{
+  "solution": {
+    "path": "shinyplatform.slnx",
+    "projects": [
+      "libs\\hubs\\src\\Shiny.UniversalHubs.SourceGenerators\\Shiny.UniversalHubs.SourceGenerators.csproj",
+      "libs\\hubs\\src\\Shiny.UniversalHubs\\Shiny.UniversalHubs.csproj",
+      "libs\\hubs\\src\\Shiny.UniversalHubs.BluetoothLE\\Shiny.UniversalHubs.BluetoothLE.csproj",
+      "libs\\hubs\\src\\Shiny.UniversalHubs.Http\\Shiny.UniversalHubs.Http.csproj",
+      "libs\\hubs\\src\\Shiny.UniversalHubs.Multipeer\\Shiny.UniversalHubs.Multipeer.csproj",
+      "libs\\hubs\\src\\Shiny.UniversalHubs.Nearby\\Shiny.UniversalHubs.Nearby.csproj",
+      "libs\\hubs\\tests\\Shiny.UniversalHubs.Tests\\Shiny.UniversalHubs.Tests.csproj",
+      "libs\\hubs\\tests\\Shiny.UniversalHubs.Scenarios\\Shiny.UniversalHubs.Scenarios.csproj",
+      "libs\\hubs\\tests\\Shiny.UniversalHubs.BluetoothLE.Tests\\Shiny.UniversalHubs.BluetoothLE.Tests.csproj"
+    ]
+  }
+}

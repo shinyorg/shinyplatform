@@ -2,9 +2,14 @@
   <!-- shared defaults for every library (repo root Directory.Build.props); everything below overrides them -->
   <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
 
+  <PropertyGroup>
+    <!-- local / CI builds only - music-release.yml stamps the real version from the music/v* tag with -p:Version -->
+    <Version Condition="'$(Version)' == ''">0.0.0-dev</Version>
+  </PropertyGroup>
+
     <PropertyGroup>
-        <BaseTargetFramework>net10.0</BaseTargetFramework>
-        <MauiVersion>10.0.90</MauiVersion>
+        <BaseTargetFramework>net11.0</BaseTargetFramework>
+        <MauiVersion>11.0.10</MauiVersion>
 
         <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">17.0</SupportedOSPlatformVersion>
         <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">17.0</SupportedOSPlatformVersion>
@@ -15,12 +20,13 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="Nerdbank.GitVersioning">
-            <PrivateAssets>all</PrivateAssets>
-            <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
-        </PackageReference>
         <None Include="$(MSBuildThisFileDirectory)nuget.png" Pack="true" PackagePath="icon.png"/>
         <None Include="$(MSBuildThisFileDirectory)nuget.txt" Pack="true" PackagePath="readme.txt"/>
         <None Include="$(MSBuildThisFileDirectory)README.md" Pack="true" PackagePath="readme.md" />
     </ItemGroup>
+
+  <!-- moved from the library's former Directory.Packages.props -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
 </Project>

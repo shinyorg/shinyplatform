@@ -30,10 +30,10 @@ unless there's a reason not to.
      everywhere. A change that introduces reflection, or an unannotated dynamic dependency, is a
      regression, not a warning to suppress. `samples/Sample.Console` publishes NativeAOT in CI and must
      stay at zero warnings.
-   - The suite is xunit v4 on Microsoft.Testing.Platform (`global.json` opts `dotnet test` in), so filters are
-     xunit's own: `dotnet test --project tests/Shiny.Actors.Tests/Shiny.Actors.Tests.csproj --filter-not-trait
-     "Category=Network"`, `--filter-class "*Reentrancy*"`. VSTest's `--filter`/`--logger` are rejected.
-   - Run the suite several times (`for i in 1 2 3 4 5; do dotnet test ...; done`). Timing-sensitive
+   - The suite is xunit v4 on Microsoft.Testing.Platform, run as an executable (there is no `global.json`, so
+     `dotnet test` would use VSTest): `dotnet run --project tests/Shiny.Actors.Tests/Shiny.Actors.Tests.csproj --
+     -trait- "Category=Network"`, `-class "*Reentrancy*"`. Filters are xunit's own, not VSTest's `--filter`.
+   - Run the suite several times (`for i in 1 2 3 4 5; do dotnet run --project ...; done`). Timing-sensitive
      failures have been real bugs here more often than flaky tests: a racy count in the stateless-worker
      pool, and a provider throwing synchronously past a guard. Find the cause before touching the test.
    - When a test *is* wrong, fix what it asserts, not its timeouts. Assert the property that matters
@@ -77,11 +77,9 @@ Each note is one `<RN>` line. Use `type="breaking"` for breaking changes. Change
 
 ## Branches and releases
 
-`main` is the only working branch. Versions come from git tags, not the repo: there is no `version.json` /
-Nerdbank.GitVersioning.
+`main` is the only working branch. Versions come from git tags, not the repo.
 
-- Push a `v1.0.0` (or `v1.0.0-beta.1`) tag on a `main` commit, or run the **Release** workflow by hand with a version
-  (it creates the tag). `release.yml` builds, tests, verifies NativeAOT and packs `build.slnf` with
+- Push a `v1.0.0` (or `v1.0.0-beta.1`) tag on a `main` commit, (a manual run of the workflow is a dry run that only builds, tests and packs). `release.yml` builds, tests, verifies NativeAOT and packs `actors.build.slnf` with
   `-p:Version=<tag>`, pushes every package to NuGet (trusted publishing) and creates a GitHub release with generated
   notes. A `-suffix` makes both prerelease.
 - **CI** (`ci.yml`) builds, tests and packs every push / PR to `main` the way a release does, and publishes nothing.

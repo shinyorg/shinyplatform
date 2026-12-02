@@ -34,9 +34,9 @@ Three tabs:
 ## Running it
 
 ```bash
-dotnet build samples/Sample.Maui/Sample.Maui.csproj -t:Run -f net10.0-maccatalyst
-dotnet build samples/Sample.Maui/Sample.Maui.csproj -t:Run -f net10.0-android
-dotnet build samples/Sample.Maui/Sample.Maui.csproj -t:Run -f net10.0-ios
+dotnet build samples/Sample.Maui/Sample.Maui.csproj -t:Run -f net11.0-maccatalyst
+dotnet build samples/Sample.Maui/Sample.Maui.csproj -t:Run -f net11.0-android
+dotnet build samples/Sample.Maui/Sample.Maui.csproj -t:Run -f net11.0-ios
 ```
 
 The local server starts with the app — that only exposes it to the Wi-Fi it is already on.

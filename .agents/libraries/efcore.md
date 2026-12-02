@@ -7,7 +7,7 @@ Guidance for maintaining this repo. Code lives in `src/`, tests in `tests/`, the
 skill in `skills/plugins/shiny/skills/` (repo root), and the public documentation site in is the monorepo's
 `docs/` folder (rendered to https://shinylib.net/efcore).
 
-Feature packages for EF Core 10 (`net10.0` only), ported from Shiny.DocumentDb
+Feature packages for EF Core 11 (`net11.0` only), ported from Shiny.DocumentDb
 (`libs/documentdb`). Each package is independent — there is no shared core assembly.
 
 | Package | What it does |
@@ -27,9 +27,8 @@ both sides are stable — don't add a reference to any `Shiny.DocumentDb*` packa
 
 ## Conventions
 
-- Central package management (`Directory.Packages.props`). Library floor is EF Core 10.0.7 /
-  Microsoft.Extensions 10.0.7; test projects may `VersionOverride` higher (the MySQL provider,
-  `MySql.EntityFrameworkCore`, needs EF 10.0.12).
+- Central package management (the root `Directory.Packages.props`): EF Core 11, Aspire 17. The tests' MySQL
+  provider (`MySql.EntityFrameworkCore`) is on its `11.0.0-preview`, the only build for EF Core 11 so far.
 - Optional behavior is added through **extension methods over public EF hooks** (interceptors,
   `IDbContextOptionsExtension`, model conventions/annotations, migrations SQL generators) — never by
   requiring users to subclass a Shiny `DbContext`.
@@ -53,12 +52,12 @@ change unless there's a reason not to.
    - Relational features (Outbox, Temporal, AI, Seeding) must be proven on **SQLite, PostgreSQL,
      SQL Server and MySQL**, or explicitly scoped away from a provider with the scope stated in the
      release note. `Sqlite.Mobile` is SQLite-only by design.
-   - **Always run the full suite** (`dotnet test efcore.slnf`) — not a filtered subset.
+   - **Always run the full suite** (`../../.github/scripts/run-tests.sh tests` from `libs/efcore`) — not a filtered subset.
    - **The full suite needs Docker** (PostgreSQL / SQL Server / MySQL via Testcontainers). If Docker is
      not running, **do not report success from a subset** — tell the user Docker is off, ask them to
      start it, and only claim "all tests pass" once the full suite has actually run.
-   - Tests run on Microsoft.Testing.Platform (xunit v3): pass runner options after `--`
-     (e.g. `dotnet test efcore.slnf -- --report-trx`).
+   - Tests run on Microsoft.Testing.Platform (xunit v3) as executables, not through `dotnet test`: one project is
+     `dotnet run --project tests/<Project> -- --report-trx`; the script takes `-- <dotnet run options> --- <runner options>`.
 
 2. **Documentation site** (`docs/src/content/docs/efcore/`)
    - Update the relevant feature page.
@@ -82,12 +81,10 @@ change unless there's a reason not to.
 
 ## Versioning & CI
 
-- Nerdbank.GitVersioning: `version.json` is `1.0.0-beta.{height}` (SemVer 2 package versions). Work
-  happens on `v{major}` branches (currently `v1`); `build.yml` builds on pushes to `v*`, publishes to
-  NuGet via trusted publishing (OIDC), and tags `v1.0` / `v1.0.1` mark public releases.
+- **Versioning: the release tag is the version.** Push `efcore/vX.Y.Z` (or `efcore/vX.Y.Z-beta.1`) (running `efcore: Release` by hand is a dry run); `efcore-release.yml` builds at that version, pushes to NuGet and creates the GitHub release. Untagged builds are `0.0.0-dev`; nothing is bumped in the repo, and pushes to `main` never publish.
 - `build.yml` runs the full test suite on **ubuntu** (Docker for Testcontainers), then packs on
   **macOS** (the iOS sqlite-vec xcframework needs Xcode; the Android `.so` are compiled with the NDK
-  for 16 KB page alignment). `build.slnf` lists only the shipping `src/` projects.
+  for 16 KB page alignment). `efcore.build.slnf` lists only the shipping `src/` projects.
 - sqlite-vec natives are fetched by `build/build-sqlite-vec.sh` (not committed). Bump the version in
   the Sqlite.Mobile csproj (`SqliteVecVersion`) to upgrade.
 
@@ -96,9 +93,7 @@ change unless there's a reason not to.
 Release notes live in the docs site (`docs/`) at
 `docs/src/content/docs/efcore/release-notes.mdx`.
 
-**Which version does a note go against?** Use the `version` field in `version.json` — **the raw
-version portion only** (strip any prerelease/build-metadata suffix, e.g. `1.0.0-beta.{height}` →
-`1.0.0`).
+**Which version does a note go against?** The version the next `efcore/v*` tag will carry: find the last release with `git describe --tags --match 'efcore/v*' --abbrev=0` and go up a patch, minor or major as the change warrants.
 
 **Heading style — match the existing file.** Feature/minor releases are headed by `major.minor`
 (`## 1.1 - June 13, 2026`); patch releases use the full `major.minor.patch` (`## 1.0.2 - May 30,

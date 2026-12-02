@@ -197,7 +197,7 @@ src/Shiny.Core/Screen/FoldModeExtensions.cs     AddFoldModes(this IServiceCollec
 - **iOS (iPhone Duo simulator):** posture-only path (no CoreMotion in the simulator); `IsResting` must be null.
   As in `screen-posture.md`, hinge transitions may not be drivable headless, so try the Device Hub UI. The gravity
   path needs a device.
-- **Trim/AOT:** `Build.slnf` stays at zero IL warnings.
+- **Trim/AOT:** `shiny.build.slnf` stays at zero IL warnings.
 
 ## Open questions
 

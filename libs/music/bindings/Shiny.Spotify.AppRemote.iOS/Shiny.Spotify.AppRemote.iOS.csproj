@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk" InitialTargets="FetchSpotifyiOSSdk">
 
     <PropertyGroup>
-        <TargetFramework>net10.0-ios</TargetFramework>
+        <TargetFramework>net11.0-ios</TargetFramework>
         <Nullable>disable</Nullable>
         <ImplicitUsings>true</ImplicitUsings>
         <IsBindingProject>true</IsBindingProject>

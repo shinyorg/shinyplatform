@@ -10,6 +10,7 @@
   <Folder Name="/.repo/">
     <File Path="AGENTS.md" />
     <File Path="README.md" />
+    <File Path="RELEASING.md" />
     <File Path="LICENSE" />
     <File Path="Directory.Build.props" />
     <File Path="nuget.config" />
@@ -28,7 +29,7 @@
     <Project Path="libs/actors/src/Shiny.Actors/Shiny.Actors.csproj" />
   </Folder>
   <Folder Name="/actors/.Solution/">
-    <File Path="libs/actors/build.slnf" />
+    <File Path="actors.build.slnf" />
     <File Path="libs/actors/Directory.Build.props" />
     <File Path="libs/actors/Directory.Packages.props" />
     <File Path="libs/actors/global.json" />
@@ -139,7 +140,7 @@
     <Project Path="libs/appdevicebridge/src/Shiny.AppDeviceBridge.MapPacks/Shiny.AppDeviceBridge.MapPacks.csproj" />
   </Folder>
   <Folder Name="/appdevicebridge/.Solution/">
-    <File Path="libs/appdevicebridge/Build.slnf" />
+    <File Path="appdevicebridge.build.slnf" />
     <File Path="libs/appdevicebridge/Directory.Build.props" />
     <File Path="libs/appdevicebridge/Directory.Packages.props" />
     <File Path="libs/appdevicebridge/global.json" />
@@ -178,13 +179,12 @@
     <Project Path="libs/aspire/samples/Sample.Silo/Sample.Silo.csproj" />
   </Folder>
   <Folder Name="/aspire/Solution/">
-    <File Path="libs/aspire/build.slnf" />
+    <File Path="aspire.build.slnf" />
     <File Path="libs/aspire/Directory.Build.props" />
     <File Path="libs/aspire/Directory.Build.targets" />
     <File Path="libs/aspire/Directory.Packages.props" />
     <File Path="libs/aspire/nuget.txt" />
     <File Path="libs/aspire/README.md" />
-    <File Path="libs/aspire/version.json" />
   </Folder>
   <Folder Name="/aspnet/">
     <Project Path="libs/aspnet/src/Shiny.AspNet.Acme/Shiny.AspNet.Acme.csproj" />
@@ -206,8 +206,7 @@
   </Folder>
   <Folder Name="/aspnet/Solution/">
     <File Path="libs/aspnet/nuget.png" />
-    <File Path="libs/aspnet/version.json" />
-    <File Path="libs/aspnet/Build.slnf" />
+    <File Path="aspnet.build.slnf" />
     <File Path="libs/aspnet/Directory.Build.props" />
     <File Path="libs/aspnet/global.json" />
     <File Path="libs/aspnet/nuget.txt" />
@@ -333,7 +332,7 @@
     <Project Path="libs/controls/tests/Shiny.Maui.Controls.MediaElement.Tests/Shiny.Maui.Controls.MediaElement.Tests.csproj" />
   </Folder>
   <Folder Name="/controls/Solution/">
-    <File Path="libs/controls/Build.slnf" />
+    <File Path="controls.build.slnf" />
     <File Path="libs/controls/Directory.Build.props" />
     <File Path="libs/controls/Directory.Build.targets" />
     <File Path="libs/controls/Directory.Packages.props" />
@@ -409,7 +408,7 @@
   </Folder>
   <Folder Name="/documentdb/.Solution/">
     <File Path="libs/documentdb/.editorconfig" />
-    <File Path="libs/documentdb/build.slnf" />
+    <File Path="documentdb.build.slnf" />
     <File Path="libs/documentdb/Directory.Build.props" />
     <File Path="libs/documentdb/Directory.Packages.props" />
     <File Path="libs/documentdb/global.json" />
@@ -466,7 +465,6 @@
     <File Path="libs/efcore/nuget.png" />
     <File Path="libs/efcore/nuget.txt" />
     <File Path="libs/efcore/readme.md" />
-    <File Path="libs/efcore/version.json" />
   </Folder>
   <Folder Name="/extensions/">
     <Project Path="libs/extensions/src/Shiny.Extensions.Reactive/Shiny.Extensions.Reactive.csproj" />
@@ -480,8 +478,7 @@
   </Folder>
   <Folder Name="/extensions/Solution/">
     <File Path="libs/extensions/nuget.png" />
-    <File Path="libs/extensions/version.json" />
-    <File Path="libs/extensions/Build.slnf" />
+    <File Path="extensions.build.slnf" />
     <File Path="libs/extensions/Directory.Build.props" />
     <File Path="libs/extensions/Directory.Packages.props" />
     <File Path="libs/extensions/readme.md" />
@@ -524,7 +521,6 @@
     <File Path="libs/health/Directory.Packages.props" />
     <File Path="libs/health/nuget.png" />
     <File Path="libs/health/readme.md" />
-    <File Path="libs/health/version.json" />
   </Folder>
   <Folder Name="/httpserver/">
     <Project Path="libs/httpserver/src/Shiny.Net.HttpServer.Acme/Shiny.Net.HttpServer.Acme.csproj" />
@@ -559,7 +555,7 @@
     <Project Path="libs/httpserver/tests/Shiny.Net.HttpServer.Tests/Shiny.Net.HttpServer.Tests.csproj" />
   </Folder>
   <Folder Name="/httpserver/.Solution/">
-    <File Path="libs/httpserver/build.slnf" />
+    <File Path="httpserver.build.slnf" />
     <File Path="libs/httpserver/Directory.Build.props" />
     <File Path="libs/httpserver/Directory.Packages.props" />
     <File Path="libs/httpserver/readme.md" />
@@ -590,7 +586,7 @@
     <Project Path="libs/hubs/tests/Shiny.UniversalHubs.DeviceTests.Runner/Shiny.UniversalHubs.DeviceTests.Runner.csproj" />
   </Folder>
   <Folder Name="/hubs/.Solution/">
-    <File Path="libs/hubs/Build.slnf" />
+    <File Path="hubs.build.slnf" />
     <File Path="libs/hubs/Directory.Build.props" />
     <File Path="libs/hubs/Directory.Build.targets" />
     <File Path="libs/hubs/Directory.Packages.props" />
@@ -606,7 +602,6 @@
     <File Path="libs/localizegen/Nuget.config" />
     <File Path="libs/localizegen/nuget.png" />
     <File Path="libs/localizegen/README.md" />
-    <File Path="libs/localizegen/version.json" />
   </Folder>
   <Folder Name="/mauiplatforms/">
     <Project Path="libs/mauiplatforms/tests/Platform.Maui.Web.Tests/Platform.Maui.Web.Tests.csproj" />
@@ -646,7 +641,7 @@
     <File Path="libs/mauishell/readme.md" />
     <File Path="libs/mauishell/Directory.Build.props" />
     <File Path="libs/mauishell/Directory.Build.targets" />
-    <File Path="libs/mauishell/Build.slnf" />
+    <File Path="mauishell.build.slnf" />
     <File Path="libs/mauishell/Directory.Packages.props" />
   </Folder>
   <Folder Name="/mediator/">
@@ -681,7 +676,7 @@
     <File Path="libs/mediator/.editorconfig" />
     <File Path="libs/mediator/Directory.Build.props" />
     <File Path="libs/mediator/Directory.Packages.props" />
-    <File Path="libs/mediator/Build.slnf" />
+    <File Path="mediator.build.slnf" />
     <File Path="libs/mediator/nuget.config" />
   </Folder>
   <Folder Name="/mediator/tests/">
@@ -695,11 +690,10 @@
     <Project Path="libs/msbuildpermissions/tests/Shiny.Permissions.MSBuild.Tests/Shiny.Permissions.MSBuild.Tests.csproj" />
   </Folder>
   <Folder Name="/msbuildpermissions/Solution/">
-    <File Path="libs/msbuildpermissions/Build.slnf" />
+    <File Path="msbuildpermissions.build.slnf" />
     <File Path="libs/msbuildpermissions/nuget.png" />
     <File Path="libs/msbuildpermissions/nuget.txt" />
     <File Path="libs/msbuildpermissions/readme.md" />
-    <File Path="libs/msbuildpermissions/version.json" />
   </Folder>
   <Folder Name="/music/">
     <Project Path="libs/music/macios/ShinyMusicKit.Binding/ShinyMusicKit.Binding.csproj" />
@@ -711,14 +705,13 @@
     <Project Path="libs/music/src/Shiny.Spotify.Maui/Shiny.Spotify.Maui.csproj" />
   </Folder>
   <Folder Name="/music/Solution/">
-    <File Path="libs/music/build.slnf" />
+    <File Path="music.build.slnf" />
     <File Path="libs/music/Directory.Build.props" />
     <File Path="libs/music/Directory.Packages.props" />
     <File Path="libs/music/global.json" />
     <File Path="libs/music/nuget.png" />
     <File Path="libs/music/nuget.txt" />
     <File Path="libs/music/README.md" />
-    <File Path="libs/music/version.json" />
   </Folder>
   <Folder Name="/obd/">
     <Project Path="libs/obd/src/Shiny.Obd/Shiny.Obd.csproj" />
@@ -734,7 +727,7 @@
   </Folder>
   <Folder Name="/obd/Solution/">
     <File Path="libs/obd/.editorconfig" />
-    <File Path="libs/obd/build.slnf" />
+    <File Path="obd.build.slnf" />
     <File Path="libs/obd/Directory.Build.props" />
     <File Path="libs/obd/Directory.Packages.props" />
     <File Path="libs/obd/nuget.config" />
@@ -753,7 +746,6 @@
     <File Path="libs/pushextensions/Directory.Packages.props" />
     <File Path="libs/pushextensions/NuGet.config" />
     <File Path="libs/pushextensions/README.md" />
-    <File Path="libs/pushextensions/version.json" />
   </Folder>
   <Folder Name="/recogintelligence/">
     <Project Path="libs/recogintelligence/tests/Shiny.DocumentIntelligence.Tests/Shiny.DocumentIntelligence.Tests.csproj" />
@@ -777,14 +769,13 @@
     <Project Path="libs/recogintelligence/tests/Shiny.RecognitionIntelligence.IntegrationTests/Shiny.RecognitionIntelligence.IntegrationTests.csproj" />
   </Folder>
   <Folder Name="/recogintelligence/Solution/">
-    <File Path="libs/recogintelligence/build.slnf" />
+    <File Path="recogintelligence.build.slnf" />
     <File Path="libs/recogintelligence/Directory.Build.props" />
     <File Path="libs/recogintelligence/Directory.Packages.props" />
     <File Path="libs/recogintelligence/global.json" />
     <File Path="libs/recogintelligence/nuget.config" />
     <File Path="libs/recogintelligence/nuget.txt" />
     <File Path="libs/recogintelligence/README.md" />
-    <File Path="libs/recogintelligence/version.json" />
   </Folder>
   <Folder Name="/shiny/">
     <Project Path="libs/shiny/src/Shiny.AppFunctions/Shiny.AppFunctions.csproj" />
@@ -911,7 +902,7 @@
   </Folder>
   <Folder Name="/shiny/.Solution/">
     <File Path="libs/shiny/.editorconfig" />
-    <File Path="libs/shiny/Build.slnf" />
+    <File Path="shiny.build.slnf" />
     <File Path="libs/shiny/readme.md" />
     <File Path="libs/shiny/nuget.config" />
     <File Path="libs/shiny/Directory.Build.props" />
@@ -923,16 +914,14 @@
   <Folder Name="/speech/">
     <File Path="libs/speech/README.md" />
     <File Path="libs/speech/Directory.Build.props" />
-    <File Path="libs/speech/version.json" />
     <Project Path="libs/speech/samples/MauiSample/MauiSample.csproj" />
     <Project Path="libs/speech/samples/BlazorSample/BlazorSample.csproj" />
   </Folder>
   <Folder Name="/speech/.Solution/">
-    <File Path="libs/speech/Build.slnf" />
+    <File Path="speech.build.slnf" />
     <File Path="libs/speech/Directory.Packages.props" />
     <File Path="libs/speech/nuget.png" />
     <File Path="libs/speech/README.md" />
-    <File Path="libs/speech/version.json" />
   </Folder>
   <Folder Name="/speech/Speech/">
     <File Path="libs/speech/src/speech/Directory.Build.props" />

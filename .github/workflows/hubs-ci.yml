@@ -9,6 +9,8 @@ on:
       - 'main'
     paths:
       - 'libs/hubs/**'
+      - 'hubs.build.slnf'
+      - 'hubs.slnf'
       - 'Directory.Build.props'
       - '.github/workflows/hubs-ci.yml'
   pull_request:
@@ -16,6 +18,8 @@ on:
       - 'main'
     paths:
       - 'libs/hubs/**'
+      - 'hubs.build.slnf'
+      - 'hubs.slnf'
       - 'Directory.Build.props'
       - '.github/workflows/hubs-ci.yml'
 
@@ -33,7 +37,7 @@ defaults:
 jobs:
   build:
     # macOS because the libraries also target iOS, Mac Catalyst and macOS (Xcode only exists here).
-    # Build.slnf is the libraries and tests only - the samples aren't built in CI.
+    # hubs.build.slnf is the libraries and tests only - the samples aren't built in CI.
     runs-on: xcode-27
 
     steps:
@@ -66,13 +70,13 @@ jobs:
       run: native/ShinyNearbyBridge/build.sh
 
     - name: Build
-      run: dotnet build Build.slnf /restore -m -property:Configuration=Release
+      run: dotnet build ../../hubs.build.slnf /restore -m -property:Configuration=Release
 
     - name: Test Shiny.UniversalHubs.BluetoothLE (and the core)
-      run: dotnet test --project tests/Shiny.UniversalHubs.BluetoothLE.Tests --no-build -c Release
+      run: dotnet run --project tests/Shiny.UniversalHubs.BluetoothLE.Tests --no-build -c Release
 
     - name: Test Shiny.UniversalHubs
-      run: dotnet test --project tests/Shiny.UniversalHubs.Tests --no-build -c Release
+      run: dotnet run --project tests/Shiny.UniversalHubs.Tests --no-build -c Release
 
     - name: Publish Artifacts
       uses: actions/upload-artifact@v7

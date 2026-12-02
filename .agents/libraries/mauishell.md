@@ -43,10 +43,10 @@ Follow [.agents/blog-posts.md](../blog-posts.md). Use `<NugetBadge name="Shiny.M
 
 ## Releasing
 
-`main` is the only long-lived branch. Versions come from git tags, not the repo (no Nerdbank / `version.json`):
+`main` is the only long-lived branch. Versions come from git tags, not the repo:
 
-- Push a `v7.1.0` (or `v7.1.0-beta1`) tag, or run the **Release** workflow by hand with a version. It builds
-  `Build.slnf` with `-p:Version=<tag>`, pushes the packages to NuGet (trusted publishing) and creates a GitHub release
+- Push a `v7.1.0` (or `v7.1.0-beta1`) tag, (a manual run of the workflow is a dry run that only builds, tests and packs). It builds
+  `mauishell.build.slnf` with `-p:Version=<tag>`, pushes the packages to NuGet (trusted publishing) and creates a GitHub release
   with the `.nupkg` files attached and generated notes. A `-suffix` makes both prerelease.
 - **CI** (`ci.yml`) builds and runs the unit tests on every push / PR to `main`; it publishes nothing.
 - Local builds are stamped `0.0.1-local` (`Directory.Build.props`).

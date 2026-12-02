@@ -1,7 +1,7 @@
 ---
 name: shiny-efcore
 description: >-
-  Generate code using Shiny EF Core Extensions — feature packages for EF Core 10: SQLite spatial
+  Generate code using Shiny EF Core Extensions — feature packages for EF Core 11: SQLite spatial
   (NetTopologySuite without SpatiaLite), sqlite-vec vector search and FTS5 full-text search that
   work on iOS/Android; a transactional outbox; provider-agnostic temporal history; scoped
   Microsoft.Extensions.AI tools and an MCP server over a DbContext; versioned run-once seeding;
@@ -73,7 +73,7 @@ triggers:
 
 # Shiny EF Core Extensions
 
-Independent feature packages for **EF Core 10 (`net10.0`)**. Each one plugs in through EF's own extension points:
+Independent feature packages for **EF Core 11 (`net11.0`)**. Each one plugs in through EF's own extension points:
 options-builder extensions, `modelBuilder`/`EntityTypeBuilder` extensions, and `EF.Functions`. **Never generate a
 custom base `DbContext`** for any of them.
 

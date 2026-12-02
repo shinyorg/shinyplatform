@@ -1,3 +1,4 @@
+using Shiny.Controls.Analysis;
 using Shiny.Controls.Camera;
 using Shiny.Maui.Controls.Camera;
 using SkiaSharp;
@@ -9,7 +10,7 @@ namespace Shiny.FaceIntelligence.Maui;
 // with the analysis size, not the sensor size — the expensive part here is the per-pixel work, not the copy.
 partial class FrameImageConverter
 {
-    public partial SKBitmap? ToUpright(CameraFrame frame, int maxWidth)
+    public partial SKBitmap? ToUpright(VideoFrame frame, int maxWidth)
     {
         if (frame is not AndroidCameraFrame android)
             return null;

@@ -56,7 +56,7 @@ and there is nothing to bump in the repo (local and CI builds are `0.0.0-dev`). 
 the **next version to be tagged** — the version of the `## <version> TBD` section at the top of the
 release notes if one exists; otherwise the next version after the newest tag (`git tag --sort=-v:refname`), or
 after the newest dated section in the release notes when that is newer (releases before 3.0 were
-versioned by Nerdbank.GitVersioning and never tagged), minor for a feature, patch for a fix-only release. Never put a note under a dated section that has
+never tagged), minor for a feature, patch for a fix-only release. Never put a note under a dated section that has
 already shipped.
 
 **Heading style — match the existing file.** Feature/minor releases are headed by `major.minor`

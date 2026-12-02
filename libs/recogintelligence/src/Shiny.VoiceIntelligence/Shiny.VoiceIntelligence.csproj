@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <TargetFramework>net10.0</TargetFramework>
+        <TargetFramework>net11.0</TargetFramework>
         <IsAotCompatible>true</IsAotCompatible>
         <Description>Speaker enrollment + recognition pipeline (contracts, orchestration). Add an embedder (Shiny.VoiceIntelligence.Onnx) and a store (Shiny.VoiceIntelligence.DocumentDb.Sqlite). Audio capture is the app's job — the core takes PCM samples.</Description>
     </PropertyGroup>

@@ -9,6 +9,8 @@ on:
       - 'main'
     paths:
       - 'libs/documentdb/**'
+      - 'documentdb.build.slnf'
+      - 'documentdb.slnf'
       - 'Directory.Build.props'
       - '.github/workflows/documentdb-ci.yml'
   pull_request:
@@ -16,6 +18,8 @@ on:
       - 'main'
     paths:
       - 'libs/documentdb/**'
+      - 'documentdb.build.slnf'
+      - 'documentdb.slnf'
       - 'Directory.Build.props'
       - '.github/workflows/documentdb-ci.yml'
 
@@ -62,22 +66,22 @@ jobs:
       run: bash build/build-sqlite-vec.sh
 
     - name: Build
-      run: dotnet build build.slnf /restore -m -property:Configuration=Release
+      run: dotnet build ../../documentdb.build.slnf /restore -m -property:Configuration=Release
 
     - name: Test (SQLite)
-      run: dotnet test --project tests/Shiny.DocumentDb.Tests/Shiny.DocumentDb.Tests.csproj --configuration Release --no-build --filter "FullyQualifiedName~Sqlite" --report-xunit-trx --report-xunit-trx-filename test-results-sqlite.trx
+      run: dotnet run --project tests/Shiny.DocumentDb.Tests/Shiny.DocumentDb.Tests.csproj -c Release --no-build -- -filterVSTest "FullyQualifiedName~Sqlite" -trx tests/Shiny.DocumentDb.Tests/TestResults/test-results-sqlite.trx
 
     # The libraries ship net10.0 + net11.0; the test projects default to net11.0, so run the SQLite suite once
     # more against the net10.0 build to catch runtime behaviour changes between the two.
     - name: Test (SQLite, net10.0)
-      run: dotnet test --project tests/Shiny.DocumentDb.Tests/Shiny.DocumentDb.Tests.csproj --configuration Release -property:BaseTargetFramework=net10.0 --filter "FullyQualifiedName~Sqlite" --report-xunit-trx --report-xunit-trx-filename test-results-sqlite-net10.trx
+      run: dotnet run --project tests/Shiny.DocumentDb.Tests/Shiny.DocumentDb.Tests.csproj -c Release -p:BaseTargetFramework=net10.0 -- -filterVSTest "FullyQualifiedName~Sqlite" -trx tests/Shiny.DocumentDb.Tests/TestResults/test-results-sqlite-net10.trx
 
     # C# union types need net11.0 + C# 15, so their query tests live in their own net11.0 project.
     - name: Test (Unions, SQLite)
-      run: dotnet test --project tests/Shiny.DocumentDb.Unions.Tests/Shiny.DocumentDb.Unions.Tests.csproj --configuration Release --no-build --filter "FullyQualifiedName~SQLite|FullyQualifiedName~UnionSupportUnitTests" --report-xunit-trx --report-xunit-trx-filename test-results-unions.trx
+      run: dotnet run --project tests/Shiny.DocumentDb.Unions.Tests/Shiny.DocumentDb.Unions.Tests.csproj -c Release --no-build -- -filterVSTest "FullyQualifiedName~SQLite|FullyQualifiedName~UnionSupportUnitTests" -trx tests/Shiny.DocumentDb.Unions.Tests/TestResults/test-results-unions.trx
 
     - name: Test (SQLite Vec)
-      run: dotnet test --project tests/Shiny.DocumentDb.Sqlite.VectorSupport.Tests/Shiny.DocumentDb.Sqlite.VectorSupport.Tests.csproj --configuration Release --no-build --report-xunit-trx --report-xunit-trx-filename test-results-sqlite-vec.trx
+      run: dotnet run --project tests/Shiny.DocumentDb.Sqlite.VectorSupport.Tests/Shiny.DocumentDb.Sqlite.VectorSupport.Tests.csproj -c Release --no-build -- -trx tests/Shiny.DocumentDb.Sqlite.VectorSupport.Tests/TestResults/test-results-sqlite-vec.trx
 
     # Runs the real ILC compiler over the library. Catches trim/AOT breaks the Roslyn analyzers cannot see —
     # warnings out of dependencies, and anything only reachable through a call graph. Warnings are errors in

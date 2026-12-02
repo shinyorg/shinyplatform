@@ -31,12 +31,12 @@
     </ItemGroup>
 
     <!-- Auto-imported MSBuild targets (committed, not fetched). The targets file branches on
-         $(TargetPlatformIdentifier); a single net10.0 build folder is inherited by net10.0-ios / -android
+         $(TargetPlatformIdentifier); a single net11.0 build folder is inherited by net11.0-ios / -android
          consumers and avoids the platform-versioned TFM folders NuGet would otherwise demand. -->
     <ItemGroup>
-        <None Include="buildTransitive\net10.0\Shiny.EntityFrameworkCore.Sqlite.Mobile.targets">
+        <None Include="buildTransitive\net11.0\Shiny.EntityFrameworkCore.Sqlite.Mobile.targets">
             <Pack>true</Pack>
-            <PackagePath>buildTransitive\net10.0\Shiny.EntityFrameworkCore.Sqlite.Mobile.targets</PackagePath>
+            <PackagePath>buildTransitive\net11.0\Shiny.EntityFrameworkCore.Sqlite.Mobile.targets</PackagePath>
         </None>
     </ItemGroup>
 
@@ -58,9 +58,9 @@
             BeforeTargets="_GetPackageFiles">
         <ItemGroup>
             <None Include="$(SqliteVecNativeDir)\apple\sqlite_vec.xcframework\**\*"
-                  Pack="true" PackagePath="buildTransitive\net10.0\apple\sqlite_vec.xcframework\" />
+                  Pack="true" PackagePath="buildTransitive\net11.0\apple\sqlite_vec.xcframework\" />
             <None Include="$(SqliteVecNativeDir)\android\**\*.so"
-                  Pack="true" PackagePath="buildTransitive\net10.0\android\" />
+                  Pack="true" PackagePath="buildTransitive\net11.0\android\" />
             <None Include="$(SqliteVecNativeDir)\runtimes\**\*"
                   Pack="true" PackagePath="runtimes" />
         </ItemGroup>

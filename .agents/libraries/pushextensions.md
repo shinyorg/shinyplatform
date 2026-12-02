@@ -327,9 +327,8 @@ delivery. Registered additively via `IPushBuilder.AddEventReceiver<T>()` (as `IE
 Two workflows in `.github/workflows/` (brought over from `shinyorg/extensions` and adapted):
 
 - **`build.yml`** — on push to `main`/`dev`/`preview`/`v*` (and manual dispatch). Runs on `ubuntu-latest`
-  (pure server libs — no MAUI workload, unlike the extensions repo). Builds `pushextensions.slnf` in Release
-  with `PublicRelease=true`, runs the test project, uploads `**/*.nupkg`, and pushes to nuget.org on
-  `main`/`v*`. **Requires repo secret `NUGETAPIKEY`.** A second job **`aot-smoke`** native-AOT-publishes
+  (pure server libs — no MAUI workload, unlike the extensions repo). Builds `pushextensions.slnf` in Release,
+  runs the test project and uploads `**/*.nupkg`; it never publishes (`pushextensions-release.yml` does, on a tag). A second job **`aot-smoke`** native-AOT-publishes
   `samples/AotSmokeTest` (installs clang) and runs the binary — `TreatWarningsAsErrors` there makes any
   trim/AOT (ILxxxx) regression fail CI.
 - Skills live in the repo-root `skills/plugins/shiny/skills/` - edit them there. Merging to `main` publishes them
@@ -340,14 +339,10 @@ Two workflows in `.github/workflows/` (brought over from `shinyorg/extensions` a
 
 ## Versioning & packaging
 
-- **Nerdbank.GitVersioning** (`version.json`, currently `0.1`) drives package versions. The
-  `Nerdbank.GitVersioning` package is referenced for all projects via root `Directory.Build.targets`;
-  `build.yml` checks out with `fetch-depth: 0` (NBGV needs full history). It degrades gracefully with no
-  commits, so local builds work before the first commit.
+- **Versioning: the release tag is the version.** Push `pushextensions/vX.Y.Z` (or `pushextensions/vX.Y.Z-beta.1`) (running `pushextensions: Release` by hand is a dry run); `pushextensions-release.yml` builds at that version, pushes to NuGet and creates the GitHub release. Untagged builds are `0.0.0-dev`; nothing is bumped in the repo, and pushes to `main` never publish.
 - `src/Directory.Build.props` sets `GeneratePackageOnBuild` in **Release**, so `dotnet build -c Release`
-  emits versioned `.nupkg`s (e.g. `Shiny.Extensions.Push.0.1.0-g<hash>.nupkg`). The repo-root `README.md`
+  emits `.nupkg`s (`0.0.0-dev` unless `-p:Version` is passed). The repo-root `README.md`
   is packed as the package readme (`PackageReadmeFile`).
-- Public-release refs (stable versions) are `main`, `preview`, and `v*` tags — see `version.json`.
 
 ## The local skill (`skills/plugins/shiny/skills/shiny-extensions-push/SKILL.md`)
 
@@ -375,8 +370,7 @@ unless there's a reason not to):
 ### Release notes
 Live in the docs site (`docs/`), under this library's docs section (e.g.
 `docs/src/content/docs/extensions-push/release-notes.mdx`).
-- **Version** for a note = the `version` field in `version.json`, raw portion only (strip any
-  prerelease/build suffix, e.g. `0.2.0-beta` → `0.2.0`).
+- **Which version does a note go against?** The version the next `pushextensions/v*` tag will carry: find the last release with `git describe --tags --match 'pushextensions/v*' --abbrev=0` and go up a patch, minor or major as the change warrants.
 - **Heading style**: feature/minor releases headed by `major.minor` (`## 0.2 - Jul 1, 2026`); patch
   releases use full `major.minor.patch`. Newest section stays at the top.
 - **Not yet released** (prerelease / next version): add under an existing `## <version> TBD` heading, or

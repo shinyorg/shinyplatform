@@ -10,7 +10,7 @@ EventKit, NsdManager and so on.
 | `tests/Shiny.DeviceTests.Runner` | Console app on the host. Starts runs, streams results, writes JUnit, and acts on the environment for the tests. |
 | `tests/Shiny.DeviceTests.Shared` | Wire contracts linked into both. |
 
-Neither project is in `Build.slnf`, so CI does not build them.
+Neither project is in `shiny.build.slnf`, so CI does not build them.
 
 ## How it fits together
 

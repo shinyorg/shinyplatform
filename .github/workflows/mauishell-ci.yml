@@ -8,6 +8,8 @@ on:
       - 'main'
     paths:
       - 'libs/mauishell/**'
+      - 'mauishell.build.slnf'
+      - 'mauishell.slnf'
       - 'Directory.Build.props'
       - '.github/workflows/mauishell-ci.yml'
   pull_request:
@@ -15,6 +17,8 @@ on:
       - 'main'
     paths:
       - 'libs/mauishell/**'
+      - 'mauishell.build.slnf'
+      - 'mauishell.slnf'
       - 'Directory.Build.props'
       - '.github/workflows/mauishell-ci.yml'
   workflow_dispatch:
@@ -50,7 +54,7 @@ jobs:
           workloads: maui, macos
 
       - name: Build
-        run: dotnet build Build.slnf /restore -m -c Release
+        run: dotnet build ../../mauishell.build.slnf /restore -m -c Release
 
       # The UI tests drive the Sample app on a device, so they stay local.
       - name: Unit tests

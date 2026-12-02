@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <TargetFramework>net10.0</TargetFramework>
+        <TargetFramework>net11.0</TargetFramework>
         <UseMaui>true</UseMaui>
         <IsAotCompatible>true</IsAotCompatible>
         <Description>Lets a Shiny.AiConversation assistant ask to use the camera (photo, or text/barcode/document scans) through Shiny's CameraView modal</Description>

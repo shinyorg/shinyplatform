@@ -1,8 +1,8 @@
 name: 'controls: Release'
 
-# Push a tag like v2.6.0 (or v2.6.0-beta.1 for a prerelease) to build every package at that version, push them to
-# NuGet and publish a GitHub release. Or run it by hand with a version, which creates the v<version> tag on the
-# commit it built. Toolchain pins match build.yml - bump them together.
+# Push a tag like controls/v2.6.0 (or controls/v2.6.0-beta.1 for a prerelease) to build every package at that version, push them to
+# NuGet and publish a GitHub release. Running it by hand is a dry run (build, test,
+# pack); only the tag pushes to NuGet. Toolchain pins match build.yml - bump them together.
 on:
   push:
     tags:
@@ -10,12 +10,12 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Version (e.g. 2.6.0 or 2.6.0-beta.1) - creates the v<version> tag
+        description: Version (e.g. 2.6.0 or 2.6.0-beta.1) - a dry run that builds, tests and packs; only the controls/v* tag publishes
         required: true
 
 permissions:
   id-token: write   # required for NuGet trusted publishing (OIDC)
-  contents: write   # creates the GitHub release (and the tag, when run by hand)
+  contents: write   # creates the GitHub release
 
 defaults:
   run:
@@ -47,6 +47,15 @@ jobs:
       uses: actions/checkout@v7
 
     # same pins as build.yml - see the note there
+
+    # Only a commit that is on main ships - a tag pushed from a feature branch, or a manual run from one, stops here.
+    - name: Require main
+      run: |
+        git fetch --no-tags origin main
+        if ! git merge-base --is-ancestor "$GITHUB_SHA" FETCH_HEAD; then
+          echo "::error::$GITHUB_SHA is not on main - releases are tagged from main"; exit 1
+        fi
+
     - name: Setup .NET
       uses: actions/setup-dotnet@v6
       with:
@@ -58,7 +67,7 @@ jobs:
     - name: Build
       # -restore, not /restore: this job runs in Git Bash, whose MSYS path conversion turns /restore into
       # C:/Program Files/Git/restore, which MSBuild then reads as a second project (MSB1008)
-      run: dotnet build Build.slnf -restore -m -property:Configuration=Release -property:Version="$VERSION"
+      run: dotnet build ../../controls.build.slnf -restore -m -property:Configuration=Release -property:Version="$VERSION"
 
     - name: Post NuGet Artifacts
       uses: actions/upload-artifact@v7
@@ -67,6 +76,7 @@ jobs:
         path: 'libs/controls/**/*.nupkg'
 
     - name: NuGet Login (OIDC)
+      if: startsWith(github.ref, 'refs/tags/')
       id: nuget-login
       uses: NuGet/login@v1
       with:
@@ -74,10 +84,12 @@ jobs:
 
     # --skip-duplicate so a re-run after a partial failure pushes only what is missing
     - name: Publish NuGets
+      if: startsWith(github.ref, 'refs/tags/')
       shell: pwsh
       run: dotnet nuget push **\*.nupkg --source https://api.nuget.org/v3/index.json --api-key ${{ steps.nuget-login.outputs.NUGET_API_KEY }} --skip-duplicate
 
     - name: GitHub Release
+      if: startsWith(github.ref, 'refs/tags/')
       env:
         GH_TOKEN: ${{ github.token }}
       run: >

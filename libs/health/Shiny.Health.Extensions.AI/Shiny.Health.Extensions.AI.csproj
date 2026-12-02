@@ -34,7 +34,6 @@
     <ItemGroup>
         <None Include="..\nuget.png" Pack="true" PackagePath="icon.png" />
         <None Include="..\readme.md" Pack="true" PackagePath="\" />
-        <PackageReference Include="NerdBank.GitVersioning" PrivateAssets="All" />
         <PackageReference Include="Microsoft.Extensions.AI.Abstractions" />
         <ProjectReference Include="..\Shiny.Health\Shiny.Health.csproj" />
     </ItemGroup>

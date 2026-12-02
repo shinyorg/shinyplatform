@@ -125,7 +125,7 @@ public class SimulatorCatalogTests
     internal static string RepositoryRoot()
     {
         var root = new DirectoryInfo(AppContext.BaseDirectory);
-        while (root is not null && !File.Exists(Path.Combine(root.FullName, "Shiny.AppDeviceBridge.slnx")))
+        while (root is not null && !Directory.Exists(Path.Combine(root.FullName, "src", "Shiny.AppDeviceBridge")))
             root = root.Parent;
 
         return root?.FullName ?? throw new InvalidOperationException("Not inside the repository.");

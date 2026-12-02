@@ -17,25 +17,25 @@ Note on naming: types/namespaces use **FaceIntelligence** as the product brand (
 
 | Project | TFM(s) | Role / deps |
 |---|---|---|
-| `src/Shiny.FaceIntelligence` | `net10.0` | **Core** package: contracts (`IFaceEmbedder`, `IFaceStore`, `IFaceIntelligence`), `Person`, `FaceBox`, `RecognitionResult`, `FaceMatch`, `FaceImaging`, `FaceIntelligenceManager` orchestration, and `FaceIntelligenceRegistrationBuilder` + `AddFaceIntelligence`. Deps: SkiaSharp + DI.Abstractions only. **No ONNX, no DocumentDb.** |
-| `src/Shiny.FaceIntelligence.Onnx` | `net10.0` | `OnnxArcFaceEmbedder` + `UseOnnxEmbedder`. Deps: core + Microsoft.ML.OnnxRuntime. **Ships the iOS linker targets.** |
-| `src/Shiny.FaceIntelligence.DocumentDb` | `net10.0` | `DocumentDbFaceStore` + `UseDocumentDbStore(providerFactory)`. Provider-agnostic; deps: core + Shiny.DocumentDb (abstractions). |
-| `src/Shiny.FaceIntelligence.DocumentDb.Sqlite` | `net10.0` | Turnkey `UseSqliteStore` (sqlite-vec). Deps: `.DocumentDb` + Shiny.DocumentDb.Sqlite. |
-| `src/Shiny.FaceIntelligence.Maui` | `net10.0-android;net10.0-ios;net10.0-maccatalyst` (+ `net10.0-windows10.0.19041.0` on a Windows host) | **Live face controls**: `FaceRecognitionView` (continuous identify) + `FaceEnrollmentView` (guided multi-shot wizard), `FaceRecognitionAnalyzer : FrameAnalyzer`, `AnalyzedFace`/`FaceRecognizedEventArgs`/`FaceEnrollmentStep`, `FrameQuality`, plus the per-platform `CameraFrame`→upright-RGB bridge. Deps: face core + Shiny.Maui.Controls.Camera. Multi-targeted because the frame arrives as a native buffer per OS. See [Live recognition](#live-recognition-the-frame-analyzer-shinyfaceintelligencemaui). |
-| `src/Shiny.VoiceIntelligence` | `net10.0` | **Core** (voice): contracts (`ISpeakerEmbedder`, `IVoiceStore`, `IVoiceIntelligence`), `Speaker`, `RecognitionResult`, `VoiceMatch`, `VoiceIntelligenceManager`, the guided-enrollment wizard (`VoiceEnrollmentSession` + `VoiceEnrollmentOptions`/`VoiceQuality`), `VoiceIntelligenceRegistrationBuilder` + `AddVoiceIntelligence`. Deps: **DI.Abstractions only** (no SkiaSharp — audio has no image stage). **No ONNX, no DocumentDb, no audio capture.** |
-| `src/Shiny.VoiceIntelligence.Onnx` | `net10.0` | `OnnxEcapaEmbedder` (waveform **and** fbank models, auto-detected) + `KaldiFbank` + `UseOnnxEmbedder`. Deps: voice core + Microsoft.ML.OnnxRuntime. **Ships the iOS linker targets** (target name suffixed `_Voice` so it coexists with the face `.Onnx` targets — see below). |
-| `src/Shiny.VoiceIntelligence.DocumentDb` | `net10.0` | `DocumentDbVoiceStore` + `UseDocumentDbStore(providerFactory)`. Provider-agnostic; deps: voice core + Shiny.DocumentDb. |
-| `src/Shiny.VoiceIntelligence.DocumentDb.Sqlite` | `net10.0` | Turnkey `UseSqliteStore` (sqlite-vec). Deps: voice `.DocumentDb` + Shiny.DocumentDb.Sqlite(.VectorSupport). |
-| `src/Shiny.VoiceIntelligence.Maui` | `net10.0-android;net10.0-ios;net10.0-maccatalyst` (+ `net10.0-windows10.0.19041.0` on a Windows host) | **Guided voice enrollment control**: `VoiceEnrollmentView` (shows the sentence list, records each one, runs until the voiceprints agree) + the `IVoiceRecorder` seam the app implements. Deps: voice core + Microsoft.Maui.Controls. **No platform code and no audio capture** — see [the control](#the-voice-enrollment-control-shinyvoiceintelligencemaui). |
-| `src/Shiny.DocumentIntelligence` | `net10.0;net10.0-android;net10.0-ios;net10.0-maccatalyst;net10.0-macos` | **Native document scanner**: `IDocumentScanner` + `AddDocumentIntelligence`. VisionKit (iOS/Catalyst), ML Kit (Android), Vision segmentation (macOS AppKit), throwing stub (bare net10.0). Dep: DI.Abstractions (+ ML Kit binding on Android only). See [Document scanning](#document-scanning-shinydocumentintelligence). |
-| `Sample` (repo root) | `net10.0-android;net10.0-ios` (`maccatalyst` commented out; `windows` only on a Windows host) | MAUI app, **MVVM via Shiny.Maui.Shell**, organized **by feature** (`Features/{Face,Voice,Documents}/`), each with a per-feature `IMauiModule` (`Shiny.Extensions.MauiHosting` → `AddInfrastructureModules(...)`). Tabs: **Recognize/Enroll/People** (face) · **Voice ID/Voice Enroll/Speakers** (voice) · **Scan** (page↔ViewModel maps, `ShinyShell`). Refs face+voice `.Onnx` + `.Sqlite` + `.DocumentIntelligence` (under `..\src\`) via `ProjectReference`. See [Sample structure](#sample-structure-feature-folders). |
+| `src/Shiny.FaceIntelligence` | `net11.0` | **Core** package: contracts (`IFaceEmbedder`, `IFaceStore`, `IFaceIntelligence`), `Person`, `FaceBox`, `RecognitionResult`, `FaceMatch`, `FaceImaging`, `FaceIntelligenceManager` orchestration, and `FaceIntelligenceRegistrationBuilder` + `AddFaceIntelligence`. Deps: SkiaSharp + DI.Abstractions only. **No ONNX, no DocumentDb.** |
+| `src/Shiny.FaceIntelligence.Onnx` | `net11.0` | `OnnxArcFaceEmbedder` + `UseOnnxEmbedder`. Deps: core + Microsoft.ML.OnnxRuntime. **Ships the iOS linker targets.** |
+| `src/Shiny.FaceIntelligence.DocumentDb` | `net11.0` | `DocumentDbFaceStore` + `UseDocumentDbStore(providerFactory)`. Provider-agnostic; deps: core + Shiny.DocumentDb (abstractions). |
+| `src/Shiny.FaceIntelligence.DocumentDb.Sqlite` | `net11.0` | Turnkey `UseSqliteStore` (sqlite-vec). Deps: `.DocumentDb` + Shiny.DocumentDb.Sqlite. |
+| `src/Shiny.FaceIntelligence.Maui` | `net11.0-android;net11.0-ios;net11.0-maccatalyst` (+ `net11.0-windows10.0.19041.0` on a Windows host) | **Live face controls**: `FaceRecognitionView` (continuous identify) + `FaceEnrollmentView` (guided multi-shot wizard), `FaceRecognitionAnalyzer : FrameAnalyzer`, `AnalyzedFace`/`FaceRecognizedEventArgs`/`FaceEnrollmentStep`, `FrameQuality`, plus the per-platform `CameraFrame`→upright-RGB bridge. Deps: face core + Shiny.Maui.Controls.Camera. Multi-targeted because the frame arrives as a native buffer per OS. See [Live recognition](#live-recognition-the-frame-analyzer-shinyfaceintelligencemaui). |
+| `src/Shiny.VoiceIntelligence` | `net11.0` | **Core** (voice): contracts (`ISpeakerEmbedder`, `IVoiceStore`, `IVoiceIntelligence`), `Speaker`, `RecognitionResult`, `VoiceMatch`, `VoiceIntelligenceManager`, the guided-enrollment wizard (`VoiceEnrollmentSession` + `VoiceEnrollmentOptions`/`VoiceQuality`), `VoiceIntelligenceRegistrationBuilder` + `AddVoiceIntelligence`. Deps: **DI.Abstractions only** (no SkiaSharp — audio has no image stage). **No ONNX, no DocumentDb, no audio capture.** |
+| `src/Shiny.VoiceIntelligence.Onnx` | `net11.0` | `OnnxEcapaEmbedder` (waveform **and** fbank models, auto-detected) + `KaldiFbank` + `UseOnnxEmbedder`. Deps: voice core + Microsoft.ML.OnnxRuntime. **Ships the iOS linker targets** (target name suffixed `_Voice` so it coexists with the face `.Onnx` targets — see below). |
+| `src/Shiny.VoiceIntelligence.DocumentDb` | `net11.0` | `DocumentDbVoiceStore` + `UseDocumentDbStore(providerFactory)`. Provider-agnostic; deps: voice core + Shiny.DocumentDb. |
+| `src/Shiny.VoiceIntelligence.DocumentDb.Sqlite` | `net11.0` | Turnkey `UseSqliteStore` (sqlite-vec). Deps: voice `.DocumentDb` + Shiny.DocumentDb.Sqlite(.VectorSupport). |
+| `src/Shiny.VoiceIntelligence.Maui` | `net11.0-android;net11.0-ios;net11.0-maccatalyst` (+ `net11.0-windows10.0.19041.0` on a Windows host) | **Guided voice enrollment control**: `VoiceEnrollmentView` (shows the sentence list, records each one, runs until the voiceprints agree) + the `IVoiceRecorder` seam the app implements. Deps: voice core + Microsoft.Maui.Controls. **No platform code and no audio capture** — see [the control](#the-voice-enrollment-control-shinyvoiceintelligencemaui). |
+| `src/Shiny.DocumentIntelligence` | `net11.0;net11.0-android;net11.0-ios;net11.0-maccatalyst;net11.0-macos` | **Native document scanner**: `IDocumentScanner` + `AddDocumentIntelligence`. VisionKit (iOS/Catalyst), ML Kit (Android), Vision segmentation (macOS AppKit), throwing stub (bare net11.0). Dep: DI.Abstractions (+ ML Kit binding on Android only). See [Document scanning](#document-scanning-shinydocumentintelligence). |
+| `Sample` (repo root) | `net11.0-android;net11.0-ios` (`maccatalyst` commented out; `windows` only on a Windows host) | MAUI app, **MVVM via Shiny.Maui.Shell**, organized **by feature** (`Features/{Face,Voice,Documents}/`), each with a per-feature `IMauiModule` (`Shiny.Extensions.MauiHosting` → `AddInfrastructureModules(...)`). Tabs: **Recognize/Enroll/People** (face) · **Voice ID/Voice Enroll/Speakers** (voice) · **Scan** (page↔ViewModel maps, `ShinyShell`). Refs face+voice `.Onnx` + `.Sqlite` + `.DocumentIntelligence` (under `..\src\`) via `ProjectReference`. See [Sample structure](#sample-structure-feature-folders). |
 
 **Repo layout**: shippable packages in `src/`, the demo app in `Sample/` at the root, tests/benchmarks in `tests/`. **Central Package Management** is on — all versions live in `Directory.Packages.props` (CPM), so `<PackageReference>` elements carry **no `Version=`**; add/bump versions there. `Directory.Build.props` hoists the shared `ImplicitUsings`/`Nullable` (per-project settings like `TargetFramework`, `IsAotCompatible`, `IsPackable` stay in each csproj). Note: with two feeds + CPM, restore emits `NU1507` (package-source-mapping advisory) — benign.
 
 **Dependencies track latest stable (as of 2026-11-06), with three things to know:**
-- **The old ORT `1.20.1` / MAUI `10.0.71` pins are gone.** ORT 1.31.1, MAUI 10.0.120 and the now-stable Shiny camera/controls `2.4.0` build both Sample heads. They used to break the Android manifest merge (`AMM0000`); if that returns after a bump, those three are the suspects — bump MAUI and the camera package together.
+- **The old ORT `1.20.1` / MAUI `10.0.71` pins are gone.** ORT 1.31.1, MAUI 11 and Shiny camera/controls `3.0.1` build both Sample heads. Controls 3 moved the frame types into `Shiny.Maui.Controls.Analysis`: `CameraFrame` is `VideoFrame`, `AppleCameraFrame` / `WindowsCameraFrame` are `AppleVideoFrame` / `WindowsVideoFrame`, and `AndroidCameraFrame` (with `Proxy`) stays in the camera package. They used to break the Android manifest merge (`AMM0000`); if that returns after a bump, those three are the suspects — bump MAUI and the camera package together.
 - **`Xamarin.AndroidX.Fragment.Ktx` is pinned to 1.9.x for the Sample's Android head only.** AndroidX Fragment 1.9 merged the ktx classes into `fragment`; a transitive `Fragment.Ktx` 1.8.x still carries `FragmentKt`, and D8 fails with "Type androidx.fragment.app.FragmentKt is defined multiple times". Drop the reference once nothing pulls the 1.8.x ktx.
-- **Prerelease exceptions:** `BenchmarkDotNet` has no stable release newer than 0.15.8; `Microsoft.Maui.DevFlow.Agent` is preview-only and must match the installed `maui` CLI (`maui devflow version`). .NET 11 RC packages are not taken — the repo targets `net10.0`.
+- **Prerelease exceptions:** `BenchmarkDotNet` has no stable release newer than 0.15.8; `Microsoft.Maui.DevFlow.Agent` is preview-only and must match the installed `maui` CLI (`maui devflow version`). .NET 11 RC packages are not taken — the repo targets `net11.0`.
 
 ## Build & run
 
@@ -44,21 +44,21 @@ Note on naming: types/namespaces use **FaceIntelligence** as the product brand (
 dotnet build recogintelligence.slnf
 
 # What CI builds: the 11 shippable packages only, packed on build (see Packaging & CI)
-dotnet build build.slnf /restore -m -property:Configuration=Release -property:PublicRelease=true
+dotnet build recogintelligence.build.slnf /restore -m -property:Configuration=Release
 
 # Sample app heads (Sample/ is at the repo root, not under src/)
-dotnet build Sample/Sample.csproj -f net10.0-android
-dotnet build Sample/Sample.csproj -f net10.0-ios
+dotnet build Sample/Sample.csproj -f net11.0-android
+dotnet build Sample/Sample.csproj -f net11.0-ios
 ```
 
 ```bash
 # End-to-end tests (real sqlite-vec store + fake embedder)
-# xunit v3 4.x runs on Microsoft.Testing.Platform; global.json opts `dotnet test` into MTP, so use --project
-dotnet test --project tests/Shiny.FaceIntelligence.Tests/Shiny.FaceIntelligence.Tests.csproj
+# xunit v3 4.x runs on Microsoft.Testing.Platform: run the suite as an executable (no global.json, so dotnet test means VSTest)
+dotnet run --project tests/Shiny.FaceIntelligence.Tests/Shiny.FaceIntelligence.Tests.csproj
 
 # Run one test (MTP/xunit filter syntax, not the VSTest --filter)
-dotnet test --project tests/Shiny.FaceIntelligence.Tests/Shiny.FaceIntelligence.Tests.csproj \
-  --filter-method "*MaxDistance_Threshold_IsEnforced"
+dotnet run --project tests/Shiny.FaceIntelligence.Tests/Shiny.FaceIntelligence.Tests.csproj -- \
+  -method "*MaxDistance_Threshold_IsEnforced"
 
 # Benchmarks (BenchmarkDotNet — Release only). --job dry validates the harness fast.
 dotnet run --project tests/Shiny.FaceIntelligence.Benchmarks -c Release
@@ -75,11 +75,11 @@ The connection recipe that actually works (each step matters — the obvious pat
 
 ```bash
 # 1. Build for the device RID. Do NOT use -t:Run here — mlaunch --installdev HANGS and installs nothing.
-dotnet build Sample/Sample.csproj -f net10.0-ios -p:RuntimeIdentifier=ios-arm64
+dotnet build Sample/Sample.csproj -f net11.0-ios -p:RuntimeIdentifier=ios-arm64
 
 # 2. Install + launch with devicectl (reliable; gives real errors, unlike mlaunch).
 xcrun devicectl device install app --device 00008130-000E243E3AD1001C \
-  Sample/bin/Debug/net10.0-ios/ios-arm64/Sample.app
+  Sample/bin/Debug/net11.0-ios/ios-arm64/Sample.app
 xcrun devicectl device process launch --terminate-existing \
   --device 00008130-000E243E3AD1001C org.shiny.recogiq
 
@@ -113,10 +113,10 @@ Key design points when extending:
 
 ## Packaging & CI
 
-`.github/workflows/build.yml` (macos-latest, `ios/android/maccatalyst/macos` workloads — `macos` is there for `Shiny.DocumentIntelligence`'s AppKit target) builds **`build.slnf`** in Release and pushes to nuget.org from `main` and `v*` branches using the `NUGETAPIKEY` secret. Adapted from `libs/music`, which is the reference layout for every Shiny repo.
+`.github/workflows/build.yml` (macos-latest, `ios/android/maccatalyst/macos` workloads — `macos` is there for `Shiny.DocumentIntelligence`'s AppKit target) builds **`recogintelligence.build.slnf`** in Release and pushes to nuget.org from `main` and `v*` branches using the `NUGETAPIKEY` secret. Adapted from `libs/music`, which is the reference layout for every Shiny repo.
 
-- **`build.slnf` is the shipping surface** — the 11 `src/` projects, nothing else. The Sample never builds in CI (it needs the gitignored ONNX models), and neither do the tests. **Add a new package to `build.slnf` or it is silently never published.**
-- **Versioning is Nerdbank.GitVersioning** (`version.json`, `1.0.0-beta.{height}`), referenced globally from `Directory.Build.props`. The workflow needs `fetch-depth: 0` — a shallow clone has no height. `PublicRelease=true` is passed on the command line, which is what drops the `-g<commit>` suffix.
+- **`recogintelligence.build.slnf` is the shipping surface** — the 11 `src/` projects, nothing else. The Sample never builds in CI (it needs the gitignored ONNX models), and neither do the tests. **Add a new package to `recogintelligence.build.slnf` or it is silently never published.**
+- **Versioning: the release tag is the version.** Push `recogintelligence/vX.Y.Z` (or `recogintelligence/vX.Y.Z-beta.1`) (running `recogintelligence: Release` by hand is a dry run); `recogintelligence-release.yml` builds at that version, pushes to NuGet and creates the GitHub release. Untagged builds are `0.0.0-dev`; nothing is bumped in the repo, and pushes to `main` never publish.
 - **Packing happens on build, not via `dotnet pack`**: `Directory.Build.props` sets `GeneratePackageOnBuild` + `PackageOutputPath=artifacts/` for `Configuration=Release` only, so every package (and `.snupkg`) lands in one folder the workflow uploads and pushes. Debug builds pack nothing.
 - Shared package metadata (authors, MIT, icon, readme, repo url) lives in `Directory.Build.props`; each csproj supplies only its own `<Description>`. `nuget.png`/`nuget.txt` are the standard Shiny package assets. Tests and the Sample carry `IsPackable=false`.
 
@@ -144,7 +144,7 @@ Pages are `.mdx`. Conventions to match: frontmatter `title:` is required; `Platf
 
 Release notes live per-library in the docs site (`docs/`): `src/content/docs/{faceintelligence,voiceintelligence,documentintelligence}/release-notes.mdx`.
 
-**Which version does a note go against?** The `version` field in `version.json` (Nerdbank.GitVersioning) — the **raw version portion only** (strip the prerelease/height suffix, e.g. `1.0.0-beta.{height}` → `1.0.0`).
+**Which version does a note go against?** The version the next `recogintelligence/v*` tag will carry: find the last release with `git describe --tags --match 'recogintelligence/v*' --abbrev=0` and go up a patch, minor or major as the change warrants.
 
 **Heading style — match the existing file.** Feature/minor releases are headed by `major.minor` (`## 1.1 - August 3, 2026`); patch releases use the full `major.minor.patch`.
 
@@ -211,12 +211,12 @@ Registration is still one line in the module — `builder.Services.AddTransient<
 **One coordinate space.** `FrameImageConverter` produces an **upright, mirror-corrected** `SKBitmap`, and *everything* — the detector's pixel `FaceBox`, the embed crop, and the normalized `OverlayBox.Rect` — is expressed against that single bitmap. This is what kills the old normalized-vs-pixel and front-camera-mirroring bugs: rotation and mirroring are applied once, up front, from `CameraFrame.Rotation`/`IsMirrored`. **Rotate first, then mirror in upright space** — that is `CameraFrame`'s contract and what the camera library's own `CoordinateTransform.ApplyOrientation` does. (This used to say "mirror in sensor space"; that was wrong and turned Android front-camera frames — rotation 270 + mirrored — upside down. It went unnoticed because Apple frames always arrive with rotation 0, where the order doesn't matter, and on-device testing was iPhone-only. Fixed in PR #3; `FaceFrameOrientationTests` pins all eight rotation×mirror cases with labelled pixels.) Skia composes so the last transform applied is the innermost, which is why `Scale` is issued before `RotateDegrees`. On Android the subsampling `step` is only a coarse bound, so `LimitWidth` runs again after orientation (PR #2) — `MaxAnalysisWidth` caps the *upright* width on every platform.
 
 **The converter is the only per-platform code**, a `sealed partial class` with one `ToUpright` per OS (the `DocumentImageExtractor` pattern from `Shiny.Maui.Controls.Camera.Ai`):
-- **Apple** — `AppleCameraFrame.Bgra` is already a managed BGRA copy, so it's a `Marshal.Copy` into an `SKBitmap`. No CGImage/CoreImage round-trip.
+- **Apple** — `AppleVideoFrame.Bgra` is already a managed BGRA copy, so it's a `Marshal.Copy` into an `SKBitmap`. No CGImage/CoreImage round-trip.
 - **Android** — `AndroidCameraFrame.Proxy` is CameraX `YUV_420_888`; converted in managed code (BT.601, honoring row/pixel strides). The loop **subsamples straight to the target width** rather than converting full-res then resizing, so cost scales with `MaxAnalysisWidth`, not sensor size.
 
-- **Windows** (PR #1) — `WindowsCameraFrame.Bgra` is a managed, row-packed BGRA8 copy, so it's the Apple path again (`Marshal.Copy` → `Orient` → `LimitWidth`). Builds only; not yet run against a physical Windows camera.
+- **Windows** (PR #1) — `WindowsVideoFrame.Bgra` is a managed, row-packed BGRA8 copy, so it's the Apple path again (`Marshal.Copy` → `Orient` → `LimitWidth`). Builds only; not yet run against a physical Windows camera.
 
-There are no camera frames on bare `net10.0`. **The Windows TFM is host-conditional** (`IsOSPlatform('windows')`) on both `.Maui` packages because WinUI can't be built on macOS. Consequence: **CI (macos-latest) packs them without a Windows target**, so the published NuGet packages don't support a Windows app head — the Windows TFM only helps a developer building from source on Windows (e.g. the Sample's Windows head via `ProjectReference`). Shipping Windows to NuGet needs a Windows build leg (or a Windows runner) in `build.yml`. Both `.Maui` csprojs also reference `Microsoft.Maui.Controls` explicitly so CPM pins it — without that, `UseMaui` pulls an implicit older Controls and the Windows head merges two `Microsoft.Maui.pri` (PRI277).
+There are no camera frames on bare `net11.0`. **The Windows TFM is host-conditional** (`IsOSPlatform('windows')`) on both `.Maui` packages because WinUI can't be built on macOS. Consequence: **CI (macos-latest) packs them without a Windows target**, so the published NuGet packages don't support a Windows app head — the Windows TFM only helps a developer building from source on Windows (e.g. the Sample's Windows head via `ProjectReference`). Shipping Windows to NuGet needs a Windows build leg (or a Windows runner) in `build.yml`. Both `.Maui` csprojs also reference `Microsoft.Maui.Controls` explicitly so CPM pins it — without that, `UseMaui` pulls an implicit older Controls and the Windows head merges two `Microsoft.Maui.pri` (PRI277).
 
 ### Two controls: recognize vs enroll
 
@@ -274,7 +274,7 @@ Community drafts, merged with changes. What to know when touching the controls:
 - **Enrollment runs** (`Internals/FaceEnrollmentRun`, internal): identity and steps are frozen at `BeginEnrollment`; `CancelEnrollmentAsync`/`StopAsync` drain a store that was already in flight and return every stored `FaceEnrollmentCapture` (pair with `ForgetShots`). `HasUncertainStorage` = a store threw, possibly after writing — only `Forget(identity)` is guaranteed to clean that up. Restarting mid-run is allowed (old run is cancelled, its evaluation stands down via `ReferenceEquals(activeRun, this.run)`).
 - **Camera start/stop are serialized** in `FaceEnrollmentView`: `Start()` queues behind `cameraWork` (usually Stop's drain) with a generation captured at call time, so a fast Stop→Start can't land the old `StopAsync` after the new `StartAsync` (black preview).
 - **Host-owned UI.** `ShowGuide` and `ShowInstructionBanner` are independent (`ShowBuiltInOverlay` toggles both). To own the text, hide the banner and use `Progress`/`CountdownChanged`/`GuideFeedbackChanged`/`Rejected`. `CaptureAccepted` fires after a shot is stored (handler exceptions are swallowed — the shot is already stored); `AcceptedHoldDuration` pauses before the next step; `CaptureEnabled=false` pauses capture and re-enabling **restarts the step** so paused time can't trip `StepTimeout`. `FaceRecognitionView` gained an optional `Guide`/`ShowGuide`, `IsActive`, `DrainAsync`, `FrameObserved`.
-- **Analyzer tests stub the camera base class.** `FaceRecognitionContinuityTests.cs` defines fake `FrameAnalyzer`/`BindableProperty`/`OverlayBox` so the real analyzer source compiles into the net10.0 test project. `Raise` runs synchronously and `InScanWindow` is always true there — UI-dispatch and scan-window behaviour are **not** covered. Keep the stub in step with `Shiny.Maui.Controls.Camera`'s `FrameAnalyzer` surface.
+- **Analyzer tests stub the camera base class.** `FaceRecognitionContinuityTests.cs` defines fake `FrameAnalyzer`/`BindableProperty`/`OverlayBox` so the real analyzer source compiles into the net11.0 test project. `Raise` runs synchronously and `InScanWindow` is always true there — UI-dispatch and scan-window behaviour are **not** covered. Keep the stub in step with `Shiny.Maui.Controls.Camera`'s `FrameAnalyzer` surface.
 
 ### Critical gotcha: `CameraView` silently no-ops before its handler connects
 
@@ -324,9 +324,9 @@ Notes:
 
 ### Don't multi-target the packages to "fix" this (settled)
 
-Adding `net10.0-ios`/`-maccatalyst` TFMs to any of these packages does **not** help and does **not** remove the targets file. The `_RegisterCustomOps` failure is an **app-head native-link** problem, and a class library (`OutputType=Library`) never performs that link — ORT's own iOS targets even gate the force-loaded `NativeReference` on `'$(OutputType)'!='Library'`, so it wouldn't be added in `.Onnx` regardless of TFM. The `-u` flag comes from the registrar force-referencing the P/Invoke in `Microsoft.ML.OnnxRuntime.Managed` in the **consuming app head**, unaffected by package TFMs. The `buildTransitive` targets file is both required and the correct home for app-head linker behavior.
+Adding `net11.0-ios`/`-maccatalyst` TFMs to any of these packages does **not** help and does **not** remove the targets file. The `_RegisterCustomOps` failure is an **app-head native-link** problem, and a class library (`OutputType=Library`) never performs that link — ORT's own iOS targets even gate the force-loaded `NativeReference` on `'$(OutputType)'!='Library'`, so it wouldn't be added in `.Onnx` regardless of TFM. The `-u` flag comes from the registrar force-referencing the P/Invoke in `Microsoft.ML.OnnxRuntime.Managed` in the **consuming app head**, unaffected by package TFMs. The `buildTransitive` targets file is both required and the correct home for app-head linker behavior.
 
-Keep the **face** packages at **`net10.0` only**. They already serve every consumer (MAUI android/ios/maccatalyst/windows heads **and** server-side enrollment, which has no linker issue since desktop/server loads ORT dynamically). Only multi-target a package if/when it gains genuinely **platform-specific code** — `Shiny.DocumentIntelligence` is exactly that case (it has a native impl per OS, so it multi-targets); a future native `IFaceEmbedder` package (iOS Vision feature print, Android-native) would be another. Core and the existing face packages stay `net10.0`.
+Keep the **face** packages at **`net11.0` only**. They already serve every consumer (MAUI android/ios/maccatalyst/windows heads **and** server-side enrollment, which has no linker issue since desktop/server loads ORT dynamically). Only multi-target a package if/when it gains genuinely **platform-specific code** — `Shiny.DocumentIntelligence` is exactly that case (it has a native impl per OS, so it multi-targets); a future native `IFaceEmbedder` package (iOS Vision feature print, Android-native) would be another. Core and the existing face packages stay `net11.0`.
 
 ## Voice intelligence (speaker recognition — `Shiny.VoiceIntelligence`)
 
@@ -498,7 +498,7 @@ The Sample is organized **by feature (vertical slices)**, mirroring `~/Desktop/d
 - `Features/Documents/` — `DocumentsModule` (`AddDocumentIntelligence`), `Pages/` (Scan).
 - `Infrastructure/BundledAssets.cs` — `LoadBundledModel(...)` shared by the Face + Voice modules.
 
-**Branding**: the app icon and splash are the Shiny mark, copied from `libs/shiny/art/` (`appicon.png`, `appiconfg.png`, `splash.png` — all the same source image) and declared exactly as the Shiny sample does: `<MauiIcon Include="Resources\AppIcon\appicon.png" ForegroundFile="...appiconfg.png"/>` with **no `Color`** (the artwork carries its own background) and `<MauiSplashScreen ... Color="#0B0E17" BaseSize="200,200"/>`. The .NET template SVGs were removed. Note the resizetizer does **not** clean up after a changed `BaseSize` — a stale `splash_<hash>` set at the old size lingers in `bin/`, so `rm -rf Sample/bin/Debug/net10.0-ios Sample/obj/Debug/net10.0-ios` after changing icon/splash inputs if you want to confirm what actually ships.
+**Branding**: the app icon and splash are the Shiny mark, copied from `libs/shiny/art/` (`appicon.png`, `appiconfg.png`, `splash.png` — all the same source image) and declared exactly as the Shiny sample does: `<MauiIcon Include="Resources\AppIcon\appicon.png" ForegroundFile="...appiconfg.png"/>` with **no `Color`** (the artwork carries its own background) and `<MauiSplashScreen ... Color="#0B0E17" BaseSize="200,200"/>`. The .NET template SVGs were removed. Note the resizetizer does **not** clean up after a changed `BaseSize` — a stale `splash_<hash>` set at the old size lingers in `bin/`, so `rm -rf Sample/bin/Debug/net11.0-ios Sample/obj/Debug/net11.0-ios` after changing icon/splash inputs if you want to confirm what actually ships.
 
 `MauiProgram.cs` stays thin: `.UseShinyShell(...).UseShinyControls().UseShinyCamera().AddInfrastructureModules(new FaceModule(), new VoiceModule(), new DocumentsModule())`. `IMauiModule`/`AddInfrastructureModules` come from **`Shiny.Extensions.MauiHosting`** (5.1.2). VM↔Page maps still use `[ShellMap<TPage>("Route", registerRoute: false)]`; tab layout lives in `AppShell.xaml` with one `xmlns` alias per feature `.Pages` namespace. The `Sample.csproj` `<Import>`s **both** ONNX linker `.targets` (face + voice; the voice target name is `_Voice`-suffixed so they coexist — verified: both heads link clean).
 
@@ -516,7 +516,7 @@ The fix is in the plumbing, not the parsers. `RecognizedLine` carries `TextBound
 
 - `RecognizedText.Lines` is still the raw engine fragments; `Rows` is the grouped view; `FullText` is the rows joined. Parsers read `FullText`.
 - Grouping rule: same row when vertical centres are within **0.6 × the *median* fragment height**. Median, not mean — a receipt's merchant name is several times the height of its line items and a mean would stretch the tolerance until adjacent rows merged. 0.6 sits comfortably below the ~1.2× spacing of consecutive rows, so a passport's two MRZ lines stay separate (`MrzLines_AreNotMergedIntoOne`) while a column of amounts still lands on its labels.
-- **Missing geometry is a passthrough, not an error.** If *any* fragment lacks bounds the set is returned untouched, so the bare-net10.0 stub and any custom `ITextRecognizer` keep their exact old behaviour.
+- **Missing geometry is a passthrough, not an error.** If *any* fragment lacks bounds the set is returned untouched, so the bare-net11.0 stub and any custom `ITextRecognizer` keep their exact old behaviour.
 - Bonus fix: ML Kit's block order isn't reading order, and Vision was only sorted by Y with no X tiebreak — ordering now happens once, geometrically, for both.
 - Covered by `TextLayoutTests` (10 tests through the public `FromLines` seam, including the end-to-end "parser finds the real total, not the biggest number").
 
@@ -532,12 +532,12 @@ Still open, in value order: **multi-candidate + checksum selection** (Vision's `
 
 | TFM | Impl | Notes |
 |---|---|---|
-| `net10.0-ios` / `-maccatalyst` | VisionKit `VNDocumentCameraViewController` | Present from the top view controller (found natively via `UIApplication.ConnectedScenes`), delegate → per-page `UIImage.AsPNG()`. `IsSupported` gates on OS 13+ (the native `+isSupported` isn't bound). |
-| `net10.0-android` | ML Kit `GmsDocumentScanning` (`Xamarin.GooglePlayServices.MLKit.DocumentScanner`) | `GetStartScanIntent` → `IntentSender`, launched from a transparent **proxy `DocumentScannerActivity`** (sidesteps the AndroidX `ActivityResultLauncher` "register before RESUMED" rule). Can also emit a PDF. |
-| `net10.0-macos` (AppKit) | Vision `VNDetectDocumentSegmentationRequest` + Core Image `CIPerspectiveCorrection` | AppKit has **no** document camera, so the user picks image(s) via `NSOpenPanel` and each is deskewed. Vision corners are normalized/bottom-left = CIImage space → **no Y-flip**. The filter is driven by KVC keys (`inputTopLeft`…) to avoid binding-name guessing. |
-| bare `net10.0` (+ Windows) | throwing stub |
+| `net11.0-ios` / `-maccatalyst` | VisionKit `VNDocumentCameraViewController` | Present from the top view controller (found natively via `UIApplication.ConnectedScenes`), delegate → per-page `UIImage.AsPNG()`. `IsSupported` gates on OS 13+ (the native `+isSupported` isn't bound). |
+| `net11.0-android` | ML Kit `GmsDocumentScanning` (`Xamarin.GooglePlayServices.MLKit.DocumentScanner`) | `GetStartScanIntent` → `IntentSender`, launched from a transparent **proxy `DocumentScannerActivity`** (sidesteps the AndroidX `ActivityResultLauncher` "register before RESUMED" rule). Can also emit a PDF. |
+| `net11.0-macos` (AppKit) | Vision `VNDetectDocumentSegmentationRequest` + Core Image `CIPerspectiveCorrection` | AppKit has **no** document camera, so the user picks image(s) via `NSOpenPanel` and each is deskewed. Vision corners are normalized/bottom-left = CIImage space → **no Y-flip**. The filter is driven by KVC keys (`inputTopLeft`…) to avoid binding-name guessing. |
+| bare `net11.0` (+ Windows) | throwing stub |
 
-**`IDataDetector` — Apple's `NSDataDetector` behind a seam.** Finds dates, addresses, phone numbers and links in *already-recognized text*, so it runs after `ITextRecognizer` and composes with any OCR source. It's the engine behind tappable dates in Mail: locale-aware, resolves relative phrasing, and returns addresses pre-split into street/city/state/ZIP — all things the managed regex in `ParsingHelpers` won't do. Implemented in `Platforms/AppleShared/` (iOS/Catalyst/macOS); **inert on Android and bare net10.0** (`IsSupported => false`, returns empty) — Android's nearest equivalent is ML Kit Entity Extraction, which needs another Play Services dependency plus a runtime model download, so it isn't on by default.
+**`IDataDetector` — Apple's `NSDataDetector` behind a seam.** Finds dates, addresses, phone numbers and links in *already-recognized text*, so it runs after `ITextRecognizer` and composes with any OCR source. It's the engine behind tappable dates in Mail: locale-aware, resolves relative phrasing, and returns addresses pre-split into street/city/state/ZIP — all things the managed regex in `ParsingHelpers` won't do. Implemented in `Platforms/AppleShared/` (iOS/Catalyst/macOS); **inert on Android and bare net11.0** (`IsSupported => false`, returns empty) — Android's nearest equivalent is ML Kit Entity Extraction, which needs another Play Services dependency plus a runtime model download, so it isn't on by default.
 
 Enrichment is strictly **additive**, which is what keeps cross-platform behaviour sane: it populates `ExtractedDocument.Entities` and fills a `Receipt.Date`/`Invoice.InvoiceDate` the type parser *missed*, but never overwrites a parsed value. So a platform without a detector produces a strict subset of the same result, not a different one. Preferring the detector's date outright would need measuring against real receipts first — the first date on a receipt isn't reliably the transaction date. Guarded by `DataDetectorEnrichmentTests`.
 

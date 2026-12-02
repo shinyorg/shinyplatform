@@ -14,13 +14,13 @@ existed, so see [reading library notes written before the monorepo](#reading-lib
 
 ```
 shinyplatform.slnx       the one solution: every library's projects, one solution folder per library
-Directory.Build.props    build defaults most libraries share; each library's props imports it and overrides
-Directory.Packages.props package pins that are identical across libraries; each library's file adds its own
+<library>.slnf           every project of one library (a filter over shinyplatform.slnx)
+<library>.build.slnf     what CI builds and packs for that library (where it has one)
+Directory.Build.props    build defaults every library shares; each library's props imports it and overrides
+Directory.Packages.props every package version in the repo (central package management, one file)
 nuget.config             fallback package sources for projects with no nuget.config of their own
 LICENSE                  MIT, for everything in the repo
-libs/<library>/          one former repo each: src/, tests/, samples/, global.json, nuget.config, slim props files
-  <library>.slnf         every project of that library (filter over shinyplatform.slnx)
-  build.slnf             what CI builds and packs (where the library has one)
+libs/<library>/          one former repo each: src/, tests/, samples/, nuget.config, Directory.Build.props
 docs/                    shinylib.net (Astro + Starlight); notes: .agents/docs.md
 skills/                  the `shiny` plugin, the ONLY copy of every skill (skills/plugins/shiny/skills/<skill>/);
                          users install it from this repo (marketplace manifests in the root .claude-plugin/ and .github/plugin/)
@@ -32,30 +32,38 @@ skills/                  the `shiny` plugin, the ONLY copy of every skill (skill
 
 ### Building
 
-- **Work from inside `libs/<library>/`** and build or test that library's filter: `dotnet build <library>.slnf`
-  (everything), or `dotnet build build.slnf` (what CI ships). Running from the library folder matters, because
-  `global.json` is picked up from the working directory and the libraries pin different SDKs and test runners
-  (Microsoft.Testing.Platform vs VSTest). So never `dotnet test` the root solution. Open `shinyplatform.slnx` in an
-  IDE to work across libraries.
-- **Build properties are layered.** The root `Directory.Build.props` holds the defaults most libraries share
-  (package metadata, `Nullable`, `LangVersion=latest`, `ImplicitUsings`, icon/readme names, and the Release
-  packaging set: package on build, docs XML, SourceLink-style source/symbol settings). Each
-  `libs/<library>/Directory.Build.props` imports it first, then holds only what's genuinely that library's: target
-  frameworks, MAUI version, versioning, tags, icon/readme files, and explicit resets (an empty value) of any root
+- **Build one library through its filter, from the repo root:** `dotnet build <library>.slnf` (everything) or
+  `dotnet build <library>.build.slnf` (what CI ships). Open `shinyplatform.slnx` in an IDE to work across libraries.
+  Don't `dotnet test` the root solution: test a library's test projects (see its notes or its CI workflow).
+- **One SDK, no `global.json`.** Everything builds with the .NET 11 SDK. Libraries target `net11.0` (and its platform
+  TFMs); only documentdb and mediator also keep a `net10.0` slice. Test projects on xunit.v3 4 /
+  Microsoft.Testing.Platform 2 (actors, appdevicebridge, aspnet, documentdb, efcore, firebase, httpserver, hubs)
+  run as executables: `dotnet run --project tests/<Project>` with the runner's options after `--`, because
+  without a `global.json` opt-in `dotnet test` uses VSTest mode, and MTP 2 has no VSTest bridge.
+  `.github/scripts/run-tests.sh <folder|project>...` runs several and fails if any failed.
+- **Build properties are layered.** The root `Directory.Build.props` holds the defaults every library shares
+  (package metadata, `Nullable`, `LangVersion=latest`, `ImplicitUsings`, icon/readme names, the Release packaging
+  set, and `ShinyLibrary`: the `libs/<library>` folder a project lives in). Each `libs/<library>/Directory.Build.props`
+  imports it first, then holds only what's genuinely that library's: target frameworks, MAUI version, the
+  `0.0.0-dev` default version, central package management on/off, and explicit resets (an empty value) of any root
   default the library doesn't use. Change a root default only after checking it changes no library's effective
   value, by comparing evaluated properties before and after.
-- **Package versions are layered the same way.** The root `Directory.Packages.props` pins every package whose version
-  is the same in all libraries that use it; `libs/<library>/Directory.Packages.props` imports it and pins only what
-  differs (another version, a version from a property, a condition). A package is pinned in exactly one place.
-  Libraries with `CentralPackageTransitivePinningEnabled` (shiny, httpserver) skip the root pins and keep their full
-  list, because transitive pinning would apply every root pin to their dependencies.
+- **Package versions live in one file.** The root `Directory.Packages.props` pins every package once, at the
+  newest version any library needs. The few exceptions sit at its bottom as `PackageVersion Update` items scoped to
+  one library (`Condition="'$(ShinyLibrary)' == '…'"`), sometimes also to a net10.0 slice; each says why. Prefer
+  moving a library forward over adding an exception. shiny and httpserver use
+  `CentralPackageTransitivePinningEnabled`, so every pin also applies to their transitive dependencies: after
+  bumping a pin, build those two.
+- **Versions come from release tags.** Every library is released by pushing `<library>/vX.Y.Z`; untagged builds are
+  `0.0.0-dev`, nothing is bumped in the repo, and pushes to `main` never publish (how to release:
+  [RELEASING.md](RELEASING.md); workflow detail: [.agents/ci-and-releases.md](.agents/ci-and-releases.md)).
 - **Package sources stay per library** (`libs/<library>/nuget.config`). The root props pin each project's
-  `RestoreConfigFile` to its library's config, because restoring through the root solution would otherwise use the
+  `RestoreConfigFile` to its library's config, because restoring through a filter at the root would otherwise use the
   root `nuget.config`.
 - **Linux is case-sensitive.** File names in project files, props and solution entries must match the real file's
   casing exactly (e.g. `Directory.Build.props`, not `Directory.build.props`; `README.md` vs `readme.md`).
 - **Adding a project:** add it to `shinyplatform.slnx` (in the library's solution folder), to `<library>.slnf`, and,
-  if CI should build or pack it, to `build.slnf`.
+  if CI should build or pack it, to `<library>.build.slnf`.
 
 ## Library index
 
@@ -64,26 +72,26 @@ skills/                  the `shiny` plugin, the ONLY copy of every skill (skill
 | Shiny client (BLE, GPS, push, jobs, …) | [`libs/shiny`](libs/shiny) | [notes](.agents/libraries/shiny.md) | `client/` | 31 `shiny-*` skills (core, bluetoothle, jobs, push, …) | tag | tag `shiny/vX.Y.Z` |
 | Actors | [`libs/actors`](libs/actors) | [notes](.agents/libraries/actors.md) | `actors/` | shiny-actors | tag | tag `actors/vX.Y.Z` |
 | AppDeviceBridge | [`libs/appdevicebridge`](libs/appdevicebridge) | [notes](.agents/libraries/appdevicebridge.md) | `appdevicebridge/` | shiny-appdevicebridge | tag | tag `appdevicebridge/vX.Y.Z` |
-| Aspire | [`libs/aspire`](libs/aspire) | — | `aspire/` | shiny-aspire-orleans | nbgv `version.json` | push to main |
-| ASP.NET | [`libs/aspnet`](libs/aspnet) | [notes](.agents/libraries/aspnet.md) | `aspnet/` | shiny-aspnet, shiny-web-hosting | nbgv `version.json` | push to main |
+| Aspire | [`libs/aspire`](libs/aspire) | — | `aspire/` | shiny-aspire-orleans | tag | tag `aspire/vX.Y.Z` |
+| ASP.NET | [`libs/aspnet`](libs/aspnet) | [notes](.agents/libraries/aspnet.md) | `aspnet/` | shiny-aspnet, shiny-web-hosting | tag | tag `aspnet/vX.Y.Z` |
 | Controls (MAUI + Blazor) | [`libs/controls`](libs/controls) | [notes](.agents/libraries/controls.md) | `controls/` | shiny-controls | tag | tag `controls/vX.Y.Z` |
 | DocumentDb | [`libs/documentdb`](libs/documentdb) | [notes](.agents/libraries/documentdb.md) | `documentdb/` | shiny-documentdb | tag | tag `documentdb/vX.Y.Z` |
-| EF Core extensions | [`libs/efcore`](libs/efcore) | [notes](.agents/libraries/efcore.md) | `efcore/` | shiny-efcore | nbgv `version.json` | push to main |
-| Extensions (DI, reflector, serialization, stores) | [`libs/extensions`](libs/extensions) | [notes](.agents/libraries/extensions.md) | `di/`, `reflector/`, `serialization/`, `stores/` | shiny-di, shiny-reflector, shiny-serialization, shiny-stores | nbgv `version.json` | push to main |
+| EF Core extensions | [`libs/efcore`](libs/efcore) | [notes](.agents/libraries/efcore.md) | `efcore/` | shiny-efcore | tag | tag `efcore/vX.Y.Z` |
+| Extensions (DI, reflector, serialization, stores) | [`libs/extensions`](libs/extensions) | [notes](.agents/libraries/extensions.md) | `di/`, `reflector/`, `serialization/`, `stores/` | shiny-di, shiny-reflector, shiny-serialization, shiny-stores | tag | tag `extensions/vX.Y.Z` |
 | Firebase | [`libs/firebase`](libs/firebase) | [notes](.agents/libraries/firebase.md) | `client/` (push), `documentdb/` (Firestore) | shiny-firebase, shiny-firestore-mobile | tag (two lines) | tag `firebase/vX.Y.Z` or `firebase/firestore-vX.Y.Z` |
-| Health | [`libs/health`](libs/health) | [notes](.agents/libraries/health.md) | `health/` | shiny-health | nbgv `version.json` | push to main |
+| Health | [`libs/health`](libs/health) | [notes](.agents/libraries/health.md) | `health/` | shiny-health | tag | tag `health/vX.Y.Z` |
 | HTTP server | [`libs/httpserver`](libs/httpserver) | [notes](.agents/libraries/httpserver.md) | `httpserver/` | shiny-httpserver | tag | tag `httpserver/vX.Y.Z` |
 | Hubs (BLE + Universal) | [`libs/hubs`](libs/hubs) | [notes](.agents/libraries/hubs.md) | `universalhubs/` | shiny-ble-hubs, shiny-universal-hubs | tag | tag `hubs/vX.Y.Z` |
-| Localization generator | [`libs/localizegen`](libs/localizegen) | — | `localizegen/` | localizegen | nbgv `version.json` | push to main |
-| MAUI platforms (tvOS, web) | [`libs/mauiplatforms`](libs/mauiplatforms) | [readme.md](libs/mauiplatforms/readme.md) | `mauiplatforms/` | — | `NextVersion` in props / tag | preview on push to main, release on tag `mauiplatforms/vX.Y.Z` |
+| Localization generator | [`libs/localizegen`](libs/localizegen) | — | `localizegen/` | localizegen | tag | tag `localizegen/vX.Y.Z` |
+| MAUI platforms (tvOS, web) | [`libs/mauiplatforms`](libs/mauiplatforms) | [readme.md](libs/mauiplatforms/readme.md) | `mauiplatforms/` | — | tag (`NextVersion` names untagged builds) | tag `mauiplatforms/vX.Y.Z` |
 | MAUI Shell | [`libs/mauishell`](libs/mauishell) | [notes](.agents/libraries/mauishell.md) | `mauishell/` | shiny-maui-shell | tag | tag `mauishell/vX.Y.Z` |
 | Mediator | [`libs/mediator`](libs/mediator) | [notes](.agents/libraries/mediator.md) | `mediator/` | shiny-mediator | tag | tag `mediator/vX.Y.Z` |
-| MSBuild permissions | [`libs/msbuildpermissions`](libs/msbuildpermissions) | — | `permissions/` | shiny-permissions-msbuild | nbgv `version.json` | push to main |
-| Music | [`libs/music`](libs/music) | [notes](.agents/libraries/music.md) | `music/` | shiny-music | nbgv `version.json` | push to main |
+| MSBuild permissions | [`libs/msbuildpermissions`](libs/msbuildpermissions) | — | `permissions/` | shiny-permissions-msbuild | tag | tag `msbuildpermissions/vX.Y.Z` |
+| Music | [`libs/music`](libs/music) | [notes](.agents/libraries/music.md) | `music/` | shiny-music | tag | tag `music/vX.Y.Z` |
 | OBD | [`libs/obd`](libs/obd) | [notes](.agents/libraries/obd.md) | `obd/` | shiny-obd | tag | tag `obd/vX.Y.Z` |
-| Push extensions (server) | [`libs/pushextensions`](libs/pushextensions) | [notes](.agents/libraries/pushextensions.md) | `extensions-push/` | shiny-extensions-push | nbgv `version.json` | push to main |
-| Recognition intelligence | [`libs/recogintelligence`](libs/recogintelligence) | [notes](.agents/libraries/recogintelligence.md) | `faceintelligence/`, `voiceintelligence/`, `documentintelligence/` | — | nbgv `version.json` | push to main |
-| Speech, AI conversation, audio | [`libs/speech`](libs/speech) | [notes](.agents/libraries/speech.md) | `speech/`, `aiconversation/`, `audio/` | shiny-speech, shiny-aiconversation | nbgv `version.json` | push to main |
+| Push extensions (server) | [`libs/pushextensions`](libs/pushextensions) | [notes](.agents/libraries/pushextensions.md) | `extensions-push/` | shiny-extensions-push | tag | tag `pushextensions/vX.Y.Z` |
+| Recognition intelligence | [`libs/recogintelligence`](libs/recogintelligence) | [notes](.agents/libraries/recogintelligence.md) | `faceintelligence/`, `voiceintelligence/`, `documentintelligence/` | — | tag | tag `recogintelligence/vX.Y.Z` |
+| Speech, AI conversation, audio | [`libs/speech`](libs/speech) | [notes](.agents/libraries/speech.md) | `speech/`, `aiconversation/`, `audio/` | shiny-speech, shiny-aiconversation | tag | tag `speech/vX.Y.Z` |
 
 "tag" means the version is the git tag: `Directory.Build.props` defaults to `0.0.0-dev` and the release workflow
 stamps `-p:Version` from the tag, so **there is no version to bump in the repo**. See
@@ -99,8 +107,8 @@ lives and add library-specific steps):
 2. **Docs page** under `docs/src/content/docs/<section>/`. Run `npm run build` in `docs/` after MDX changes, because
    MDX errors only show up at build time.
 3. **Release note** in that section's `release-notes.mdx`, as a single `<RN type="feature|enhancement|fix|breaking">`
-   line (`import RN from '/src/components/ReleaseNote.astro'`). Which version heading it goes under (a `TBD` section,
-   the next tag, the `version.json` version) is library-specific, so follow the library's notes. An `<RN>` holding a
+   line (`import RN from '/src/components/ReleaseNote.astro'`). Which version heading it goes under (a `TBD` section or
+   the next tag) is library-specific, so follow the library's notes. An `<RN>` holding a
    code fence needs its tags on their own lines.
 4. **Skill** in `skills/plugins/shiny/skills/<skill>/SKILL.md` (+ `reference/`), the only copy there is. It's the
    agent-facing "how to generate correct code" doc: keep it aligned with the API, and update its trigger keywords
@@ -110,8 +118,8 @@ lives and add library-specific steps):
 
 A change that crosses libraries (say, an httpserver change that hubs then uses) is still a change per library: each
 part follows the list above, and the libraries keep consuming each other **as published NuGet packages**
-(`PackageReference` with versions pinned in that library's `Directory.Packages.props`). So the dependency ships
-first and the consumer bumps its pin afterwards. Don't switch libraries to `ProjectReference`s on your own: that
+(`PackageReference` with versions pinned in the root `Directory.Packages.props`). So the dependency ships first and
+the pin is bumped afterwards. Don't switch libraries to `ProjectReference`s on your own: that
 changes how every package is versioned and is a repo-wide decision.
 
 ## Conventions that hold everywhere
@@ -158,13 +166,18 @@ The library notes describe the library as if it were its own repo. Read them lik
 | `Directory.build.props` (lowercase) | `Directory.Build.props` (renamed for Linux) |
 | the documentation repo / `docs` | the `docs/` folder at the repo root |
 | `shinyorg.github.io/<sample>/` | `https://www.shinylib.net/samples/<sample>/` |
-| `<Something>.slnx` / `.sln` (the library's solution) | `libs/<library>/<library>.slnf`, a filter over the root `shinyplatform.slnx` |
+| `<Something>.slnx` / `.sln` (the library's solution) | `<library>.slnf` at the repo root, a filter over `shinyplatform.slnx` |
+| `build.slnf` / `Build.slnf` (and shiny's `Linux.slnf`) | `<library>.build.slnf` (`shiny.linux.slnf`) at the repo root |
+| `global.json` (SDK pin, test runner opt-in) | gone: one .NET 11 SDK; Microsoft.Testing.Platform suites run with `dotnet run --project` |
+| `version.json` / Nerdbank.GitVersioning, "push to main publishes" | gone: every library releases from a `<library>/vX.Y.Z` tag |
+| the library's `Directory.Packages.props` | the root `Directory.Packages.props` (library exceptions at its bottom) |
 | a GitHub link to `shinyorg/<library>` | `shinyorg/shinyplatform` (old numbered issues and PRs stay in the archived repos) |
 | a sibling repo (`libs/httpserver`, `libs/documentdb`, …) | the folder named. `~/Desktop/dev/blog` (personal blog) and `~/Desktop/dev/webapphost` are still separate repos |
 | branches `v6`, `v3`, `dev`, `preview` | there is only `main`; branch per change and merge to main |
 
 ## References
 
+- [RELEASING.md](RELEASING.md): how to release a library (tags, versions, dry runs)
 - [.agents/libraries/](.agents/libraries/): each library's notes
 - [.agents/ci-and-releases.md](.agents/ci-and-releases.md): workflows, releasing each kind of library, the skills
   mirror, Pages, the secrets and repo settings the workflows need, adding a new library

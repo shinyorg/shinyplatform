@@ -183,7 +183,7 @@ The Blazor pieces already exist; these are **updates, not new files**. Note the 
 
 ## Verification
 
-- Build: `dotnet build Build.slnf`.
+- Build: `dotnet build controls.build.slnf`.
 - iOS + Android + Windows: run `samples/Sample/`, cold-start, and confirm there is **no flash of empty
   chrome** between the native splash and the app — the specific defect this exists to remove. Verify
   the status/progress sequence renders, `MinimumDuration` suppresses flicker on a warm start, and the

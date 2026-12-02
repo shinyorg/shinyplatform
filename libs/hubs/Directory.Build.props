@@ -26,4 +26,10 @@
         <!-- missing XML docs on public API are not worth failing a pack over -->
         <NoWarn>$(NoWarn);CS1591</NoWarn>
     </PropertyGroup>
+
+  <!-- moved from the library's former Directory.Packages.props -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <MauiVersion>11.0.10</MauiVersion>
+  </PropertyGroup>
 </Project>

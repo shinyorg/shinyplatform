@@ -59,7 +59,7 @@ exists on its own: its hubs, generator, files and media channels are the core he
   `ScenarioCatalog` - run in CI against the fakes and on devices by the device tests.
 - `tests/Shiny.UniversalHubs.DeviceTests` (iOS, Android), `.MacOS` (AppKit), `.Runner`, `.Shared`: the device-test app
   and its runner, driven through MAUI DevFlow - the scenario matrix over real radios
-  (`tests/Shiny.UniversalHubs.DeviceTests/readme.md`). Not in `Build.slnf`.
+  (`tests/Shiny.UniversalHubs.DeviceTests/readme.md`). Not in `hubs.build.slnf`.
 - `skills/plugins/shiny/skills/shiny-universal-hubs`: the published Claude Code skill. `skills/plugins/shiny/skills/shiny-ble-hubs` is a short migration pointer
   for people with old Shiny.BluetoothLE.Hubs code.
 - `samples/Sample`: MAUI, iOS and Android - a game, a chat, calls (`samples/Sample/Calls`, app code over media
@@ -161,12 +161,12 @@ A change is not "done" until these are in sync:
 Both must stay green, and run without hardware or a network:
 
 ```
-dotnet test --project tests/Shiny.UniversalHubs.BluetoothLE.Tests
-dotnet test --project tests/Shiny.UniversalHubs.Tests
+dotnet run --project tests/Shiny.UniversalHubs.BluetoothLE.Tests
+dotnet run --project tests/Shiny.UniversalHubs.Tests
 ```
 
-xunit v3 4.x runs on Microsoft.Testing.Platform: `global.json` opts `dotnet test` into it, so a project is named with
-`--project` (a bare path is refused), and options go straight after it (`-c Release --no-build`).
+xunit v3 4.x runs on Microsoft.Testing.Platform, so each suite runs as an executable (there is no `global.json`, and
+`dotnet test` would use VSTest): `dotnet run --project <project> -c Release --no-build`, runner options after `--`.
 
 Run timing-sensitive tests a few times before calling them done (`--no-build` loop). Use `WaitFor` polling, never
 fixed sleeps.
@@ -192,12 +192,11 @@ doesn't".
 ## Build & release
 
 - **Branches and versions**: `main` is the only working branch (`v1` is left as it is). Versions come from git tags,
-  not the repo: there is no `version.json` / Nerdbank.GitVersioning. Untagged builds are `0.0.0-dev`
+  not the repo. Untagged builds are `0.0.0-dev`
   (`Directory.Build.props`); every package shares every version. **A version never carries the git commit hash**: no
   `-g<hash>` package suffix and no `+<hash>` metadata (`IncludeSourceRevisionInInformationalVersion=false`). Keep it
   that way.
-- **Releasing**: push a `vX.Y.Z` (or `vX.Y.Z-beta.1`) tag on a `main` commit, or run the **Release** workflow by hand
-  with a version (it creates the tag). `release.yml` builds the Nearby bridge, builds `Build.slnf` with
+- **Releasing**: push a `vX.Y.Z` (or `vX.Y.Z-beta.1`) tag on a `main` commit, (a manual run of the workflow is a dry run that only builds, tests and packs). `release.yml` builds the Nearby bridge, builds `hubs.build.slnf` with
   `-p:Version=<tag>`, runs both test suites, pushes every package to NuGet (trusted publishing through OIDC) and creates
   a GitHub release with generated notes. A `-suffix` makes it a prerelease. nuget.org's trusted-publishing policy must
   list this repo for every package, including the new `Shiny.UniversalHubs.BluetoothLE` and `Shiny.UniversalHubs.Http`.
@@ -206,7 +205,7 @@ doesn't".
 - **Retired packages**: `Shiny.BluetoothLE.Hubs`, `.Host`, `.Client` and `Shiny.UniversalHubs.Host`, `.Client` are no
   longer built. Deprecate them on nuget.org, pointing at `Shiny.UniversalHubs` (a manual step).
 - **CI**: `ci.yml` builds and tests every push / PR to `main` the way a release does (macOS runner, Nearby bridge
-  cached on its sources, `Build.slnf` in Release packing to `artifacts/`, both test suites) and publishes nothing. Its
+  cached on its sources, `hubs.build.slnf` in Release packing to `artifacts/`, both test suites) and publishes nothing. Its
   runner and toolchain pins (.NET SDK, Xcode) match `release.yml`: bump them together. **The samples are not built in
   CI**, so build them locally after API changes (`-f net11.0-ios`, `-f net11.0-android`, and `Sample.MacOS`). Every
   package the libraries and tests use must be on nuget.org, or restore fails.

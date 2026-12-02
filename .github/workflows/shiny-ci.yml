@@ -9,6 +9,9 @@ on:
       - 'main'
     paths:
       - 'libs/shiny/**'
+      - 'shiny.build.slnf'
+      - 'shiny.linux.slnf'
+      - 'shiny.slnf'
       - 'Directory.Build.props'
       - '.github/workflows/shiny-ci.yml'
   pull_request:
@@ -16,6 +19,9 @@ on:
       - 'main'
     paths:
       - 'libs/shiny/**'
+      - 'shiny.build.slnf'
+      - 'shiny.linux.slnf'
+      - 'shiny.slnf'
       - 'Directory.Build.props'
       - '.github/workflows/shiny-ci.yml'
 
@@ -69,7 +75,7 @@ jobs:
         build CODE_SIGNING_ALLOWED=NO
 
     - name: Build
-      run: dotnet build Build.slnf /restore -m -property:Configuration=Release -property:EnableWindowsTargeting=true
+      run: dotnet build ../../shiny.build.slnf /restore -m -property:Configuration=Release -property:EnableWindowsTargeting=true
 
     - name: Publish Artifacts
       uses: actions/upload-artifact@v7

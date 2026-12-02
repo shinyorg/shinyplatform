@@ -1,0 +1,5 @@
+{
+  "appHost": {
+    "path": "Shiny.EntityFrameworkCore.Aspire.Hosting.Tests.csproj"
+  }
+}

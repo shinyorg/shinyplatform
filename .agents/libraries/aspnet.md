@@ -24,12 +24,12 @@ Every shipping package is trim and Native AOT clean. Repo: https://github.com/sh
 ## Build & test
 
 ```bash
-dotnet build Build.slnf -c Release       # the shipping set; packs .nupkg + .snupkg
-dotnet test aspnet.slnf                  # every test project
+dotnet build aspnet.build.slnf -c Release       # the shipping set; packs .nupkg + .snupkg
+../../.github/scripts/run-tests.sh tests   # every test project (each is an MTP executable; not dotnet test)
 dotnet publish samples/Sample.Aot -r osx-arm64 -c Release   # Native AOT check (warnings are errors)
 ```
 
-The SDK is pinned by `global.json`. Package versions are central in `Directory.Packages.props`.
+One .NET 11 SDK, no `global.json`. Package versions are central in the root `Directory.Packages.props`.
 
 Test projects pick up xunit.v3, Microsoft.Testing.Platform, `Microsoft.AspNetCore.TestHost` and the ASP.NET
 framework reference from `tests/Directory.Build.props` — a test csproj only needs its `ProjectReference`s and
@@ -48,7 +48,7 @@ there's a reason not to.
      dependency is a regression, not a warning to suppress. A new library must be referenced and *used*
      from `Sample.Aot` — the analyzers on the library alone do not see every path an app reaches (a
      collection expression on a `JsonArray`, for one, binds to a `RequiresDynamicCode` overload).
-   - A new project goes in `aspnet.slnf`, and shipping projects also in `Build.slnf`.
+   - A new project goes in `aspnet.slnf`, and shipping projects also in `aspnet.build.slnf`.
 
 2. **Documentation site** (`docs/src/content/docs/`)
    - Update the library's page (see the map below).
@@ -115,20 +115,12 @@ Ports are forks, not shims: port idiomatically to ASP.NET rather than emulating 
 
 ## Versioning
 
-Nerdbank.GitVersioning, configured by `version.json`:
-
-- `version` is the next release. While it carries a prerelease suffix (`1.0.0-beta.{height}`) every build is a
-  beta whose last number is the commit height; to cut a release, drop the suffix (`"1.0.0"`), and bump the
-  version (and restore a suffix if wanted) for the next cycle. Changing `version.json` resets the height.
-- Package versions are public (no `-g<commit>` suffix) only with `PublicRelease=true` — CI sets it for every
-  step — or on a ref matching `publicReleaseRefSpec` (`v1.0`, `v1.0.1` tags).
-- `assemblyVersion.precision: revision` puts the height in the assembly's fourth component.
-- Branches: `main` and `v{major}` build, test and publish; everything else only builds when run manually.
+**Versioning: the release tag is the version.** Push `aspnet/vX.Y.Z` (or `aspnet/vX.Y.Z-beta.1`) (running `aspnet: Release` by hand is a dry run); `aspnet-release.yml` builds at that version, pushes to NuGet and creates the GitHub release. Untagged builds are `0.0.0-dev`; nothing is bumped in the repo, and pushes to `main` never publish.
 
 ## CI (`.github/workflows/`)
 
 - **build.yml** — on pushes to `main` that touch `libs/aspnet/` and manual runs, on macOS:
-  build `Build.slnf` → test `aspnet.slnf` (trx uploaded as `test-results`, failures surfaced inline) → Native AOT
+  build `aspnet.build.slnf` → test `aspnet.slnf` (trx uploaded as `test-results`, failures surfaced inline) → Native AOT
   publish of `Sample.Aot` → upload packages → publish to nuget.org through trusted publishing (OIDC, user
   `aritchie`, no API key secret).
 - Skills live in the repo-root `skills/plugins/shiny/skills/` - edit them there. Merging to `main` publishes them
@@ -140,8 +132,7 @@ Release notes live in the docs site (`docs/`) at
 `docs/src/content/docs/aspnet/release-notes.mdx` (and `webhost/release-notes.mdx` for
 WebHosting).
 
-**Which version does a note go against?** The `version` field in `version.json` — **the raw version portion
-only** (strip any prerelease suffix: `1.0.0-beta.{height}` → `1.0.0`).
+**Which version does a note go against?** The version the next `aspnet/v*` tag will carry: find the last release with `git describe --tags --match 'aspnet/v*' --abbrev=0` and go up a patch, minor or major as the change warrants.
 
 **Heading style.** Feature/minor releases are headed by `major.minor` (`## 1.1 - June 13, 2026`); patch releases
 use the full `major.minor.patch` (`## 1.0.2 - May 30, 2026`).

@@ -8,7 +8,7 @@ GitHub only runs workflows from the root `.github/workflows/`, so each library's
 
 | File | What it is |
 |---|---|
-| `<library>-ci.yml` / `<library>-build.yml` | Build + test on PRs and on pushes to main. For "push to main" libraries, `build.yml` also publishes to NuGet. |
+| `<library>-ci.yml` / `<library>-build.yml` | Build + test on PRs and on pushes to main. Never publishes. |
 | `<library>-release.yml` | Tag-driven release: build, test, push to NuGet, GitHub release. |
 | `<library>-deploy-blazor-sample.yml` | Publishes the library's Blazor sample to `samples/<library>/` on gh-pages. |
 | `documentdb-admin-image.yml`, `documentdb-admin-extension.yml` | Docker images, called by `documentdb-release.yml` (or run by hand). |
@@ -28,34 +28,29 @@ Conventions every library workflow follows (keep them when editing or adding one
 
 ## Releasing
 
-### Tag-driven libraries (actors, appdevicebridge, controls, documentdb, firebase, httpserver, hubs, mauishell, mediator, obd, shiny)
+### Every library is tag-driven
 
-The tag is the version. Nothing gets bumped in the repo.
+Nothing reaches NuGet from a push to `main`: a library ships only when its `<library>/vX.Y.Z` tag is pushed. The tag is the version. Nothing gets bumped in the repo: untagged builds
+are `0.0.0-dev` (`Version` in the library's `Directory.Build.props`), and the release workflow stamps `-p:Version`
+from the tag.
 
 ```bash
 git tag httpserver/v3.3.0          # or httpserver/v3.3.0-beta.1 for a prerelease
 git push origin httpserver/v3.3.0
 ```
 
-Or run `<library>: Release` by hand from the Actions tab with a version: it creates the tag on the commit it built.
+Running `<library>: Release` by hand from the Actions tab is a dry run: it builds, tests and packs at the version you
+give, but the NuGet login, the push and the GitHub release only run for a tag.
 Releases only ship commits that are on `main` (the "Require main" step). Firebase has two lines: `firebase/vX.Y.Z`
 (push) and `firebase/firestore-vX.Y.Z` (Firestore bindings, which needs a `firebase/v*` tag behind it).
 
 To find a library's last release: `git describe --tags --match '<library>/v*' --abbrev=0`.
 
-### "Push to main" libraries (aspire, aspnet, efcore, extensions, health, localizegen, msbuildpermissions, music, pushextensions, recogintelligence, speech)
-
-`<library>-build.yml` publishes on every push to main that touches the library, with `--skip-duplicate`. So a new
-NuGet version only appears when the computed version changes:
-
-- **nbgv** libraries (`libs/<library>/version.json`): `pathFilters: ["."]` means only commits under that library
-  move its version height. Tags in `publicReleaseRefSpec` are `<library>/v…`. Bump `version` in `version.json` to
-  start a new version line.
-
 ### mauiplatforms
 
-Every push to main publishes `<NextVersion>-preview.<run>` (`NextVersion` in `libs/mauiplatforms/Directory.Build.props`).
-Tag `mauiplatforms/vX.Y.Z` publishes that exact version and creates a GitHub release.
+Releases come from `mauiplatforms-build.yml` rather than a separate release workflow: tag `mauiplatforms/vX.Y.Z`
+publishes that exact version and creates a GitHub release. Untagged builds are versioned
+`<NextVersion>-preview.<run>` (`NextVersion` in `libs/mauiplatforms/Directory.Build.props`) and are never published.
 
 ## Skills
 
@@ -99,7 +94,7 @@ The repo serves one GitHub Pages site from the `gh-pages` branch:
 
 | Needed for | What |
 |---|---|
-| NuGet publishing (every release/build workflow except msbuildpermissions) | NuGet **trusted publishing** (`NuGet/login@v1`, user `aritchie`). A trusted publishing policy names the repo **and the workflow file**, so each `<library>-release.yml` / `<library>-build.yml` needs its own policy on nuget.org for this repo. The old repos' policies don't carry over. |
+| NuGet publishing (every release/build workflow except msbuildpermissions) | NuGet **trusted publishing** (`NuGet/login@v1`, user `aritchie`). A trusted publishing policy names the repo **and the workflow file**, so each `<library>-release.yml` (and `mauiplatforms-build.yml`) needs its own policy on nuget.org for this repo. The old repos' policies don't carry over. |
 | msbuildpermissions publishing | `NUGETAPIKEY` secret (it never moved to trusted publishing) |
 | documentdb admin images | `DOCKERHUB_USERNAME`, `DOCKERHUB_TOKEN` (GHCR uses `GITHUB_TOKEN`) |
 | Pages | Settings → Pages → Source: Deploy from a branch → `gh-pages` / root; custom domain `www.shinylib.net` |
@@ -107,13 +102,13 @@ The repo serves one GitHub Pages site from the `gh-pages` branch:
 
 ## Adding a library
 
-1. `libs/<library>/` with its own `global.json` and `nuget.config`, plus a `Directory.Build.props` and a
-   `Directory.Packages.props` that each start by importing the root one (copy the `<Import>` lines from any
-   library). Put only what differs from the root in them. Notes go in `.agents/libraries/<library>.md`, skills in
+1. `libs/<library>/` with its own `nuget.config` and a `Directory.Build.props` that starts by importing the root one
+   (copy the `<Import>` line and the `0.0.0-dev` version block from any library). Put only what differs from the root
+   in it. Package versions go in the root `Directory.Packages.props`; no `global.json`, no library package file. Notes go in `.agents/libraries/<library>.md`, skills in
    `skills/plugins/shiny/skills/<skill>/`.
 2. Add its projects to `shinyplatform.slnx` under a `/<library>/` solution folder, and write
-   `libs/<library>/<library>.slnf` (all of them) and `build.slnf` (what CI builds), both with
-   `"path": "../../shinyplatform.slnx"`.
+   `<library>.slnf` (all of them) and `<library>.build.slnf` (what CI builds) at the repo root, both with
+   `"path": "shinyplatform.slnx"`. Add both to the workflows' `paths:` filters.
 3. Copy the closest existing pair of workflows (`httpserver-ci.yml` + `httpserver-release.yml` for tag-driven) and
    rename every `httpserver` to the new library.
 4. Register the NuGet trusted publishing policy for the new release workflow file.

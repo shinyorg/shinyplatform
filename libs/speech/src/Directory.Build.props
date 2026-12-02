@@ -22,7 +22,7 @@
         <EnableDefaultCompileItems>true</EnableDefaultCompileItems>
 
         <!-- Multi-platform defaults used by speech + audio. AiConversation projects are
-             net10.0-only and simply ignore PlatformTargets / the per-platform versions. -->
+             net11.0-only and simply ignore PlatformTargets / the per-platform versions. -->
         <PlatformTargets>$(BaseTargetFramework);$(BaseTargetFramework)-ios;$(BaseTargetFramework)-maccatalyst;$(BaseTargetFramework)-macos;$(BaseTargetFramework)-android</PlatformTargets>
         <PlatformTargets Condition="$([MSBuild]::IsOSPlatform('windows'))">$(PlatformTargets);$(BaseTargetFramework)-windows10.0.19041.0</PlatformTargets>
 
@@ -44,7 +44,6 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="Nerdbank.GitVersioning" PrivateAssets="All" />
 
         <!-- One shared package icon (repo-root nuget.png) for every Shiny.* package.
              The readme is per-package and packed from each package's own Directory.Build.props. -->

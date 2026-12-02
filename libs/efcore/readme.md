@@ -1,6 +1,6 @@
 # Shiny EF Core Extensions
 
-Feature packages for **EF Core 10** that fill the gaps EF leaves:
+Feature packages for **EF Core 11** that fill the gaps EF leaves:
 - **Spatial, vector and full-text search on SQLite**, including iOS and Android, where `mod_spatialite` can't run.
 - **A transactional outbox.**
 - **Temporal history on every relational provider**, not only SQL Server.

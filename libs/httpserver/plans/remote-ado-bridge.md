@@ -1,7 +1,7 @@
 # Remote ADO.NET bridge — administering a device's database from a desktop tool
 
 **Status:** plan only — nothing built.
-**Target version:** 1.0.0 (`version.json` → `1.0.0-beta.{height}`; release notes go under the existing
+**Target version:** 1.0.0 (release notes go under the existing
 `## 1.0.0 TBD` heading in the documentation repo).
 **Scope:** two new packages in this repo — `Shiny.Net.HttpServer.Ado` (device half) and
 `Shiny.Net.HttpServer.Ado.Client` (tool half) — plus a sample and docs. A small, separately-tracked

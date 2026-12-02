@@ -6,7 +6,7 @@ This repository is the home for two complementary library families:
 - **Shiny.Audio** — Cross-platform microphone capture (`IAudioSource`) and concurrent stream playback (`IAudioPlayer` / `IAudioPlayback`) with VU-level metering, a live mic-to-output **monitor** (`IAudioMonitor`), audio **route enumeration/selection** (`IAudioDevices`), WAV **recording** (`IAudioRecorder`), real-time capture **effects** (`AudioEffectChain` — pitch, echo, reverb, filters), and echo-cancelled **full-duplex voice** for calls (`IAudioDuplex`), all discoverable through one `IAudio` facade. Usable on its own; also the audio backbone for Shiny.Speech.
 - **Shiny.AiConversation** — Session-based AI conversations over Microsoft.Extensions.AI: streamed replies, typed questions, persisted and resumable sessions, compaction, assistant memory and token/context tracking, with voice (wake word, push-to-talk, interruption, text-to-speech), a MAUI chat UI and a camera tool layered on top. AiConversation drives much of the real-world feature set (and bug surface) of the speech stack, which is why both live and ship from here together.
 
-All packages share a single version, defined by `version.json` at the repo root (Nerdbank.GitVersioning).
+All packages share a single version: the `speech/vX.Y.Z` release tag.
 
 👉 **[Try the live Blazor WebAssembly playground](https://www.shinylib.net/samples/speech/)** — speech-to-text, text-to-speech, and
 the AI conversation loop running in the browser. Source: [`samples/BlazorSample`](samples/BlazorSample).

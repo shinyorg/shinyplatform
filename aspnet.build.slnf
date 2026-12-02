@@ -1,0 +1,23 @@
+{
+  "solution": {
+    "path": "shinyplatform.slnx",
+    "projects": [
+      "libs\\aspnet\\src\\Shiny.AspNet.Acme\\Shiny.AspNet.Acme.csproj",
+      "libs\\aspnet\\src\\Shiny.AspNet.CalDav\\Shiny.AspNet.CalDav.csproj",
+      "libs\\aspnet\\src\\Shiny.AspNet.ContentDigest\\Shiny.AspNet.ContentDigest.csproj",
+      "libs\\aspnet\\src\\Shiny.AspNet.Discovery\\Shiny.AspNet.Discovery.csproj",
+      "libs\\aspnet\\src\\Shiny.AspNet.DocumentDb\\Shiny.AspNet.DocumentDb.csproj",
+      "libs\\aspnet\\src\\Shiny.AspNet.FileSync\\Shiny.AspNet.FileSync.csproj",
+      "libs\\aspnet\\src\\Shiny.AspNet.Idempotency\\Shiny.AspNet.Idempotency.csproj",
+      "libs\\aspnet\\src\\Shiny.AspNet.JsonPatch\\Shiny.AspNet.JsonPatch.csproj",
+      "libs\\aspnet\\src\\Shiny.AspNet.Npm\\Shiny.AspNet.Npm.csproj",
+      "libs\\aspnet\\src\\Shiny.AspNet.NuGet\\Shiny.AspNet.NuGet.csproj",
+      "libs\\aspnet\\src\\Shiny.AspNet.Ssh\\Shiny.AspNet.Ssh.csproj",
+      "libs\\aspnet\\src\\Shiny.AspNet.Tunnels\\Shiny.AspNet.Tunnels.csproj",
+      "libs\\aspnet\\src\\Shiny.AspNet.Tus\\Shiny.AspNet.Tus.csproj",
+      "libs\\aspnet\\src\\Shiny.AspNet.WebDav\\Shiny.AspNet.WebDav.csproj",
+      "libs\\aspnet\\src\\Shiny.AspNet.WebHosting\\Shiny.AspNet.WebHosting.csproj",
+      "libs\\aspnet\\src\\Shiny.AspNet.Webhooks\\Shiny.AspNet.Webhooks.csproj"
+    ]
+  }
+}

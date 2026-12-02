@@ -1,0 +1,10 @@
+{
+  "solution": {
+    "path": "shinyplatform.slnx",
+    "projects": [
+      "libs\\localizegen\\Sample\\Sample.csproj",
+      "libs\\localizegen\\Shiny.Extensions.Localization.Generator.Tests\\Shiny.Extensions.Localization.Generator.Tests.csproj",
+      "libs\\localizegen\\Shiny.Extensions.Localization.Generator\\Shiny.Extensions.Localization.Generator.csproj"
+    ]
+  }
+}

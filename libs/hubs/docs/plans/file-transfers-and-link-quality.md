@@ -201,7 +201,7 @@ DevFlow agent), but built for two-sided tests:
   and writes JUnit.
 - `Microsoft.Maui.DevFlow.Agent` at `$(MauiLabsVersion)` (already pinned for the macOS backend). Agent ports apart from
   Shiny's 9301-9303 so both suites can run: iOS 9311, macOS 9312, Android 9313 (`adb forward`).
-- Not in `Build.slnf`, like the samples; built and run by the runner.
+- Not in `hubs.build.slnf`, like the samples; built and run by the runner.
 
 ### 3.3 First milestone: the macOS head, Wi-Fi and Multipeer
 

@@ -1,0 +1,19 @@
+{
+  "solution": {
+    "path": "shinyplatform.slnx",
+    "projects": [
+      "libs\\aspire\\src\\Shiny.Aspire.Hosting.Gluetun\\Shiny.Aspire.Hosting.Gluetun.csproj",
+      "libs\\aspire\\src\\Shiny.Aspire.Hosting.Tunnel\\Shiny.Aspire.Hosting.Tunnel.csproj",
+      "libs\\aspire\\src\\Shiny.Aspire.Hosting.Tunnel.AzureRelay\\Shiny.Aspire.Hosting.Tunnel.AzureRelay.csproj",
+      "libs\\aspire\\src\\Shiny.Aspire.Hosting.Tunnel.Cloudflare\\Shiny.Aspire.Hosting.Tunnel.Cloudflare.csproj",
+      "libs\\aspire\\src\\Shiny.Aspire.Hosting.Tunnel.Ngrok\\Shiny.Aspire.Hosting.Tunnel.Ngrok.csproj",
+      "libs\\aspire\\src\\Shiny.Aspire.Hosting.Tunnel.Ssh\\Shiny.Aspire.Hosting.Tunnel.Ssh.csproj",
+      "libs\\aspire\\src\\Shiny.Aspire.Orleans.Client\\Shiny.Aspire.Orleans.Client.csproj",
+      "libs\\aspire\\src\\Shiny.Aspire.Orleans.Hosting\\Shiny.Aspire.Orleans.Hosting.csproj",
+      "libs\\aspire\\src\\Shiny.Aspire.Orleans.Server\\Shiny.Aspire.Orleans.Server.csproj",
+      "libs\\aspire\\tests\\Shiny.Aspire.Hosting.Gluetun.Tests\\Shiny.Aspire.Hosting.Gluetun.Tests.csproj",
+      "libs\\aspire\\tests\\Shiny.Aspire.Hosting.Tunnel.Tests\\Shiny.Aspire.Hosting.Tunnel.Tests.csproj",
+      "libs\\aspire\\tests\\Shiny.Aspire.Orleans.Tests\\Shiny.Aspire.Orleans.Tests.csproj"
+    ]
+  }
+}

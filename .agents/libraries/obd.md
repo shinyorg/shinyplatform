@@ -26,7 +26,7 @@ change unless there's a reason not to.
      (`Shiny.Obd.Ble`). A new transport must satisfy `IObdTransport`; a new adapter quirk belongs in
      an `IObdAdapterProfile`, not scattered through the connection.
    - Run the suite before considering the change complete:
-     `dotnet test tests/Shiny.Obd.Tests/Shiny.Obd.Tests.csproj` (the core libs build via `build.slnf`).
+     `dotnet test tests/Shiny.Obd.Tests/Shiny.Obd.Tests.csproj` (the core libs build via `obd.build.slnf`).
 
 2. **Documentation site** (`docs/src/content/docs/obd/`)
    - Update the relevant feature page (`index.mdx`, `commands.md`, `connection.md`, `transports.md`,

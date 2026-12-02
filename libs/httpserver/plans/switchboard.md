@@ -1,7 +1,7 @@
 # Shiny.Net.HttpServer.Switchboard — SignalR-shaped real-time calls over Server-Sent Events and `IAsyncEnumerable`
 
 **Status:** all six phases built and tested — see §8, including where the build departed from the plan.
-**Target version:** 1.5.0 (`version.json` → `1.5.0-beta.{height}`; release notes go under a
+**Target version:** 1.5.0 (release notes go under a
 `## 1.5 TBD` heading in the documentation repo — create it if it is not there yet).
 **Scope:** four new projects in this repo, a sample, tests, docs, skill and readme updates.
 **v1 = phases 1–6 below**, client results included. Deferred past v1: client → server streaming
@@ -675,10 +675,10 @@ the client generator does not care which.
 
 ## 8. Phases
 
-Each phase ends green: `dotnet build build.slnf` + `dotnet test`.
+Each phase ends green: `dotnet build httpserver.build.slnf` + `dotnet test`.
 
 ### Phase 1 — server core ✅
-- [x] Project scaffolding: `.Switchboard`, `.Switchboard.SourceGenerators` (packed into `.Switchboard`), in `build.slnf` / `.slnx`
+- [x] Project scaffolding: `.Switchboard`, `.Switchboard.SourceGenerators` (packed into `.Switchboard`), in `httpserver.build.slnf` / `.slnx`
 - [x] Protocol constants + payload DTOs with a `JsonSerializerContext`, plus a built-in primitives context so
       `(string, int)` arguments work without the app listing them
 - [x] Line registry, in-process lifetime (`BoardRuntime`), groups, users (`IUserIdProvider`)

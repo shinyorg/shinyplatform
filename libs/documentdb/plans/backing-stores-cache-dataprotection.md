@@ -170,7 +170,7 @@ That is the whole implementation — roughly 60 lines. The value is in the detai
 
 ## Four-artifact checklist
 
-- **Code + tests** — as above; both projects into `documentdb.slnf` and `build.slnf`.
+- **Code + tests** — as above; both projects into `documentdb.slnf` and `documentdb.build.slnf`.
 - **Docs** — new `caching.mdx` (with the "not a Redis replacement" opener, the provider TTL tier table, and the
   sliding-write-amplification note) and `data-protection.mdx` (with the `ProtectKeysWith` warning). Release
   notes: `feature` ×2.

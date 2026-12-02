@@ -1,0 +1,13 @@
+{
+  "solution": {
+    "path": "shinyplatform.slnx",
+    "projects": [
+      "libs\\firebase\\src\\Shiny.Firebase.iOS.Binding\\Shiny.Firebase.iOS.Binding.csproj",
+      "libs\\firebase\\src\\Shiny.Push.FirebaseMessaging\\Shiny.Push.FirebaseMessaging.csproj",
+      "libs\\firebase\\src\\Shiny.Firebase.Firestore.Android.Binding\\Shiny.Firebase.Firestore.Android.Binding.csproj",
+      "libs\\firebase\\src\\Shiny.Firebase.Firestore.iOS.Binding\\Shiny.Firebase.Firestore.iOS.Binding.csproj",
+      "libs\\firebase\\src\\Shiny.DocumentDb.Firestore.Mobile\\Shiny.DocumentDb.Firestore.Mobile.csproj",
+      "libs\\firebase\\tests\\Shiny.DocumentDb.Firestore.Mobile.Tests\\Shiny.DocumentDb.Firestore.Mobile.Tests.csproj"
+    ]
+  }
+}

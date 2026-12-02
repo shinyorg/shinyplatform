@@ -9,7 +9,7 @@ namespace Shiny.Net.HttpServer.SourceGenerators;
 /// Compile-time view of a route template: is it valid, and which tokens does it capture.
 /// <para>
 /// Deliberately a second implementation of the runtime parser rather than a shared one. The
-/// generator targets netstandard2.0 and cannot reference the net10.0 library, and the two answer
+/// generator targets netstandard2.0 and cannot reference the net11.0 library, and the two answer
 /// different questions anyway — this one only needs the token names and a yes/no on validity. The
 /// syntax the two accept is kept identical, and the round-trip is covered by tests.
 /// </para>

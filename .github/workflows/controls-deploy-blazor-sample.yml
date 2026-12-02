@@ -35,8 +35,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
 
-      # pinned to SDK 11.0.100 and workload set 11.0.100.1, the same as global.json — the workload commands
-      # below take the set from global.json's workloadVersion and must not pass --version (the SDK rejects both)
+      # pinned to SDK 11.0.100 and workload set 11.0.100.1 (the workload commands below pass the set)
       - name: Setup .NET
         uses: actions/setup-dotnet@v6
         with:
@@ -49,8 +48,8 @@ jobs:
       # turns that back into a build failure, but the workload is what actually fixes it.
       - name: Restore workloads
         run: |
-          dotnet workload install wasm-tools
-          dotnet workload restore "${{ env.SAMPLE_CSPROJ }}"
+          dotnet workload install wasm-tools --version 11.0.100.1
+          dotnet workload restore "${{ env.SAMPLE_CSPROJ }}" --version 11.0.100.1
 
       - name: Publish
         run: dotnet publish "${{ env.SAMPLE_CSPROJ }}" -c Release -o publish

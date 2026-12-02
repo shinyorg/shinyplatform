@@ -1,7 +1,7 @@
 # Admin: "is this database actually a DocumentDb store?"
 
 **Status:** plan only — nothing built.
-**Target version:** 13.x (see `version.json` → `13.0.0`; release note goes under a `## 13.x TBD` heading).
+**Target version:** 13.x (release note goes under a `## 13.x TBD` heading).
 **Scope:** `ShinyDocDbMyAdmin.Core` + both front ends (Blazor, TUI). One small addition to
 `IDatabaseProvider`. An optional engine-side phase is called out separately and is *not* recommended
 for the first cut.

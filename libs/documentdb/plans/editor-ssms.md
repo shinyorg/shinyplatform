@@ -161,7 +161,7 @@ exists to prevent.
 
 - Unit-testable pieces (`ServerLocator` RID selection, connection store, the LSP wiring seams) in a normal
   xUnit project; the VSIX itself is not covered by the repo's `dotnet test` run and must not be wired into
-  `build.slnf`.
+  `documentdb.build.slnf`.
 - A written manual matrix, run per SSMS/VS build and recorded with build numbers: install, activate, complete,
   diagnose, run, cancel, uninstall — on VS 2026 x64, SSMS 22 x64, SSMS 22 on Arm64.
 - CI builds the VSIX on a Windows runner and publishes it as an artifact; it does not gate the main build.

@@ -1,8 +1,8 @@
 name: 'shiny: Release'
 
-# Push a tag like v7.0.0 (or v7.0.0-beta.1 for a prerelease) to build every package at that version, push them to
-# NuGet and publish a GitHub release. Or run it by hand with a version, which creates the v<version> tag on the
-# commit it built. The tag is the version - there is nothing to bump in the repo. A suffix after '-' marks both the
+# Push a tag like shiny/v7.0.0 (or shiny/v7.0.0-beta.1 for a prerelease) to build every package at that version, push them to
+# NuGet and publish a GitHub release. Running it by hand is a dry run (build, test,
+# pack); only the tag pushes to NuGet. The tag is the version - there is nothing to bump in the repo. A suffix after '-' marks both the
 # NuGet packages and the GitHub release as prerelease. Toolchain pins match ci.yml - bump them together.
 on:
   push:
@@ -11,12 +11,12 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Version (e.g. 7.0.0 or 7.0.0-beta.1) - creates the v<version> tag
+        description: Version (e.g. 7.0.0 or 7.0.0-beta.1) - a dry run that builds, tests and packs; only the shiny/v* tag publishes
         required: true
 
 permissions:
   id-token: write   # required for NuGet trusted publishing (OIDC)
-  contents: write   # creates the GitHub release (and the tag, when run by hand)
+  contents: write   # creates the GitHub release
 
 defaults:
   run:
@@ -46,6 +46,14 @@ jobs:
     - name: Checkout
       uses: actions/checkout@v7
 
+    # Only a commit that is on main ships - a tag pushed from a feature branch, or a manual run from one, stops here.
+    - name: Require main
+      run: |
+        git fetch --no-tags origin main
+        if ! git merge-base --is-ancestor "$GITHUB_SHA" FETCH_HEAD; then
+          echo "::error::$GITHUB_SHA is not on main - releases are tagged from main"; exit 1
+        fi
+
     - name: Setup .NET
       uses: actions/setup-dotnet@v6
       with:
@@ -57,7 +65,7 @@ jobs:
 
     # Release packs on build (GeneratePackageOnBuild); Version overrides the 0.0.0-dev default in Directory.Build.props
     - name: Build
-      run: dotnet build Build.slnf /restore -m -property:Configuration=Release -property:EnableWindowsTargeting=true -property:Version="$VERSION"
+      run: dotnet build ../../shiny.build.slnf /restore -m -property:Configuration=Release -property:EnableWindowsTargeting=true -property:Version="$VERSION"
 
     - name: Collect packages
       run: |
@@ -73,6 +81,7 @@ jobs:
         if-no-files-found: error
 
     - name: NuGet Login (OIDC)
+      if: startsWith(github.ref, 'refs/tags/')
       id: nuget-login
       uses: NuGet/login@v1
       with:
@@ -81,6 +90,7 @@ jobs:
     # NuGet first: the GitHub release only appears once the packages it points at are live. The .snupkg files are
     # pushed alongside their .nupkg. --skip-duplicate so a re-run after a partial failure pushes only what is missing.
     - name: Publish NuGets
+      if: startsWith(github.ref, 'refs/tags/')
       run: >
         dotnet nuget push "artifacts/*.nupkg"
         --source https://api.nuget.org/v3/index.json
@@ -88,6 +98,7 @@ jobs:
         --skip-duplicate
 
     - name: GitHub Release
+      if: startsWith(github.ref, 'refs/tags/')
       env:
         GH_TOKEN: ${{ github.token }}
       run: >

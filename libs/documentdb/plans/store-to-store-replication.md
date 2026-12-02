@@ -1,7 +1,7 @@
 # Plan: Store-to-store replication (`IDocumentReplicator`)
 
 **Status:** Designed, not started.
-**Target version:** `10.1` (new feature → minor bump off the `10.0.x` line in `version.json`). Additive —
+**Target version:** `10.1` (new feature → minor bump off the `10.0.x` line). Additive —
 no breaking changes to existing contracts. Phased across `10.1` (copy) → `10.2` (incremental) → `10.3`
 (live); see [Phasing](#phasing).
 

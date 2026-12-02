@@ -80,7 +80,7 @@ Recommendations are given; items marked **OPEN** need a sign-off before building
    - (b) Drop these overloads from the set; callers use `db.Store`.
    Recommendation: (a) for parity. It's a moderate change in `UnitOfWork.cs` (two op records). Check the relational
    batch paths for merge support first. If they lack it, flush these ops one at a time inside the unit.
-4. **Version**: **DECIDED — v15.** Bump `version.json` to `15.0.0`. Release notes go under a new `## 15.0 TBD`
+4. **Version**: **DECIDED — v15.** Release as tag `documentdb/v15.0.0`. Release notes go under a new `## 15.0 TBD`
    section at the top of `release-notes.mdx`.
 5. **`Clear` inside a transaction on non-transactional providers**: `Target` is the root store there anyway (no
    explicit transaction engine). No change.

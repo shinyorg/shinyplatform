@@ -63,8 +63,7 @@ Each note is a single `<RN>` line, newest version section at the top of the file
 `main` is the only working branch (`v6.0` and older are left as they are). Versions come from git tags,
 not the repo - there is no `<PackageVersion>` to bump:
 
-- Push a `v7.0.0` (or `v7.0.0-beta.1`) tag on a `main` commit, or run the **Release** workflow by hand
-  with a version (it creates the tag). `release.yml` builds `Build.slnf` with `-p:Version=<tag>`, runs
+- Push a `v7.0.0` (or `v7.0.0-beta.1`) tag on a `main` commit, (a manual run of the workflow is a dry run that only builds, tests and packs). `release.yml` builds `mediator.build.slnf` with `-p:Version=<tag>`, runs
   the tests, pushes every package to NuGet (trusted publishing) and creates a GitHub release with
   generated notes. A `-suffix` makes both prerelease.
 - **CI** (`ci.yml`) builds and tests every push / PR to `main` the way a release does and publishes

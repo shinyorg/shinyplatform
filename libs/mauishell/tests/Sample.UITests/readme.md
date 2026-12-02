@@ -37,7 +37,7 @@ From an IDE or a plain `dotnet test`, the app has to be installed on the simulat
 `SAMPLE_UITEST_INSTALL=true` (reinstall the last build) or `SAMPLE_UITEST_BUILD=true` (build it too).
 Add `SAMPLE_UITEST_PLATFORM=android` for the emulator. `dotnet test mauishell.slnf` includes this project,
 so it needs the simulator as well. CI builds
-`Build.slnf`, which leaves it out.
+`mauishell.build.slnf`, which leaves it out.
 
 ## Requirements
 

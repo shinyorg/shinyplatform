@@ -75,7 +75,7 @@ Findings:
 6. **MAUI resources in the browser inner build.** The spike had no `MauiImage`, `MauiFont` or `MauiIcon` items. With `UseMaui=true`, Resizetizer will see them in the browser build too. Verify that Resizetizer skips unknown platforms or that we can turn it off for `browser` (`EnableMauiImageProcessing`-style switches), so that our own targets handle them as they do today. Also verify XAML inflation and `MauiProgram` with the MAUI source generators in a `UseMaui` browser build.
 7. **Single-project sample.** Add `samples/SampleSingle`: `net11.0-maccatalyst;net11.0-browser` (plus Android/iOS where CI has the workloads), using `Platform.Maui.Web.Sdk`.
 8. **Template.** `dotnet new` template for a single project with the browser TFM, plus a stand-alone web-only variant.
-9. **CI.** `build.slnf` keeps building. Add a job that builds SampleSingle for `net11.0-browser` and one native TFM.
+9. **CI.** `mauiplatforms.build.slnf` keeps building. Add a job that builds SampleSingle for `net11.0-browser` and one native TFM.
 10. **Docs.** Add a migration section to `docs/web/readme.md` (change the TFM, delete the `SupportedOSPlatform` workaround, `BROWSER` now comes from the SDK) and a single-project guide.
 
 ## Risks and open questions

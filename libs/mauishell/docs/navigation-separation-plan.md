@@ -286,7 +286,7 @@ Phase 0 is separable and non-breaking — it can land on its own. Everything fro
 - **Contract parity** — extend `NavigatorContractTests` to assert both `IShellNavigator` and
   `IPageNavigator` implement every Core member, and that no derived method differs from a base method only
   by optional/`params` tail (§2.2) — that's a compile-time trap worth a test that fails loudly.
-- **Samples** — `Sample` (Shell) and `SampleNav` (Navigation) both in `mauishell.slnf` and `Build.slnf`,
+- **Samples** — `Sample` (Shell) and `SampleNav` (Navigation) both in `mauishell.slnf` and `mauishell.build.slnf`,
   both built in CI.
 
 ## 8. Docs & required updates (per CLAUDE.md)

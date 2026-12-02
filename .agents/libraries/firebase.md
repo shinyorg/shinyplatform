@@ -69,8 +69,7 @@ or add a package: add a `<PackageVersion Include="X" Version="…" />` centrally
 
 ## Versioning and releases — tags, not files
 
-**The release tag is the version. There is nothing to bump in the repo.** Nerdbank.GitVersioning and the
-`version.json` files are gone (removed for 7.0.0 / 5.0.0). Work happens on `main`; CI (`.github/workflows/ci.yml`)
+**The release tag is the version. There is nothing to bump in the repo.** Work happens on `main`; CI (`.github/workflows/ci.yml`)
 builds every push and PR as `0.0.0-dev` without publishing. Releases come from `.github/workflows/release.yml`.
 
 Two products ship from here, on **different version lines**, each with its own tag:
@@ -86,13 +85,12 @@ stamps every project, both lines, with the same number.
 
 The Firestore bindings ride the **Push** line, so a `firestore-v*` release depends on them at the nearest `v*`
 tag behind the released commit (`git describe --match 'v[0-9]*'`). If the bindings changed, tag the Push line
-first. A suffix (`v7.0.0-beta.1`) makes a prerelease. `release.yml` can also be run by hand with a product and
-version; it creates the tag.
+first. A suffix (`v7.0.0-beta.1`) makes a prerelease. Running `release.yml` by hand
+(with a product and version) is a dry run; only a tag publishes.
 
-**History before tags.** No tags exist before `v7.0.0` / `firestore-v5.0.0`. Nerdbank used a 3-part
-`version.json`, so the NuGet version stayed fixed until someone edited the file, and every push to a `v*` branch
-re-built the same version and published nothing (`--skip-duplicate`). Commits after a version's first publish
-silently did not ship. NuGet publish timestamps are the source of truth for what shipped in a pre-7.0 release. Do
+**History before tags.** No tags exist before `v7.0.0` / `firestore-v5.0.0`, and before then a version
+stayed fixed until someone changed it by hand, so commits after a version's first publish silently did not ship.
+NuGet publish timestamps are the source of truth for what shipped in a pre-7.0 release. Do
 not retro-tag old commits.
 
 Published lines going in: Push 6.0.0 (and the three bindings) → 7.0.0, Firestore 4.0.1 → 5.0.0.

@@ -19,7 +19,7 @@ PR to it without publishing. **Releases come from tags only** — pushing `v14.5
 for a prerelease) runs `release.yml`, which builds every package at that version (`-p:Version`), pushes
 to NuGet, creates the GitHub release, then publishes the admin image + Docker Desktop extension under the
 same version (moving `latest` and the Dockhand stack pin only for stable versions) and syncs the skills.
-`release.yml` can also be run by hand with a version, which creates the tag. Nothing in the repo holds a
+Running `release.yml` by hand is a dry run (build, test, pack); only the tag publishes. Nothing in the repo holds a
 version; local builds are `0.0.0-dev` (`Directory.Build.props`).
 
 ## Removing or replacing code — no leftover cruft

@@ -24,4 +24,9 @@
         <None Include="$(MSBuildThisFileDirectory)nuget.txt" Pack="true" PackagePath="readme.txt"/>
         <None Include="$(MSBuildThisFileDirectory)readme.md" Pack="true" PackagePath="\"/>
     </ItemGroup>
+
+  <!-- moved from the library's former Directory.Packages.props -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
 </Project>

@@ -6,7 +6,7 @@
         <RootNamespace>ShinyDocDbMyAdmin.DemoVolume</RootNamespace>
 
         <!-- Dev-only regeneration tool: re-emits deploy/demo/seed-demo-volume.sql from
-             seed-demo.sql. Kept out of build.slnf so CI never runs it. -->
+             seed-demo.sql. Kept out of documentdb.build.slnf so CI never runs it. -->
     </PropertyGroup>
 
     <ItemGroup>

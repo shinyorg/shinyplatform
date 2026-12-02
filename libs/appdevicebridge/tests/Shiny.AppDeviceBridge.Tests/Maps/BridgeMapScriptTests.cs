@@ -31,7 +31,7 @@ public class BridgeMapScriptTests
     static string RepositoryRoot()
     {
         var directory = new DirectoryInfo(AppContext.BaseDirectory);
-        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "Shiny.AppDeviceBridge.slnx")))
+        while (directory is not null && !Directory.Exists(Path.Combine(directory.FullName, "src", "Shiny.AppDeviceBridge")))
             directory = directory.Parent;
 
         return directory?.FullName ?? throw new InvalidOperationException("Not inside the repository.");

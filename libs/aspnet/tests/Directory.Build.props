@@ -7,9 +7,9 @@
         <IsPackable>false</IsPackable>
         <IsTestProject>true</IsTestProject>
         <IsAotCompatible>false</IsAotCompatible>
-        <!-- xunit v3 runs on Microsoft.Testing.Platform -->
+        <!-- xunit v3 runs on Microsoft.Testing.Platform: each test project is an executable. Run it with
+             dotnet run (CI: .github/scripts/run-tests.sh), not `dotnet test`. -->
         <UseMicrosoftTestingPlatformRunner>true</UseMicrosoftTestingPlatformRunner>
-        <TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
     </PropertyGroup>
 
     <ItemGroup>

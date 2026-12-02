@@ -38,4 +38,9 @@
         <None Include="$(MSBuildThisFileDirectory)nuget.png" Pack="true" PackagePath="icon.png" />
         <None Include="$(MSBuildThisFileDirectory)readme.md" Pack="true" PackagePath="\" />
     </ItemGroup>
+
+  <!-- moved from the library's former Directory.Packages.props -->
+  <PropertyGroup>
+    <MauiVersion>11.0.10</MauiVersion>
+  </PropertyGroup>
 </Project>

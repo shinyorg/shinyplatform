@@ -9,6 +9,8 @@ on:
       - 'main'
     paths:
       - 'libs/actors/**'
+      - 'actors.build.slnf'
+      - 'actors.slnf'
       - 'Directory.Build.props'
       - '.github/workflows/actors-ci.yml'
       - '!libs/actors/docs/**'
@@ -17,6 +19,8 @@ on:
       - 'main'
     paths:
       - 'libs/actors/**'
+      - 'actors.build.slnf'
+      - 'actors.slnf'
       - 'Directory.Build.props'
       - '.github/workflows/actors-ci.yml'
       - '!libs/actors/docs/**'
@@ -59,13 +63,13 @@ jobs:
       run: sudo xcode-select -s /Applications/Xcode_27.1.app/Contents/Developer && xcodebuild -version
 
     - name: Build
-      run: dotnet build build.slnf /restore -m -property:Configuration=Release
+      run: dotnet build ../../actors.build.slnf /restore -m -property:Configuration=Release
 
     # Category=Network is real mDNS over a real LAN interface - not something a CI runner has.
-    # The suite is xunit v4 on Microsoft.Testing.Platform (global.json opts dotnet test in), so the filter and trx
-    # flags are xunit's own, not VSTest's --filter/--logger.
+    # The suite runs as its own executable (dotnet run), so the filter and trx flags are xunit's own: there is no
+    # global.json to opt dotnet test into Microsoft.Testing.Platform, and VSTest mode no longer runs it.
     - name: Test
-      run: dotnet test --project tests/Shiny.Actors.Tests/Shiny.Actors.Tests.csproj --configuration Release --filter-not-trait "Category=Network" --report-xunit-trx --report-xunit-trx-filename test-results.trx --results-directory tests/Shiny.Actors.Tests/TestResults
+      run: dotnet run --project tests/Shiny.Actors.Tests/Shiny.Actors.Tests.csproj -c Release -- -trait- "Category=Network" -trx tests/Shiny.Actors.Tests/TestResults/test-results.trx
 
     # always(): the point of these is the run where the Test step failed.
     - name: Post Test Results
@@ -85,7 +89,7 @@ jobs:
       run: dotnet build samples/Sample.Blazor/Sample.Blazor.csproj --configuration Release
 
     - name: Pack
-      run: dotnet pack build.slnf --configuration Release --no-build --output artifacts
+      run: dotnet pack ../../actors.build.slnf --configuration Release --no-build --output artifacts
 
     - name: Post NuGet Artifacts
       uses: actions/upload-artifact@v7

@@ -9,8 +9,8 @@ Guidance for Claude Code when working in this repository.
 
 **Shiny.Extensions** — a set of standalone .NET libraries (most ship as source generators) that are independent of the main Shiny client stack. Repo: `https://github.com/shinyorg/shinyplatform`. Packages are AOT/trim-clean where possible (`IsAotCompatible` is on for shipping libraries; source generators target `netstandard2.0`).
 
-- Target framework: `net10.0` (see `Directory.Build.props`, `BaseTargetFramework`).
-- Versioning: Nerdbank.GitVersioning via `version.json`. Release branches are named `v{major}` (current branch `v5`, main/PR target `v4`).
+- Target framework: `net11.0` (see `Directory.Build.props`, `BaseTargetFramework`).
+- **Versioning: the release tag is the version.** Push `extensions/vX.Y.Z` (or `extensions/vX.Y.Z-beta.1`) (running `extensions: Release` by hand is a dry run); `extensions-release.yml` builds at that version, pushes to NuGet and creates the GitHub release. Untagged builds are `0.0.0-dev`; nothing is bumped in the repo, and pushes to `main` never publish.
 - Packages are produced on `Release` builds (`GeneratePackageOnBuild`).
 
 ## Layout
@@ -24,7 +24,7 @@ Guidance for Claude Code when working in this repository.
 ## Build & test
 
 ```bash
-dotnet build Build.slnf          # build the shipping set
+dotnet build extensions.build.slnf          # build the shipping set
 dotnet test extensions.slnf      # run all test projects
 ```
 
@@ -71,7 +71,7 @@ Release notes live at `docs/src/content/docs/<area>/release-notes.mdx`.
 
 `type` is one of `feature | enhancement | fix | chore`. Add `breaking={true}` for breaking changes. The `<RN>` component is imported at the top of each file: `import RN from '/src/components/ReleaseNote.astro';`.
 
-**Which version to use:** take the raw `version` from `version.json` (currently `5.1.0`), **minus any beta/preview suffix**. Render the heading as `Major.Minor`, adding the patch segment only when it is non-zero.
+**Which version does a note go against?** The version the next `extensions/v*` tag will carry: find the last release with `git describe --tags --match 'extensions/v*' --abbrev=0` and go up a patch, minor or major as the change warrants. Render the heading as `Major.Minor`, adding the patch segment only when it is non-zero.
 
 **Where to put the note:**
 

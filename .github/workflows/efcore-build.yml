@@ -12,23 +12,14 @@ on:
       - 'main'
     paths:
       - 'libs/efcore/**'
+      - 'efcore.build.slnf'
+      - 'efcore.slnf'
       - 'Directory.Build.props'
       - '.github/workflows/efcore-build.yml'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
-
-# Nerdbank.GitVersioning appends Git*Version lines to $GITHUB_ENV once per project. With parallel
-# MSBuild (-m) the worker processes race on that file and tear lines, which the runner then rejects
-# with "Invalid format '1.0.0'" at the end of the step. Nothing here consumes those variables.
-#
-# PublicRelease applies to every step, not just Build: the Test step rebuilds the src projects, and
-# GeneratePackageOnBuild would otherwise emit a second, non-public (1.x.y-g<commit>) .nupkg next to the
-# real one, which the push glob then publishes too.
-env:
-  NBGV_SetCloudBuildVersionVars: false
-  PublicRelease: true
 
 defaults:
   run:
@@ -44,26 +35,23 @@ jobs:
     steps:
     - name: Checkout
       uses: actions/checkout@v7
-      with:
-          fetch-depth: 0   # nbgv computes {height} from full history
 
-    - name: Setup .NET 10.0
+    - name: Setup .NET 11.0
       uses: actions/setup-dotnet@v6
       with:
-          dotnet-version: '10.0.x'
+          dotnet-version: '11.0.x'
 
     # Desktop natives only — the iOS xcframework needs Xcode and the Android .so the NDK, neither of which
     # this job packs, so --skip-missing downgrades those two to warnings here.
     - name: Fetch sqlite-vec native binaries (desktop)
       run: bash build/build-sqlite-vec.sh --skip-missing
 
-    # xunit v3 runs on Microsoft.Testing.Platform, so trx comes from --report-trx (the VSTest
-    # "--logger trx" spelling is silently ignored here). TestingPlatformShowTestsFailure surfaces the
-    # failing test name, assertion and stack as MSBuild errors; without it the run reports only a count
-    # and points at a log file that lives on the runner, which makes a CI-only failure impossible to
-    # diagnose from the logs alone.
+    # xunit.v3 4 runs on Microsoft.Testing.Platform 2, which has no VSTest bridge, so `dotnet test` (VSTest without a
+    # global.json opt-in) can't run it. run-tests.sh runs each test project with `dotnet run --project`, keeps going
+    # after a failing project and fails the step if any failed. Failures print in full in the log; each project's trx
+    # lands in its own TestResults.
     - name: Test
-      run: dotnet test efcore.slnf --configuration Release -p:TestingPlatformShowTestsFailure=true -p:TestingPlatformCaptureOutput=false -- --report-trx
+      run: ../../.github/scripts/run-tests.sh tests -- -c Release --- --report-trx
 
     # always(): the point of these is the run where the Test step failed.
     - name: Post Test Results
@@ -81,7 +69,6 @@ jobs:
     needs: test
 
     permissions:
-      id-token: write   # required for NuGet trusted publishing (OIDC)
       contents: read
 
     # macOS because the packed Sqlite.Mobile package carries the iOS sqlite-vec xcframework (needs Xcode).
@@ -90,13 +77,11 @@ jobs:
     steps:
     - name: Checkout
       uses: actions/checkout@v7
-      with:
-          fetch-depth: 0   # nbgv computes {height} from full history
 
-    - name: Setup .NET 10.0
+    - name: Setup .NET 11.0
       uses: actions/setup-dotnet@v6
       with:
-          dotnet-version: '10.0.x'
+          dotnet-version: '11.0.x'
 
     # The Android sqlite-vec .so are compiled from source (see build/build-sqlite-vec.sh) so they get
     # 16 KB page alignment; that needs the NDK. Its toolchain is darwin-x86_64 only, so an arm64
@@ -115,7 +100,7 @@ jobs:
       run: bash build/build-sqlite-vec.sh
 
     - name: Build
-      run: dotnet build build.slnf /restore -m -property:Configuration=Release
+      run: dotnet build ../../efcore.build.slnf /restore -m -property:Configuration=Release
 
     - name: Post NuGet Artifacts
       uses: actions/upload-artifact@v7
@@ -123,14 +108,3 @@ jobs:
         name: nuget-artifacts
         path: 'libs/efcore/**/*.nupkg'
         retention-days: 5
-
-    - name: NuGet Login (OIDC)
-      id: nuget-login
-      if: ${{ github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/v') }}
-      uses: NuGet/login@v1
-      with:
-        user: aritchie
-
-    - name: Publish NuGets
-      if: ${{ github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/v') }}
-      run: dotnet nuget push "**/*.nupkg" --source https://api.nuget.org/v3/index.json --api-key ${{ steps.nuget-login.outputs.NUGET_API_KEY }} --skip-duplicate

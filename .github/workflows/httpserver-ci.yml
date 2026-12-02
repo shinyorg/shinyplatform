@@ -10,6 +10,8 @@ on:
       - 'main'
     paths:
       - 'libs/httpserver/**'
+      - 'httpserver.build.slnf'
+      - 'httpserver.slnf'
       - 'Directory.Build.props'
       - '.github/workflows/httpserver-ci.yml'
   pull_request:
@@ -17,6 +19,8 @@ on:
       - 'main'
     paths:
       - 'libs/httpserver/**'
+      - 'httpserver.build.slnf'
+      - 'httpserver.slnf'
       - 'Directory.Build.props'
       - '.github/workflows/httpserver-ci.yml'
 
@@ -41,29 +45,24 @@ jobs:
     - name: Checkout
       uses: actions/checkout@v7
 
-    # Both SDKs: global.json builds with 11, and the net10.0 test slice needs the 10 runtime.
     - name: Setup .NET
       uses: actions/setup-dotnet@v6
       with:
-          dotnet-version: |
-            10.0.x
-            11.0.100
+          dotnet-version: '11.0.100'
           workloads: maui-ios, maui-android, maui-maccatalyst, macos, wasm-tools
 
     - name: Select Xcode 27.1
       run: sudo xcode-select -s /Applications/Xcode_27.1.app/Contents/Developer && xcodebuild -version
 
     - name: Build
-      run: dotnet build build.slnf /restore -m -property:Configuration=Release
+      run: dotnet build ../../httpserver.build.slnf /restore -m -property:Configuration=Release
 
-    # No --no-build: build.slnf deliberately excludes the test project, so the previous step never
-    # produced its output. xunit v3 runs on Microsoft.Testing.Platform, so trx comes from
-    # --report-trx (the VSTest "--logger trx" spelling is silently ignored here).
-    # TestingPlatformShowTestsFailure surfaces the failing test name, assertion and stack as MSBuild
-    # errors; without it the run reports only a count and points at a log file that lives on the
-    # runner, which makes a CI-only failure impossible to diagnose from the logs alone.
+    # xunit.v3 4 runs on Microsoft.Testing.Platform 2, which has no VSTest bridge, so `dotnet test` (VSTest without a
+    # global.json opt-in) can't run it. run-tests.sh runs each test project with `dotnet run --project`, keeps going
+    # after a failing project and fails the step if any failed. Failures print in full in the log; each project's trx
+    # lands in its own TestResults.
     - name: Test
-      run: dotnet test tests/Shiny.Net.HttpServer.Tests/Shiny.Net.HttpServer.Tests.csproj --configuration Release -p:TestingPlatformShowTestsFailure=true -p:TestingPlatformCaptureOutput=false -- --report-trx --report-trx-filename test-results.trx
+      run: ../../.github/scripts/run-tests.sh tests/Shiny.Net.HttpServer.Tests -- -c Release --- --report-trx
 
     # always(): the point of these is the run where the Test step failed.
     - name: Post Test Results

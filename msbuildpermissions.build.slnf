@@ -1,0 +1,9 @@
+{
+  "solution": {
+    "path": "shinyplatform.slnx",
+    "projects": [
+      "libs\\msbuildpermissions\\src\\Shiny.Permissions.MSBuild\\Shiny.Permissions.MSBuild.csproj",
+      "libs\\msbuildpermissions\\tests\\Shiny.Permissions.MSBuild.Tests\\Shiny.Permissions.MSBuild.Tests.csproj"
+    ]
+  }
+}

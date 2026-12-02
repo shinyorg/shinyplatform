@@ -177,7 +177,7 @@ For each phase as it ships:
 - The matching `SKILLS/shiny-controls/*.md`.
 - A release note in `~/Desktop/dev/documentation/src/content/docs/controls/release-notes.mdx`.
 
-If the optional bridge is a new package, also: the slnx/`Build.slnf`, README badge, issue-template
+If the optional bridge is a new package, also: the slnx/`controls.build.slnf`, README badge, issue-template
 dropdowns, and the repo layout bullet.
 
 TODO: capture screenshots for the foldables sample (on request only).

@@ -114,7 +114,7 @@ and immutable, so one user's culture never leaks to another on Blazor Server.
 - [ ] `docs/controls/timezone-picker.md` + a row in the README index
 - [ ] `SKILLS/shiny-controls/timezone-picker.md` + a reference in `SKILL.md`
 - [ ] Docs site: `src/content/docs/controls/timezone-picker/`, the release notes, a sidebar node in `src/sidebar-topics.mjs`, and an "Input" entry in the homepage "UI Controls" card
-- [ ] If a new shared package is chosen: slnx, `Build.slnf`, the README badge + summary, both issue-template dropdowns, and the CLAUDE.md repo layout
+- [ ] If a new shared package is chosen: slnx, `controls.build.slnf`, the README badge + summary, both issue-template dropdowns, and the CLAUDE.md repo layout
 - [ ] TODO: capture screenshots for timezone-picker (not part of the build)
 
 ## Open decisions

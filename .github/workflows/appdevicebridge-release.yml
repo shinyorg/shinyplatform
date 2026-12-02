@@ -1,8 +1,8 @@
 name: 'appdevicebridge: Release'
 
-# Push a tag like v4.0.0 (or v4.0.0-beta.1 for a prerelease) to build every package at that version, push them to
-# NuGet and publish a GitHub release. Or run it by hand with a version, which creates the v<version> tag on the
-# commit it built. The tag is the version - there is nothing to bump in the repo. A suffix after '-' marks both the
+# Push a tag like appdevicebridge/v4.0.0 (or appdevicebridge/v4.0.0-beta.1 for a prerelease) to build every package at that version, push them to
+# NuGet and publish a GitHub release. Running it by hand is a dry run (build, test,
+# pack); only the tag pushes to NuGet. The tag is the version - there is nothing to bump in the repo. A suffix after '-' marks both the
 # NuGet packages and the GitHub release as prerelease. Runners and toolchain pins match ci.yml - bump them together.
 on:
   push:
@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Version (e.g. 4.0.0 or 4.0.0-beta.1) - creates the v<version> tag
+        description: Version (e.g. 4.0.0 or 4.0.0-beta.1) - a dry run that builds, tests and packs; only the appdevicebridge/v* tag publishes
         required: true
 
 permissions:
@@ -57,6 +57,14 @@ jobs:
     - name: Checkout
       uses: actions/checkout@v7
 
+    # Only a commit that is on main ships - a tag pushed from a feature branch, or a manual run from one, stops here.
+    - name: Require main
+      run: |
+        git fetch --no-tags origin main
+        if ! git merge-base --is-ancestor "$GITHUB_SHA" FETCH_HEAD; then
+          echo "::error::$GITHUB_SHA is not on main - releases are tagged from main"; exit 1
+        fi
+
     - name: Setup .NET 11.0
       uses: actions/setup-dotnet@v6
       with:
@@ -64,11 +72,11 @@ jobs:
           workloads: maui, macos
 
     - name: Build
-      run: dotnet build Build.slnf /restore -m -property:Configuration=Release -property:Version=${{ needs.version.outputs.version }}
+      run: dotnet build ../../appdevicebridge.build.slnf /restore -m -property:Configuration=Release -property:Version=${{ needs.version.outputs.version }}
 
     # Before anything is published. Debug, so the test build doesn't pack every referenced project a second time.
     - name: Test
-      run: dotnet test --project tests/Shiny.AppDeviceBridge.Tests/Shiny.AppDeviceBridge.Tests.csproj -c Debug
+      run: dotnet run --project tests/Shiny.AppDeviceBridge.Tests/Shiny.AppDeviceBridge.Tests.csproj -c Debug
 
     - name: Post Test Results
       if: ${{ always() }}
@@ -96,6 +104,14 @@ jobs:
     - name: Checkout
       uses: actions/checkout@v7
 
+    # Only a commit that is on main ships - a tag pushed from a feature branch, or a manual run from one, stops here.
+    - name: Require main
+      run: |
+        git fetch --no-tags origin main
+        if ! git merge-base --is-ancestor "$GITHUB_SHA" FETCH_HEAD; then
+          echo "::error::$GITHUB_SHA is not on main - releases are tagged from main"; exit 1
+        fi
+
     - name: Setup .NET 11.0
       uses: actions/setup-dotnet@v6
       with:
@@ -120,7 +136,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       id-token: write   # required for NuGet trusted publishing (OIDC)
-      contents: write   # creates the GitHub release (and the tag, when run by hand)
+      contents: write   # creates the GitHub release
 
     steps:
     - name: Download packages
@@ -134,6 +150,7 @@ jobs:
       run: find artifacts -type f | sort
 
     - name: NuGet Login (OIDC)
+      if: startsWith(github.ref, 'refs/tags/')
       id: nuget-login
       uses: NuGet/login@v1
       with:
@@ -142,6 +159,7 @@ jobs:
     # NuGet first: the GitHub release only appears once the packages it points at are live. The .snupkg files are
     # pushed alongside their .nupkg. --skip-duplicate so a re-run after a partial failure pushes only what is missing.
     - name: Publish NuGets
+      if: startsWith(github.ref, 'refs/tags/')
       run: >
         find artifacts -name '*.nupkg' -print0 | xargs -0 -I{}
         dotnet nuget push "{}"
@@ -150,6 +168,7 @@ jobs:
         --skip-duplicate
 
     - name: GitHub Release
+      if: startsWith(github.ref, 'refs/tags/')
       env:
         GH_TOKEN: ${{ github.token }}
       run: >

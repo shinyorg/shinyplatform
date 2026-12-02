@@ -69,7 +69,7 @@ Brute-force exact search scales roughly linearly with gallery size (`VectorIndex
 ## Windows
 
 On a **Windows host** the face and voice MAUI controls also target `net10.0-windows10.0.19041.0`
-(minimum 10.0.17763.0), and the face camera adapter reads `WindowsCameraFrame`'s BGRA8 buffer through
+(minimum 10.0.17763.0), and the face camera adapter reads `WindowsVideoFrame`'s BGRA8 buffer through
 the same upright-orientation and max-width pipeline as the other platforms.
 
 ```powershell

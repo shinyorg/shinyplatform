@@ -231,7 +231,7 @@ why this starts with a spike.
 3. **Cold start:** the app's `OnLaunched` has to forward `AppInstance.GetCurrent().GetActivatedEventArgs()` when the kind is `AppNotification`. Add that to the Windows lifecycle hooks in `Shiny.Hosting.Maui` / `.Uno` / `.Avalonia` / `.Native` so apps don't write it by hand.
 4. Push: route Windows push toast activation (`Platforms/Windows/PushManager.cs`) through the same handler into `IPushDelegate.OnEntry`.
 5. Unregister on app exit is not needed; re-registering on every start is idempotent.
-6. Trim/AOT: `AppNotificationManager` is a projection, but check `Build.slnf` stays at zero `IL2xxx`/`IL3xxx`.
+6. Trim/AOT: `AppNotificationManager` is a projection, but check `shiny.build.slnf` stays at zero `IL2xxx`/`IL3xxx`.
 7. Docs: a Windows section in `client/notifications/index.mdx` (packaged vs unpackaged, what the host does for you), and release notes for Local Notifications and Push Notifications.
 
 ## Verification matrix

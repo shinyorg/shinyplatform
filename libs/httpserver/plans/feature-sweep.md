@@ -1,6 +1,6 @@
 # Feature sweep — everything from the gap review
 
-Ordered by phase. Each phase ends green: `dotnet build build.slnf` + `dotnet test`.
+Ordered by phase. Each phase ends green: `dotnet build httpserver.build.slnf` + `dotnet test`.
 
 ## Phase 1 — core hygiene
 - [x] Telemetry: Meter + ActivitySource, W3C traceparent in/out (`Telemetry/`)
@@ -38,7 +38,7 @@ Ordered by phase. Each phase ends green: `dotnet build build.slnf` + `dotnet tes
 
 ## Status — all phases implemented
 
-Everything above is done and green: `dotnet build build.slnf` clean in Release with no IL
+Everything above is done and green: `dotnet build httpserver.build.slnf` clean in Release with no IL
 warnings, `dotnet test` at 1461 passing, and `dotnet publish -r osx-arm64` on Sample.Api still
 AOT-clean.
 
@@ -50,8 +50,8 @@ Two things deliberately did not land as originally sketched:
    this repo can add one without reimplementing the QUIC layer under msquic. The limitation is now
    documented on `Http3Options` so it is discoverable where someone would look for it.
 
-2. **`Shiny.Net.HttpServer.Mobile` is in the solution but not in `build.slnf`.** It multi-targets
+2. **`Shiny.Net.HttpServer.Mobile` is in the solution but not in `httpserver.build.slnf`.** It multi-targets
    net10.0-android/ios/maccatalyst, and the CI job provisions the SDK without those mobile
    workloads, so adding it to the filter would fail the build. To ship it, the CI job needs a step
    that provisions the android/ios/maccatalyst workloads before the build step, and the project
-   then goes back into `build.slnf`.
+   then goes back into `httpserver.build.slnf`.

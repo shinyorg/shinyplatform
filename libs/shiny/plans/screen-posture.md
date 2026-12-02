@@ -2,7 +2,7 @@
 
 Status: **implemented, uncommitted (2026-10-25)** — `IScreenPosture` in Shiny.Core for Android, iOS 27.1 and Blazor WASM,
 registered by every host; unit tests (Segments maths, de-dupe/subscription, browser segment parsing) pass; Shiny.Core builds
-for all 7 TFMs and `Build.slnf` has no IL/NU1107 warnings. Verified: Android on a Pixel Fold AVD (`adb emu posture 1/2/3` +
+for all 7 TFMs and `shiny.build.slnf` has no IL/NU1107 warnings. Verified: Android on a Pixel Fold AVD (`adb emu posture 1/2/3` +
 `rotate`: closed → None, half open → book / tabletop with dp fold rect, flat → Flat); iPhone Duo simulator (iOS 27.1) reports
 `IsSupported`, `Hinge = Closed` at 0° through the hinge interaction and no fold on the outer screen — **hinge transitions were not
 driven** (SpringBoard's display-tool / pose-override services refuse an unentitled client; Device Hub UI not tried); Chromium

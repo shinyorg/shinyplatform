@@ -5,7 +5,7 @@
         <IsPackable>false</IsPackable>
         <ImplicitUsings>enable</ImplicitUsings>
         <!-- Dev-only regeneration tool: downloads live boundaries and re-emits the embedded Data/*.cs.
-             Kept out of Build.slnf so CI never runs its network I/O. -->
+             Kept out of shiny.build.slnf so CI never runs its network I/O. -->
     </PropertyGroup>
 
     <ItemGroup>

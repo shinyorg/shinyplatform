@@ -1,8 +1,8 @@
 name: 'httpserver: Release'
 
-# Releases are tagged from main. Push a tag like v3.0.0 (or v3.0.0-beta.1 for a prerelease) to build every package at that version, test it, push it
-# to NuGet and publish a GitHub release. Or run it by hand with a version, which creates the v<version> tag on the
-# commit it built. The tag is the version - there is nothing to bump in the repo. A suffix after '-' marks both the
+# Releases are tagged from main. Push a tag like httpserver/v3.0.0 (or httpserver/v3.0.0-beta.1 for a prerelease) to build every package at that version, test it, push it
+# to NuGet and publish a GitHub release. Running it by hand is a dry run (build, test,
+# pack); only the tag pushes to NuGet. The tag is the version - there is nothing to bump in the repo. A suffix after '-' marks both the
 # NuGet packages and the GitHub release as prerelease. Toolchain pins match ci.yml - bump them together.
 on:
   push:
@@ -11,12 +11,12 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Version (e.g. 3.0.0 or 3.0.0-beta.1) - creates the v<version> tag
+        description: Version (e.g. 3.0.0 or 3.0.0-beta.1) - a dry run that builds, tests and packs; only the httpserver/v* tag publishes
         required: true
 
 permissions:
   id-token: write   # required for NuGet trusted publishing (OIDC)
-  contents: write   # creates the GitHub release (and the tag, when run by hand)
+  contents: write   # creates the GitHub release
 
 defaults:
   run:
@@ -57,9 +57,7 @@ jobs:
     - name: Setup .NET
       uses: actions/setup-dotnet@v6
       with:
-          dotnet-version: |
-            10.0.x
-            11.0.100
+          dotnet-version: '11.0.100'
           workloads: maui-ios, maui-android, maui-maccatalyst, macos, wasm-tools
 
     - name: Select Xcode 27.1
@@ -67,12 +65,16 @@ jobs:
 
     # Release packs on build (GeneratePackageOnBuild); Version overrides the 0.0.0-dev default in Directory.Build.props
     - name: Build
-      run: dotnet build build.slnf /restore -m -property:Configuration=Release -property:Version="$VERSION"
+      run: dotnet build ../../httpserver.build.slnf /restore -m -property:Configuration=Release -property:Version="$VERSION"
 
+    # xunit.v3 4 runs on Microsoft.Testing.Platform 2, which has no VSTest bridge, so `dotnet test` (VSTest without a
+    # global.json opt-in) can't run it. run-tests.sh runs each test project with `dotnet run --project`, keeps going
+    # after a failing project and fails the step if any failed. Failures print in full in the log; each project's trx
+    # lands in its own TestResults.
     # Nothing ships untested. The same Version as the build: the test project rebuilds the src projects, and
     # GeneratePackageOnBuild would otherwise repack them as 0.0.0-dev beside the real packages.
     - name: Test
-      run: dotnet test tests/Shiny.Net.HttpServer.Tests/Shiny.Net.HttpServer.Tests.csproj --configuration Release -property:Version="$VERSION" -p:TestingPlatformShowTestsFailure=true -p:TestingPlatformCaptureOutput=false
+      run: ../../.github/scripts/run-tests.sh tests/Shiny.Net.HttpServer.Tests -- -c Release -p:Version="$VERSION" --- --report-trx
 
     - name: Verify Native AOT
       run: dotnet publish samples/Sample.Api/Sample.Api.csproj -r osx-arm64 --configuration Release -property:Version="$VERSION"
@@ -92,6 +94,7 @@ jobs:
         if-no-files-found: error
 
     - name: NuGet Login (OIDC)
+      if: startsWith(github.ref, 'refs/tags/')
       id: nuget-login
       uses: NuGet/login@v1
       with:
@@ -100,6 +103,7 @@ jobs:
     # NuGet first: the GitHub release only appears once the packages it points at are live. The .snupkg files are
     # pushed alongside their .nupkg. --skip-duplicate so a re-run after a partial failure pushes only what is missing.
     - name: Publish NuGets
+      if: startsWith(github.ref, 'refs/tags/')
       run: >
         dotnet nuget push "artifacts/*.nupkg"
         --source https://api.nuget.org/v3/index.json
@@ -107,6 +111,7 @@ jobs:
         --skip-duplicate
 
     - name: GitHub Release
+      if: startsWith(github.ref, 'refs/tags/')
       env:
         GH_TOKEN: ${{ github.token }}
       run: >

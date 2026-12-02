@@ -891,8 +891,8 @@ export const categories: CategoryCopy[] = [
             },
             {
                 label: 'EF Core Extensions',
-                tagline: 'Mobile SQLite search, an outbox, temporal history and AI tools for EF Core 10',
-                summary: 'Feature packages that fill the gaps in EF Core 10, ported from Shiny DocumentDb. Each one plugs in through EF\'s own extension points — interceptors, conventions, the migrations SQL generator and query translation — and never asks you to derive from a base `DbContext`.',
+                tagline: 'Mobile SQLite search, an outbox, temporal history and AI tools for EF Core 11',
+                summary: 'Feature packages that fill the gaps in EF Core 11, ported from Shiny DocumentDb. Each one plugs in through EF\'s own extension points — interceptors, conventions, the migrations SQL generator and query translation — and never asks you to derive from a base `DbContext`.',
                 highlights: [
                     'Spatial (R*Tree), vector (sqlite-vec) and FTS5 search on SQLite — on iOS and Android too',
                     'A transactional outbox delivered with retries, dead letters and ordered partitions',

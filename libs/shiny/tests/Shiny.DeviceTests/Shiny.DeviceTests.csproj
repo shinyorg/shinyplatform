@@ -2,7 +2,7 @@
 
     <!--
         End-to-end tests that run inside a real app on a simulator, emulator or device. Driven by
-        Shiny.DeviceTests.Runner through the MAUI DevFlow agent - see readme.md. Not part of Build.slnf.
+        Shiny.DeviceTests.Runner through the MAUI DevFlow agent - see readme.md. Not part of shiny.build.slnf.
     -->
     <PropertyGroup>
         <TargetFrameworks>$(BaseTargetFramework)-android</TargetFrameworks>

@@ -25,7 +25,7 @@ it works in plain .NET for iOS/Android as well as MAUI.
 - `bindings/Shiny.Spotify.AppRemote.*` — low-level Spotify App Remote bindings (raw AAR / xcframework), kept as
   separate per-platform projects because they fail to compile when combined into one multi-target project.
   Consumed only by `Shiny.Spotify.Maui`. **Not shipped** (see below).
-- `build.slnf` — the CI build/pack filter. It intentionally contains **only** `Shiny.Music` and
+- `music.build.slnf` — the CI build/pack filter. It intentionally contains **only** `Shiny.Music` and
   `ShinyMusicKit.Binding`; that is the entire published surface.
 
 Packaging is driven by `Directory.Build.props` (`GeneratePackageOnBuild` in Release for all
@@ -37,11 +37,11 @@ We are **not** shipping or documenting the Spotify integration at this time. Tre
 its bindings as internal, experimental work only:
 
 - **Do not** package it. `src/Shiny.Spotify.Maui`, `bindings/Shiny.Spotify.AppRemote.Android`, and
-  `bindings/Shiny.Spotify.AppRemote.iOS` are all `IsPackable=false` and excluded from `build.slnf`. The
+  `bindings/Shiny.Spotify.AppRemote.iOS` are all `IsPackable=false` and excluded from `music.build.slnf`. The
   proprietary Spotify SDK binaries are **not** redistributed (fetched via
   `bindings/fetch-spotify-sdks.sh`). Keep those guarantees intact.
 - **Do not** mention Spotify in `readme.md`, the docs site, release notes, or the skill.
-- **Do not** add a `Shiny.Spotify.Maui` PackageId or `build.slnf` entry without an explicit decision to
+- **Do not** add a `Shiny.Spotify.Maui` PackageId or `music.build.slnf` entry without an explicit decision to
   release it.
 - The proprietary Spotify SDK binaries (Android `.aar`, iOS `SpotifyiOS.xcframework`) are fetched
   **automatically at build time** — each binding's `.csproj` runs `bindings/fetch-spotify-sdks.sh`

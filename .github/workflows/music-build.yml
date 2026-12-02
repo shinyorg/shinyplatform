@@ -12,6 +12,8 @@ on:
       - 'main'
     paths:
       - 'libs/music/**'
+      - 'music.build.slnf'
+      - 'music.slnf'
       - 'Directory.Build.props'
       - '.github/workflows/music-build.yml'
 
@@ -26,7 +28,6 @@ defaults:
 jobs:
   build:
     permissions:
-      id-token: write   # required for NuGet trusted publishing (OIDC)
       contents: read
 
     runs-on: macos-latest
@@ -34,17 +35,15 @@ jobs:
     steps:
     - name: Checkout
       uses: actions/checkout@v7
-      with:
-          fetch-depth: 0
 
-    - name: Setup .NET 10.0
+    - name: Setup .NET 11.0
       uses: actions/setup-dotnet@v6
       with:
-          dotnet-version: '10.0.x'
+          dotnet-version: '11.0.x'
           workloads: ios, android, maccatalyst
 
     - name: Build
-      run: dotnet build build.slnf /restore -m -property:Configuration=Release -property:PublicRelease=true
+      run: dotnet build ../../music.build.slnf /restore -m -property:Configuration=Release
 
     - name: Post NuGet Artifacts
       uses: actions/upload-artifact@v7
@@ -58,14 +57,3 @@ jobs:
         name: nugets
         path: ${{ github.workspace }}/libs/music/artifacts
         retention-days: 5
-
-    - name: NuGet Login (OIDC)
-      id: nuget-login
-      if: ${{ github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/v') }}
-      uses: NuGet/login@v1
-      with:
-        user: aritchie
-
-    - name: Publish NuGets
-      if: ${{ github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/v') }}
-      run: dotnet nuget push **\*.nupkg --source https://api.nuget.org/v3/index.json --api-key ${{ steps.nuget-login.outputs.NUGET_API_KEY }}

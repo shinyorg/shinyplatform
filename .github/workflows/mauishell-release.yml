@@ -1,6 +1,6 @@
 name: 'mauishell: Release'
 
-# Push a tag like v7.1.0 (or v7.1.0-beta1) to build the packages, push them to NuGet and publish a GitHub release
+# Push a tag like mauishell/v7.1.0 (or mauishell/v7.1.0-beta1) to build the packages, push them to NuGet and publish a GitHub release
 # with them attached. The tag is the version - there is nothing to bump in the repo. A suffix after '-' marks both the
 # NuGet packages and the GitHub release as prerelease.
 on:
@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: Version (e.g. 7.1.0) - creates the v<version> tag
+        description: Version (e.g. 7.1.0) - a dry run that builds, tests and packs; only the mauishell/v* tag publishes
         required: true
 
 permissions:
@@ -57,6 +57,15 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # Only a commit that is on main ships - a tag pushed from a feature branch, or a manual run from one, stops here.
+      - name: Require main
+        shell: bash
+        run: |
+          git fetch --no-tags origin main
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" FETCH_HEAD; then
+            echo "::error::$GITHUB_SHA is not on main - releases are tagged from main"; exit 1
+          fi
+
       - uses: actions/setup-dotnet@v6
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
@@ -64,7 +73,7 @@ jobs:
 
       # Release packs on build (GeneratePackageOnBuild); Version overrides the local placeholder in Directory.Build.props
       - name: Build
-        run: dotnet build Build.slnf /restore -m -c Release -p:Version="$env:VERSION" -p:ContinuousIntegrationBuild=true
+        run: dotnet build ../../mauishell.build.slnf /restore -m -c Release -p:Version="$env:VERSION" -p:ContinuousIntegrationBuild=true
 
       - name: Collect packages
         shell: pwsh
@@ -100,6 +109,7 @@ jobs:
           dotnet-version: ${{ env.DOTNET_VERSION }}
 
       - name: NuGet Login (OIDC)
+        if: startsWith(github.ref, 'refs/tags/')
         id: nuget-login
         uses: NuGet/login@v1
         with:
@@ -108,6 +118,7 @@ jobs:
       # NuGet first: a GitHub release only appears once the packages it points at are live. The .snupkg files are
       # pushed alongside their .nupkg.
       - name: Publish NuGets
+        if: startsWith(github.ref, 'refs/tags/')
         run: >
           dotnet nuget push "artifacts/*.nupkg"
           --source https://api.nuget.org/v3/index.json
@@ -115,6 +126,7 @@ jobs:
           --skip-duplicate
 
       - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/')
         env:
           GH_TOKEN: ${{ github.token }}
         run: >

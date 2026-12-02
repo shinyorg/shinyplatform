@@ -3,7 +3,7 @@
     <!--
         The device-test app's macOS head, on .NET MAUI's AppKit backend from dotnet/maui-labs (the Mac in the device matrix
         - AppKit rather than Mac Catalyst because Nearby has no Catalyst build). It links the shared App/ code from
-        Shiny.UniversalHubs.DeviceTests; only startup is its own. Not in Build.slnf. Build with no-incremental after
+        Shiny.UniversalHubs.DeviceTests; only startup is its own. Not in hubs.build.slnf. Build with no-incremental after
         editing the linked files.
     -->
     <PropertyGroup>

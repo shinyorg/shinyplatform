@@ -3,7 +3,7 @@
     <!--
         The device-test app's iOS and Android heads (the macOS head is Shiny.UniversalHubs.DeviceTests.MacOS, which links
         App/). Every copy hosts the scenario hub over every transport it has and runs scenarios against another copy, both
-        driven by Shiny.UniversalHubs.DeviceTests.Runner through the MAUI DevFlow agent - see readme.md. Not in Build.slnf.
+        driven by Shiny.UniversalHubs.DeviceTests.Runner through the MAUI DevFlow agent - see readme.md. Not in hubs.build.slnf.
     -->
     <PropertyGroup>
         <TargetFrameworks>net11.0-android;net11.0-ios</TargetFrameworks>

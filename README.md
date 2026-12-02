@@ -4,7 +4,7 @@ Every Shiny library, the [shinylib.net](https://www.shinylib.net) docs and the S
 has its own readme in its folder, and versions and releases on its own.
 
 **[Documentation](https://www.shinylib.net)** · **[Blog](https://www.shinylib.net/blog/)** ·
-**[AI skills](skills/README.md)** · **[Contributing / agents](AGENTS.md)**
+**[AI skills](skills/README.md)** · **[Contributing / agents](AGENTS.md)** · **[Releasing](RELEASING.md)**
 
 ## Libraries
 
@@ -50,7 +50,7 @@ Live samples running in the browser:
 |---|---|
 | [`docs/`](docs) | The shinylib.net site |
 | [`skills/`](skills) | The `shiny` AI skills plugin; install it with `claude plugin marketplace add shinyorg/shinyplatform` |
-| [`shinyplatform.slnx`](shinyplatform.slnx) | One solution for everything; `libs/<library>/<library>.slnf` filters it to one library |
+| [`shinyplatform.slnx`](shinyplatform.slnx) | One solution for everything; `<library>.slnf` (and `<library>.build.slnf`, what CI builds) filter it to one library |
 | [`.agents/`](.agents) | Library notes, CI and release guide, blog post rules |
 | [`.github/workflows/`](.github/workflows) | CI for every library, the docs and the skills |
 

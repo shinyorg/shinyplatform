@@ -793,7 +793,7 @@ provider-agnostic: Azure, OpenAI, ElevenLabs, Typecast, Microsoft.Extensions.AI,
 
 **Phase 1 notes**
 - v2 core types are deleted (D2). `Shiny.AiConversation.Maui` and `Shiny.AiConversation.MessageStores.SqliteDocDb`
-  are out of `Build.slnf` until Phase 4 / Phase 2 rebuild them; the samples still target the v2 API (Phase 4).
+  are out of `speech.build.slnf` until Phase 4 / Phase 2 rebuild them; the samples still target the v2 API (Phase 4).
   The Blazor sample deploy workflow triggers on `src/aiconversation/**` for `v*` branches and will fail until then.
 - Core no longer references Shiny.Speech / Shiny.Audio. The v2 sound effects (`Resources/*.wav`) were deleted
   with it; restore them into the Voice package in Phase 3 from git (`git show ac44360:src/aiconversation/Shiny.AiConversation/Resources/ok.wav`, etc.).
@@ -805,7 +805,7 @@ provider-agnostic: Azure, OpenAI, ElevenLabs, Typecast, Microsoft.Extensions.AI,
 
 ### Phase 2 — Persistence & context management (done 2026-10-29)
 - [x] `DocumentDbAiSessionStore` (SqliteDocDb): two document types, indexes on `SessionId`+`Sequence`, `LastActivity`.
-- [x] Rename the store package to `Shiny.AiConversation.Stores.SqliteDocDb` (D2a) and put it back in `Build.slnf`.
+- [x] Rename the store package to `Shiny.AiConversation.Stores.SqliteDocDb` (D2a) and put it back in `speech.build.slnf`.
 - [x] Rolling compaction (`IContextCompactor`, LLM summary, post-turn background run, hard-trim + message-cap fallbacks).
 - [x] Title interceptor, long-term memory interceptor.
 - [x] `search_conversations` / `read_conversation` (§5.7); spike FTS5 in Shiny.DocumentDb; `ExcludeFromSearch`.

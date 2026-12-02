@@ -17,8 +17,8 @@
 
         <!--
             The tvOS and web packages share one version. NextVersion is the next release:
-            - CI branch builds publish $(NextVersion)-preview.<run> (PreviewLabel)
-            - pushing a tag vX.Y.Z publishes exactly X.Y.Z (ReleaseVersion, set by CI from the tag)
+            - CI branch builds are $(NextVersion)-preview.<run> (PreviewLabel): workflow artifacts only, never pushed to NuGet
+            - pushing a tag mauiplatforms/vX.Y.Z publishes exactly X.Y.Z (ReleaseVersion, set by CI from the tag)
             - local builds are $(NextVersion)-dev, so they never look like a release
         -->
         <NextVersion>0.8.0</NextVersion>

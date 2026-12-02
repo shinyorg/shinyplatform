@@ -4,7 +4,7 @@ Status: **implemented, uncommitted (2026-10-26)** - `Shiny.AgeSignals` for iOS, 
 target (decided). The gates are `(int gate1, int? gate2, int? gate3)`, and the Android side ships against Play 0.0.4 now.
 Verified: 71 unit tests; the device-test suite on the iOS 27.0 simulator (eligibility round-trips through the Swift shim -
 `IsEligible = False`, all three regulatory flags parsed) and on a Play Store emulator (Pixel 9a, API 37, no account:
-`requestAgeSignalsAccess` reaches Play's AgeSignalsService and returns NOT_SHARED -> `Declined`); full `Build.slnf` with
+`requestAgeSignalsAccess` reaches Play's AgeSignalsService and returns NOT_SHARED -> `Declined`); full `shiny.build.slnf` with
 zero IL warnings; the nupkg carries the AAR and the iOS/macOS framework sidecars. **Not exercised:** the request sheet and the
 significant-update sheet (headless simulator), a SHARED Play answer (needs a Play account in a covered region), and a macOS
 runtime run (build only). AppDeviceBridge: not done.

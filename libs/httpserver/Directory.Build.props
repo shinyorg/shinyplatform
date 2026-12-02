@@ -4,7 +4,6 @@
 
   <PropertyGroup>
     <!-- this library pins packages transitively, so it keeps its full pin list and skips the root pins (see the root Directory.Packages.props) -->
-    <ShinyUseRootPackagePins>false</ShinyUseRootPackagePins>
   </PropertyGroup>
 
   <PropertyGroup>
@@ -25,4 +24,8 @@
     <None Include="$(MSBuildThisFileDirectory)readme.md" Pack="true" PackagePath="\" Visible="false" />
   </ItemGroup>
 
+  <!-- moved from the library's former Directory.Packages.props -->
+  <PropertyGroup>
+    <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
+  </PropertyGroup>
 </Project>

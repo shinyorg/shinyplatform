@@ -1,7 +1,7 @@
 name: 'mauiplatforms: Build'
 
 # Builds and tests the tvOS and web backends on every push and pull request.
-# - Pushes to main publish preview packages to nuget.org: <NextVersion>-preview.<run number>.
+# - Untagged builds are versioned <NextVersion>-preview.<run number> and are never published.
 # - Pushing a tag vX.Y.Z (or vX.Y.Z-beta.1 and so on) publishes exactly that version to nuget.org
 #   and creates a GitHub Release with the packages and the web sample attached.
 # - Pushes to main also deploy the web sample to GitHub Pages (https://www.shinylib.net/samples/mauiplatforms/).
@@ -16,6 +16,8 @@ on:
       - 'mauiplatforms/v*'
     paths:
       - 'libs/mauiplatforms/**'
+      - 'mauiplatforms.build.slnf'
+      - 'mauiplatforms.slnf'
       - 'Directory.Build.props'
       - '.github/workflows/mauiplatforms-build.yml'
   pull_request:
@@ -23,6 +25,8 @@ on:
       - 'main'
     paths:
       - 'libs/mauiplatforms/**'
+      - 'mauiplatforms.build.slnf'
+      - 'mauiplatforms.slnf'
       - 'Directory.Build.props'
       - '.github/workflows/mauiplatforms-build.yml'
 
@@ -76,10 +80,10 @@ jobs:
         fi
 
     - name: Build
-      run: dotnet build build.slnf -m -c Release ${{ steps.version.outputs.args }}
+      run: dotnet build ../../mauiplatforms.build.slnf -m -c Release ${{ steps.version.outputs.args }}
 
     - name: Test
-      run: dotnet test build.slnf --no-build -c Release ${{ steps.version.outputs.args }} --logger "console;verbosity=normal"
+      run: dotnet test ../../mauiplatforms.build.slnf --no-build -c Release ${{ steps.version.outputs.args }} --logger "console;verbosity=normal"
 
     - name: Build Single Project Sample
       # One MAUI project for Mac Catalyst and net11.0-browser (Platform.Maui.Web.Sdk), using a multi-targeted library
@@ -154,13 +158,13 @@ jobs:
 
     - name: NuGet Login (OIDC)
       id: nuget-login
-      if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || steps.version.outputs.release == 'true')
+      if: github.event_name == 'push' && steps.version.outputs.release == 'true'
       uses: NuGet/login@v1
       with:
         user: aritchie
 
     - name: Publish NuGets
-      if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || steps.version.outputs.release == 'true')
+      if: github.event_name == 'push' && steps.version.outputs.release == 'true'
       # Symbol packages (.snupkg) next to each .nupkg are pushed with it.
       run: dotnet nuget push "artifacts/nuget/*.nupkg" --source https://api.nuget.org/v3/index.json --api-key ${{ steps.nuget-login.outputs.NUGET_API_KEY }} --skip-duplicate
 

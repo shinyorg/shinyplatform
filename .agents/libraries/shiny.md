@@ -62,7 +62,7 @@ bridge needs an unpublished Shiny package, say so rather than pinning a beta sil
 ### Trim / AOT
 
 `Directory.Build.props` sets `IsTrimmable` + `IsAotCompatible` on every `src/` library (not `*.Build` /
-`*.SourceGenerators`), so don't repeat them in a csproj. A full build of `Build.slnf` has **zero** `IL2xxx`/`IL3xxx`
+`*.SourceGenerators`), so don't repeat them in a csproj. A full build of `shiny.build.slnf` has **zero** `IL2xxx`/`IL3xxx`
 warnings - keep it that way. Fix with annotations (`[DynamicallyAccessedMembers]` matching what the callee needs) or a
 `JsonTypeInfo<T>` / `JsonNode` API; a reflection-only public API gets `[RequiresUnreferencedCode]` +
 `[RequiresDynamicCode]` next to a safe overload. `[UnconditionalSuppressMessage]` only with a justification that is
@@ -83,10 +83,9 @@ also altered library behavior or documented guidance (write the note about *that
 ## Releasing
 
 `main` is the only working branch (`v5`/`v6` and older are left as they are). Versions come from git tags, not the
-repo - there is no `version.json` / Nerdbank.GitVersioning:
+repo:
 
-- Push a `v7.0.0` (or `v7.0.0-beta.1`) tag on a `main` commit, or run the **Release** workflow by hand with a version
-  (it creates the tag). `release.yml` builds `Build.slnf` with `-p:Version=<tag>`, pushes every package to NuGet
+- Push a `v7.0.0` (or `v7.0.0-beta.1`) tag on a `main` commit, (a manual run of the workflow is a dry run that only builds, tests and packs). `release.yml` builds `shiny.build.slnf` with `-p:Version=<tag>`, pushes every package to NuGet
   (trusted publishing) and creates a GitHub release with generated notes. A `-suffix` makes both prerelease.
 - **CI** (`ci.yml`) builds every push / PR to `main` the way a release does and publishes nothing. Its runner
   and toolchain pins match `release.yml` - bump them together.
@@ -198,9 +197,7 @@ real bus (a Pi is the usual target):
 - **Test the package, not a swapped DLL.** Dropping one rebuilt assembly into a published app fails
   with `BadImageFormatException` whenever the working tree differs from the published package's
   commit. Instead, clone the release commit into a scratch directory, apply only the fix, and pack it
-  with `-p:Version=<released version>` so it is exactly the released version (releases up to 6.6.0
-  used Nerdbank - pack those commits with `-p:PublicRelease=true` instead, as Nerdbank ignores
-  `-p:PackageVersion`). Then restore the consumer against a scratch feed, using `RestoreConfigFile` and
+  with `-p:Version=<released version>` so it is exactly the released version. Then restore the consumer against a scratch feed, using `RestoreConfigFile` and
   `NUGET_PACKAGES` environment variables so no real `NuGet.config` or package cache changes.
 - **A small file-based console app** (`#:package`, `#:property PublishAot=false`, `SelfContained`,
   `PublishSingleFile`, `dotnet publish -r linux-arm64`) copied to the device exercises the library
@@ -217,7 +214,7 @@ End-to-end suites that run inside a real app on a simulator/emulator/device, dri
 (an `org.shiny.devicetests` agent extension) by a host runner that also moves the simulated location, sends simctl
 pushes, relays BLE peer commands and serves the HTTP/data-sync/printer fixtures. `tests/Shiny.DeviceTests/readme.md`
 has the details; `tests/Shiny.DeviceTests/run.sh <ios|android|maccatalyst>` builds, installs and runs. Not in
-`Build.slnf`.
+`shiny.build.slnf`.
 
 - A missing capability is a **skip with a reason**, never a failure (`ctx.RequireCapability`, `RequireRealDevice`).
   A failing test is either a library bug or a test bug - triage before touching `src/`.

@@ -9,6 +9,11 @@
     package tags, the icon/readme files themselves) belongs in the library's own props.
   -->
 
+  <PropertyGroup Label="Library">
+    <!-- the libs/<library> folder this project lives in; Directory.Packages.props scopes its exceptions with it -->
+    <ShinyLibrary Condition="'$(ShinyLibrary)' == ''">$([System.Text.RegularExpressions.Regex]::Replace('$(MSBuildProjectDirectory)', '^.*[\\/]libs[\\/]([^\\/]+).*$', '$1'))</ShinyLibrary>
+  </PropertyGroup>
+
   <PropertyGroup Label="Package metadata">
     <Authors>aritchie;ShinyLib</Authors>
     <Owners>aritchie;shinylib</Owners>

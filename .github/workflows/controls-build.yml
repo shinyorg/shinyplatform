@@ -9,6 +9,8 @@ on:
       - 'main'
     paths:
       - 'libs/controls/**'
+      - 'controls.build.slnf'
+      - 'controls.slnf'
       - 'Directory.Build.props'
       - '.github/workflows/controls-build.yml'
   pull_request:
@@ -16,6 +18,8 @@ on:
       - 'main'
     paths:
       - 'libs/controls/**'
+      - 'controls.build.slnf'
+      - 'controls.slnf'
       - 'Directory.Build.props'
       - '.github/workflows/controls-build.yml'
 
@@ -38,20 +42,19 @@ jobs:
     - name: Checkout
       uses: actions/checkout@v7
 
-    # SDK 11.0.100 and workload set 11.0.100.1, the same as global.json: its net11.0-ios/-maccatalyst packs
-    # match Xcode 27.2 and carry the iOS 27.2 bindings Shiny.Maui.Controls.Foldables compiles against
-    # (UIHinge). setup-dotnet's `workloads:` always takes the latest, so the workloads are installed by hand.
-    # No --version here: the SDK rejects it when global.json already sets workloadVersion, and takes the set from there.
+    # SDK 11.0.100 and workload set 11.0.100.1: its net11.0-ios/-maccatalyst packs match Xcode 27.2 and carry the
+    # iOS 27.2 bindings Shiny.Maui.Controls.Foldables compiles against (UIHinge). setup-dotnet's `workloads:` always
+    # takes the latest, so the workloads are installed by hand with the set pinned.
     - name: Setup .NET
       uses: actions/setup-dotnet@v6
       with:
           dotnet-version: '11.0.100'
 
     - name: Install workloads
-      run: dotnet workload install maui macos
+      run: dotnet workload install maui macos --version 11.0.100.1
 
     - name: Build
-      run: dotnet build Build.slnf /restore -m -property:Configuration=Release
+      run: dotnet build ../../controls.build.slnf /restore -m -property:Configuration=Release
 
     - name: Post NuGet Artifacts
       uses: actions/upload-artifact@v7

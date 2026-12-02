@@ -12,7 +12,7 @@ these prove the radios, the operating systems and Shiny's platform code, which n
 | `tests/Shiny.UniversalHubs.DeviceTests.Runner` | Console app: preflight, build, install, launch, run every cell, JUnit. |
 | `tests/Shiny.UniversalHubs.DeviceTests.Shared` | The runner ↔ app wire contracts, linked into both. |
 
-None of the device-test projects are in `Build.slnf`, so CI doesn't build them.
+None of the device-test projects are in `hubs.build.slnf`, so CI doesn't build them.
 
 ## How it works
 

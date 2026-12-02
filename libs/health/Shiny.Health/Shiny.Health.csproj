@@ -34,7 +34,6 @@
     <ItemGroup>
         <None Include="..\nuget.png" Pack="true" PackagePath="icon.png" />
         <None Include="..\readme.md" Pack="true" PackagePath="\" />
-        <PackageReference Include="NerdBank.GitVersioning" PrivateAssets="All" />
     </ItemGroup>
 
     <PropertyGroup Condition="$(TargetFramework.Contains('android'))">

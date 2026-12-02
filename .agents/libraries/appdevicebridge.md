@@ -63,7 +63,7 @@ change unless there's a reason not to.
      downloads are pinned by version and SHA-256 there. Changing the shim's C surface means bumping
      `shiny_valhalla_abi_version` and `ExpectedAbiVersion` together; bumping valhalla-mobile means regenerating
      `valhalla-config.json` from its `default.json` and building road networks with the matching Valhalla. Because that
-     shim needs Xcode, `Shiny.AppDeviceBridge.Maps.Valhalla` is the one project left out of `Build.slnf`: CI cuts and
+     shim needs Xcode, `Shiny.AppDeviceBridge.Maps.Valhalla` is the one project left out of `appdevicebridge.build.slnf`: CI cuts and
      publishes its package from a separate macOS job, and the Windows job only ever builds its `net11.0` slice through
      the test project.
    - The trim/AOT analyzers are on for everything that ships. A change that introduces reflection or an
@@ -96,10 +96,9 @@ change unless there's a reason not to.
 ## Releasing
 
 `main` is the only working branch (`v1`–`v4` are left as they are). Versions come from git tags, not the
-repo — there is no `version.json` / Nerdbank.GitVersioning:
+repo:
 
-- Push a `v4.0.0` (or `v4.0.0-beta.1`) tag on a `main` commit, or run the **Release** workflow by hand
-  with a version (it creates the tag). `release.yml` builds `Build.slnf` on Windows and
+- Push a `v4.0.0` (or `v4.0.0-beta.1`) tag on a `main` commit, (a manual run of the workflow is a dry run that only builds, tests and packs). `release.yml` builds `appdevicebridge.build.slnf` on Windows and
   `Shiny.AppDeviceBridge.Maps.Valhalla` on macOS with `-p:Version=<tag>`, runs the tests, then pushes every
   package to NuGet (trusted publishing) and creates a GitHub release with generated notes. A `-suffix`
   makes both prerelease.

@@ -1,0 +1,15 @@
+{
+  "solution": {
+    "path": "shinyplatform.slnx",
+    "projects": [
+      "libs\\extensions\\src\\Shiny.Extensions.DependencyInjection.SourceGenerators\\Shiny.Extensions.DependencyInjection.SourceGenerators.csproj",
+      "libs\\extensions\\src\\Shiny.Extensions.DependencyInjection\\Shiny.Extensions.DependencyInjection.csproj",
+      "libs\\extensions\\src\\Shiny.Extensions.Reactive\\Shiny.Extensions.Reactive.csproj",
+      "libs\\extensions\\src\\Shiny.Extensions.Reflector.SourceGenerators\\Shiny.Extensions.Reflector.SourceGenerators.csproj",
+      "libs\\extensions\\src\\Shiny.Extensions.Reflector\\Shiny.Extensions.Reflector.csproj",
+      "libs\\extensions\\src\\Shiny.Extensions.Serialization.SourceGenerators\\Shiny.Extensions.Serialization.SourceGenerators.csproj",
+      "libs\\extensions\\src\\Shiny.Extensions.Serialization\\Shiny.Extensions.Serialization.csproj",
+      "libs\\extensions\\src\\Shiny.Extensions.Stores\\Shiny.Extensions.Stores.csproj"
+    ]
+  }
+}

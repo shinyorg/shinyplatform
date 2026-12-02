@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFrameworks>net10.0-ios26.5;net10.0-maccatalyst26.5</TargetFrameworks>
+    <TargetFrameworks>net11.0-ios;net11.0-maccatalyst</TargetFrameworks>
     <Nullable>enable</Nullable>
     <ImplicitUsings>true</ImplicitUsings>
     <IsBindingProject>true</IsBindingProject>
@@ -10,12 +10,6 @@
     <PackageTags>musickit;apple music;ios;maccatalyst;maui;shiny</PackageTags>
   </PropertyGroup>
 
-  <ItemGroup>
-    <PackageReference Include="Nerdbank.GitVersioning">
-      <PrivateAssets>all</PrivateAssets>
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
-    </PackageReference>
-  </ItemGroup>
 
   <ItemGroup>
     <XcodeProject Include="../native/ShinyMusicKit/ShinyMusicKit.xcodeproj">

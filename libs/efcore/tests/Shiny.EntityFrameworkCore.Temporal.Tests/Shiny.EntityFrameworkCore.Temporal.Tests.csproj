@@ -9,15 +9,14 @@
     </ItemGroup>
 
     <ItemGroup>
-        <!-- MySql.EntityFrameworkCore needs EF 10.0.12; raised here rather than lifting the library floor. -->
-        <PackageReference Include="Microsoft.EntityFrameworkCore" VersionOverride="10.0.12"/>
-        <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" VersionOverride="10.0.12"/>
-        <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" VersionOverride="10.0.12"/>
-        <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" VersionOverride="10.0.12"/>
-        <PackageReference Include="Microsoft.EntityFrameworkCore.Design" VersionOverride="10.0.12"/>
+        <PackageReference Include="Microsoft.EntityFrameworkCore"/>
+        <PackageReference Include="Microsoft.EntityFrameworkCore.Relational"/>
+        <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite"/>
+        <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer"/>
+        <PackageReference Include="Microsoft.EntityFrameworkCore.Design"/>
         <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL"/>
         <PackageReference Include="MySql.EntityFrameworkCore"/>
-        <PackageReference Include="Microsoft.Extensions.DependencyInjection" VersionOverride="10.0.12"/>
+        <PackageReference Include="Microsoft.Extensions.DependencyInjection"/>
         <PackageReference Include="Testcontainers.PostgreSql"/>
         <PackageReference Include="Testcontainers.MsSql"/>
         <PackageReference Include="Testcontainers.MySql"/>

@@ -176,7 +176,7 @@ expected result.
 
 - Docs: new page `appdevicebridge/shell.mdx` + sidebar entry in `astro.config.mjs`; mention the route filter in
   the security page; `npx astro build`.
-- Release note under `## 1.0 TBD` (version.json `1.0.0-beta` → heading per existing file):
+- Release note under `## 1.0 TBD` (heading per existing file):
   `<RN type="feature">` — Shell bridge: navigate/back/root/tab badges and `shell.navigated` over Shiny.Maui.Shell;
   Android, iOS, Mac Catalyst, Windows; macOS AppKit and Linux except badges (501).
 - `skills/shiny-appdevicebridge/SKILL.md`: section + `triggers:` (`IShellBridge`, `AddShellBridge`,

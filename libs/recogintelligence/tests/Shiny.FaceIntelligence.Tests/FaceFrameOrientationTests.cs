@@ -6,7 +6,7 @@ namespace Shiny.FaceIntelligence.Tests
 {
     public class FaceFrameOrientationTests
     {
-        // CameraFrame's contract is clockwise rotation, followed by a horizontal
+        // VideoFrame's contract is clockwise rotation, followed by a horizontal
         // mirror in upright space. Unique pixel labels catch orientation errors
         // that dimension-only tests and symmetric face images cannot detect.
         [Theory]

@@ -9,6 +9,7 @@ on:
       - 'main'
     paths:
       - 'libs/firebase/**'
+      - 'firebase.slnf'
       - 'Directory.Build.props'
       - '.github/workflows/firebase-ci.yml'
   pull_request:
@@ -16,6 +17,7 @@ on:
       - 'main'
     paths:
       - 'libs/firebase/**'
+      - 'firebase.slnf'
       - 'Directory.Build.props'
       - '.github/workflows/firebase-ci.yml'
 
@@ -56,10 +58,10 @@ jobs:
 
     # Release packs on build (GeneratePackageOnBuild) - packages come out as 0.0.0-dev here
     - name: Build
-      run: dotnet build firebase.slnf /restore -m -property:Configuration=Release
+      run: dotnet build ../../firebase.slnf /restore -m -property:Configuration=Release
 
     - name: Test
-      run: dotnet test tests/Shiny.DocumentDb.Firestore.Mobile.Tests --configuration Release --no-build
+      run: dotnet run --project tests/Shiny.DocumentDb.Firestore.Mobile.Tests --configuration Release --no-build
 
     - name: Publish Artifacts
       uses: actions/upload-artifact@v7
