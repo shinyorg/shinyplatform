@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:shiny="clr-namespace:Shiny;assembly=Shiny.Maui.Shell"
+             xmlns:vm="clr-namespace:Sample.Features.Voice.Pages"
+             x:Class="Sample.Features.Voice.Pages.VoiceRecognizePage"
+             x:DataType="vm:VoiceRecognizeViewModel"
+             Title="Voice Recognize">
+
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Home"
+                     shiny:Navigate.Route="Home"
+                     shiny:Navigate.RelativeNavigation="False" />
+    </ContentPage.ToolbarItems>
+
+    <VerticalStackLayout Padding="24" Spacing="20" VerticalOptions="Center">
+        <Button Text="Record &amp; Identify"
+                Command="{Binding IdentifyCommand}"
+                IsEnabled="{Binding IsIdle}" />
+        <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" />
+        <Border Padding="16,12" BackgroundColor="#CC000000" StrokeShape="RoundRectangle 14">
+            <VerticalStackLayout Spacing="4">
+                <Label Text="{Binding ResultText}"
+                       TextColor="White"
+                       FontSize="18"
+                       HorizontalTextAlignment="Center" />
+                <!-- Measured distance + clip level: tells a near miss apart from a broken recording. -->
+                <Label Text="{Binding DiagnosticText}"
+                       TextColor="#99FFFFFF"
+                       FontSize="11"
+                       HorizontalTextAlignment="Center" />
+            </VerticalStackLayout>
+        </Border>
+    </VerticalStackLayout>
+
+</ContentPage>
