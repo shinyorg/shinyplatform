@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <IsAotCompatible>true</IsAotCompatible>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591;CS1573</NoWarn>
+    <Description>A small, AOT-safe, Orleans-style virtual actor framework that runs anywhere .NET runs - including .NET MAUI.</Description>
+    <PackageTags>actors;orleans;virtual-actors;maui;aot;shiny</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Shiny.Actors.Testing" />
+    <InternalsVisibleTo Include="Shiny.Actors.Notifications" />
+  </ItemGroup>
+
+  <!-- the generator ships inside this package: one reference, no second install -->
+  <ItemGroup>
+    <ProjectReference Include="..\Shiny.Actors.SourceGenerators\Shiny.Actors.SourceGenerators.csproj" ReferenceOutputAssembly="false" PrivateAssets="all" />
+    <None Include="..\Shiny.Actors.SourceGenerators\bin\$(Configuration)\netstandard2.0\Shiny.Actors.SourceGenerators.dll" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
+  </ItemGroup>
+
+</Project>

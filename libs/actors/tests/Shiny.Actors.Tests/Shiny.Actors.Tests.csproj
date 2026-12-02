@@ -1,0 +1,39 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />
+    <PackageReference Include="Shiny.DocumentDb.Sqlite" />
+    <!-- GeneratorTests drive the generator directly to check its diagnostics -->
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
+    <!-- MeshTests: the real UniversalHubs host and client over an in-memory HTTP connection -->
+    <PackageReference Include="Shiny.UniversalHubs.Http" />
+    <PackageReference Include="Shiny.Net.HttpServer.Testing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Shiny.Actors\Shiny.Actors.csproj" />
+    <ProjectReference Include="..\..\src\Shiny.Actors.HttpServer\Shiny.Actors.HttpServer.csproj" />
+    <ProjectReference Include="..\..\src\Shiny.Actors.Jobs\Shiny.Actors.Jobs.csproj" />
+    <ProjectReference Include="..\..\src\Shiny.Actors.DocumentDb\Shiny.Actors.DocumentDb.csproj" />
+    <ProjectReference Include="..\..\src\Shiny.Actors.Testing\Shiny.Actors.Testing.csproj" />
+    <ProjectReference Include="..\..\src\Shiny.Actors.Discovery\Shiny.Actors.Discovery.csproj" />
+    <ProjectReference Include="..\..\src\Shiny.Actors.Notifications\Shiny.Actors.Notifications.csproj" />
+    <ProjectReference Include="..\..\src\Shiny.Actors.Mesh\Shiny.Actors.Mesh.csproj" />
+    <!-- what the NuGet package does for consumers through analyzers/dotnet/cs -->
+    <ProjectReference Include="..\..\src\Shiny.Actors.SourceGenerators\Shiny.Actors.SourceGenerators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="true" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+</Project>

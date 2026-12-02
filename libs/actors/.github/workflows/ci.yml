@@ -1,0 +1,87 @@
+name: CI
+
+# Every push to main, and every pull request into it: build, test, verify NativeAOT and pack the way a release does,
+# without publishing. Releases come from tags - see release.yml. Toolchain pins match release.yml - bump them together.
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths-ignore:
+      - 'skills/**'
+      - 'docs/**'
+  pull_request:
+    branches: [ main ]
+    paths-ignore:
+      - 'skills/**'
+      - 'docs/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    # EnableWindowsTargeting is job-wide: every step that restores (test, publish, build) must see the same
+    # TargetFrameworks, or it rewrites Shiny.Actors.Notifications' project.assets.json without the Windows target and
+    # the --no-build Pack fails with NETSDK1005.
+    env:
+      EnableWindowsTargeting: true
+
+    # macOS: Shiny.Actors.Notifications targets iOS, Android and Mac Catalyst, and the samples include a MAUI app.
+    # EnableWindowsTargeting (job env) adds its Windows target too - drop it and the package silently ships without a Windows lib.
+    runs-on: xcode-27
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v7
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v6
+      with:
+          dotnet-version: '11.0.100'
+          workloads: maui-ios, maui-android, maui-maccatalyst, maui-windows, wasm-tools
+
+    # the xcode-27 image still defaults to Xcode 26, while the net11 workloads ship the 27.x iOS/Mac Catalyst packs
+    - name: Select Xcode 27.1
+      run: sudo xcode-select -s /Applications/Xcode_27.1.app/Contents/Developer && xcodebuild -version
+
+    - name: Build
+      run: dotnet build build.slnf /restore -m -property:Configuration=Release
+
+    # Category=Network is real mDNS over a real LAN interface - not something a CI runner has.
+    # The suite is xunit v4 on Microsoft.Testing.Platform (global.json opts dotnet test in), so the filter and trx
+    # flags are xunit's own, not VSTest's --filter/--logger.
+    - name: Test
+      run: dotnet test --project tests/Shiny.Actors.Tests/Shiny.Actors.Tests.csproj --configuration Release --filter-not-trait "Category=Network" --report-xunit-trx --report-xunit-trx-filename test-results.trx --results-directory tests/Shiny.Actors.Tests/TestResults
+
+    # always(): the point of these is the run where the Test step failed.
+    - name: Post Test Results
+      if: ${{ always() }}
+      uses: actions/upload-artifact@v7
+      with:
+        name: test-results
+        path: tests/**/TestResults/*.trx
+        retention-days: 5
+        if-no-files-found: warn
+
+    # The library's promise: zero trim/AOT warnings in a real NativeAOT app (TreatWarningsAsErrors makes any one fatal).
+    - name: Verify Native AOT
+      run: dotnet publish samples/Sample.Console/Sample.Console.csproj -r osx-arm64 --configuration Release
+
+    - name: Build Blazor WebAssembly sample
+      run: dotnet build samples/Sample.Blazor/Sample.Blazor.csproj --configuration Release
+
+    - name: Pack
+      run: dotnet pack build.slnf --configuration Release --no-build --output artifacts
+
+    - name: Post NuGet Artifacts
+      uses: actions/upload-artifact@v7
+      with:
+        name: nuget-artifacts
+        path: |
+          artifacts/*.nupkg
+          artifacts/*.snupkg
+        retention-days: 5
