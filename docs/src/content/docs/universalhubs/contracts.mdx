@@ -1,0 +1,193 @@
+---
+title: Contracts & Source Generator
+description: Describe a hub with one [UniversalHubContract] interface - the source generator builds the client proxy, hub dispatcher, typed pushes and client calls, and can export the contract for other repos.
+---
+
+A hub is described by **one interface** marked `[UniversalHubContract]`. Put it somewhere both sides can see it: a
+shared project, or the same app when a device can play either role.
+
+```csharp
+using Shiny.UniversalHubs;
+
+[UniversalHubContract]
+public interface IGameHub
+{
+    // client -> host
+    Task<JoinResult> Join(string playerName, string? avatarFile);
+    Task<MoveResult> MakeMove(int cell);
+    Task Rematch();
+    IAsyncEnumerable<int> Countdown(int from, CancellationToken cancellationToken);
+
+    // host -> clients
+    event Action<GameState> StateChanged;
+    event Action<string, string> Emote;
+
+    // host -> one client, which answers
+    Func<string, Task<bool>> ConfirmResign { get; set; }
+}
+```
+
+## Methods: client → host
+
+| Return type | Meaning |
+|---|---|
+| `Task` | Completes once the hub method has run on the host |
+| `Task<T>` | Returns the hub method's result |
+| `IAsyncEnumerable<T>` | Streams items as the hub yields them. Breaking out of the loop cancels the hub method |
+
+- **`CancellationToken`**: a trailing `CancellationToken` parameter is never sent over the wire. Cancelling it on the
+  client cancels the hub method on the host.
+- **Parameters** can be any type the hub's serializer handles: primitives, records, arrays and so on.
+- **Names are the wire identity.** Methods are called **by name**, so names must be unique (no overloads), and renaming
+  a method breaks clients that are already deployed. Add new methods rather than changing existing ones.
+
+## Events: host → clients
+
+Events are fire-and-forget pushes from the host. They must be `Action` or `Action<T1..T4>`:
+
+```csharp
+event Action Pinged;
+event Action<GameState> StateChanged;
+event Action<string, string> Emote;
+```
+
+On the client they are ordinary .NET events on the generated proxy. On the host the generator turns each one into a
+method you call on a push target: `Clients.All.StateChanged(state)`.
+
+## Client Calls: host → client, with an answer
+
+A client call is a get/set **delegate property** returning `Task` or `Task<T>`. The client assigns the handler; the host
+calls it and waits for the answer:
+
+```csharp
+[UniversalHubContract]
+public interface IGameHub
+{
+    Func<string, Task<bool>> ConfirmResign { get; set; }
+    Func<int, CancellationToken, Task> Countdown { get; set; }   // a trailing CancellationToken is optional
+}
+
+// client
+client.Hub.ConfirmResign = async question => await this.ShowDialog(question);
+
+// host - in a hub, or through IHubContext
+bool resign = await this.Clients.Caller.ConfirmResign("Resign the game?");
+await hubContext.Clients.Client(connectionId).Countdown(3);
+```
+
+- **Exactly one client.** A call with an answer goes to `Caller`, `Client(id)`, or a target that holds one connection (a
+  [user](/universalhubs/hosting/#users) with one device, say). A target with none or several throws
+  `InvalidOperationException`.
+- **In order.** The call reaches the client after the pushes the host made to it before the call.
+- **Failures.** A handler that throws, or one that isn't assigned, fails the call on the host with a
+  `HubRemoteException` carrying its message. The connection stays up.
+- **Timeouts and cancellation.** The host waits up to `UniversalServerOptions.ClientCallTimeout` (30 seconds, zero or
+  less for no limit), then throws a `TimeoutException`. When it stops waiting (timeout, or its own token), the
+  client's `CancellationToken` is cancelled.
+- **Dropped links.** A link that drops fails the waiting call with `HubDisconnectedException`. A call is never kept for
+  a [resume](/universalhubs/hosting/#dropped-links--resume): a client held after a drop can't take one until it's back.
+- **Threads.** Handlers run on a background thread, concurrently with each other and with pushes.
+- **Older clients** (before client calls) can't answer one. Calling one throws `HubException`.
+- **Every transport** carries them: Bluetooth (GATT frames and the L2CAP link), HTTP with or without WebSockets,
+  Multipeer and Nearby. [Dynamic hubs](/universalhubs/dynamic-hubs/) call by name.
+
+## Serialization
+
+Every argument, result and event value is serialized on its own with its static type, through an `IHubSerializer`. The
+default, `JsonHubSerializer`, uses Shiny's AOT-friendly JSON, so **every type that crosses the wire must be in a
+`JsonSerializerContext`**, including primitives used as arguments:
+
+```csharp
+[JsonSerializable(typeof(JoinResult))]
+[JsonSerializable(typeof(MoveResult))]
+[JsonSerializable(typeof(GameState))]
+[JsonSerializable(typeof(string))]
+[JsonSerializable(typeof(int))]
+[JsonSourceGenerationOptions(UseStringEnumConverter = true)]
+public partial class GameJsonContext : JsonSerializerContext;
+
+// at startup, on both sides
+Shiny.Json.AddContext(GameJsonContext.Default);
+```
+
+To use something else (MessagePack, protobuf…), implement `IHubSerializer` and either register it for the whole app
+(`services.AddSingleton<IHubSerializer, MySerializer>()` before `AddUniversalServer` / `AddUniversalHubClient`) or give
+it to one hub:
+
+```csharp
+public interface IHubSerializer
+{
+    string Name { get; }                          // "json", "msgpack" - travels in the handshake
+    byte[] Serialize<T>(T value);
+    T Deserialize<T>(ReadOnlySpan<byte> data);
+}
+
+server.AddHub<GameHub>("game", hub => hub.Serializer(new MessagePackHubSerializer()).UseHttp());   // host
+services.AddUniversalHubClient<IGameHub>("game", o => o.Serializer(new MessagePackHubSerializer()).UseHttp());   // client
+```
+
+- **The serializer's `Name` travels in the handshake.** A hub refuses a client whose serializer has another name, so a
+  mismatch fails at connect rather than on the first call. Two serializers with the same name must read each other.
+- **Values travel exactly as the serializer wrote them**, on every transport.
+- **[Dynamic hubs](/universalhubs/dynamic-hubs/) are JSON.**
+
+## What Gets Generated
+
+The generator ships inside the `Shiny.UniversalHubs` package, so there's nothing to install.
+
+| Generated | For | Example |
+|---|---|---|
+| Client proxy | every `[UniversalHubContract]` interface | `GameHubClient : HubProxy, IGameHub, IHubProxy<IGameHub>` |
+| Typed pushes | every contract event | `Clients.All.StateChanged(state)` |
+| Typed client calls | every contract delegate property | `await Clients.Caller.ConfirmResign("Resign?")` |
+| Hub dispatcher | every `class X : UniversalHub<TContract>` | maps method names to typed calls, with no reflection |
+| `IHubContext<X>.Clients` | every hub | a C# 14 extension property: `hubContext.Clients.Group("a").Emote(...)` |
+
+| Aspect | Details |
+| --- | --- |
+| **Proxy name** | the interface name without its leading `I`, plus `Client`. Change it with `[UniversalHubContract(ProxyName = "MyClient")]`. |
+| **Contracts from other assemblies** | proxies are generated for contracts declared in a referenced assembly too. Those proxies are `internal`. |
+| **Projects in the same solution** | a project reference doesn't carry the analyzer the way the package does. Reference `Shiny.UniversalHubs` as a package, or add the generator with `OutputItemType="Analyzer"`. |
+
+## Exporting a Contract
+
+A client that can't reference a shared contracts assembly (another repo, another team) can compile the contract from
+one generated file. Mark the contract `[ExportHubContract]` and tell the build where to put it:
+
+```csharp
+[UniversalHubContract, ExportHubContract(Namespace = "Game.Contracts")]   // Namespace is optional - the contract's own
+public interface IGameHub { ... }
+```
+
+```xml
+<PropertyGroup>
+  <UniversalHubsContractsOutputPath>$(MSBuildThisFileDirectory)../GameClient/Contracts</UniversalHubsContractsOutputPath>
+</PropertyGroup>
+```
+
+- **Each build writes `{Namespace}.{Contract}.Contract.g.cs`** there: the interface (methods, events and client calls,
+  with its `ProxyName`), every record, class, struct and enum it uses that's declared in the project, and a
+  `JsonSerializerContext` for them (`GameHubContractJsonContext`, with the options of the project's own context that
+  covers those types). The client compiles it as is, registers the context with `Json.AddContext(...)`, and gets its
+  proxy from the generator.
+- **Types from other assemblies** (the BCL, packages) are referenced, not copied.
+- **Types it can't copy** (generic, nested, abstract, with a base class, or a second type with the same name) get a
+  `SUH011` warning. The client declares those itself.
+- **The file only changes when the contract does**, so it doesn't churn the client's git status. In the project that
+  declares the contract it sits behind `#if SHINY_UNIVERSALHUBS_CONTRACT_EXPORT` and compiles to nothing.
+
+## Diagnostics
+
+| Id | Problem |
+|---|---|
+| `SUH001` | The hub doesn't implement a contract method, or the signature doesn't match. A trailing `CancellationToken` on the hub method is optional |
+| `SUH002` | A method returns something other than `Task`, `Task<T>` or `IAsyncEnumerable<T>` |
+| `SUH003` | Overloaded method names |
+| `SUH004` | An event that isn't `Action` / `Action<…>`, or has more than 4 arguments |
+| `SUH005` | `UniversalHub<T>` where `T` isn't an interface marked `[UniversalHubContract]` |
+| `SUH006` | Generic methods, `ref` / `out` / `in` / pointer parameters, or more than 255 parameters |
+| `SUH007` | An indexer, or a property that isn't a delegate. Contracts declare methods, `Action` events and client calls |
+| `SUH008` | A generic contract, or one declared inside a generic type |
+| `SUH009` | A member named like one of the generated proxy's (`Hub`, `OnPush`, `RegisterHubProxy`, the proxy's class name, ...), or a method and an event with the same name |
+| `SUH010` | A client call that isn't a get/set delegate property returning `Task` or `Task<T>` (no setter, `init`, another return type, a `CancellationToken` that isn't last, `ref` parameters), or one declared twice |
+| `SUH011` | A warning: a type left out of an [exported contract](#exporting-a-contract) |

@@ -1,0 +1,274 @@
+---
+title: Shell | AI Integration
+description: Use source generation to produce AI-compatible route metadata and navigation tools for Microsoft.Extensions.AI
+---
+
+Shiny Shell's source generation can produce metadata and navigation methods designed for AI tool calling via [Microsoft.Extensions.AI](https://www.nuget.org/packages/Microsoft.Extensions.AI). An AI chat client can discover your app's routes, understand their purpose, extract parameters from natural language, and navigate to the correct page — all with generated `AITool` instances.
+
+:::note
+AI extensions are **opt-in**: set `ShinyMauiShell_GenerateAiExtensions` to `true` in your `.csproj` and reference the `Microsoft.Extensions.AI` NuGet package. Turning them on without the package is a **SHINY003** compiler error. The generated tools serialize through the library's source-generated `ShinyShellJsonContext`, so they work in trimmed and AOT apps.
+:::
+
+## Prerequisites
+
+Install the `Microsoft.Extensions.AI` NuGet package:
+```bash
+dotnet add package Microsoft.Extensions.AI
+```
+
+## How It Works
+
+The AI integration builds on the same `[ShellMap]` and `[ShellProperty]` attributes you already use. Add `description` parameters that explain **user intent** rather than just naming the page, and the source generator produces everything the AI needs.
+
+The flow:
+
+1. AI calls `GetAiToolApplicableGeneratedRoutes()` to discover what pages exist and what they do
+2. AI matches user intent to the right route based on descriptions
+3. AI extracts parameter values from natural language
+4. AI calls `NavigateToRoute()` with the route and parameters
+5. The app navigates and the form is pre-populated
+
+## Describing Routes for AI
+
+The `description` parameter on `[ShellMap]` tells the AI **when** to use this route. Write it as intent signals, not page names:
+
+```csharp
+// Good — describes user intent
+[ShellMap<WorkOrderPage>(description: "Use when the user reports something broken, malfunctioning, needing repair, or any physical problem that needs to be fixed")]
+
+// Bad — just names the page
+[ShellMap<WorkOrderPage>(description: "Work order page")]
+```
+
+## Describing Parameters for AI
+
+The `description` parameter on `[ShellProperty]` tells the AI **how to infer** the value from what the user said:
+
+```csharp
+// Good — tells AI to extract and infer
+[ShellProperty("Summarize what is broken based on what the user said", required: true)]
+public string Description { get; set; } = string.Empty;
+
+[ShellProperty("Infer urgency from the user's tone. Must be: Low, Medium, High, or Urgent", required: true)]
+public WorkOrderPriority Priority { get; set; } = WorkOrderPriority.Medium;
+
+// Bad — just names the field
+[ShellProperty("The description")]
+public string Description { get; set; } = string.Empty;
+```
+
+## Supported Property Types
+
+`NavigateToRoute` accepts `Dictionary<string, string>` from the AI and automatically converts string values to the correct property type. The following types are supported:
+
+| Type | Conversion |
+|:-----|:-----------|
+| `string` | Direct assignment |
+| `int`, `long`, `short`, `byte` | `T.Parse(value)` |
+| `float`, `double`, `decimal` | `T.Parse(value)` |
+| `bool` | `bool.Parse(value)` |
+| `Guid`, `DateTime`, `DateTimeOffset`, `TimeSpan` | `T.Parse(value)` |
+| `Uri` | `new Uri(value)` |
+| **Enums** | `Enum.Parse(typeof(T), value, true)` — case-insensitive |
+| Other types | `Convert.ChangeType` fallback |
+
+Enums work especially well with AI — the model naturally outputs the enum member name as a string (e.g. `"Urgent"`), and the generator handles the parsing with case-insensitive matching.
+
+## Complete AI-Compatible ViewModel
+
+```csharp
+public enum WorkOrderPriority { Low, Medium, High, Urgent }
+
+[ShellMap<WorkOrderPage>(description: "Use when the user reports something broken, malfunctioning, needing repair, maintenance, or service")]
+public partial class WorkOrderViewModel(INavigator navigator) : ObservableObject
+{
+    [ShellProperty("Summarize what is broken based on what the user said", required: true)]
+    public string Description { get; set; } = string.Empty;
+
+    [ShellProperty("Infer urgency from the user's tone. Must be: Low, Medium, High, or Urgent", required: true)]
+    public WorkOrderPriority Priority { get; set; } = WorkOrderPriority.Medium;
+
+    [ShellProperty("The physical location if the user mentioned one, otherwise leave empty", required: false)]
+    public string Location { get; set; } = string.Empty;
+}
+```
+
+:::tip
+AI-compatible ViewModels do **not** need to implement `IQueryAttributable`. The generated `NavigateToRoute` sets `[ShellProperty]` properties directly on the ViewModel instance — no query attribute plumbing required.
+:::
+```
+
+## Generated AI Class — `AiMauiShellTools`
+
+When AI extensions are enabled, the source generator produces an `AiMauiShellTools` class (name configurable via `ShinyMauiShell_AiToolsClassName`) and a DI registration extension. The class takes `INavigator` via constructor injection and is designed to be registered as a singleton.
+
+### Properties
+
+#### `Prompt`
+
+A pre-formatted string describing all AI-applicable routes, their descriptions, and parameters. Designed to be included in an AI system message so the model knows which routes are available without calling a discovery tool first.
+
+```csharp
+public string Prompt { get; }
+```
+
+#### `Tools`
+
+Ready-to-use `AITool[]` instances for route discovery and navigation. This is the recommended way to wire up AI tools — no manual `AIFunctionFactory.Create` calls needed.
+
+```csharp
+public AITool[] Tools { get; }
+```
+
+### Methods
+
+#### `GetAiToolApplicableGeneratedRoutes`
+
+Returns only routes that have a `description` on `[ShellMap]` **and** at least one `[ShellProperty]`. These are routes an AI can meaningfully discover and navigate to.
+
+```csharp
+[Description("This provides a list of AI tool applicable routes")]
+public GeneratedRouteInfo[] GetAiToolApplicableGeneratedRoutes();
+```
+
+#### `NavigateToRoute`
+
+AI-friendly navigation that accepts `Dictionary<string, string>` and dispatches to `NavigateTo<TViewModel>` with direct property setters. String values are automatically converted to the target property type (see [Supported Property Types](#supported-property-types)). Returns a confirmation message string.
+
+```csharp
+[Description("Navigate to a route in the application, passing parameters as key-value pairs. Returns a confirmation message.")]
+public Task<string> NavigateToRoute(
+    [Description("The route name to navigate to")] string route,
+    [Description("Route parameters as key-value pairs")] Dictionary<string, string>? args = null);
+```
+
+### DI Registration — `AddAiTools()`
+
+A generated extension method on `ShinyAppBuilder` that registers `AiMauiShellTools` as a singleton:
+
+```csharp
+public static ShinyAppBuilder AddAiTools(this ShinyAppBuilder builder);
+```
+
+### Static Extension — `GetGeneratedRouteInfo`
+
+`GetGeneratedRouteInfo()` remains as a static extension method on `INavigator` (in the `AiExtensions` class) returning all routes with parameter metadata, regardless of AI applicability:
+
+```csharp
+public static GeneratedRouteInfo[] GetGeneratedRouteInfo(this INavigator navigator);
+```
+
+## GeneratedRouteInfo Types
+
+```csharp
+namespace Shiny.Infrastructure;
+
+public record GeneratedRouteInfo(
+    string Route,                        // Route name from [ShellMap]
+    string Description,                  // Description from [ShellMap] (empty if not provided)
+    GeneratedRouteParameter[] Parameters // All [ShellProperty] properties
+);
+
+public record GeneratedRouteParameter(
+    string ParameterName,                // Property name — used as key in NavigateToRoute args
+    string Description,                  // From [ShellProperty("...")] — empty if not provided
+    string TypeName,                     // CLR type: "string", "int", "bool", etc.
+    bool IsRequired                      // From [ShellProperty(required: ...)]
+);
+```
+
+:::note
+All `[ShellProperty]` properties are included in `GeneratedRouteInfo.Parameters`, even those without descriptions. The `Description` field is an empty string when no description is provided.
+:::
+
+The same route descriptions are available at runtime without the AI extensions, through
+[`IRouteRegistry`](/mauishell/sourcegen#listing-routes-at-runtime).
+
+## Wiring Up AI Tools
+
+Register `AiMauiShellTools` via the generated `AddAiTools()` extension in your `MauiProgram.cs`:
+
+```csharp
+builder.UseShinyShell(x => x
+    .AddGeneratedMaps()
+    .AddAiTools()          // registers AiMauiShellTools as singleton
+);
+```
+
+Then inject `AiMauiShellTools` into your ViewModel and use the `Tools` and `Prompt` properties:
+
+```csharp
+using Microsoft.Extensions.AI;
+
+public class ChatViewModel(AiMauiShellTools aiTools)
+{
+    // Seed the system prompt with route info
+    history.Add(new ChatMessage(ChatRole.System,
+        $"You are a helpful assistant. {aiTools.Prompt}"));
+
+    // Use ready-to-use AITool instances
+    var options = new ChatOptions { Tools = [.. aiTools.Tools] };
+    var response = await chatClient.GetResponseAsync(history, options);
+}
+```
+
+## Why Two Tools?
+
+The two-tool design (discover + navigate) scales to any number of routes without registering a separate tool per page. The AI:
+
+1. Calls `GetRoutes` (backed by `GetAiToolApplicableGeneratedRoutes`) to see all available pages, their descriptions, and parameter schemas
+2. Matches the user's intent to the right route based on descriptions
+3. Calls `NavigateToRoute` with the extracted route name and parameters
+
+This avoids registering a generated `NavigateToWorkOrder(...)` tool for every page — which doesn't scale and pollutes the tool list.
+
+## What Makes a Route "AI Applicable"?
+
+`GetAiToolApplicableGeneratedRoutes` filters to routes that meet **both** criteria:
+
+- The `[ShellMap]` has a non-null `description`
+- The ViewModel has at least one `[ShellProperty]`
+
+Routes like your home page or settings page that don't need AI parameter filling are excluded automatically. This keeps the AI's tool response focused on pages it can actually act on.
+
+## Configuring AI Extensions
+
+AI extensions are **opt-in** and are turned on and customized via MSBuild properties in your `.csproj`:
+
+```xml
+<PropertyGroup>
+    <!-- Enable AI extensions (opt-in, requires Microsoft.Extensions.AI) -->
+    <ShinyMauiShell_GenerateAiExtensions>true</ShinyMauiShell_GenerateAiExtensions>
+
+    <!-- Customize the generated AI tools class name (default: AiMauiShellTools) -->
+    <ShinyMauiShell_AiToolsClassName>MyAppAiTools</ShinyMauiShell_AiToolsClassName>
+
+    <!-- Customize the generated static extensions class name (default: AiExtensions) -->
+    <ShinyMauiShell_AiExtensionsClassName>MyAppRouteExtensions</ShinyMauiShell_AiExtensionsClassName>
+
+    <!-- Customize the AI navigate method name (default: NavigateToRoute) -->
+    <ShinyMauiShell_AiNavigateMethodName>GoToPage</ShinyMauiShell_AiNavigateMethodName>
+</PropertyGroup>
+```
+
+| Property | Default | Controls |
+|---|---|---|
+| `ShinyMauiShell_GenerateAiExtensions` | `false` | `AiMauiShellTools` class, `AddAiTools()`, `GetAiToolApplicableGeneratedRoutes`, `NavigateToRoute`, and `Prompt`. Opt-in: set to `true` to generate them. Requires `Microsoft.Extensions.AI` (**SHINY003** error if missing) |
+| `ShinyMauiShell_AiToolsClassName` | `AiMauiShellTools` | Class name for the generated AI tools class |
+| `ShinyMauiShell_AiExtensionsClassName` | `AiExtensions` | Class name for the static route info extensions class |
+| `ShinyMauiShell_AiNavigateMethodName` | `NavigateToRoute` | Method name for the AI-friendly navigate method |
+
+:::note
+When AI extensions are disabled, `GetGeneratedRouteInfo` is still generated as a static extension on `INavigator` — only the `AiMauiShellTools` class and `AddAiTools()` extension are omitted. See [Source Generation](/mauishell/sourcegen/#configuring-source-generation) for all available MSBuild properties.
+:::
+
+## Tips for Better AI Descriptions
+
+| Do | Don't |
+|:---|:------|
+| Describe **user intent signals** | Name the page |
+| "Use when the user reports something broken" | "Work order form" |
+| Tell AI to **infer** from context | Expect exact field values |
+| "Infer urgency from tone" | "The priority level" |
+| Make optional fields truly optional | Require everything |
+| "Leave empty if not mentioned" | Require the user to state everything |

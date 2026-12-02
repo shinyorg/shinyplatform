@@ -1,0 +1,68 @@
+---
+title: Wi-Fi
+description: The current network and its changes, scanning, connecting, known networks, the radio and the hotspot for a Shiny.AppDeviceBridge web app, backed by Shiny.Net.Wifi
+---
+
+import NugetBadge from '/src/components/NugetBadge.astro';
+import BridgeApi from '/src/components/BridgeApi.astro';
+
+<NugetBadge name="Shiny.AppDeviceBridge.Wifi" />
+
+The Wi-Fi bridge gives the page the current network and its changes, scanning, connecting, known networks, the radio and the hotspot, backed by Shiny.Net.Wifi.
+
+## Install and register
+
+```bash
+dotnet add package Shiny.AppDeviceBridge.Wifi
+```
+
+```csharp
+builder.UseAppDeviceBridge(
+    bridge => bridge.AddWifiBridge(hotspot: false),
+    webApp => { /* … */ }
+);
+```
+
+| Client | C# | TypeScript |
+| --- | --- | --- |
+| `IWifiBridge` | `AddWifiBridgeClient()` | `WifiBridge` |
+
+## Details
+
+What works depends on the platform. iOS can't scan, and Android can't toggle the radio.
+`GET /_bridge/wifi` lists the platform's capabilities, and any call it lacks returns `501`. Linux
+uses NetworkManager through `Shiny.Net.Wifi.Linux`, which the bridge picks automatically.
+`wifi.changed` and `wifi.hotspot` only run while a page listens to them. Permissions come from Shiny.Net.Wifi: location on
+Android; the Access Wi-Fi Information and Hotspot Configuration entitlements on iOS.
+
+## From the page
+
+```ts
+import { WifiBridge } from "@shinyorg/appdevicebridge";
+
+const wifi = new WifiBridge();
+await wifi.requestAccess();
+
+const networks = await wifi.scan();
+networks.sort((a, b) => b.signalStrengthPercent - a.signalStrengthPercent);
+
+await wifi.onChanged(e => console.log("now on", e.current?.ssid ?? "nothing"));
+await wifi.connect({ ssid: "Shop-Floor", passphrase, security: "Wpa2Psk", timeoutMs: 20_000 });
+```
+
+## Requests
+
+<BridgeApi bridges={["WifiBridge"]} show="requests" />
+
+## Events
+
+<BridgeApi bridges={["WifiBridge"]} show="events" />
+
+## Types
+
+<BridgeApi bridges={["WifiBridge"]} show="types" />
+
+## Security
+
+These routes sit under `AppDeviceBridgePolicies.Bridges` like every other bridge: callers on this device by default.
+See [Security](/appdevicebridge/security/).

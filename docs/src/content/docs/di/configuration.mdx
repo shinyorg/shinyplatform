@@ -1,0 +1,24 @@
+---
+title: Configuration
+---
+import AiSkill from '/src/components/AiSkill.astro';
+
+## MSBuild Configuration
+
+| Property | Default | Description |
+|---|---|---|
+| `ShinyDIExtensionMethodName` | `AddGeneratedServices` | Name of the generated extension method |
+| `ShinyDIExtensionNamespace` | Global namespace | Namespace for the generated code |
+| `ShinyDIExtensionInternalAccessor` | `false` | Generate `internal` instead of `public` extension method |
+
+```xml
+<PropertyGroup>
+    <ShinyDIExtensionMethodName>AddMyServices</ShinyDIExtensionMethodName>
+    <ShinyDIExtensionNamespace>My.Namespace</ShinyDIExtensionNamespace>
+    <ShinyDIExtensionInternalAccessor>true</ShinyDIExtensionInternalAccessor>
+</PropertyGroup>
+```
+
+## AI Coding Assistant
+
+<AiSkill skillName="shiny-di" />

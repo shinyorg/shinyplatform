@@ -1,0 +1,66 @@
+---
+title: DataGrid
+description: A feature-rich data grid for .NET MAUI and Blazor modeled on MudBlazor — typed columns, sorting, filtering, grouping, aggregates, selection, inline editing, detail rows, a tree/hierarchy mode, paging, virtualization, and column resize/reorder
+---
+import NugetDownloads from '/src/components/NugetDownloads.astro';
+import PlatformSupport from '/src/components/PlatformSupport.astro';
+import AiSkill from '/src/components/AiSkill.astro';
+
+`DataGrid` is a feature-rich data grid modeled on [MudBlazor's DataGrid](https://www.mudblazor.com/components/datagrid). On **Blazor** it's a generic `DataGrid<TItem>` that renders a semantic HTML `<table>`; on **MAUI** it's a **pure cross-platform composite** — a `Grid` header over a virtualized `CollectionView`, with no per-platform native handlers — so it looks and behaves identically on iOS, Android, Windows, and Mac.
+
+- <NugetDownloads name="Shiny.Maui.Controls" />
+- <NugetDownloads name="Shiny.Blazor.Controls" />
+
+<PlatformSupport frameworks={["maui", "blazor"]} />
+
+**MAUI**
+
+<img src="/images/datagrid/s1.png" width="260" alt="DataGrid" />
+
+| Frozen columns | Grouping & summaries | Detail row | TreeDataGrid |
+|:---:|:---:|:---:|:---:|
+| <img src="/images/datagrid/s2.png" width="200" alt="Pinned columns on .NET MAUI" /> | <img src="/images/datagrid/s3.png" width="200" alt="Grouped rows with totals on .NET MAUI" /> | <img src="/images/datagrid/s4.png" width="200" alt="An expanded detail row on .NET MAUI" /> | <img src="/images/datagrid/s5.png" width="200" alt="A tree grid on .NET MAUI" /> |
+
+**Blazor**
+
+<img src="/images/datagrid/blazor-s1.png" width="420" alt="Sorting, grouping and paging on Blazor" />
+
+| Frozen columns | Grouping & summary rows | Detail rows | Tree grid |
+|:---:|:---:|:---:|:---:|
+| <img src="/images/datagrid/blazor-s2.png" width="260" alt="First and last columns pinned with a sticky header on Blazor" /> | <img src="/images/datagrid/blazor-s3.png" width="260" alt="Rows grouped by department with Total and Average summary rows on Blazor" /> | <img src="/images/datagrid/blazor-s4.png" width="260" alt="An expanded breakdown row under Ada Lovelace on Blazor" /> | <img src="/images/datagrid/blazor-s5.png" width="260" alt="A TreeDataGrid with Engineering expanded on Blazor" /> |
+
+## Features
+
+- **Typed & template columns** — `PropertyColumn` (expression-bound, auto title/format) and `TemplateColumn` (custom cell/edit/header/footer content)
+- **Sorting** — click headers; single or multi-sort with order badges
+- **Filtering** — per-column filter **menu**, an inline filter **row**, or a **toolbar** quick-search; type-aware operators (string/number/date/bool/enum)
+- **Grouping** — any number of nested levels, with expandable group rows
+- **Summary rows** — totals under the grid and inside every group; a label in one column, the number in the next (Count / Sum / Average / Min / Max / Custom)
+- **Selection** — single or multiple with checkboxes and select-all
+- **Inline editing** — cell and form edit modes with commit/cancel and edit events
+- **Detail rows** — a full-width "breakdown" row under an expanded row, hosting whatever controls you like, with optional async loading and a spinner on the caret
+- **Tree mode** — nest rows with a `ChildrenSelector`, with optional lazy loading per level (`TreeDataGrid`)
+- **Paging** — built-in pager with page-size selection
+- **Virtualization** — for large datasets (free on MAUI via `CollectionView`)
+- **Column formatting** — display presets (currency/percent/date/file size/boolean/enum), alignment, a null placeholder, prefix/suffix, wrapping and conditional per-cell styling, none of which need a cell template
+- **Column widths** in pixels, stars or **percentages**; **column resize** with per-column min/max widths and a per-column opt-out; **drag-and-drop column reorder**; **sticky header**, loading + empty states
+- **Server-side data** via a `ServerData` delegate (`GridState` → `GridData`)
+- **Theming** — surface/text/outline/primary colors follow the theme tokens (light/dark aware)
+
+## Documentation
+
+| Page | What's in it |
+| --- | --- |
+| [Getting Started](./getting-started) | Declaring a grid and its columns on Blazor and MAUI, plus the behavior differences between the hosts |
+| [Column Formatting](./column-formatting) | `DisplayAs` presets, format strings, `NullText`/`Prefix`/`Suffix`, alignment, wrapping and clamping |
+| [Conditional Cell Styling](./cell-styling) | `CellStyle` — colour, background and weight for one cell, from the row item |
+| [Column Widths](./column-widths) | Pixels, stars and percentages, and how a percentage resolves on each host |
+| [Column Ordering](./column-ordering) | Drag-and-drop reorder, the MAUI ‹ › arrows, and persisting a user's order |
+| [Column Resizing](./column-resizing) | Drag handles, per-column min/max bounds, and the Blazor resize modes |
+| [Grouping & Summary Rows](./grouping) | Nested grouping levels, and the total rows that go under the grid and inside each group |
+| [Frozen Header & Columns](./frozen-columns) | Pinning a contiguous run of columns to either edge |
+| [Detail (Breakdown) Rows](./detail-rows) | A full-width row under an expanded row, hosting whatever you like |
+| [Async Detail & IsBusy](./async-detail) | Fetching a breakdown on demand, the caret spinner, and the grid-level `IsBusy` |
+| [TreeDataGrid](./tree-data-grid) | The same grid in hierarchy mode — nested rows, lazy levels, and how the pipeline treats a tree |
+
+<AiSkill skillName="shiny-controls" />

@@ -1,0 +1,139 @@
+---
+title: ColorPicker
+description: A full-featured color picker with spectrum, hue bar, opacity slider, hex input, and popup button for .NET MAUI and Blazor
+---
+import NugetDownloads from '/src/components/NugetDownloads.astro';
+import PlatformSupport from '/src/components/PlatformSupport.astro';
+import AiSkill from '/src/components/AiSkill.astro';
+
+A full-featured color picker with spectrum view, hue bar, opacity slider, hex input, and preview swatch. Available as both an inline `ColorPicker` control and a `ColorPickerButton` that opens the picker as a popup dialog.
+
+- <NugetDownloads name="Shiny.Maui.Controls" />
+- <NugetDownloads name="Shiny.Blazor.Controls" />
+
+<PlatformSupport frameworks={["maui", "blazor"]} />
+
+## Screenshots
+
+**MAUI**
+
+| Button | Picker Dialog |
+|:---:|:---:|
+| <img src="/images/colorpicker/s1.png" width="220" alt="Color Picker Button" /> | <img src="/images/colorpicker/s2.png" width="220" alt="Color Picker Dialog" /> |
+
+**Blazor**
+
+<img src="/images/colorpicker/blazor-s1.png" width="220" alt="Spectrum, hue, opacity and hex on Blazor" />
+
+
+## Basic Usage
+
+### ColorPickerButton (popup dialog)
+
+```xml
+<shiny:ColorPickerButton SelectedColor="{Binding SelectedColor}"
+                         Text="Pick Color"
+                         ShowOpacity="True" />
+```
+
+### ColorPicker (inline)
+
+```xml
+<shiny:ColorPicker SelectedColor="{Binding SelectedColor}"
+                   ShowOpacity="True" />
+```
+
+## ColorPickerButton Properties
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `SelectedColor` | `Color` | `Red` | Currently selected color (TwoWay) |
+| `Text` | `string?` | `null` | Button label text |
+| `ShowOpacity` | `bool` | `false` | Show/hide opacity slider in the picker |
+| `CornerRadius` | `int` | `8` | Button corner radius |
+| `ColorChangedCommand` | `ICommand?` | `null` | Fires when color changes |
+| `DoneText` | `string` | `Done` | Text of the popup's confirm button (MAUI) |
+
+**Event:** `ColorChanged` (`EventHandler<Color>`)
+
+## Committing and Cancelling
+
+The popup writes `SelectedColor` on every drag so the button behind it previews the colour live. **Done** accepts whatever is showing; tapping the backdrop **discards** the change and puts back the colour the popup opened with, through the same property write a caller would make — so a two-way binding, `ColorChanged` and the button swatch all follow the revert.
+
+:::note[MAUI only]
+On Blazor a backdrop click still closes the popup keeping the current colour, and the confirm button's label is fixed. Keep your own copy of the colour before opening if you need a cancel there.
+:::
+
+## ColorPicker Properties
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `SelectedColor` | `Color` | `Red` | Currently selected color (TwoWay) |
+| `ShowOpacity` | `bool` | `true` | Show/hide opacity slider |
+| `ShowHexInput` | `bool` | `true` | Show/hide hex input field |
+| `ShowPreview` | `bool` | `true` | Show/hide color preview swatch |
+| `ColorChangedCommand` | `ICommand?` | `null` | Fires when color changes |
+
+**Event:** `ColorChanged` (`EventHandler<Color>`)
+
+## Features
+
+| Feature | Description |
+| --- | --- |
+| **Color spectrum** | HSV-based spectrum with saturation (horizontal) and brightness (vertical) axes |
+| **Hue bar** | Full rainbow hue slider below the spectrum |
+| **Opacity slider** | Optional alpha channel slider with gradient track |
+| **Preview swatch** | Live preview of the selected color |
+| **Hex input** | Enter colors as hex values (#RGB, #RRGGBB, or #AARRGGBB) |
+| **Auto-contrast** | Button text color automatically adjusts for readability against the selected color |
+| **Popup mode** | `ColorPickerButton` opens the picker as an overlay dialog with a backdrop and Done button; on MAUI the backdrop cancels and `DoneText` labels the button |
+
+## ViewModel Pattern
+
+```csharp
+public partial class ColorPickerViewModel : ObservableObject
+{
+    [ObservableProperty] Color selectedColor = Colors.CornflowerBlue;
+    [ObservableProperty] bool showOpacity = true;
+    [ObservableProperty] string colorDisplay = "#6495ED";
+
+    partial void OnSelectedColorChanged(Color value)
+    {
+        var r = (int)(value.Red * 255);
+        var g = (int)(value.Green * 255);
+        var b = (int)(value.Blue * 255);
+        ColorDisplay = $"#{r:X2}{g:X2}{b:X2}";
+    }
+}
+```
+
+## Blazor Usage
+
+The Blazor components mirror the MAUI controls. Colors use CSS strings:
+
+```razor
+@using Shiny.Blazor.Controls
+
+<!-- Inline picker -->
+<ColorPicker SelectedColor="@selectedColor"
+             SelectedColorChanged="c => selectedColor = c"
+             ShowOpacity="true" />
+
+<!-- Popup button -->
+<ColorPickerButton SelectedColor="@selectedColor"
+                   SelectedColorChanged="c => selectedColor = c"
+                   Text="Pick Color"
+                   ShowOpacity="true" />
+
+@code {
+    string selectedColor = "#6495ED";
+}
+```
+
+:::note
+On Blazor, `SelectedColor` is a CSS color string (e.g. `"#FF0000"`, `"red"`) instead of a `Color` object. `ColorChangedCommand` becomes `SelectedColorChanged` (`EventCallback<string>`).
+:::
+
+## AI Skill
+
+<AiSkill skillName="shiny-controls" />

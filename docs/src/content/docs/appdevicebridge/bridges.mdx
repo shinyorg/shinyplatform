@@ -1,0 +1,95 @@
+---
+title: Bridges
+description: Every Shiny.AppDeviceBridge bridge — routes, events, platforms and setup
+---
+
+import BridgeCatalog from '/src/components/BridgeCatalog.astro';
+
+Each bridge is a set of HTTP routes under `/_bridge/{name}` on the app's loopback server, plus the events it pushes to
+the page. Pick one to see every request — its parameters, body, response and errors — every event and its payload, and
+every type they carry. Those reference sections are generated from the bridges' typed-client declarations, so they
+can't drift from the library.
+
+<BridgeCatalog />
+
+The routes are the wire protocol. A page doesn't build them by hand: every bridge has a typed client, in C# for
+Blazor and in TypeScript for everything else, generated from one declaration so the two can't drift — see
+[Typed clients](/appdevicebridge/clients/).
+
+```csharp
+@inject IAppBridge App
+@inject IGpsBridge Gps
+
+var info = await App.GetInfoAsync();
+await using var readings = await Gps.OnReadingAsync(reading => { position = reading; return Task.CompletedTask; });
+```
+
+```ts
+import { AppBridge, GpsBridge } from "@shinyorg/appdevicebridge";
+
+const info = await new AppBridge().getInfo();
+const stop = await new GpsBridge().onReading(reading => console.log(reading.latitude));
+```
+
+`GET /_bridge/host` lists every bridge and whether this platform supports it. A bridge with no implementation on a
+platform answers `501`, so a page can grey it out instead of failing. The sample on macOS, where contacts, GPS,
+geofences and health aren't available:
+
+<img src="/images/appdevicebridge/app-home.png" width="800" alt="The Blazor sample on macOS: 19 of 26 bridges, with contacts, geofences, gps and health marked not on this platform" />
+
+## Events
+
+Every event reaches the page over one Server-Sent Events stream, `GET /_bridge/events`, and the page names the events it
+wants on it. The typed clients do this for you: each `On…Async` / `on…` subscription adds its event to the stream, and
+disposing the last subscription to an event drops it.
+
+```ts
+const events = new EventSource("/_bridge/events?topics=gps.reading,app.battery");
+events.addEventListener("bridge.stream", e => streamId = JSON.parse(e.data).id);
+events.addEventListener("gps.reading", e => show(JSON.parse(e.data)));
+
+// later, without reconnecting
+await fetch(`/_bridge/events/${streamId}`, { method: "PUT", body: JSON.stringify({ topics: ["gps.reading"] }) });
+```
+
+- **Only what's listened to runs.** Behind each event is an async stream on the host that hooks the native source when
+  a page asks for the event and unhooks it when the page drops the event, disconnects, or the source fails. Nothing
+  stays attached to the battery, the network or a sensor for a page that's gone.
+- **Sessions follow their listeners.** A BLE scan or characteristic subscription, a Health listener, an OBD monitor,
+  a Discovery browse, dictation and each sensor stop once nothing listens to their events any more. Starting one of the
+  first five without a listener answers `409` `not_listening`, so subscribe first. The client methods resolve once the host is
+  delivering the event, so `await` the subscription and then start. GPS and motion listeners keep running without a
+  page; work with the app in the background belongs in the app's own Shiny delegates — see
+  [Native Calls & Background](/appdevicebridge/background/).
+- **`bridge.stream`** comes first on every connection, including an automatic reconnect, and carries the id that
+  `PUT /_bridge/events/{id}` with `{ "topics": [...] }` takes. It replaces the stream's topics, and names nothing
+  maps yet are kept for when something does. At most 64.
+- **`bridge.error`** `{ "event", "message" }` means an event's source failed, such as a feature the device lacks, and
+  that event was dropped from the stream. Naming it again retries.
+- **One connection.** The WebView talks HTTP/1.1 to the loopback server, with about six connections per origin shared
+  by everything the page does, so every event shares one stream rather than holding a connection each.
+- **Best effort.** Nothing is buffered while a page isn't listening, and a page more than a few hundred events behind
+  loses the oldest. A page that closes without a word is noticed at the next write; an idle stream writes a heartbeat
+  every `EventStreamHeartbeat` (15 s) so that happens promptly.
+
+## Errors
+
+Errors return `{ "code": "...", "message": "..." }`. The clients throw `BridgeException` (C#) or `BridgeError`
+(TypeScript) carrying the status and `code`, so pages can switch on either. Each request in a bridge's reference lists
+the statuses it can answer with; the ones every bridge shares:
+
+| Status | Means |
+| --- | --- |
+| `400` | The body or a parameter is invalid — a missing field, a value out of range. |
+| `404` | The thing the route names doesn't exist: a file, a region id, a transfer, a contact. |
+| `409` | The device is in the wrong state for it — another session is running, nothing is connected, or `not_listening`: a session that streams events was started before the page subscribed to them. |
+| `501` | Not on this platform. `GET /_bridge/host` reports which bridges are supported, so a page can grey a feature out up front instead. |
+
+```ts
+try {
+    status = await new BluetoothLEBridge().getStatus();
+} catch (e) {
+    if (e instanceof BridgeError && e.isNotSupported) hideBluetooth();   // 501
+    else throw e;
+}
+```

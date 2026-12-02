@@ -1,0 +1,50 @@
+---
+title: Configuration
+---
+import { Steps } from '@astrojs/starlight/components';
+import AiSkill from '/src/components/AiSkill.astro';
+
+## MVVM Community Toolkit Integration
+
+If you're using [CommunityToolkit.Mvvm](https://learn.microsoft.com/en-us/dotnet/communitytoolkit/mvvm/) with source-generated `[ObservableProperty]` partial properties, Reflector works alongside it:
+
+<Steps>
+1. Set the language version to `preview` in your project file:
+   ```xml
+   <PropertyGroup>
+       <LangVersion>preview</LangVersion>
+   </PropertyGroup>
+   ```
+
+2. Apply both attributes to your ViewModel:
+   ```csharp
+   [Reflector]
+   public partial class MyViewModel : ObservableObject
+   {
+       [ObservableProperty]
+       public partial string MyProperty { get; set; }
+   }
+   ```
+</Steps>
+
+## MSBuild Configuration
+
+| Property | Default | Description |
+|---|---|---|
+| `ShinyReflectorUseInternalAccessors` | `false` | Generate `internal` accessors instead of `public` |
+| `ShinyReflectorGenerateAssemblyInfo` | `true` | Enable or disable AssemblyInfo class generation |
+| `ShinyReflectorAssemblyInfoClassName` | `AssemblyInfo` | Class name for the generated constants |
+| `ShinyReflectorAssemblyInfoNamespace` | Root namespace | Namespace for the generated AssemblyInfo class |
+
+```xml
+<PropertyGroup>
+    <ShinyReflectorUseInternalAccessors>true</ShinyReflectorUseInternalAccessors>
+    <ShinyReflectorGenerateAssemblyInfo>true</ShinyReflectorGenerateAssemblyInfo>
+    <ShinyReflectorAssemblyInfoClassName>MyAssemblyInfo</ShinyReflectorAssemblyInfoClassName>
+    <ShinyReflectorAssemblyInfoNamespace>My.Namespace</ShinyReflectorAssemblyInfoNamespace>
+</PropertyGroup>
+```
+
+## AI Coding Assistant
+
+<AiSkill skillName="shiny-reflector" />

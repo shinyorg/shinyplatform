@@ -1,0 +1,93 @@
+---
+title: Getting Started
+---
+import LibBuilder from '../../../components/Boilerplate/LibBuilder';
+import PlatformSupport from '/src/components/PlatformSupport.astro';
+import AiSkill from '/src/components/AiSkill.astro';
+import GitHubStars from '/src/components/GitHubStars.astro';
+import NugetDownloads from '/src/components/NugetDownloads.astro';
+
+| | |
+|---------|---------|
+| GitHub | <GitHubStars org="shinyorg" repo="health" /> |
+| Downloads | <NugetDownloads name="Shiny.Health" /> |
+| Microsoft.Extensions.AI | <NugetDownloads name="Shiny.Health.Extensions.AI" /> |
+
+<PlatformSupport frameworks={["maui"]} os={["android", "ios"]} />
+
+:::caution[Desktop & Web]
+Shiny.Health is a **mobile-only** library. macOS, Windows, Linux, and Blazor WebAssembly are not supported — there are no equivalent health data APIs on those platforms.
+:::
+
+Shiny Health provides a unified API for reading and writing health data from **Apple HealthKit** (iOS) and **Android Health Connect**. It supports permission management, time-bucketed aggregate queries, data writing, and 30+ cross-platform health metrics spanning activity, body, vitals, nutrition, reproductive/cycle tracking, and workouts.
+
+## Features
+* Single `IHealthService` interface that works on both iOS and Android
+* Read and write support for 30+ cross-platform health metrics
+* Real-time observation of health data changes via `IAsyncEnumerable<HealthResult>`
+* Time-bucketed aggregate queries at minute, hour, or day intervals
+* Permission management with per-metric read/write granularity via `PermissionType`
+* AOT-compatible implementation (no .NET reflection)
+* Targets .NET 11 (iOS 15.0+, Android API 28+)
+* Blood pressure returns a dedicated `BloodPressureResult` with separate systolic/diastolic values
+* Reproductive & cycle tracking (menstruation flow, sexual activity, ovulation tests, cervical mucus, intermenstrual bleeding), plus workouts and nutrition via dedicated result records
+* Optional [`Microsoft.Extensions.AI` tools](/health/ai-tools) via `Shiny.Health.Extensions.AI` to expose health data to LLM agents
+
+## Supported Metrics
+
+| Metric | Unit | iOS (HealthKit) | Android (Health Connect) |
+|---|---|---|---|
+| Step Count | count | HKQuantityType.StepCount | StepsRecord |
+| Heart Rate | bpm | HKQuantityType.HeartRate | HeartRateRecord |
+| Calories | kcal | HKQuantityType.ActiveEnergyBurned | TotalCaloriesBurnedRecord |
+| Distance | meters | HKQuantityType.DistanceWalkingRunning | DistanceRecord |
+| Weight | kg | HKQuantityType.BodyMass | WeightRecord |
+| Height | meters | HKQuantityType.Height | HeightRecord |
+| Body Fat % | % | HKQuantityType.BodyFatPercentage | BodyFatRecord |
+| Resting Heart Rate | bpm | HKQuantityType.RestingHeartRate | RestingHeartRateRecord |
+| Blood Pressure | mmHg | HKQuantityType.BloodPressureSystolic/Diastolic | BloodPressureRecord |
+| Oxygen Saturation | % | HKQuantityType.OxygenSaturation | OxygenSaturationRecord |
+| Sleep Duration | hours | HKCategoryType.SleepAnalysis | SleepSessionRecord |
+| Hydration | liters | HKQuantityType.DietaryWater | HydrationRecord |
+| Blood Glucose | mg/dL | HKQuantityType.BloodGlucose | BloodGlucoseRecord |
+| Body Temperature | °C | HKQuantityType.BodyTemperature | BodyTemperatureRecord |
+| Basal Body Temperature | °C | HKQuantityType.BasalBodyTemperature | BasalBodyTemperatureRecord |
+| Respiratory Rate | breaths/min | HKQuantityType.RespiratoryRate | RespiratoryRateRecord |
+| VO2 Max | mL/kg/min | HKQuantityType.VO2Max | Vo2MaxRecord |
+| Heart Rate Variability | ms | HKQuantityType.HeartRateVariabilitySDNN | HeartRateVariabilityRmssdRecord |
+| Lean Body Mass | kg | HKQuantityType.LeanBodyMass | LeanBodyMassRecord |
+| Basal Energy Burned | kcal | HKQuantityType.BasalEnergyBurned | BasalMetabolicRateRecord |
+| Active Energy Burned | kcal | HKQuantityType.ActiveEnergyBurned | ActiveCaloriesBurnedRecord |
+| Floors Climbed | count | HKQuantityType.FlightsClimbed | FloorsClimbedRecord |
+| Wheelchair Pushes | count | HKQuantityType.PushCount | WheelchairPushesRecord |
+| Speed | m/s | HKQuantityType.WalkingSpeed | SpeedRecord |
+| Power | watts | HKQuantityType.CyclingPower | PowerRecord |
+| Menstruation Flow | flow level | HKCategoryType.MenstrualFlow | MenstruationFlowRecord |
+| Sexual Activity | protection enum | HKCategoryType.SexualActivity | SexualActivityRecord |
+| Ovulation Test | result enum | HKCategoryType.OvulationTestResult | OvulationTestRecord |
+| Cervical Mucus | appearance enum | HKCategoryType.CervicalMucusQuality | CervicalMucusRecord |
+| Intermenstrual Bleeding | event | HKCategoryType.IntermenstrualBleeding | IntermenstrualBleedingRecord |
+| Workout | session | HKWorkout | ExerciseSessionRecord |
+| Nutrition | food/macros | Food correlation | NutritionRecord |
+
+:::note[Categorical, event-based & structured metrics are different]
+Menstruation flow, sexual activity, ovulation tests, cervical mucus, intermenstrual bleeding, workouts, and nutrition are **not numeric**. Each uses its own result record (e.g. `MenstruationFlowResult`, `SexualActivityResult`, `WorkoutResult`, `NutritionResult`), has **no `Interval` bucketing**, and is read via a dedicated method (`GetMenstruationFlow`, `GetSexualActivity`, `GetWorkouts`, `GetNutrition`, …). The `MenstrualFlow.None` level and `IsCycleStart` flag are iOS-only.
+:::
+
+## Setup
+
+<LibBuilder componentName="health" client:load />
+
+:::tip[AI Tools]
+Want an LLM agent to read and write health data on the user's behalf? Add the optional `Shiny.Health.Extensions.AI` package — see [AI Tools](/health/ai-tools).
+:::
+
+## Samples
+* [Sample MAUI App](https://github.com/shinyorg/health/tree/main/Sample)
+
+## AI Coding Assistant
+
+<AiSkill skillName="shiny-health" />
+
+## Links
+* [GitHub Repository](https://github.com/shinyorg/health)

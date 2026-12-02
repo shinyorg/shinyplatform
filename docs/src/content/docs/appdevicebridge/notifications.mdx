@@ -1,0 +1,86 @@
+---
+title: Notifications
+description: Local notifications — now, scheduled, repeating or at a geofence — with badges, channels and taps handed to a Shiny.AppDeviceBridge web app, backed by Shiny.Notifications
+---
+
+import NugetBadge from '/src/components/NugetBadge.astro';
+import BridgeApi from '/src/components/BridgeApi.astro';
+
+<NugetBadge name="Shiny.AppDeviceBridge.Notifications" />
+
+The notifications bridge sends local notifications now, on a schedule, repeating or at a geofence, lists and cancels pending ones, sets the badge and manages channels. A tap reaches the page while it is open. It's backed by Shiny.Notifications.
+
+Android, iOS, Mac Catalyst, macOS, Windows, and Linux through Shiny.Notifications.Linux.
+
+## Install and register
+
+```bash
+dotnet add package Shiny.AppDeviceBridge.Notifications
+```
+
+```csharp
+builder.UseAppDeviceBridge(
+    bridge => bridge.AddNotificationsBridge(),
+    webApp => { /* … */ }
+);
+```
+
+| Client | C# | TypeScript |
+| --- | --- | --- |
+| `INotificationsBridge` | `AddNotificationsBridgeClient()` | `NotificationsBridge` |
+
+## From the page
+
+What `send` takes, and how taps reach the page, is on [Native Calls & Background](/appdevicebridge/background/).
+
+```ts
+import { NotificationsBridge } from "@shinyorg/appdevicebridge";
+
+const notifications = new NotificationsBridge();
+await notifications.requestAccess({ timeSensitive: false });
+
+const { id } = await notifications.send({
+    title: "Order ready",
+    message: "Table 12 is up",
+    scheduleDate: new Date(Date.now() + 60_000),
+    data: { order: "1234" }
+});
+
+await notifications.onEntry(n => navigate(`/orders/${n.data.order}`));   // the user tapped it
+await notifications.setBadge({ value: 3 });
+```
+
+## Channels and actions
+
+A channel can carry action buttons. `requiresUnlock` makes the user unlock the device before the action runs — use it
+for actions with a real-world effect, such as opening a garage door. It applies on iOS, Mac Catalyst and macOS, and on
+Android 12 and later; older Android versions run the action without asking, and Windows and Linux ignore it.
+
+```ts
+await notifications.addChannel({
+    identifier: "garage",
+    actions: [
+        { identifier: "open", title: "Open Garage", actionType: "OpenApp", requiresUnlock: true },
+        { identifier: "dismiss", title: "Dismiss", actionType: "Destructive", requiresUnlock: false }
+    ]
+});
+```
+
+The tapped action reaches `notification.entry` as `action`.
+
+## Requests
+
+<BridgeApi bridges={["NotificationsBridge"]} show="requests" />
+
+## Events
+
+<BridgeApi bridges={["NotificationsBridge"]} show="events" />
+
+## Types
+
+<BridgeApi bridges={["NotificationsBridge"]} show="types" />
+
+## Security
+
+These routes sit under `AppDeviceBridgePolicies.Bridges` like every other bridge: callers on this device by default.
+See [Security](/appdevicebridge/security/).

@@ -1,0 +1,236 @@
+---
+title: Markdown
+description: Render and edit markdown content using native controls for .NET MAUI and Blazor
+---
+import NugetDownloads from '/src/components/NugetDownloads.astro';
+import PlatformSupport from '/src/components/PlatformSupport.astro';
+import AiSkill from '/src/components/AiSkill.astro';
+
+Render and edit markdown content using native controls — no WebView required on MAUI. Includes a read-only `MarkdownView` renderer and a full `MarkdownEditor` with formatting toolbar and live preview. Uses Markdig for parsing with support for tables, task lists, and more.
+
+- <NugetDownloads name="Shiny.Maui.Controls.Markdown" />
+- <NugetDownloads name="Shiny.Blazor.Controls.Markdown" />
+
+<PlatformSupport frameworks={["maui", "blazor"]} />
+
+**MAUI**
+
+| Viewer | Editor |
+|:---:|:---:|
+| <img src="/images/markdown/s1.png" width="220" alt="MarkdownView" /> | <img src="/images/markdown/s2.png" width="220" alt="MarkdownEditor" /> |
+
+**Blazor**
+
+| MarkdownView | MarkdownEditor with live preview |
+|:---:|:---:|
+| <img src="/images/markdown/blazor-s1.png" width="420" alt="MarkdownView on Blazor" /> | <img src="/images/markdown/blazor-s2.png" width="420" alt="MarkdownEditor with live preview on Blazor" /> |
+
+:::note
+This is a **separate NuGet package** from the main controls library.
+```bash
+dotnet add package Shiny.Maui.Controls.Markdown
+```
+:::
+
+Add the XAML namespace:
+```xml
+xmlns:md="http://shiny.net/maui/markdown"
+```
+
+## MarkdownView
+
+A read-only markdown renderer that converts markdown text to native MAUI controls.
+
+```xml
+<md:MarkdownView Markdown="{Binding DocumentContent}" Padding="16" />
+```
+
+### Properties
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `Markdown` | `string` | `""` | Markdown content to render |
+| `Theme` | `MarkdownTheme?` | `null` | Rendering theme (auto Light/Dark if null) |
+| `IsScrollEnabled` | `bool` | `true` | Enable/disable scrolling |
+
+### Events
+
+| Event | EventArgs | Description |
+|---|---|---|
+| `LinkTapped` | `LinkTappedEventArgs` | Fired when a link is tapped |
+
+Handle links in code-behind:
+```csharp
+markdownView.LinkTapped += (sender, args) =>
+{
+    if (args.Url.StartsWith("internal://"))
+    {
+        // Handle internal navigation
+        args.Handled = true; // Prevents default browser launch
+    }
+};
+```
+
+## MarkdownEditor
+
+A full editor with formatting toolbar, live preview toggle, and customizable toolbar items.
+
+```xml
+<md:MarkdownEditor Markdown="{Binding NoteContent, Mode=TwoWay}"
+                   Placeholder="Start writing markdown..."
+                   Padding="8" />
+```
+
+### Properties
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `Markdown` | `string` | `""` | Markdown content (TwoWay) |
+| `Theme` | `MarkdownTheme?` | `null` | Preview theme (auto Light/Dark if null) |
+| `Placeholder` | `string` | `"Write markdown here..."` | Placeholder text |
+| `ToolbarItems` | `IReadOnlyList<MarkdownToolbarItem>?` | Default set | Formatting toolbar buttons |
+| `IsPreviewVisible` | `bool` | `false` | Toggle preview pane (TwoWay) |
+| `ToolbarBackgroundColor` | `Color?` | `null` | Toolbar background |
+| `EditorBackgroundColor` | `Color?` | `null` | Editor background |
+| `ShowToolbarInKeyboard` | `bool` | `true` | Repeat `ToolbarItems` on the soft keyboard's accessory bar (MAUI iOS/Android) |
+| `Accessory` | `KeyboardAccessoryView?` | `null` | Your own accessory bar instead of the generated one |
+
+### Events
+
+| Event | EventArgs | Description |
+|---|---|---|
+| `LinkTapped` | `LinkTappedEventArgs` | Forwarded from preview link taps |
+| `TextChanged` | `TextChangedEventArgs` | Fired when editor text changes |
+
+### Toolbar Items
+
+The default toolbar includes: Bold, Italic, Inline Code, H1-H3, Bullet/Numbered/Task Lists, Link, Quote, and Code Block. Use `MarkdownToolbarItems.All` for all 15 items, or build a custom set:
+
+```csharp
+editor.ToolbarItems = new[]
+{
+    MarkdownToolbarItems.Bold,
+    MarkdownToolbarItems.Italic,
+    MarkdownToolbarItems.Link,
+    MarkdownToolbarItems.CodeBlock
+};
+```
+
+### Toolbar on the keyboard
+
+**MAUI — iOS and Android.**
+
+On a phone the toolbar above the editor is covered by the soft keyboard at the exact moment you want
+it. So the same `ToolbarItems` are also rendered as icons on a
+[`KeyboardAccessoryView`](/controls/textentry/keyboard-accessory/) docked to the top of the keyboard
+while the editor has focus: a horizontally scrolling row of the enabled items, grouped with the same
+separators as the toolbar, plus a pinned **Done**.
+
+The Done button is not decoration — this is a multi-line editor, so the return key inserts a newline
+and there is otherwise no way to dismiss the keyboard.
+
+```xml
+<!-- on by default -->
+<md:MarkdownEditor Markdown="{Binding NoteContent, Mode=TwoWay}" />
+
+<!-- toolbar above the editor only -->
+<md:MarkdownEditor Markdown="{Binding NoteContent, Mode=TwoWay}"
+                   ShowToolbarInKeyboard="False" />
+```
+
+Change `ToolbarItems` and the keyboard bar follows it — the two cannot drift apart. Set `Accessory` to
+supply a bar of your own, and `ShowToolbarInKeyboard` is ignored.
+
+:::note
+iOS uses the real `UIResponder.InputAccessoryView`; Android renders the same bar in the activity's
+content view, driven by the IME window insets. Windows, macOS, Linux and Blazor have no soft keyboard
+to decorate — the properties compile and do nothing there.
+:::
+
+## MarkdownTheme
+
+Comprehensive theming for rendered markdown. Auto-resolves Light/Dark based on `Application.Current?.RequestedTheme` when null.
+
+```csharp
+// Use built-in themes
+markdownView.Theme = MarkdownTheme.Light;
+markdownView.Theme = MarkdownTheme.Dark;
+
+// Or customize
+markdownView.Theme = new MarkdownTheme
+{
+    TextColor = Colors.Navy,
+    LinkColor = Colors.Green,
+    H1FontSize = 36,
+    BlockSpacing = 16
+};
+```
+
+### Theme Properties
+
+| Category | Properties |
+|---|---|
+| **Colors** | `TextColor`, `MutedTextColor`, `LinkColor`, `CodeBackgroundColor`, `CodeTextColor`, `CodeBlockBackgroundColor`, `CodeBlockTextColor`, `BlockquoteBorderColor`, `BlockquoteBackgroundColor`, `HorizontalRuleColor`, `TableBorderColor`, `TableHeaderBackgroundColor` |
+| **Font Sizes** | `BaseFontSize` (16), `H1FontSize` (32), `H2FontSize` (24), `H3FontSize` (20), `H4FontSize` (18), `H5FontSize` (16), `H6FontSize` (14), `CodeFontSize` (14) |
+| **Spacing** | `BlockSpacing` (12), `ListIndent` (24), `CodeFontFamily` |
+
+## Supported Markdown
+
+Bold, italic, strikethrough, H1-H6 headings, unordered/ordered/task lists, inline code, fenced code blocks, links (with `LinkTapped` event), images, blockquotes, tables, horizontal rules, and line breaks.
+
+## Blazor Usage
+
+Install the NuGet package:
+
+```bash
+dotnet add package Shiny.Blazor.Controls.Markdown
+```
+
+Add the `@using` directive — typically in `_Imports.razor`:
+
+```razor
+@using Shiny.Blazor.Controls.Markdown
+```
+
+### MarkdownView
+
+```razor
+<MarkdownView Markdown="@content" />
+
+@code {
+    string content = """
+        # Hello World
+        This is **bold** and *italic* text.
+        
+        - Item 1
+        - Item 2
+        """;
+}
+```
+
+### MarkdownEditor
+
+```razor
+<MarkdownEditor Markdown="@noteContent"
+                MarkdownChanged="v => noteContent = v"
+                Placeholder="Start writing markdown..."
+                IsPreviewVisible="@showPreview"
+                IsPreviewVisibleChanged="v => showPreview = v" />
+
+<button @onclick="() => showPreview = !showPreview">
+    Toggle Preview
+</button>
+
+@code {
+    string noteContent = "";
+    bool showPreview;
+}
+```
+
+:::note
+On Blazor, colors within `MarkdownTheme` are CSS strings. `LinkTapped` is `EventCallback<string>` with the URL as the parameter. Two-way bound properties use `Changed` callbacks (e.g. `Markdown`/`MarkdownChanged`).
+:::
+
+## AI Skill
+
+<AiSkill skillName="shiny-controls" />

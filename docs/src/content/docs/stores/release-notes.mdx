@@ -1,0 +1,74 @@
+---
+title: Stores Release Notes
+tableOfContents: true
+---
+
+import RN from '/src/components/ReleaseNote.astro';
+
+## v6
+
+### 6.0.1 - October 13, 2026
+<RN type="fix" githubNumber={3}>`Stores.Secure.Set("key", "value")` (and any primitive) threw "No JsonTypeInfo registered for type 'System.String'" on the Android, Apple and Windows secure stores and the Blazor localStorage store when the app had not registered a JSON context containing `string`. The shared serializer now handles primitives out of the box</RN>
+
+### 6.0 - TBD
+<RN type="enhancement" breaking={true} platform="Blazor WebAssembly">`Shiny.Extensions.Stores.Web` has been merged into `Shiny.Extensions.Stores` — remove the `Shiny.Extensions.Stores.Web` package reference. `AddLocalStorageKeyValueStore()`, `AddLocalStorageRepository()`, `LocalStorageKeyValueStore` and `LocalStorageRepository` keep their names and namespaces and now ship in the plain `net10.0` asset of `Shiny.Extensions.Stores`</RN>
+<RN type="enhancement" breaking={true} platform="Blazor WebAssembly">The localStorage store and repository now call `window.localStorage` directly through `IJSInProcessRuntime`, so the `_content/Shiny.Extensions.Stores.Web/shiny-storage.js` script is gone — remove its `<script>` tag from `index.html` (it would now 404). Stored keys and their format are unchanged</RN>
+
+## v5
+
+### 5.1.5 - September 1, 2026
+<RN type="fix" breaking={true}>The Apple default store (`SettingsKeyValueStore`) is now scoped to the app's **own** preferences domain. `NSUserDefaults.StandardUserDefaults` is a search list — it resolves through the global domain and through defaults any linked framework registered — so `Contains`/`Get`/`Remove` previously answered "does anything in this process know this key" rather than "did this app store it". An ordinary key name (`AutoRecord`, `UseMetric`, `Enabled`) could read back as present having never been written, and `store.Get(key, defaultValue)` — which applies the default only when `Contains` is false — returned the foreign value, so a `[Bind(Default = true)]` property came back `false` for the life of the install with nothing on disk to explain it. They now ask `PersistentDomainForName(bundleId)`; keys the app wrote are unaffected</RN>
+<RN type="fix">The Apple `Clear()` walked the merged `NSUserDefaults` search list and called `RemoveObject` on every key it found — the user's language list, locale and every framework's registered defaults included. It now drops the app's persistent domain in one call</RN>
+
+### 5.1.4 - August 7, 2026
+<RN type="fix">`AddShinyStores()` now registers the default `IKeyValueStore` **unkeyed** as well as under `StoreKeys.Default` — both resolve to the same instance as `Shiny.Stores.Default`. Container adapters that predate .NET 8 keyed services (Prism's DryIoc container still sits on DryIoc 5.x) silently ignore `[FromKeyedServices]` and resolve the plain `IKeyValueStore`; with nothing registered under that service type, any constructor asking for the default store became unresolvable. `StoreKeys.Secure` has no unkeyed fallback — use `Shiny.Stores.Secure` on those containers</RN>
+
+### 5.1.2 - June 19, 2026
+<RN type="fix">Desktop and Linux builds resolving the base `net10.0` asset previously used an in-memory store for `StoreKeys.Default`/`StoreKeys.Secure`, silently losing all settings on restart. They now use the new persistent `FileKeyValueStore`, which writes to `{LocalApplicationData}/{EntryAssemblyName}` (override with `Shiny.Stores.FileStoreDirectory`)</RN>
+<RN type="feature">New `net10.0-macos` target — plain macOS desktop apps now get NSUserDefaults + Keychain (real secure storage) via the same Apple code as iOS/Mac Catalyst, instead of the plaintext file fallback</RN>
+<RN type="feature">New `FileKeyValueStore` — a persistent, JSON-file-backed `IKeyValueStore` (atomic writes, corrupt-file recovery) used automatically on base-`net10.0` desktop targets</RN>
+<RN type="enhancement" platform="Windows">Unpackaged desktop apps (WPF/WinForms/console targeting `net10.0-windows`) no longer throw on `ApplicationData.Current`. When no package identity is detected, `Default` falls back to `FileKeyValueStore` and `Secure` layers DPAPI over it; packaged (MSIX) apps keep the native ApplicationData stores</RN>
+<RN type="fix" breaking={true}>The Apple `SecureKeyValueStore` default `DefaultAccessible` changed from the now fully-deprecated `SecAccessible.Always` to `SecAccessible.AfterFirstUnlock` (keychain items are accessible after the first device unlock following boot, including while subsequently locked). Set `DefaultAccessible` explicitly if you need different behavior. Resolves the CA1422 obsolete-API warning</RN>
+
+## v4
+
+### 4.1 - May 29, 2026
+<RN type="fix">`StoreExtensions.Get<T>(store, key, defaultValue)` now checks `Contains(key)` before reading, so a stored `0`, `false`, or default-enum value is no longer mistaken for a missing key and replaced with the supplied default</RN>
+
+### 4.0 - May 27, 2026
+<RN type="enhancement">`Shiny.Stores.Default` and `Shiny.Stores.Secure` are now self-bootstrapping. On mobile/desktop they lazily construct the platform-native store on first access — no post-build `UseShinyStores()` call is required. Generated `[Bind]` property accessors will work even if read during host construction (fixes `InvalidOperationException: Shiny stores not initialized` for code paths that touch settings before the post-build init ran)</RN>
+<RN type="feature">New `Shiny.Stores.Register(object key, IKeyValueStore store)` — registers or overrides a store for any key. Use for tests, custom store keys referenced by `[Bind("custom-key")]`, or scenarios where the store can't be constructed statically (Blazor `IJSRuntime`-backed stores)</RN>
+<RN type="feature">New `Shiny.Stores.Serializer` — single shared `DefaultSerializer` instance used by both the static accessor and DI. `services.AddJsonContext(...)` now installs its context onto this same instance, so static and DI consumers can't drift</RN>
+<RN type="feature">New `Shiny.Stores.Reset()` — clears all static registrations and forces re-bootstrap on next access (useful for test isolation)</RN>
+<RN type="enhancement">`UseShinyStores()` is now optional on mobile/desktop. It remains useful for Blazor (where `LocalStorageKeyValueStore` needs `IJSRuntime` from the built provider) and for snapshotting keyed `IKeyValueStore` registrations from DI into the static accessor</RN>
+<RN type="enhancement" breaking={true}>`IKeyValueStore` has been reshaped to a generic, AOT-friendly API. The `Alias` property is gone; `object? Get(Type, string)` and `Set(string, object)` have been replaced by `T? Get<T>(string)` and `Set<T>(string, T)`</RN>
+<RN type="enhancement" breaking={true}>`ISerializer` is now generic-first (`T Deserialize<T>` / `string Serialize<T>`). Runtime-typed overloads `object? Deserialize(Type, string)` and `string Serialize(object, Type?)` remain for the object binder</RN>
+<RN type="enhancement" breaking={true}>`DefaultSerializer` is now AOT-clean and strict — types must be supplied via a `JsonSerializerContext`. Register one with `services.AddJsonContext(MyJsonContext.Default)`. There is no longer a reflection-based fallback by default; for non-AOT scenarios (e.g. unit tests) add `serializer.Options.TypeInfoResolverChain.Add(new DefaultJsonTypeInfoResolver())` explicitly</RN>
+<RN type="feature">New `StoreKeys` constants (`StoreKeys.Default = "settings"`, `StoreKeys.Secure = "secure"`) — stores are now registered as **keyed** singletons in DI instead of by `Alias`. Resolve with `sp.GetRequiredKeyedService<IKeyValueStore>(StoreKeys.Default)`</RN>
+<RN type="enhancement" breaking={true}>`IKeyValueStoreFactory` and `KeyValueStoreFactory` have been removed. Use keyed DI lookups against `StoreKeys` (or your own keys) instead of `factory.GetStore(alias)`</RN>
+<RN type="enhancement" breaking={true}>`IObjectStoreBinder.Bind` now takes `object? storeKey` (a DI service key) instead of `string? keyValueStoreAlias`. The implementation now depends on `IServiceProvider` + `ISerializer`, not `IKeyValueStoreFactory`</RN>
+<RN type="enhancement" breaking={true}>`ObjectStoreBinderAttribute.StoreAlias` has been renamed to `StoreKey`</RN>
+<RN type="enhancement" breaking={true}>`AddPersistentService<TImpl>(string? alias)` is now `AddPersistentService<TImpl>(Func<IServiceProvider, TImpl> factory, object? storeKey = null)`. A factory is required to keep registration AOT-clean. The non-generic `AddPersistentService(Type, ...)` overload has been removed</RN>
+<RN type="feature">New static `Shiny.Stores` accessor — `Stores.Default`, `Stores.Secure`, and `Stores.Keyed(key)` resolve the registered `IKeyValueStore` for the corresponding service key. Initialize once after the service provider is built by calling `serviceProvider.UseShinyStores()` (or the lower-level `Stores.Initialize(serviceProvider)`)</RN>
+<RN type="feature">Object binding is now **source-generated** via the new `[Bind]` attribute (in `Shiny.Extensions.DependencyInjection`). The DI source generator emits partial property bodies that call `Stores.Default.Set/Get` (or `Stores.Secure`, `Stores.Keyed(...)`). No `INotifyPropertyChanged` required, no runtime reflection, fully AOT-clean</RN>
+<RN type="enhancement" breaking={true}>**Removed** `IObjectStoreBinder` / `ObjectStoreBinder`, `ObjectStoreBinderAttribute`, `BindOnResolve()`, and `AddPersistentService<T>()`. The runtime INPC-based binder has been replaced by source-generated `[Bind]` properties — migrate by marking your settings class `partial`, declaring `[Bind]` partial properties, and (optionally) marking the class `[Singleton]` for auto-registration</RN>
+<RN type="feature">New `services.AddJsonContext(JsonSerializerContext)` extension — installs (or chains to) the shared `DefaultSerializer` and registers types for AOT-safe serialization</RN>
+<RN type="feature">**Repositories** have been folded into `Shiny.Extensions.Stores`. New `IRepository` + `IRepositoryEntity` API with the `FileSystemRepository` implementation (transactional, in-memory-cached, `{EntityName}_{Id}.shiny` files), `RepositoryAction` change-event enum, `RepositoryException`, and `services.AddDefaultRepository(DirectoryInfo? rootDir = null)` registration helper</RN>
+<RN type="feature" platform="Blazor WebAssembly">New `LocalStorageRepository` — mirrors `FileSystemRepository` over the browser's `localStorage` via `shiny:repo:{EntityName}:` prefixed keys. Register with `services.AddLocalStorageRepository()`</RN>
+<RN type="enhancement" breaking={true} platform="Blazor WebAssembly">`LocalStorageKeyValueStore` has been rewritten to use `ISerializer` and prefix-namespaced keys (`shiny:kvs:settings:`). Register with `services.AddLocalStorageKeyValueStore()` — registers under `StoreKeys.Default` and exposes the unkeyed default</RN>
+<RN type="enhancement" breaking={true} platform="Blazor WebAssembly">`BaseKeyValueStore` and `SessionStorageKeyValueStore` have been removed. The Web package now requires the `_content/Shiny.Extensions.Stores.Web/shiny-storage.js` script to be loaded in `index.html` before `blazor.webassembly.js`</RN>
+<RN type="enhancement" breaking={true}>`FileKeyValueStore` has been removed — use the new `IRepository` API for entity-style persistence</RN>
+<RN type="fix" platform="Android">`SecureKeyValueStore` is now functional — its constructor was previously commented out and the class could not be instantiated</RN>
+<RN type="fix" platform="Windows">`SecureKeyValueStore` had a syntactically broken constructor; the class is now functional</RN>
+
+## v2
+
+### 2.0 - March 9, 2026
+<RN type="enhancement">Updated to align with Shiny Extensions 2.0 — no API changes</RN>
+
+### 1.2.2 - July 26, 2025
+<RN type="fix">Booleans with false were not binding properly on stores</RN>
+<RN type="fix" platform="iOS">Secure storage would not correctly store or clear all values</RN>
+
+### 1.0 - July 3, 2025
+<RN type="feature">Initial Public Release</RN>

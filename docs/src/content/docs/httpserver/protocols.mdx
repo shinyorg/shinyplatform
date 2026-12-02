@@ -1,0 +1,297 @@
+---
+title: Protocols
+description: HTTP/1.1, HTTP/2 and HTTP/3 — how each is selected, what is implemented, and what deliberately is not
+---
+
+import { Aside } from '@astrojs/starlight/components';
+
+Everything above the transport is shared. The same routes, binders, middleware, authorization and
+handlers serve every protocol version, because each request mapper turns what arrived into the
+`HttpRequest` the rest of the server already understands.
+
+## Selection is never guessed
+
+| Situation | Protocol |
+| --- | --- |
+| TLS, ALPN agreed `h2` | HTTP/2 |
+| TLS, anything else | HTTP/1.1 |
+| Cleartext, opens with the HTTP/2 connection preface | HTTP/2 |
+| Cleartext, anything else | HTTP/1.1 |
+| QUIC listener | HTTP/3 |
+
+Over TLS the negotiation already happened, and overriding it would break the client's expectations.
+Over cleartext the only legitimate signal is the client opening with the connection preface ("prior
+knowledge", RFC 9113 §3.3), so the first bytes are peeked — not consumed — and compared against it.
+
+<Aside type="note">
+The cleartext sniff decides the moment the bytes diverge from the preface, not once 24 bytes could
+have arrived. Waiting for the full preface would hang every HTTP/1.1 request shorter than it.
+</Aside>
+
+## HTTP/1.1
+
+The default, and what a browser on a phone will use against a local server. Keep-alive, pipelining,
+chunked request and response bodies, and the 101 handover that
+[WebSockets](/httpserver/websockets/) need.
+
+Limits — request line size, header count and total size, body size, keep-alive and header timeouts,
+requests per connection — are on `Options.Limits`. See [Configuration](/httpserver/configuration/).
+
+Request framing follows RFC 9112 strictly, because a framing disagreement between this server and a
+proxy in front of it is how request smuggling works:
+
+- A `Transfer-Encoding` whose final coding is not exactly `chunked` (`gzip`, `identity`,
+  `chunked, gzip`, `xchunked`) is a 400; one with other codings layered under `chunked` is a 501.
+  `Transfer-Encoding` on an HTTP/1.0 request, or alongside `Content-Length`, is a 400.
+- `Content-Length` must be plain digits; `+3` is a 400.
+- Chunk data must be followed by exactly CRLF (a bare LF is accepted). Chunk-size lines and trailer
+  lines are validated, and the trailer section is held to `MaxRequestHeadersTotalSize`.
+- An absolute-form target (`GET http://host/path`) sets the request's host from its authority,
+  overriding the `Host` header (RFC 9112 §3.2.2). A `Host` that is not a valid `host[:port]` is a 400.
+
+A handler's `RequestAborted` fires when the client closes the connection, once the request body has
+been read (or straight away for a request without one), and when the handler calls `ctx.Abort()`.
+`Abort()` cancels the token before it returns, on every protocol. It ends only that request: on HTTP/1.1
+the connection is closed, while on HTTP/2 and HTTP/3 only that stream is reset (`CANCEL`) and other
+requests on the connection carry on.
+
+When the server closes a connection while the client is still sending (a 413 or 400 written before
+the body has all arrived, or an HTTP/2 connection error), it closes only its sending side first, then
+reads off and discards the rest for up to 2 seconds. Closing straight away would make the kernel reset
+the connection, and the reset can cost the client its write and the error response.
+
+## HTTP/2
+
+On by default and negotiated per connection, so turning it on cannot break an HTTP/1.1 client.
+
+```csharp
+builder.Configure(o =>
+{
+    o.Http2.Enabled = true;                 // default
+    o.Http2.AllowCleartext = true;          // default — prior-knowledge h2c
+    o.Http2.MaxConcurrentStreams = 100;
+    o.Http2.InitialStreamWindowSize = 8 * 1024 * 1024;      // default
+    o.Http2.InitialConnectionWindowSize = 16 * 1024 * 1024; // default
+    o.Http2.MaxFrameSize = 16 * 1024;
+    o.Http2.MaxHeaderListSize = 32 * 1024;
+});
+```
+
+A full server-side stack written on the same primitives as everything else:
+
+- **HPACK** with static and dynamic tables and the RFC 7541 Huffman code. The decoder keeps a dynamic
+  table because the peer's indices depend on it; the encoder deliberately keeps none, since an
+  encoder table that drifts from the peer's produces headers that decode to something else entirely.
+- **Frames and streams** — DATA, HEADERS, CONTINUATION, SETTINGS, PING, WINDOW_UPDATE, RST_STREAM,
+  GOAWAY, PRIORITY. One read loop owns the socket and fans frames out; each stream runs the pipeline
+  concurrently, and all writes funnel through a serializing frame writer.
+- **Flow control** per stream and per connection, in both directions, with windows topped up in
+  chunks rather than per frame.
+
+The connection window is larger than one stream's, so several concurrent uploads do not have to take
+turns.
+
+### Request bodies and memory
+
+The read loop never waits on a handler. A request body is buffered for its handler, and the
+flow-control windows are what bound the buffer: a client may only send what the server has credited,
+and credit goes back as the handler *reads* the body, not as the bytes arrive. So a handler that is
+slow to read, or answers without reading at all, holds its own client to one stream window of
+buffered body while every other stream on the connection carries on. The worst case is
+`InitialStreamWindowSize` per stream and `InitialConnectionWindowSize` per connection — lower them
+on a memory-constrained device that takes uploads from untrusted clients.
+
+A client that sends more than the window it was given has its stream reset (or the connection
+closed, for the connection window) with `FLOW_CONTROL_ERROR`. A request whose `DATA` does not add up
+to its `Content-Length` is reset with `PROTOCOL_ERROR`, and the handler's body read throws instead of
+ending as if the upload were complete.
+
+### Limits and abuse
+
+- **Concurrency.** A stream counts against `MaxConcurrentStreams` until its handler finishes, even
+  after the client resets it, so resetting streams cannot get a client more handlers than the limit.
+  A client that keeps opening streams past the limit, or resets streams by the hundred per second, is
+  disconnected with `GOAWAY ENHANCE_YOUR_CALM` — the HTTP/2 Rapid Reset attack (CVE-2023-44487).
+- **Headers.** `MaxHeaderListSize` is enforced on the *decoded* headers, counted as the setting
+  defines it: name, value and 32 bytes per field. A request over it gets a `431` and never reaches a
+  handler, and the connection stays usable. A header block whose encoded size alone is more than
+  twice the limit closes the connection, since it has to be held in memory before it can be decoded.
+- **Timeouts.** `Limits.KeepAliveTimeout` closes a connection with no open stream, and
+  `Limits.RequestHeadersTimeout` one whose header block is left unfinished, each with `GOAWAY`.
+  An open stream is never timed out by either.
+
+### Shutdown and GOAWAY
+
+When the client sends `GOAWAY` it opens no more streams, and the ones it has open are still
+answered before the connection closes. When the server stops it sends `GOAWAY` with `NO_ERROR` and
+the last stream it accepted and takes no new streams. The open ones carry on with `RequestAborted`
+**not** cancelled, exactly as an HTTP/1.1 request in flight does, and the connection closes once the
+last of them ends. Whatever is still running when `Options.ShutdownTimeout` or the stop's own token
+runs out is cancelled and the connection is torn down. See [Shutdown](/httpserver/hosting/#shutdown).
+
+### HEAD and Content-Length
+
+A `HEAD` response ends with its `HEADERS` frame. The handler can write the body as it would for a
+`GET`, which keeps `Content-Length` and the other headers identical, and the bytes are counted and
+dropped. A response that declares `Content-Length` is held to it, as on HTTP/1.1: writing past it
+throws before the extra bytes are sent, and ending short resets the stream instead of ending it
+cleanly, so the client never takes a truncated body for a whole one. HTTP/3 does the same.
+
+**Not implemented:** server push (deprecated and gone from browsers), trailers, and the `h2c`
+`Upgrade:` handshake — prior knowledge only, which is what every real h2c client actually uses. The
+HPACK encoder also does not Huffman-code its output: emitting raw literals is always legal and costs
+a few bytes per response, while the decoder handles Huffman because every real client sends it.
+
+## HTTP/3
+
+QUIC over UDP, on its own listener — HTTP/3 does not run on TCP at all.
+
+```csharp
+var app = builder.Build();
+
+// Before StartAsync: advertising Alt-Svc adds middleware, and the pipeline is
+// composed once the server starts serving.
+await using var h3 = await app.ListenHttp3Async(o =>
+{
+    o.Port = 5001;
+    o.Certificate = certificate;
+});
+
+await app.StartAsync();
+```
+
+`ListenHttp3Async` binds the QUIC endpoint and adds the `Alt-Svc` header to the TCP listener's
+responses. A client will not use HTTP/3 without being told it exists, and there is no other discovery
+mechanism.
+
+| Option | Default |
+| --- | --- |
+| `Address` / `Port` | Loopback / 5001 |
+| `Certificate` / `CertificateSelector` | **required** — QUIC has no plaintext mode |
+| `MaxBidirectionalStreams` | 100 (each is one in-flight request) |
+| `MaxUnidirectionalStreams` | 10 |
+| `MaxFieldSectionSize` | 32 KB |
+| `IdleTimeout` | 130 seconds |
+| `AltSvc` | Built from `Port` — `h3=":5001"; ma=86400` |
+
+The implementation covers varints (RFC 9000 §16), frames (RFC 9114) and QPACK (RFC 9204) with the
+full 99-entry static table. **The QPACK dynamic table is deliberately refused** — the server
+announces a capacity of zero, which is spec-legal and removes the entire class of head-of-line bugs
+that come with encoder streams, insert-count tracking and blocked request streams. Responses use
+static references where they exist and literals otherwise, so the encoder stream stays empty and
+nothing can ever block waiting for a table to catch up.
+
+<Aside type="caution" title="Platform support, and what has actually been verified">
+QUIC needs msquic, which .NET ships on Windows and Linux and **not** on macOS. Check
+`Http3Listener.IsSupported` before binding — the failure without it is a type initializer exception
+from somewhere unhelpful.
+
+The codecs are tested exhaustively (RFC 9000's own worked examples, the QPACK static table against
+the RFC, round trips, and every malformed-input path), but the wire protocol has not been run against
+a real HTTP/3 client. Server push and Extended CONNECT are not implemented.
+</Aside>
+
+## Trailing headers
+
+Headers sent *after* the body, which is the only way to report something a response could not know
+before it started writing — a checksum, a row count, or the status of an RPC whose failure surfaced
+halfway through the stream. [gRPC](/httpserver/grpc/) is built on them.
+
+```csharp
+app.MapGet("/export", async ctx =>
+{
+    ctx.Response.DeclareTrailer("X-Row-Count");
+
+    var rows = await WriteCsvAsync(ctx.Response.Body);
+
+    ctx.Response.AppendTrailer("X-Row-Count", rows.ToString());
+});
+```
+
+`Response.Trailers` stays writable for the whole response, unlike `Response.Headers`, and is read at
+completion. Each protocol carries them its own way:
+
+| | How they travel |
+| --- | --- |
+| HTTP/1.1 | The trailer section after the terminating chunk |
+| HTTP/2 | A trailing `HEADERS` frame with `END_STREAM` |
+| HTTP/3 | A second `HEADERS` frame after the last `DATA` |
+
+<Aside type="caution">
+An HTTP/1.1 response that declared a `Content-Length` **cannot** carry trailers: the body ends at its
+last byte and there is no chunk to attach them to. Leave the length unset when trailers matter.
+Name them in `DeclareTrailer` too — an intermediary is entitled to drop trailers it was not told to
+expect.
+</Aside>
+
+On HTTP/2 and HTTP/3, a response that never wrote a body sends its trailers in the one header block
+it does send. That shape has a name in gRPC — Trailers-Only — and is how a call that failed before
+producing anything reports its status.
+
+## Early Hints and other 1xx responses
+
+A page handler that spends 200 ms on a database query leaves the browser idle for those 200 ms. A
+`103 Early Hints` response ([RFC 8297](https://www.rfc-editor.org/rfc/rfc8297)) sent first tells it
+which stylesheets, scripts and fonts the page will need, so it downloads them while the handler is
+still working:
+
+```csharp
+app.MapGet("/", async ctx =>
+{
+    await ctx.Response.SendEarlyHintsAsync(
+        "</app.css>; rel=preload; as=style",
+        "</app.js>; rel=preload; as=script",
+        "<https://fonts.example.com>; rel=preconnect"
+    );
+
+    var model = await LoadDashboardAsync(ctx.RequestAborted);   // the slow part
+
+    // Repeat the hints on the final response: a client or proxy is free to discard a 1xx.
+    ctx.Response.Headers.Append(HeaderNames.Link, "</app.css>; rel=preload; as=style");
+    await ctx.Response.WriteTextAsync(Render(model), "text/html; charset=utf-8");
+});
+```
+
+Each argument is one `Link` header value. Browsers act on `preload` and `preconnect` hints, and only
+for page navigations. The general form is
+`SendInformationalResponseAsync(int statusCode, HeaderDictionary? headers)`, which sends any `1xx`
+except `101` (for example a `102 Processing` during a long operation). You can send several, and they
+go out in the order you call them. Neither method touches `Response.Headers` or `StatusCode`.
+
+| | How it travels |
+| --- | --- |
+| HTTP/1.1 | An interim status line and header block (`HTTP/1.1 103 Early Hints`) before the final head |
+| HTTP/1.0 | **Not sent.** HTTP/1.0 has no 1xx responses, so a 1.0 client would read the hint as the final response. The call returns `false` |
+| HTTP/2 | A `HEADERS` frame with `:status: 103` and no `END_STREAM`, HPACK-encoded |
+| HTTP/3 | A `HEADERS` frame with `:status: 103` before the final one, QPACK-encoded |
+
+Both methods return `ValueTask<bool>`: `true` when the response was sent, and `false` when nothing
+was sent (HTTP/1.0, or a response that is not attached to a connection). Calling either after the
+response has started **throws** `InvalidOperationException`. A 1xx after the final status line
+would corrupt the response, so this is a bug in the handler's ordering and it is reported as one. A
+status outside 1xx, or `101`, throws `ArgumentOutOfRangeException`. A header value containing CR or
+LF, or a `Content-Length`/`Transfer-Encoding` header, throws `ArgumentException`.
+
+How it works with the rest of the server:
+
+- **`Expect: 100-continue`** is still answered by the server itself on HTTP/1.1, before your handler
+  runs. Early Hints go out after it.
+- **[Response compression](/httpserver/compression/)** and other body wrappers are bypassed. The
+  interim response goes directly to the connection and is never compressed.
+- **[Output caching](/httpserver/caching/)** stores only the final response. A cache hit does not run
+  the handler, so it sends no hints.
+- **[Tunnels](/httpserver/tunneling/)** (relay, SSH, Azure Relay) carry the connection's bytes
+  unchanged, so hints reach the public client the same way they do on a direct connection.
+- **[The in-memory test client](/httpserver/testing/)** and `HttpClient` in general discard every
+  1xx, so they only see the final response. To assert on hints, read the raw bytes or frames.
+- **The [reverse proxy](/httpserver/proxy/)** does not forward a `103` from a destination.
+  `SocketsHttpHandler` consumes interim responses and never returns them to the caller. If you want
+  hints on a proxied route, send them from a middleware that runs before `MapProxy`/`MapReverseProxy`. The proxy writes the final
+  response only after the destination answers, so there is still time.
+
+## Which one you actually get
+
+On a device, almost always HTTP/1.1: a browser will not speak HTTP/2 without TLS, and a
+device-local server usually serves cleartext on loopback. HTTP/2 shows up when the app's own
+`HttpClient` asks for it, when a gRPC-style client connects, or once you put a certificate on the
+network-facing endpoint. See [TLS & Certificates](/httpserver/tls/).

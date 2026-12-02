@@ -1,0 +1,125 @@
+---
+title: Mermaid Diagrams | Getting Started
+description: Mermaid flowchart diagram rendering for .NET MAUI
+---
+import LibBuilder from '../../../../components/Boilerplate/LibBuilder';
+import GitHubStars from '/src/components/GitHubStars.astro';
+import NugetDownloads from '/src/components/NugetDownloads.astro';
+import { Steps } from '@astrojs/starlight/components';
+import PlatformSupport from '/src/components/PlatformSupport.astro';
+import AiSkill from '/src/components/AiSkill.astro';
+
+A .NET MAUI control that parses and renders Mermaid flowchart syntax natively using MAUI Graphics. No WebView, no SkiaSharp — pure `IDrawable` rendering with a hand-written recursive-descent parser and Sugiyama layered layout algorithm.
+
+| | |
+|---------|---------|
+| GitHub | <GitHubStars org="shinyorg" repo="controls" /> |
+| MAUI | <NugetDownloads name="Shiny.Maui.Controls.MermaidDiagrams" /> |
+| Blazor | <NugetDownloads name="Shiny.Blazor.Controls.MermaidDiagrams" /> |
+
+<PlatformSupport frameworks={["maui", "blazor"]} />
+
+## Screenshots
+
+**MAUI**
+
+| Flowchart | Editor | Themes | Subgraphs |
+|:---------:|:------:|:------:|:---------:|
+| <img src="/images/mermaid-diagrams/s1.png" width="200" alt="Basic Flowchart" /> | <img src="/images/mermaid-diagrams/s2.png" width="200" alt="Directions" /> | <img src="/images/mermaid-diagrams/s3.png" width="200" alt="Themes" /> | <img src="/images/mermaid-diagrams/s4.png" width="200" alt="Subgraphs" /> |
+| <img src="/images/mermaid-diagrams/s5.png" width="200" alt="Interactive Editor" /> | | | |
+
+**Blazor**
+
+| Editor and rendered diagram | Alternate theme |
+|:---:|:---:|
+| <img src="/images/mermaid-diagrams/blazor-s1.png" width="420" alt="Editor and rendered diagram on Blazor" /> | <img src="/images/mermaid-diagrams/blazor-s2.png" width="420" alt="Alternate theme on Blazor" /> |
+
+## Features
+
+| Feature | Description |
+| --- | --- |
+| **Native MAUI Graphics rendering** | Pure `IDrawable` implementation, no WebView or JavaScript |
+| **Mermaid flowchart parsing** | Recursive-descent parser for `graph`/`flowchart` syntax with `TD`, `LR`, `BT`, `RL` directions |
+| **Node shapes** | Rectangle, rounded rectangle, stadium, circle, diamond, and hexagon |
+| **Edge styles** | Solid, dotted, and thick lines with arrow or open endings and optional labels |
+| **Subgraph support** | Nested subgraph containers with titles and automatic layout |
+| **Sugiyama layout algorithm** | Automatic layered graph layout with cycle removal, crossing minimization, and edge routing |
+| **4 built-in themes** | Default, Dark, Forest, and Neutral with full customization via `DiagramTheme` |
+| **Gesture support** | Pan and pinch-to-zoom with configurable enable/disable |
+| **AOT-safe** | Fully compatible with .NET trimming and NativeAOT |
+| **Error handling** | Parse errors exposed via `ParseError` bindable property for live editor scenarios |
+
+<LibBuilder componentName="mermaiddiagrams" client:load />
+
+## Setup
+
+<Steps>
+1. Install the NuGet package
+
+   ```bash
+   dotnet add package Shiny.Maui.Controls.MermaidDiagrams
+   ```
+
+2. Add the control to your page
+
+   ```xml
+   <ContentPage xmlns:diagram="http://shiny.net/maui/diagrams">
+       <diagram:MermaidDiagramControl
+           DiagramText="{Binding MermaidText}"
+           Theme="{Binding SelectedTheme}" />
+   </ContentPage>
+   ```
+</Steps>
+
+## Quick Example
+
+```csharp
+var control = new MermaidDiagramControl
+{
+    DiagramText = """
+        graph TD
+            A[Start] --> B{Decision}
+            B -->|Yes| C[Action]
+            B -->|No| D[End]
+            C --> D
+        """,
+    Theme = new DefaultTheme()
+};
+```
+
+The control automatically parses the Mermaid text, computes the layout, and renders the diagram. When `DiagramText` changes, the diagram updates immediately.
+
+## Supported Mermaid Syntax
+
+```
+graph TD           %% or: flowchart LR, BT, RL
+    A[Rectangle]
+    B(Rounded)
+    C([Stadium])
+    D((Circle))
+    E{Diamond}
+    F{{Hexagon}}
+
+    A --> B          %% solid arrow
+    B --- C          %% solid line (no arrow)
+    C -.-> D         %% dotted arrow
+    D -.- E          %% dotted line
+    E ==> F          %% thick arrow
+    F === A          %% thick line
+
+    A -->|label| B   %% edge with label
+
+    subgraph Group [My Group]
+        G --> H
+    end
+```
+
+## AI Coding Assistant
+
+<AiSkill skillName="shiny-controls" />
+
+## Next Steps
+
+- [Control Properties](/controls/mermaid-diagrams/control) — All bindable properties and layout options
+- [Theming](/controls/mermaid-diagrams/theming) — Built-in themes and custom theme creation
+- [Release Notes](/controls/mermaid-diagrams/release-notes)

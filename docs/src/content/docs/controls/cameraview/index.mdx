@@ -1,0 +1,593 @@
+---
+title: CameraView
+description: Cross-platform .NET MAUI & Blazor camera preview with zoom, torch, lens selection, photo + video capture, a pluggable effects pipeline (colour grades, comic/sketch looks, face masks, AI stylization) and a pluggable frame-analysis pipeline (barcode, face, motion, OCR, documents, AI)
+---
+import LibBuilder from '../../../../components/Boilerplate/LibBuilder';
+import NugetDownloads from '/src/components/NugetDownloads.astro';
+import PlatformSupport from '/src/components/PlatformSupport.astro';
+import AiSkill from '/src/components/AiSkill.astro';
+
+`Shiny.Maui.Controls.Camera` is a cross-platform `CameraView` for .NET MAUI — live preview with **zoom, torch, lens selection, photo & video capture, and a live effects pipeline** — backed by AVFoundation (iOS / Mac Catalyst / macOS AppKit), CameraX (Android) and Media Capture (Windows). A matching `Shiny.Blazor.Controls.Camera` brings the same control to Blazor WebAssembly via `getUserMedia`.
+
+On MAUI you may not need to build a camera page at all: the same package registers an injectable **[`IMediaService`](/controls/cameraview/media-service/)** that presents Shiny's own modal `CameraView` — camera and gallery permissions, photo and video capture with programmatic compression, gallery picking, zoom limits, and one-line `ScanBarcodeAsync` / `ScanCreditCardAsync` / `ScanTextAsync` verbs contributed by the analyzer add-ons. Reach for `CameraView` directly when the camera is part of a screen you are designing; reach for the service when you just want the result.
+
+Two pluggable pipelines are what set it apart from other camera controls, and they compose:
+
+**The frame-analysis pipeline** — assign a single analyzer to the view and it streams frames to it off the UI thread. The analyzer draws styled bounding boxes continuously (via the built-in `CameraOverlayView`) but delivers a result only on a **gated "scan trigger"** — arm with `Scan()` / `ScanCommand` and the next confirmed detection fires once (an `OnDetected` handler returning `true` keeps scanning). The analyzer can be **declared right in XAML** (it's the content property of `CameraView`), and an optional **`ScanWindow`** restricts detection to a region and draws an aim reticle. Ships with analyzers for **barcode/QR scanning, face detection, motion detection, OCR**, and **structured documents** — invoices (with order lines), receipts (line items + per-tax breakdown + totals), business cards (emails + typed phones + name/title/company), AAMVA driver's licenses, Canadian-province-aware health cards, credit cards, and passports (MRZ). Each document is a strong record with nullable fields. When the document is free-form — or you'd rather not write parse rules — the **AI document scanner** detects that a document is present cheaply on every frame and sends just that one frame to a `Microsoft.Extensions.AI` `IChatClient` for structured extraction.
+
+**The effects pipeline** — `Effects` is an ordered, live collection applied to the preview, captured stills and (on Apple) recorded video: eleven colour grades, five spatial GPU looks (comic, sketch, posterize, pixelate, blur), compositing draw effects for watermarks and **face masks** anchored to tracked facial landmarks, and slow post-capture transforms such as **AI photo stylization**. `Filter` is sugar over it — always applied first in the chain.
+
+- [Media Service](/controls/cameraview/media-service/) — the MAUI service that presents a modal camera for you: permissions, capture, gallery, one-line scanning
+- [Frame Analyzers](/controls/cameraview/analyzers/) — barcode, face, motion, OCR, documents, custom
+- [Effects & Filters](/controls/cameraview/effects/) — the four effect kinds, built-ins, per-platform coverage
+- [Face Masks](/controls/cameraview/face-masks/) — Messenger-style masks anchored to landmarks
+- [AI Document Scanner](/controls/cameraview/ai/) — detect a document, then let an `IChatClient` read it
+- [AI Photo Stylizer](/controls/cameraview/ai-stylize/) — "redraw my photo as a comic" on the shutter
+- [Blazor Usage](/controls/cameraview/blazor/) — the WebAssembly specifics
+
+- <NugetDownloads name="Shiny.Maui.Controls.Camera" />
+- <NugetDownloads name="Shiny.Blazor.Controls.Camera" />
+
+<PlatformSupport frameworks={["maui", "blazor"]} />
+
+<LibBuilder componentName="cameraview" client:load />
+
+## Features
+
+### Capture
+
+- **Live preview** with `AspectFill` / `AspectFit` scaling, auto-starting and self-permissioning, with interruptions (phone call, another app taking the camera, thermal throttling) reported through `CameraError` and recovered from automatically.
+- **Lens & device selection** — `Facing` (Back / Front / External) or pin an exact device (multiple back lenses, USB webcams on macOS) via `GetAvailableCamerasAsync()` + `CameraId`.
+- **Zoom** (clamped to the device's reported `MinZoom`..`MaxZoom`), optionally driven by **pinch-to-zoom**.
+- **Torch / flashlight** (`IsTorchOn`, continuous) and **still-capture flash** (`FlashMode` — Off / On / Auto).
+- **Photo capture** → JPEG bytes with the effects chain baked in, plus `CaptureAndStopAsync()` for a "scan then freeze" flow.
+- **Video recording** with optional audio, and session-level **quality, bitrate and frame-rate** control (`VideoQuality` `Lowest`…`Highest`, with fallback to the nearest rung the device supports). Recording audio **shares the audio session** on Apple platforms, so it neither stops the user's music nor gets stopped by it.
+- **Orientation that follows the device** (`Orientation`, default `Device`) across the preview, stills, recorded video and analyzer frames alike — or pinned to a fixed value when several recordings have to agree with one another.
+- **Burn-in video overlays** — composite a watermark, timestamp or telemetry into every *encoded* frame via `VideoRecordingOptions.Overlay`, drawn with `Microsoft.Maui.Graphics` so one implementation covers every platform.
+- **Recording and analyzing at the same time** on every platform — a dash-cam app can read signs off its own live feed while it records.
+- **[Live video for calls](#live-video-for-calls)** (MAUI) — `VideoEncoder` turns camera frames into JPEG or H.264 frames to send, and `RemoteVideoView` draws the ones received from the other side.
+
+### Effects — [Effects & Filters](/controls/cameraview/effects/)
+
+- **Ordered, live effects chain** (`Effects`) applied to the preview, captured photos and recorded video — mutate it while the camera runs and the change lands on the next frame.
+- **Eleven colour grades** — Mono, Noir, Sepia, Invert, Vivid, Cool, Warm, Fade, Chrome, Instant, Tonal (Apple Core Image, Android `RenderEffect`, Blazor CSS), reachable as `Filter` or as `CameraEffects.*`.
+- **Five spatial GPU looks** — Comic, Sketch, Posterize, Pixelate, Blur — things no colour matrix can express.
+- **Four extension points** — `IColorEffect` (a colour matrix, honoured everywhere), `INativeEffect` (a per-backend GPU program), `IDrawEffect` (compositing over preview + stills + video), `ICaptureEffect` (slow post-capture work).
+- **[Face masks](/controls/cameraview/face-masks/)** — anchor an image or custom drawing to tracked facial landmarks with smoothing (`FaceMaskEffect` + `FaceAnalyzer { DetectLandmarks = true }`).
+- **[AI photo stylization](/controls/cameraview/ai-stylize/)** — `AiPhotoStylizer` over a `Microsoft.Extensions.AI` `IImageGenerator`, so `CapturePhotoAsync` returns the regenerated image.
+- **Honest per-platform coverage** — `CameraView.GetEffectSupport(effect)` returns `Full` / `ColorOnly` / `StillOnly` / `Unsupported` so a UI can grey out what would silently do nothing.
+
+### Analysis — [Frame Analyzers](/controls/cameraview/analyzers/)
+
+| Feature | Description |
+| --- | --- |
+| **Frame-analysis pipeline** | a single pluggable `IFrameAnalyzer` with back-pressure (drop-on-busy); boxes draw every frame, results are delivered on a gated scan trigger (`Scan()` / `OnDetected`), optionally restricted to a `ScanWindow` that the overlay frames as a viewfinder. |
+| **Built-in analyzers** | barcode/QR (native Vision / MLKit, restrictable to specific symbologies), face (with landmarks), motion (clustered into regions, debounced), OCR (with scan-window crop + upscale for small text), and structured documents. |
+| **[AI document scanner](/controls/cameraview/ai/)** | `AiDocumentAnalyzer<T>` detects presence natively every frame but calls the model at most once per document, straight into your record via MEAI structured output. |
+| **Drop-in overlay** | `CameraOverlayView` layered over the preview auto-subscribes, tracks `ScaleMode`/aspect, and dims + reticles the scan window; box and reticle colours are tunable. |
+| **Modular analyzer packages** | add only what you need: `.Analysis.Barcode`, `.Analysis.Face`, `.Analysis.Motion`, `.Analysis.Ocr`, `.Analysis.Documents`, `.Analysis.Ai`. |
+
+## AI Skill
+
+<AiSkill skill="shiny-controls" />
+
+## Installation
+
+### .NET MAUI
+
+```bash
+dotnet add package Shiny.Maui.Controls.Camera
+
+# optional — add only the analyzers you need
+dotnet add package Shiny.Maui.Controls.Analysis.Barcode
+dotnet add package Shiny.Maui.Controls.Analysis.Face
+dotnet add package Shiny.Maui.Controls.Analysis.Motion
+dotnet add package Shiny.Maui.Controls.Analysis.Ocr
+dotnet add package Shiny.Maui.Controls.Analysis.Documents   # invoice / receipt / business card / licence / health card / credit card / passport
+dotnet add package Shiny.Maui.Controls.Analysis.Ai          # AI document scanner + AI photo stylizer
+```
+
+Register the handler alongside `UseShinyControls()`:
+
+```csharp
+builder
+    .UseShinyControls()
+    .UseShinyCamera();
+```
+
+```xml
+xmlns:cam="http://shiny.net/maui/camera"
+```
+
+Add the platform permissions your app needs:
+
+| Platform | Details |
+| --- | --- |
+| **iOS / Mac Catalyst / macOS** | `NSCameraUsageDescription` (and `NSMicrophoneUsageDescription` for video with audio) in `Info.plist`; the macOS camera entitlement when sandboxed. |
+| **Android** | `<uses-permission android:name="android.permission.CAMERA" />` (and `RECORD_AUDIO` for video with audio). Minimum SDK **23** (CameraX requirement). |
+| **Windows** | the `webcam` (and `microphone`) capability in `Package.appxmanifest`. |
+
+### Blazor
+
+```bash
+dotnet add package Shiny.Blazor.Controls.Camera
+```
+
+```razor
+@using Shiny.Blazor.Controls.Camera
+@using Shiny.Controls.Camera
+@using Shiny.Controls.Analysis
+@using Shiny.Blazor.Controls.Analysis
+```
+
+See [Blazor Usage](/controls/cameraview/blazor/) for the WebAssembly specifics.
+
+## Quick Start — MAUI
+
+```xml
+<cam:CameraView x:Name="Camera"
+                Facing="Back"
+                ScaleMode="AspectFill"
+                Zoom="1"
+                IsPinchToZoomEnabled="True"
+                IsTorchOn="False"
+                Filter="None" />
+```
+
+```csharp
+// The preview auto-starts when the view is added (IsActive defaults true) and the control requests camera
+// permission itself — handle a denial (or any error) via CameraError. Toggle IsActive for lifecycle.
+this.Camera.CameraError += (_, e) => status = e.Message;   // e.g. "Camera permission denied"
+
+protected override void OnAppearing()
+{
+    base.OnAppearing();
+    this.Camera.IsActive = true;    // resume (no-op on first show — it already auto-started)
+}
+
+protected override void OnDisappearing()
+{
+    base.OnDisappearing();
+    this.Camera.IsActive = false;   // release the camera while off-screen
+}
+
+// Capture a still — the whole effects chain is baked into the JPEG, so preview and photo match
+var photo = await this.Camera.CapturePhotoAsync();
+await File.WriteAllBytesAsync(path, photo.Data);
+
+// Or capture and stop the session in one step (handy from an analyzer's OnDetected — "scan then freeze")
+var frozen = await this.Camera.CaptureAndStopAsync();
+
+// Flip the lens
+this.Camera.Facing = this.Camera.Facing == CameraFacing.Back
+    ? CameraFacing.Front
+    : CameraFacing.Back;
+```
+
+:::caution[Don't gate startup on RequestPermissionAsync()]
+`RequestPermissionAsync()` / `StartAsync()` / `GetAvailableCamerasAsync()` route through the platform handler and **no-op (return `false`/empty) if the handler isn't connected yet** — e.g. when called in `OnAppearing` on first show. Gating startup on `RequestPermissionAsync()` there yields a false "permission denied" (and leaves the lens list empty) even though the preview works. Rely on auto-start + `CameraError`, and call `GetAvailableCamerasAsync()` once the view is loaded.
+:::
+
+:::caution[On iOS, handle CameraError if you record unattended]
+AVFoundation suspends a capture session for reasons you do not control — a phone call, another app claiming the
+camera, a second foreground app in Split View, or the system throttling under thermal/power pressure — and the
+framework raises nothing to your app. The preview simply holds its last frame and a running recording stops
+receiving any, so the saved clip ends at the moment of the interruption while everything else carries on working
+normally. `CameraView` reports this through **`CameraError`** and restarts the session when the interruption ends
+(or after a recoverable `AVCaptureSession` runtime error), provided `IsActive` is still `true` — but the frames
+between are gone. For anything recording without someone watching the screen, `CameraError` is the only signal
+that capture stopped. Backgrounding raises the same underlying notification on every app switch, so it resumes
+the same way but is deliberately **not** reported as an error.
+:::
+
+## Recording without the preview
+
+The picture on screen and the camera are two different things, and `ShowPreview` is the one that only owns the
+picture.
+
+```csharp
+this.Camera.ShowPreview = false;   // picture off — session, analyzer and recording carry on
+```
+
+:::danger[ShowPreview is not IsActive]
+They read alike and they are not alike. **`IsActive = false` stops the capture session**, which ends any recording
+in progress and needs the whole pipeline brought back up afterwards. **`ShowPreview = false` stops only the
+drawing** — frames keep reaching your analyzer, the file keeps being written, and a burned-in overlay keeps being
+burned in, because the overlay rides the recording path and never the preview one. Reaching for `IsActive` to hide
+a preview is the mistake this property exists to prevent.
+:::
+
+This is what a dash cam, a monitoring rig or any long unattended capture wants. Hours of a full-screen moving
+image is a distraction to a driver and a share of the battery spent on something nobody is looking at, and until
+now the only way to get rid of it was to stop the camera. Note the ordering of what it saves, largest first: on a
+phone the **backlight** dominates, so pair a preview-off mode with a darker screen if battery is the goal — the
+picture on its own is the smaller half.
+
+What each platform does, and why it differs:
+
+| Platform | Mechanism |
+|---|---|
+| iOS / Mac Catalyst / macOS | Hides the preview layer and disables its connection, so the session stops feeding it |
+| Windows | Collapses the preview image |
+| Android | Hides the `PreviewView` — **no CameraX call at all** |
+
+Android's is the deliberate one. Dropping the `Preview` use case would save more (the camera stops producing
+preview frames), but every use-case change goes through `UnbindAll()`, which drops a recording in progress — and
+a property that stops a dash cam filming because somebody hid the picture has failed at the only thing that
+mattered. So the use case stays bound and the view goes away: SurfaceFlinger stops compositing it, the
+`TextureView` stops uploading a texture per frame, and the recording never notices. Toggling `ShowPreview`
+mid-recording is safe on every platform by construction.
+
+## Pinch to zoom
+
+`Zoom` is an ordinary bindable property — set it from code, bind it to a slider, bind it to a view model. Setting
+`IsPinchToZoomEnabled="True"` adds a **two-finger pinch on the preview** as a second driver of that *same* property:
+
+```xml
+<cam:CameraView x:Name="Camera"
+                Facing="Back"
+                IsPinchToZoomEnabled="True" />
+
+<!-- tracks the pinch live, because both write the same Zoom property -->
+<Slider Minimum="{Binding MinZoom, Source={x:Reference Camera}}"
+        Maximum="{Binding MaxZoom, Source={x:Reference Camera}}"
+        Value="{Binding Zoom, Source={x:Reference Camera}, Mode=TwoWay}" />
+```
+
+Because the gesture writes through `Zoom`, it inherits the same clamp everything else gets: the value can never
+leave **`MinZoom`..`MaxZoom`**, the range the handler reports from the active device (`AVCaptureDevice`'s
+`MinAvailableVideoZoomFactor`/`VideoMaxZoomFactor` capped at 10x on Apple platforms, CameraX's `ZoomState` on
+Android, `ZoomControl.Min`/`Max` on Windows). Pinching past either end simply pins there, and pinching back the
+other way responds immediately.
+
+The gesture is off by default so it can't collide with an app that already handles touches over the preview —
+turn it on per view.
+
+:::note[Platform support]
+Pinch-to-zoom is **MAUI only**, and no-ops wherever the device reports no zoom range (`MinZoom == MaxZoom`) —
+which is every macOS camera. The Blazor `CameraView` has no zoom property at all: browser zoom would mean
+`MediaStreamTrack` constraints, which are Chromium-only.
+:::
+
+## Video Recording
+
+`VideoRecordingOptions.IncludeAudio` defaults to `true`; the audio permission is requested only when audio is requested.
+
+```csharp
+await this.Camera.StartVideoRecordingAsync(new VideoRecordingOptions { IncludeAudio = true });
+// ... later ...
+var video = await this.Camera.StopVideoRecordingAsync();   // CameraVideo { FilePath, Duration }
+```
+
+### Surviving a crash mid-recording
+
+A recording only becomes a valid file when it is stopped: the `moov` atom that tells a player where every
+frame is lives at the end, and until it is written the file is a stub nothing will decode. So a crash, a
+force-quit or a battery pull loses the **whole** recording, not the last second of it.
+
+On Apple both recording paths defend against that by writing movie fragments as capture proceeds, every
+**10 seconds** — `AVCaptureMovieFileOutput`'s own default on the raw path, and the same interval set explicitly
+on the burn-in recorder so the two behave identically. An abandoned file plays up to the last fragment. There
+is nothing to switch on.
+
+:::caution[Android cannot do this]
+CameraX muxes through `MediaMuxer`, which has no fragmented-MP4 mode and no interval to set, so an unfinished
+recording on Android is lost. If a hard kill mid-capture is a real risk — a dash cam, a body cam, a long
+unattended capture — **record in segments** on Android: a run of short `StartVideoRecordingAsync` /
+`StopVideoRecordingAsync` calls, each of which finalizes a playable file, rather than one long recording.
+Pin `Orientation` when you do (see [Orientation](#orientation)), or a device rotated between segments gives
+you files that disagree.
+:::
+
+### Sharing audio with other apps
+
+On Apple platforms an `AVCaptureSession` configures and activates the app's shared `AVAudioSession` for you,
+and the configuration it picks is **exclusive**. That costs both directions at once, silently:
+
+- starting a recording interrupts whatever else was playing — music over CarPlay or Bluetooth, a podcast, a
+  navigation app;
+- anything starting playback afterwards interrupts the **capture session**, which stops *video* as well as
+  audio.
+
+The handler takes that configuration over instead: `PlayAndRecord` with `MixWithOthers`, applied only when
+`IncludeAudio` is set. A recording without audio never touches the audio session at all, so it cannot disturb
+anything.
+
+```csharp
+// default true — neither side evicts the other
+this.Camera.MixWithOtherAudio = false;   // exclusive: interrupt other audio, and be interruptible
+```
+
+:::caution[When to turn it off]
+Set `MixWithOtherAudio = false` only when the recording's own audio track is the point. Mixing means the
+microphone hears whatever the speakers are playing, and nothing removes that afterwards. Leave it on for
+anything recording continuously — a dash cam, a body cam, a long take — and for anything a driver is using.
+:::
+
+### Orientation
+
+The camera follows the device by default. `CameraView.Orientation` covers the live preview, captured stills, recorded video **and the frames a frame analyzer sees** — on Apple those all hang off connections on a single `AVCaptureSession`, so they cannot be oriented independently of one another.
+
+```xml
+<cam:CameraView x:Name="Camera" Orientation="Device" />
+```
+
+```csharp
+this.Camera.Orientation = CameraOrientation.Device;            // default — follow the display
+this.Camera.Orientation = CameraOrientation.LandscapeTopLeft;  // pin it
+```
+
+| `CameraOrientation` | Device is… | Apple (`AVCaptureVideoOrientation`) | Android (`Surface`) |
+|---|---|---|---|
+| `Device` *(default)* | whatever it is | interface orientation of the window scene | display rotation |
+| `Portrait` | upright, top edge up | `Portrait` | `ROTATION_0` |
+| `PortraitUpsideDown` | inverted, top edge down | `PortraitUpsideDown` | `ROTATION_180` |
+| `LandscapeTopLeft` | on its side, top edge **left** | `LandscapeRight` | `ROTATION_90` |
+| `LandscapeTopRight` | on its side, top edge **right** | `LandscapeLeft` | `ROTATION_270` |
+
+:::caution[The landscape members are named for the hardware, not for either platform's convention]
+Every platform ships a `LandscapeLeft`/`LandscapeRight` pair and they disagree: `UIInterfaceOrientationLandscapeLeft` **is** `UIDeviceOrientationLandscapeRight` (Apple's own headers note the inversion), and `AVCaptureVideoOrientation` follows the *interface* convention while most code reading a rotation is holding a *device* one. Inheriting either name would import the confusion, so `LandscapeTopLeft`/`LandscapeTopRight` describe where the device's **top edge** physically points and the handlers own the mapping — hence the crossed-over pair in the table above, which is correct rather than a typo.
+
+The Android column assumes a portrait-natural device, which is every phone but not every tablet. `Device` reads the display rotation directly and carries no such assumption.
+:::
+
+:::caution[A change is deferred while a recording is in progress]
+Re-orienting a capture connection transposes the pixel buffer, and an encoder is configured with fixed dimensions from its **first frame** — on Apple the owned `AVAssetWriter` path literally reads width and height off frame one and never revisits them. Handing it transposed buffers afterwards does not produce a rotated file, it produces a corrupt one. The pending value is applied once the recording finishes.
+
+It follows that an app doing **segmented** continuous capture — a dash cam, where every segment is its own `StartVideoRecordingAsync` call — should pin an explicit value rather than leaving `Device`. A device rotated between segments otherwise yields a set of files that disagree, and the usual way that surfaces is a later concatenation or trim taking its transform from the first track and rendering every other one sideways.
+:::
+
+:::note[A normalized `ScanWindow` is orientation-dependent]
+Because the analyzer sees the same oriented frame the recording does, a `ScanWindow` calibrated as percentages of a portrait frame lands somewhere else entirely on a landscape one. An app that supports both orientations needs a calibration per orientation rather than one shared set of numbers.
+:::
+
+macOS and Windows ignore this property — neither has a rotating display behind the capture device.
+
+### Quality, bitrate and frame rate
+
+Recording quality is set on the **control**, not on `VideoRecordingOptions`:
+
+```xml
+<cam:CameraView x:Name="Camera"
+                VideoQuality="High"
+                VideoFrameRate="30" />
+```
+
+```csharp
+this.Camera.VideoQuality  = VideoQuality.Medium;   // 720p
+this.Camera.VideoFrameRate = 24;                   // null = platform default
+this.Camera.VideoBitrate   = 8_000_000;            // null = platform default for the resolution
+```
+
+| `VideoQuality` | Target | Android (CameraX) | Apple (session preset) | Windows |
+|---|---|---|---|---|
+| `Lowest` | Device minimum | `Quality.Lowest` | `Low` | `Qvga` |
+| `Low` | ~480p | `Quality.SD` | `640x480` | `Vga` |
+| `Medium` | 720p | `Quality.HD` | `1280x720` | `HD720p` |
+| `High` *(default)* | 1080p | `Quality.FHD` | `1920x1080` | `HD1080p` |
+| `UltraHigh` | 2160p (4K) | `Quality.UHD` | `3840x2160` | `Uhd2160p` |
+| `Highest` | Device maximum | `Quality.Highest` | `High` | `Uhd2160p` |
+
+A device that cannot deliver the requested rung **falls back to the nearest one it supports** rather than failing to start — capture ladders vary enormously across hardware, and the front camera usually tops out below the back one.
+
+:::caution[These are session settings, not per-recording ones]
+Both AVFoundation (session preset) and CameraX (`QualitySelector` on the `Recorder`) fix the capture resolution when the session is configured. Changing any of these while the camera is running **reconfigures the session**, so set them once or bind them to a preference — don't toggle them per clip. A change made **during** a recording is ignored and applies to the next one: reconfiguring underneath the writer would truncate the file being written.
+
+On Apple the preset sizes the *whole* session, so dropping `VideoQuality` also reduces what the preview and any frame analyzer receive.
+:::
+
+:::tip[If size or heat is the problem, drop the frame rate first]
+`Highest` resolves to 4K on modern hardware — for a continuously-recording app that fills storage fast and runs the device hot. Halving `VideoFrameRate` roughly halves encode work per second of footage and costs far less perceptually on a mostly-static scene than halving resolution does.
+:::
+
+> **Burning a detection into the recording.** Analyzer geometry (`OverlayBox`, `RecognizedText.BoundingBox`) is normalized upright coordinates and `IVideoOverlayRenderer` draws in encoded-frame pixel space, so boxing a detection in the saved file is `box.X * context.Width`, `box.Y * context.Height`. That holds because the analyzed frame and the encoded frame share a field of view — on Apple platforms they are the same sample buffer, and on Android the handler binds a shared CameraX `ViewPort` whenever analysis and recording run together. Without it CameraX would size analysis 4:3 and the recorder 16:9 and the box would land off its subject.
+
+> **Recording and analyzing at the same time** is supported on every platform — a dash-cam-style app can read signs or plates off its own live feed while it records. On **Android** there is one cost: `Preview + VideoCapture + ImageAnalysis` is a guaranteed CameraX combination at LIMITED hardware level, but a *fourth* use case needs LEVEL_3, so **`ImageCapture` is dropped for the duration of a recording that has an enabled analyzer attached**. `CapturePhotoAsync` says exactly that if you call it, and photo capture returns automatically when the recording stops. Outside a recording, an analyzer and `ImageCapture` bind together as before.
+>
+> **Effects in the recorded file are platform-dependent.** On Apple the whole chain (colour, spatial and draw effects, including `Filter`) is composited into the recording, so the file matches the preview. On **Android** only *draw* effects reach the file — the preview's `RenderEffect` lives on `PreviewView`, not on the `VideoCapture` use case, so a colour or comic look is not recorded. On **Windows and Blazor** the recording is the raw feed. See [Effects & Filters](/controls/cameraview/effects/) for the full coverage table.
+
+### Burn overlays into the recording
+
+The `CameraOverlayView` only paints the on-screen preview — nothing it draws reaches the saved file. To composite a watermark, timestamp, telemetry or reticle **into every recorded frame**, set `VideoRecordingOptions.Overlay` to an `IVideoOverlayRenderer`. You draw with a `Microsoft.Maui.Graphics.ICanvas`, so the same drawing code works on every platform.
+
+```csharp
+await this.Camera.StartVideoRecordingAsync(new VideoRecordingOptions
+{
+    IncludeAudio = true,
+    Overlay = new DelegateVideoOverlay((canvas, frame, ctx) =>
+    {
+        // frame = (0,0,Width,Height) in the encoded frame's pixel space; origin top-left
+        canvas.FontColor = Colors.White;
+        canvas.FontSize = Math.Max(24, frame.Height * 0.04f);
+        canvas.DrawString(ctx.Elapsed.ToString(@"mm\:ss"), 20, 20, frame.Width, 60,
+            HorizontalAlignment.Left, VerticalAlignment.Top);
+    })
+});
+```
+
+Two ship-ready implementations are included: `DelegateVideoOverlay` (an inline draw lambda, above) and `DrawableVideoOverlay` (wrap any existing `IDrawable` — e.g. a `CameraOverlayDrawable` — to burn the same boxes you show on-preview). `VideoOverlayContext` carries `Elapsed`, `FrameIndex`, `Width`, `Height`, and `Facing`.
+
+> `DrawOverlay` runs **off the UI thread**, once per encoded frame, on a capture/encoder thread. A renderer that reflects live UI state must read it through a `volatile` field or an immutable snapshot — never touch UI objects from inside it. Draw in **frame pixel space** (`ctx.Width`/`Height`); front-camera frames are delivered already un-mirrored, so text renders the right way round.
+>
+> When `Overlay` is `null` the fast native recorder is used unchanged (no performance or behavior change). Burn-in overlays are supported on **iOS, Mac Catalyst, macOS, and Android**; on **Windows** `StartVideoRecordingAsync` throws `PlatformNotSupportedException` when an overlay is set — record without it, or use the on-preview `CameraOverlayView`.
+
+## Live Video for Calls
+
+For a video call, the sending side needs small, steady, compressed frames and the receiving side needs to draw them. `Shiny.Maui.Controls.Camera` has both halves: **`VideoEncoder`**, a frame analyzer that compresses what the `CameraView` sees, and **`RemoteVideoView`**, which decodes and draws frames that came from the other device. Carrying the frames between them is up to you; [Universal Hubs](/universalhubs/) calls carry them over Wi-Fi or Bluetooth LE.
+
+```xml
+<cam:CameraView x:Name="Camera" Facing="Front">
+    <cam:VideoEncoder x:Name="Encoder" Codec="H264" MaxDimension="640" FrameRate="15" />
+</cam:CameraView>
+
+<cam:RemoteVideoView x:Name="Remote" Aspect="AspectFill" />
+```
+
+```csharp
+// sending side: raised on the encoder's thread, not the UI thread
+Encoder.FrameEncoded += frame => transport.Send(frame);
+
+// receiving side: Render is safe from any thread, so call it from the receive loop
+transport.Received += frame => Remote.Render(frame);
+
+// H.264 recovery: the view asks for a key frame, the sender's encoder makes one
+Remote.KeyFrameNeeded += (_, _) => transport.RequestKeyFrame();   // other side: Encoder.RequestKeyFrame()
+
+// a slower link: change the profile while the call runs
+Encoder.MaxDimension = 160;
+Encoder.FrameRate = 3;
+Encoder.Bitrate = 64_000;
+```
+
+Each frame is an **`EncodedVideoFrame`** (in `Shiny.Controls.Camera`): `Codec`, `Data`, `Width`, `Height`, `Rotation`, `IsMirrored`, `IsKeyFrame` and `Timestamp`. Frames are encoded **un-rotated**: `Width` × `Height` is the encoded size before rotation, `Rotation` is the clockwise turn that makes it upright, and the receiver rotates and then mirrors. That way turning the phone costs the sender nothing. H.264 data is one access unit in **Annex B** form (`00 00 00 01` start codes), and **every key frame carries its SPS and PPS**, so a receiver can start from any key frame. JPEG frames are always key frames.
+
+### VideoEncoder
+
+`VideoEncoder` is assigned to `CameraView.Analyzer` like any other analyzer, and since a camera runs one analyzer at a time it can't scan barcodes during a call. It needs no `Scan()`, draws nothing on the preview, and takes no frames while nothing is subscribed to `FrameEncoded`.
+
+| Property | Default | Description |
+| --- | --- | --- |
+| `Codec` | `Jpeg` | `Jpeg` or `H264`. |
+| `MaxDimension` | `640` | The long edge of an encoded frame. Larger frames are scaled down to it, smaller ones are never scaled up, and both edges are rounded down to even numbers. |
+| `FrameRate` | `15` | The most frames per second. It's enforced in `WantsFrame()`, before the platform builds a frame, so the frames in between cost nothing. |
+| `Bitrate` | `800000` | H.264 target in bits per second (constant bitrate where the Android encoder supports it). |
+| `JpegQuality` | `0.6` | JPEG quality, 0 to 1. |
+| `KeyFrameInterval` | `2 s` | The longest gap between H.264 key frames. `TimeSpan.Zero` makes every frame a key frame. |
+
+`RequestKeyFrame()` makes the next frame a key frame (safe from any thread), and `VideoEncoder.IsSupported(codec)` says whether this device can encode a codec. Every setting can change while the camera runs: JPEG quality applies from the next frame, and anything that changes an H.264 encoder's shape rebuilds it, starting with a key frame.
+
+### RemoteVideoView
+
+`Render(frame)` decodes on the calling thread and hands the newest image to the UI thread, so a busy UI thread shows the latest frame instead of falling behind. `Aspect` is `AspectFit` by default (letterboxed); `AspectFill` covers the view and crops. `Clear()` blanks the view when the call ends, and `RemoteVideoView.CanDecode(codec)` says what this device can draw.
+
+Frames have to arrive in order. An H.264 delta frame that arrives before the first key frame, or after the decoder has lost its place (a dropped frame, a decoder error, a codec switch), can't be drawn, so the view drops it and raises **`KeyFrameNeeded`**. Send that to the other side and call `RequestKeyFrame()` there. The event is raised off the UI thread, at most about once a second while the view is out of sync. If nobody handles it, the picture comes back at the sender's next scheduled key frame.
+
+### Platforms
+
+| | JPEG encode | JPEG decode | H.264 encode | H.264 decode |
+| --- | --- | --- | --- | --- |
+| iOS, Mac Catalyst | ✅ Core Image | ✅ ImageIO | ✅ VideoToolbox | ✅ VideoToolbox |
+| macOS (AppKit) | ✅ Core Image | ✅ ImageIO | ✅ VideoToolbox | ✅ VideoToolbox |
+| Android | ✅ | ✅ | ✅ MediaCodec, when the device has an AVC encoder | ✅ MediaCodec, drawn into a `TextureView` |
+| Windows | ✅ WIC | ✅ WIC | ❌ | ❌ |
+
+Choose the codec from what both sides support: `VideoEncoder.IsSupported` on the sender and `RemoteVideoView.CanDecode` on the receiver. Prefer H.264 when both have it; it's far smaller than JPEG at the same quality. On iOS and Mac Catalyst the camera already delivers upright, mirrored buffers, so those frames report `Rotation = 0`. Android frames are the sensor's own buffers, with the rotation in the frame.
+
+:::note[Things to keep in mind]
+- **`FrameEncoded` and `KeyFrameNeeded` aren't on the UI thread.** Hand the frame to your transport and return; dispatch before touching UI.
+- **The encoder takes the camera's analyzer slot.** You can't run a barcode scan and a call on the same `CameraView` at once.
+- **H.264 needs `KeyFrameNeeded` wired up** for quick recovery after a lost frame. JPEG never needs it, because every frame stands alone.
+- **This is the media path only.** Signalling, pacing and audio belong to the call layer that carries the frames.
+:::
+
+## Live Filters & Effects
+
+```xml
+<cam:CameraView Filter="Noir" />
+```
+
+`Filter` accepts `None`, `Mono`, `Noir`, `Sepia`, `Invert`, `Vivid`, `Cool`, `Warm`, `Fade`, `Chrome`, `Instant`, `Tonal`. Filtering is applied to the live preview (Apple `CIFilter` — the `Fade`/`Chrome`/`Instant`/`Tonal` set maps to the Core Image `CIPhotoEffect*` filters; Android `RenderEffect` color matrix on API 31+; Blazor CSS); on Windows it applies to captured stills only.
+
+The same filter is baked into **captured photos** (`CapturePhotoAsync`) on every platform, so a still matches the preview. On **Android below API 31** the live preview is unfiltered (no `RenderEffect`), but captured photos still come back filtered via a managed CPU pass.
+
+`Filter` is **sugar over the `Effects` chain** — the chosen grade is materialized as the *first* effect, so setting both is well-defined rather than depending on assignment order:
+
+```csharp
+this.Camera.Filter = CameraFilter.Noir;             // applied first
+this.Camera.Effects.Add(CameraEffects.Comic);       // then this
+this.Camera.Effects.Add(new DelegateDrawEffect("stamp", (canvas, frame, ctx) => { /* ... */ }));
+```
+
+For anything beyond the eleven built-in colour grades — comic/sketch/blur looks, watermarks, face masks, AI stylization — and for the per-platform coverage table, see [Effects & Filters](/controls/cameraview/effects/).
+
+## Selecting a Camera
+
+`Facing` picks by position, but you can enumerate every physical camera and pin an exact one — essential for phones with multiple back lenses or desktops with several webcams:
+
+```csharp
+var cameras = await this.Camera.GetAvailableCamerasAsync();
+// CameraInfo { Id, Name, Facing, IsDefault }
+this.Camera.CameraId = cameras.First(c => c.Name.Contains("USB")).Id;
+```
+
+Set `CameraId` back to `null` to fall back to `Facing`.
+
+## Properties
+
+| Property | Type | Default | Description |
+|---|---|---|---|
+| `Facing` | `CameraFacing` | `Back` | `Back` / `Front` / `External` lens position |
+| `CameraId` | `string?` | `null` | Exact device id from `GetAvailableCamerasAsync()`; overrides `Facing` |
+| `IsActive` | `bool` | `true` | Whether the session is running |
+| `Zoom` | `double` | `1` | Zoom factor, clamped to `MinZoom`..`MaxZoom` |
+| `MinZoom` / `MaxZoom` | `double` | `1` | Supported zoom range (reported by the handler) |
+| `IsPinchToZoomEnabled` | `bool` | `false` | Two-finger pinch on the preview drives `Zoom` — see [Pinch to zoom](#pinch-to-zoom) (MAUI only) |
+| `IsTorchOn` | `bool` | `false` | Continuous flashlight/torch |
+| `FlashMode` | `CameraFlashMode` | `Off` | Flash behaviour for still capture (`Off`/`On`/`Auto`) |
+| `ScaleMode` | `PreviewScaleMode` | `AspectFill` | How the preview fills the view |
+| `ShowPreview` | `bool` | `true` | Whether the live picture is drawn — **the display path only**, never the session. See [Recording without the preview](#recording-without-the-preview) |
+| `Filter` | `CameraFilter` | `None` | Color grade — sugar over `Effects`, always applied **first** in the chain |
+| `Effects` | `IList<ICameraEffect>` | empty | Ordered, live effects chain — colour, spatial, compositing and post-capture. Mutate while running; see [Effects & Filters](/controls/cameraview/effects/) |
+| `EffectChain` | `CameraEffectChain` (read-only) | `Empty` | Immutable snapshot of `Filter` + `Effects` that the handlers render against |
+| `LastAnalyzerResult` | `object?` (read-only) | `null` | The active analyzer's latest **ungated** result (updated every frame), handed to draw effects as `ctx.AnalyzerResult` |
+| `ShowDetectionOverlay` | `bool` | `true` | Whether overlay boxes are surfaced for the overlay |
+| `Analyzer` | `IFrameAnalyzer?` | `null` | The single frame analyzer (also the XAML content property); swap live or toggle it via its `IsEnabled`, set `null` for no analysis — see [Frame Analyzers](/controls/cameraview/analyzers/) |
+| `ScanWindow` | `RectF?` (read-only) | `null` | Mirrors the active analyzer's `ScanWindow` (normalized 0..1; `null` = whole frame) |
+| `VideoQuality` | `VideoQuality` | `High` | Target capture resolution for recording — see [Quality, bitrate and frame rate](#quality-bitrate-and-frame-rate) |
+| `VideoBitrate` | `int?` | `null` | Target video encoding bitrate in bits/sec; `null` lets the platform choose for the resolution |
+| `VideoFrameRate` | `int?` | `null` | Target capture frame rate; `null` lets the platform choose. Clamped to what the device's active format supports |
+| `MixWithOtherAudio` | `bool` | `true` | **Apple only.** Recorded audio shares the audio session with other apps rather than interrupting them — and stops their playback from interrupting the capture. See [Sharing audio with other apps](#sharing-audio-with-other-apps) |
+| `Orientation` | `CameraOrientation` | `Device` | How the preview, stills, recorded video and analyzer frames are oriented — see [Orientation](#orientation) |
+| `IsRecording` | `bool` (read-only) | `false` | Whether a recording is in progress |
+| `Overlays` | `IReadOnlyList<OverlayBox>` | empty | Latest aggregated overlay boxes (read-only) |
+
+### Methods & Events
+
+| Member | Description |
+|---|---|
+| `Scan()` / `ScanCommand` | Arm the analyzer for one scan (the trigger) |
+| `StopScanning()` | Disarm the analyzer |
+| `RequestPermissionAsync()` | Request camera permission |
+| `StartAsync()` / `StopAsync()` | Start / stop the session |
+| `CapturePhotoAsync()` | Capture a still → `CameraPhoto` (`Data` / `Width` / `Height`, with the effects chain applied) |
+| `CaptureAndStopAsync()` | Capture a still **and** stop the session, atomically → `CameraPhoto` |
+| `StartVideoRecordingAsync()` / `StopVideoRecordingAsync()` | Record video → `CameraVideo` |
+| `GetAvailableCamerasAsync()` | Enumerate cameras → `IReadOnlyList<CameraInfo>` |
+| `CameraView.GetEffectSupport(effect)` *(static)* | How much of an effect this platform honours → `Full` / `ColorOnly` / `StillOnly` / `Unsupported` |
+| `RebuildEffectChain()` | Re-snapshot the chain after mutating state *inside* an effect (the collection can't observe that) |
+| `MediaCaptured` / `VideoCaptured` | Raised after a photo / video is captured |
+| `OverlaysChanged` | Raised with the latest aggregated overlay boxes (presentation only) |
+| `CameraError` | Raised on a camera or pipeline error |
+
+> For **results**, arm with `Scan()` / `ScanCommand`, then handle the analyzer's **`OnDetected`** (`Func<TArgs, Task<bool>>` — `return true` to keep scanning) or its typed event / `Command` (both gated by arming): `BarcodesDetected`, `FacesDetected`, `MotionChanged`, `TextRecognized`, `DocumentDetected`. Detection events that can hold several hits in one frame (barcode, face, motion) deliver an **array**. `OverlaysChanged` is only the styled boxes for drawing (never gated).
+
+## When to Use What
+
+Assign the matching analyzer to `CameraView.Analyzer` (one runs at a time). To offer several detectors, build them up front and swap the chosen one into `Analyzer` (e.g. from a picker) — see [Frame Analyzers](/controls/cameraview/analyzers/). Effects are additive by contrast: add as many as you like to `Effects`, in order.
+
+### Detecting something
+
+- **Scan a barcode / QR** → `BarcodeAnalyzer` ([Frame Analyzers](/controls/cameraview/analyzers/)).
+- **Detect / box faces** → `FaceAnalyzer`.
+- **Trigger on movement** → `MotionAnalyzer`.
+- **Read raw text** → `OcrAnalyzer` (`TextRecognized`).
+- **Parse an invoice** (header + order lines) → `InvoiceAnalyzer`.
+- **Parse a receipt** (line items, per-tax breakdown, subtotal/tip/total) → `ReceiptAnalyzer`.
+- **Scan a business card** (name/title/company + emails/phones/website) → `BusinessCardAnalyzer`.
+- **Scan a driver's license / health card** → `DriversLicenseAnalyzer` (deterministic AAMVA, incl. Canadian provinces + jurisdiction) or a Canadian-province-aware `HealthCardAnalyzer` from `.Analysis.Documents`.
+- **Scan a passport** → `PassportAnalyzer` (deterministic MRZ → number, names, nationality, DOB, expiry).
+- **Read a credit card** → `CreditCardAnalyzer` (brand + number deterministic; name/expiry best-effort).
+- **Parse a free-form or unknown document** → `AiDocumentAnalyzer` / `AiDocumentAnalyzer<T>` from `.Analysis.Ai` — see [AI Document Scanner](/controls/cameraview/ai/).
+- **Restrict scanning to a band** → set the analyzer's `ScanWindow` (the overlay dims outside it and frames a reticle).
+- **Just take a photo or record video** → no analyzer required; use `CapturePhotoAsync` / `StartVideoRecordingAsync`.
+- **Stream the camera for a video call** → `VideoEncoder` as the analyzer on the sending side and `RemoteVideoView` on the receiving side — see [Live Video for Calls](#live-video-for-calls).
+
+### Changing how it looks
+
+- **Apply a live colour grade** → set `Filter` (or add the matching `CameraEffects.*` to `Effects`).
+- **Apply a comic / sketch / posterize / pixelate / blur look** → add `CameraEffects.Comic` (etc.) to `Effects` — procedural, offline, live on the preview.
+- **Ship your own look** → add a `ColorEffect` (a matrix, works everywhere) or an `INativeEffect` carrying a `NativeEffectDescriptor` — see [Effects & Filters](/controls/cameraview/effects/).
+- **Stick something on the user's face** → `FaceAnalyzer { DetectLandmarks = true }` + a `FaceMaskEffect` — see [Face Masks](/controls/cameraview/face-masks/).
+- **Draw a watermark / timestamp across preview, photos and video** → add a `DelegateDrawEffect` to `Effects`.
+- **Burn something into the recorded file only** → `VideoRecordingOptions.Overlay` (see [Burn overlays into the recording](#burn-overlays-into-the-recording)).
+- **"Redraw my photo as a comic"** → add an `AiPhotoStylizer` to `Effects` — see [AI Photo Stylizer](/controls/cameraview/ai-stylize/). Pair it with `CameraEffects.Comic` for a matching live viewfinder.

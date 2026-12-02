@@ -1,0 +1,72 @@
+---
+title: Dependency Injection Release Notes
+tableOfContents: true
+---
+
+import RN from '/src/components/ReleaseNote.astro';
+
+## v5
+
+### 5.1 - June 14, 2026
+<RN type="fix" githubNumber={1}>Optional constructor parameters are now respected. A parameter with an explicit default (e.g. `IFoo? foo = null`) or a nullable reference annotation is resolved through `GetService`/`GetKeyedService` (no throw when unregistered) and falls back to its declared default, mirroring `ActivatorUtilities`. The emitted generic argument also drops the nullable annotation so the generated file no longer warns CS8632</RN>
+
+## v4
+
+### 4.1 - May 29, 2026
+<RN type="enhancement">The source generator no longer emits the `AddGeneratedServices` extension method (the `__GeneratedRegistrations` class) when the assembly contains no `[Service]`-attributed types</RN>
+
+### 4.0 - May 27, 2026
+<RN type="fix">Generated `[Bind]` property signatures and `On{Name}Changed` callbacks are now nullable-aware — the `?` reference-type marker is preserved — while `typeof`/generic usages continue to use the fully-qualified type name</RN>
+<RN type="fix">Writing a `[Bind(Default = X)]` property's default value now persists. The setter computes the previous value through the default-aware getter, so assigning the default no longer short-circuits when the key is absent</RN>
+<RN type="feature">New `[BindNotify]` attribute — opts a partial `[Bind]` class into a generated `INotifyPropertyChanged` implementation. Each generated setter raises `PropertyChanged` after the store write and only when the value actually changes. If the class already implements INPC, the generator raises through your existing `OnPropertyChanged` (`PropertyChangedEventArgs` or `string` overload) or a self-declared `PropertyChanged` event instead of emitting its own</RN>
+<RN type="feature">`[Bind(Default = ...)]` — supply a compile-time default (primitive, string, enum, or `typeof`) that the generated getter returns when the store has no value for the key. The generator verifies the default is implicitly convertible to the property type and emits diagnostic `DI002` on mismatch</RN>
+<RN type="enhancement">New diagnostic `DI003` — warns when `[BindNotify]` is set but the class inherits INPC from a base that exposes no accessible `OnPropertyChanged`, so generated setters would otherwise fail to raise notifications silently</RN>
+<RN type="feature">New `services.OnResolved<TService>(hook)` chain method — wraps the last service descriptor's factory with a callback that fires after the container constructs the instance but before it's returned. Fires once per construction (singleton: once; scoped: per-scope; transient: per-resolve). An `Action<TService>` overload is provided when the hook does not need the `IServiceProvider`</RN>
+<RN type="feature" breaking={true}>The source generator now emits **factory-form registrations** for every attributed class (e.g. `services.AddSingleton<IFoo>(sp => new Foo(sp.GetRequiredService<IDep>()))`) instead of type-based registrations. Constructor selection matches `ActivatorUtilities` rules (`[ActivatorUtilitiesConstructor]` wins, else most parameters); `[FromKeyedServices("k")]` is honored; `IServiceProvider` parameters are passed through. Fully AOT — no reflection at runtime. This makes attributed services chain-friendly with `OnResolved`/`BindOnResolve` and removes the need for `AddSingletonAsImplementedInterfaces` reflection for multi-interface classes (the generator now emits explicit forwarders)</RN>
+<RN type="feature">New `[Bind]` attribute on partial properties — generator emits property bodies that read/write from a Shiny key/value store via the new static `Shiny.Stores` accessor (from `Shiny.Extensions.Stores`). `[Bind]` for the default store, `[Bind("secure")]` for the secure store, `[Bind("custom-key")]` for any keyed store, and `Key = "..."` to override the storage key (defaults to the property name)</RN>
+<RN type="enhancement">`OnResolved` is fully AOT-clean — no reflection. It wraps factory-based descriptors only; type-based registrations like `AddSingleton<TService, TImpl>()` and pre-built instance registrations throw a clear error directing users to a factory registration (`AddSingleton<TService>(sp => new TImpl(...))`)</RN>
+<RN type="enhancement">`AddSingletonAsImplementedInterfaces<TImpl>` and `AddScopedAsImplementedInterfaces<TImpl>` now propagate `[DynamicallyAccessedMembers(PublicConstructors | Interfaces)]` on `TImpl`, so trimmer/AOT analyzers preserve constructors and interface metadata without warnings</RN>
+<RN type="enhancement">`GetLazyService<T>` now constrains `where T : notnull` and suppresses the IL2091 warning from `Lazy<T>`'s default-constructor requirement (we always pass a `Func<T>`, so the requirement isn't exercised)</RN>
+<RN type="fix">Keyed forwarders in `AddSingletonAsImplementedInterfaces` / `AddScopedAsImplementedInterfaces` now resolve via `GetRequiredKeyedService<TImpl>(key)` — the previous non-keyed `GetRequiredService<TImpl>` lookup meant keyed registrations could not actually resolve their interfaces end-to-end</RN>
+
+## v3
+
+### 3.0 - April 29, 2026
+<RN type="feature">New `[Tool]` attribute for interfaces — mark methods with `[Description]` to automatically generate `AIFunction` classes compatible with `Microsoft.Extensions.AI`</RN>
+<RN type="feature">Generated `AddGeneratedAITools()` extension method registers all AI tools as transient services in the DI container</RN>
+<RN type="enhancement">AI tool generation is conditional — only emits code when `Microsoft.Extensions.AI` is referenced in the project</RN>
+<RN type="enhancement">AOT-safe argument extraction for all standard types (`string`, `int`, `Guid`, `DateTime`, `DateOnly`, `TimeOnly`, `TimeSpan`, `decimal`, enums, and more) using direct `JsonElement` accessors instead of reflection</RN>
+<RN type="enhancement">`CancellationToken` parameters are automatically passed through to the service method and excluded from AI tool metadata</RN>
+<RN type="enhancement">Parameter `[Description]` attributes are propagated to `AIFunctionParameterMetadata` for rich tool schemas</RN>
+
+## v2
+
+### 2.0 - March 9, 2026
+<RN type="feature" breaking={true}>We now use module initializers and a global service registry along with a new defined method `services.AddShinyServiceRegistry()` that pulls in all registered values</RN>
+<RN type="enhancement" breaking={true}>Namespace changed from `Shiny.Extensions.DependencyInjection` to `Shiny` — no more verbose usings needed</RN>
+<RN type="enhancement" breaking={true}>Removed `IShinyStartupTask` and `RunStartupTasks()` — use hosted services or module-based initialization instead</RN>
+
+### 1.3.1 - September 19, 2025
+<RN type="fix">Type and AsSelf was being ignored if a base class is being used</RN>
+
+### v1.3.0 - September 16, 2025
+<RN type="enhancement">DI registration now supports `AsSelf` which allows an implementation to be registered directly</RN>
+
+### 1.2.2 - July 26, 2025
+<RN type="fix">Booleans with false were not binding properly on stores</RN>
+
+### 1.2.1 - July 15, 2025
+<RN type="enhancement">Logging has been optionally enabled throughout the DI binding</RN>
+
+### 1.2 - July 14, 2025
+<RN type="enhancement">ServiceAttribute now has a TryAdd property that will call the appropriate service lifetime method</RN>
+<RN type="enhancement">Additional SingletonAttribute, ScopedAttribute, and TransientAttribute to remove the need for multiple namespaces</RN>
+<RN type="enhancement">Type property on service attribute allows you to override which interface is used in multiple interface scenarios</RN>
+
+### 1.1 - July 13, 2025
+<RN type="feature">ServiceAttribute now accepts a `Category`.  Categories allow you to pass an argument to the AddGeneratedServices that only get instantiate if you pass that category name.  Great for unit testing or dev vs production</RN>
+<RN type="enhancement">Now works with records</RN>
+<RN type="fix" breaking={true}>ServiceAttribute KeyedName name parameter was moved from the constructor to a property</RN>
+
+### 1.0 - July 3, 2025
+<RN type="feature">Initial Public Release</RN>

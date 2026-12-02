@@ -1,0 +1,330 @@
+---
+title: Hosting
+description: Register hubs and their transports with AddUniversalServer, write UniversalHub<T>, push to clients and groups, and start or stop hubs and transports.
+---
+
+## The Universal Server
+
+One call registers the server, every hub it serves and the transports each hub is served over:
+
+```csharp
+builder.Services.AddUniversalServer(server => server
+    .Configure(o =>
+    {
+        o.LocalName = "Allan's iPad";                                   // advertised by every transport that advertises
+        o.EnableFileTransfers(filesDir, ft => ft.MaxUploadSize = 25 * 1024 * 1024);
+        o.AuthorizeFile = req => req.FileName.StartsWith("avatar-");
+        o.EnableMediaChannels();
+    })
+    .Multipeer("mygame-mc")                      // transport-wide settings, where a transport has them
+    .Nearby("com.mycompany.mygame")
+    .AddHub<GameHub>("game", hub => hub
+        .MaxClients(6)                           // counted across every transport
+        .ValidateClient(info => String.IsNullOrWhiteSpace(info.Name) ? "A player name is required" : null)
+        .UseHttp("_mygame._tcp")
+        .UseMultipeer()
+        .UseNearby()
+        .UseBluetoothLE(serviceUuid: "180D", characteristicUuid: GameCharacteristicUuid))
+    .AddHub<ChatHub>("chat", hub => hub.UseHttp("_mychat._tcp", allowTunnel: true)));
+```
+
+| Server builder | What it sets |
+|---|---|
+| `Configure(o => ...)` | `UniversalServerOptions`, shared by every hub and transport (below) |
+| `Protocol(o => ...)` | `HubProtocolOptions`: payload size, timeouts. App-wide, so a client in the same app gets them too |
+| `AddHub<THub>(name, hub => ...)` | One hub, its rules and its transports |
+| `AllowDynamicHubs(o => ...)` | [Dynamic hubs](/universalhubs/dynamic-hubs/) |
+| `BluetoothLE(o => ...)`, `Http(o => ...)`, `HttpServer(http => ...)`, `Multipeer(type)`, `Nearby(id)` | Transport-wide settings: see [Bluetooth LE](/universalhubs/bluetoothle/), [HTTP](/universalhubs/http/), [Multipeer](/universalhubs/multipeer/), [Nearby](/universalhubs/nearby/) |
+| `AddTransport<T>()` | A [transport of your own](/universalhubs/custom-transports/), for a server with only dynamic hubs |
+
+| Hub builder | |
+|---|---|
+| `UseBluetoothLE(service, characteristic, advertise)`, `UseHttp(type, allowTunnel)`, `UseMultipeer()`, `UseNearby()` | The transports it is served over. At least one |
+| `UseTransport<T>(settings)` | A [transport of your own](/universalhubs/custom-transports/) |
+| `MaxClients(n)` | The most clients at once, across every transport. 8 unless set, `null` for no limit |
+| `ValidateClient(info => ...)` | Sees the client's handshake (`Name`, `AppVersion`, `Properties`). Return a reason to refuse, or `null` to accept. It also sees a rename |
+| `Serializer(serializer)` | This hub's own [serializer](/universalhubs/contracts/#serialization) |
+
+- **A hub's name** is how clients ask for it on every transport: 1 to 64 letters, digits, `.`, `_` and `-`, starting
+  with a letter or digit. Clients register the same name.
+- **Registration mistakes throw at registration:** `AddUniversalServer` called twice, no hubs, a hub with no transport,
+  a duplicate hub or name, the same transport twice on a hub, a transport set up that no hub uses, two hubs on one BLE
+  characteristic, and BLE services that don't fit in the advertisement.
+- **Nothing starts on its own.** `IUniversalHubHost` starts and stops the hubs.
+
+### UniversalServerOptions
+
+| Option | Default | |
+|---|---|---|
+| `LocalName` | `null` | The host's name, sent in every handshake and advertised. Keep it short over BLE |
+| `HostId` | a new id each app start | Identifies the host across transports, so a client that sees it several ways shows it once. Persist one for a stable id |
+| `ResumeWindow` | 30 seconds | How long a dropped client is [held](#dropped-links--resume). Zero turns it off |
+| `ResumeBufferSize` | 128 | Pushes kept for a held client |
+| `GetUserId` | the signed-in name | Which [user](#users) a connection belongs to |
+| `ClientCallTimeout` | 30 seconds | How long the host waits for a client to answer a [client call](/universalhubs/contracts/#client-calls-host--client-with-an-answer). Zero or less waits as long as the client stays connected |
+| `EnableFileTransfers(dir, ft => ...)` | off | [File transfers](/universalhubs/files/) on every transport |
+| `AuthorizeFile` | `null` | A gate for file transfers on every transport. Return `false` to refuse |
+| `EnableMediaChannels(maxPacketSize)` | off | [Media channels](/universalhubs/files/#media-channels) on every transport |
+
+## Writing a Hub
+
+```csharp
+public class GameHub(GameEngine engine) : UniversalHub<IGameHub>
+{
+    public override async Task OnConnectedAsync(HubConnection connection)
+        => await this.Groups.AddToGroupAsync(connection.Id, "lobby");
+
+    public override async Task OnDisconnectedAsync(HubConnection connection, HubDisconnect disconnect)
+    {
+        engine.Leave(connection.Id);   // disconnect.Reason says why - see Disconnect Reasons below
+        await this.Clients.All.StateChanged(engine.Snapshot());
+    }
+
+    public async Task<MoveResult> MakeMove(int cell)
+    {
+        var error = engine.TryMove(this.Context.ConnectionId, cell);
+        if (error != null)
+            return new MoveResult(false, error);
+
+        await this.Clients.All.StateChanged(engine.Snapshot());
+        return new MoveResult(true, null);
+    }
+
+    // the contract's CancellationToken may be taken (as the last parameter) or left out
+    public async IAsyncEnumerable<int> Countdown(int from, [EnumeratorCancellation] CancellationToken ct)
+    {
+        for (var i = from; i > 0; i--)
+        {
+            yield return i;
+            await Task.Delay(1000, ct);
+        }
+    }
+    ...
+}
+```
+
+:::caution
+A **new hub instance** is created, in its own DI scope, for **every call**, just like SignalR. Never keep state in hub
+fields. Use singletons, or `Context.Items` for per-connection state.
+:::
+
+### The Connection
+
+`OnConnectedAsync`, `OnDisconnectedAsync` and `this.Connection` give a `HubConnection`: one id on every transport, and
+the transport the client is on.
+
+```csharp
+public override Task OnConnectedAsync(HubConnection connection)
+{
+    // connection.Id: the central's id over BLE, ws:{id} over HTTP, mc:{id} over Multipeer, nb:{id} over Nearby
+    // connection.Client: name, app version, handshake properties
+    // connection.Properties: your own state for the connection - the same bag on every transport
+
+    if (connection.Transport is BleHostTransport)
+        engine.MarkSlowLink(connection.Id);
+
+    var user = connection.HttpContext()?.User;          // HTTP: the WebSocket's request
+    var central = connection.Peripheral();              // BLE: the central (IPeripheral)
+    var mc = connection.MultipeerPeer()?.DisplayName;   // Multipeer
+    var nb = connection.NearbyPeer()?.EndpointName;     // Nearby
+    return Task.CompletedTask;
+}
+```
+
+Each extension comes from its transport's package and is `null` on the others. `connection.Get<T>()` reads any feature
+a transport offers, by type.
+
+### Context
+
+| Member | |
+|---|---|
+| `ConnectionId` | The caller's id |
+| `UserId` | The caller's [user](#users), or `null` |
+| `Client` | `Name`, `AppVersion`, `Properties`, `Mtu` (the ATT MTU over BLE, 0 elsewhere), `ConnectedAt`, `Items`, and `Get<T>()` for transport features |
+| `Items` | Per-connection state, kept while the client is connected |
+| `ConnectionAborted` | Cancelled when the client goes away |
+| `Abort(reason)` | Asks the client to leave. Called from a hub method, it takes effect **after** that method's reply is sent |
+
+### Clients
+
+| Target | Who |
+|---|---|
+| `All` | Everyone connected, on every transport |
+| `Caller` / `Others` | The caller / everyone except the caller |
+| `Client(id)` / `Clients(ids)` | Specific connections |
+| `AllExcept(ids)` | Everyone but these |
+| `Group(name)` / `Groups(names)` | Group members |
+| `GroupExcept(name, ids)` / `OthersInGroup(name)` | Group members, minus some |
+| `User(id)` / `Users(ids)` | Every connection of these [users](#users), on every transport |
+
+Every target exposes the contract's events as methods (`Clients.Others.Emote("host", "👋")`), and its
+[client calls](/universalhubs/contracts/#client-calls-host--client-with-an-answer) for a target that holds one client
+(`await Clients.Caller.ConfirmResign("Resign?")`).
+
+### Users
+
+A connection can belong to a **user**, so the host reaches every device someone is signed in on at once:
+
+```csharp
+await this.Clients.User(order.CustomerId).OrderShipped(order.Id);
+await hubContext.DisconnectUser("mallory", "Banned");          // every connection of the user - returns how many
+```
+
+- **Who the user is** is decided once per connection, when it connects (before `OnConnectedAsync`), by
+  `UniversalServerOptions.GetUserId`. It's on `Context.UserId`, `HubConnection.UserId` and
+  `HubConnectedClient.UserId`.
+- **The default** is the authenticated name of the connection's `ClaimsPrincipal`: over HTTP (with or without
+  WebSockets), the user your HttpServer authentication signed the request in as. Bluetooth, Multipeer and Nearby have no
+  signed-in user, so it's `null` there unless `GetUserId` works it out, from the client's handshake properties for
+  example:
+
+```csharp
+server.Configure(o => o.GetUserId = connection =>
+    connection.Client.Properties.TryGetValue("token", out var token) ? tokens.Verify(token) : null);
+```
+
+- **A `GetUserId` that throws** refuses the client, with the exception's message.
+- **User ids are compared case-sensitively.** A user with no connection is no one: pushing to it does nothing.
+
+### Groups
+
+`Groups.AddToGroupAsync(connectionId, name)`, `RemoveFromGroupAsync`, and `GetMembers(name)`. Groups span every
+transport. When a client leaves, its memberships are removed after `OnDisconnectedAsync` has run.
+
+### Renaming
+
+A connected client can change its name with `client.Rename(name)`, without reconnecting. The host runs `ValidateClient`
+with the new name, then the hub's `OnRenamedAsync`:
+
+```csharp
+public override Task OnRenamedAsync(string? previousName)
+{
+    if (engine.IsTaken(this.Context.Client.Name))
+        throw new InvalidOperationException("That name is taken");   // refused - the client keeps its old name
+
+    return this.Clients.Others.PlayerRenamed(previousName, this.Context.Client.Name);
+}
+```
+
+- `Context.Client.Name` already has the new name. Throwing puts the old one back, and the client gets a
+  `HubRemoteException` of type `HubRemoteException.RenameRefused` with your message.
+- **Other clients aren't told automatically.** Push it yourself if they need to know.
+- `IHubContext<THub>.ClientRenamed` is raised after a rename is accepted.
+- `IUniversalHubHost.Rename(localName)` renames the host on every transport without stopping anything. Connected
+  clients get `HostRenamed`.
+
+### Errors
+
+An exception thrown by a hub method reaches the caller as a `HubRemoteException` (with `RemoteErrorType` and
+`Message`). The connection stays up.
+
+`RemoteErrorType` is the exception's class name, unless the hub throws a `HubRemoteException` itself. Then the caller
+gets its `RemoteErrorType`, so a hub relaying someone else's error keeps that error's type:
+
+```csharp
+throw new HubRemoteException("GameRule", "Not your turn");   // the caller's RemoteErrorType is "GameRule"
+```
+
+`HubRemoteException.TypeOf(exception)` gives the type a caller is told, for transports of your own.
+
+## Outside a Hub: IHubContext
+
+Inject `IHubContext<THub>` anywhere: services, view models, timers.
+
+```csharp
+public class Lobby(IHubContext<GameHub> hub)
+{
+    public Task Open() => hub.Start();                          // just this hub, on all its transports
+    public Task Close() => hub.Stop("The lobby is closed");     // clients get the reason
+    public bool IsOpen => hub.IsRunning;
+
+    public Task Broadcast(GameState state) => hub.Clients.All.StateChanged(state);
+    public Task Kick(string connectionId) => hub.Disconnect(connectionId, "Removed by host");
+
+    public IReadOnlyList<HubConnectedClient> Players => hub.ConnectedClients;
+}
+```
+
+`IHubContext<THub>` also has `Groups`, `DisconnectUser(userId, reason)`, the `ClientConnected` / `ClientDisconnected` / `ClientRenamed` events, and
+[`MediaChannelOpened` / `GetMediaChannel(connectionId)`](/universalhubs/files/#media-channels). `ClientDisconnected`
+raises `HubClientDisconnectedEventArgs(Client, Disconnect)`.
+
+## Starting and Stopping
+
+`IUniversalHubHost` starts and stops every hub, one hub, one transport, or one hub on one transport:
+
+```csharp
+await host.Start();                                   // every hub on every transport it picked
+await host.Stop("The host closed the app");
+
+await host.StartHub<ChatHub>();                       // one hub, left running
+await host.StopHub<GameHub>("Game over");             // its clients get ServerShutdown; the chat carries on
+
+await host.Stop<BleHostTransport>();                  // one transport off; the others keep their clients
+await host.Start<BleHostTransport>();
+await host.StartHub<GameHub, NearbyHostTransport>();  // one hub on one transport
+await host.StopHub<GameHub, NearbyHostTransport>();
+```
+
+- **A transport that can't start** (Bluetooth off, no network, not this platform) is skipped as long as another starts.
+  `Start` returns the transports that did, and throws when none could.
+- **What's running:** `Transports`, `RunningTransports`, `GetRunningTransports<THub>()`, `host.IsRunning<T>()`,
+  `host.GetTransport<T>()` and the `RunningChanged` event. `ListenUrls` has the HTTP server's addresses.
+- **Stopping** tells connected clients why, with `ServerShutdown`, and refuses new clients.
+- **Files:** `FileTransferred` and `FileTransferProgress` are raised for transfers on every transport.
+
+:::note[Disconnecting is cooperative]
+iOS can't force a central (client) off a peripheral (host). So `Stop`, `Disconnect` and `Abort` **ask** the client to
+leave, and the client library always complies. Over BLE a client that silently drops is removed when it unsubscribes, or
+by a periodic sweep (`BluetoothLETransportOptions.ClientSweepInterval`, 10 seconds), and then
+[held](#dropped-links--resume) for the resume window.
+:::
+
+## Dropped Links & Resume
+
+A client whose link drops (out of range, its app went to the background) is **held** rather than let go. If it comes
+back in time it is the same connection, and the hub never sees it leave:
+
+```csharp
+server.Configure(o =>
+{
+    o.ResumeWindow = TimeSpan.FromSeconds(60);   // default 30s; TimeSpan.Zero turns holding off
+    o.ResumeBufferSize = 128;                    // pushes kept for a held client (the default)
+});
+```
+
+- **What's held:** the client stays in `ConnectedClients`, its groups and the `MaxClients` count, and keeps its
+  connection id and `Items`. Pushes to it are kept, in order.
+- **When it comes back:** it hands back a secret resume token from its handshake on a new link, on the transport it
+  dropped from, carries on as the same connection, and the kept pushes are replayed before anything new.
+- **When it doesn't:** `OnDisconnectedAsync` runs with `ClientTimeout` once the window runs out, or as soon as more is
+  pushed to it than `ResumeBufferSize` keeps.
+- **Never held:** a client that says goodbye, `Context.Abort` / `IHubContext.Disconnect` and `Stop`. Stopping lets
+  held clients go straight away.
+- **Lost in the drop:** hub methods running when the link dropped are cancelled (the client has failed those calls),
+  and media channels and file transfers close.
+
+## Disconnect Reasons
+
+Every disconnect carries a `HubDisconnect`: a `HubDisconnectReason` you can switch on, and an optional `Message`
+(`Description` is the message or a default text). It means the same on every transport, and the host and the client see
+the same value.
+
+| Reason | When |
+|---|---|
+| `ClientDisconnect` | The client called `Disconnect()` or was disposed. It says goodbye first |
+| `ClientTimeout` | The link dropped without a goodbye and the resume window ran out (or the client can't resume) |
+| `ServerDisconnect` | `Context.Abort(reason)` or `IHubContext.Disconnect(id, reason)` |
+| `ServerShutdown` | `IUniversalHubHost.Stop`, `StopHub`, `IHubContext.Stop`, or the client's transport stopped |
+| `ConnectionFailed` | The connect or handshake failed (client side) |
+
+```csharp
+public override Task OnDisconnectedAsync(HubConnection connection, HubDisconnect disconnect)
+{
+    if (disconnect.Reason == HubDisconnectReason.ClientTimeout)
+        engine.MarkAway(connection.Id);   // dropped and didn't come back within the resume window
+    else
+        engine.Leave(connection.Id);
+    return Task.CompletedTask;
+}
+```

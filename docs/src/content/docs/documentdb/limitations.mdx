@@ -1,0 +1,117 @@
+---
+title: Limitations
+---
+
+This page collects what the library does **not** do, so you can rule it out (or in) before adopting it. Where a limitation is provider-specific, see [Provider Reference](/documentdb/providers/) for the full matrix.
+
+## Design model
+
+DocumentDB is a **document store**, not a relational ORM. A few things follow from that and are not going to change:
+
+- **Joins are explicit, two-sided and engine-dependent.** `Query<T>().Join<TRight>(…)` runs on the relational providers and MongoDB (see [Joins](/documentdb/querying/#joins)); the other stores throw. There are no navigation properties or `Include` — embed data that always travels together.
+- **No referential integrity / foreign keys.** Nothing in the schema enforces that a `CustomerId` on an `Order` points to an existing `Customer`. Validate in application code.
+- **No schema, no migrations.** The flip side: removing a property from your C# type does not delete it from stored JSON. Old fields just stop being deserialized. Use `RemoveProperty` if you need to physically strip them.
+- **One document type per table is optional, not enforced.** By default all types share the `documents` table and are discriminated by `TypeName`. Mixing types on the same table prevents the database engine from using a per-type clustered key.
+
+## Document & API constraints
+
+- Every document type must expose a **public `Id` property** of type `Guid`, `int`, `long`, or `string`. Alternative names are supported via `cfg.MapIdProperty(x => x.MyKey)`, with or without a custom table.
+- `string` Ids **must be supplied** before `Insert` — there is no auto-generation strategy for them.
+- The library is **async-only**. There are no synchronous overloads.
+- **One default table per store.** All unmapped types share `DocumentStoreOptions.TableName`.
+- **Two types cannot map to the same custom table.** Throws `InvalidOperationException` at registration.
+- **`SetProperty` is scalar-only.** Supported value types: `string`, `int`, `long`, `double`, `float`, `decimal`, `bool`, `null`. To replace a nested object or collection, use `Update` (full replacement) or `Upsert` (merge — see provider note below).
+- **An `IDocumentSession` is not thread-safe.** Use one instance per logical operation / request scope.
+- **Streaming methods on shared-connection providers hold the internal semaphore** for the duration of enumeration. Do not interleave other store operations inside the same `await foreach` against SQLite, SQLCipher, or DuckDB stores. With SQLite `ConcurrentReads` on, a stream holds a read connection instead, so writes and other reads can run inside the loop. Server SQL providers (Postgres / MySQL / SQL Server / Oracle) open the streaming connection from the driver pool and do not block other callers.
+
+## Indexing
+
+- `CreateIndexAsync` only exists on the **concrete SQL `DocumentStore` types** (SQLite, SQLCipher, PostgreSQL, SQL Server, MySQL, Oracle, DuckDB). It is not on `IDocumentStore`.
+- **No `INCLUDE` columns, no filtered indexes** beyond the automatic `WHERE TypeName = '...'` filter applied by the library.
+- **CosmosDB, MongoDB, LiteDB, IndexedDB, Azure Table, DynamoDB** do not expose `CreateIndexAsync`. CosmosDB indexes everything automatically (tune via container indexing policy). MongoDB indexes are managed with native Mongo tooling. LiteDB does not configure indexes. IndexedDB indexes are fixed at object-store creation time (when you bump `Version`).
+
+## Queries
+
+The expression API translates a subset of C#. Anything outside this list throws `NotSupportedException` at query time:
+
+| Supported in `.Where()` / `.Select()` | Not supported |
+|---|---|
+| `==`, `!=`, `>`, `>=`, `<`, `<=`, `&&`, `\|\|`, `!` | `string.IsNullOrWhiteSpace()` |
+| `null` / `!= null`, `string.IsNullOrEmpty()` | `string.Equals(other, StringComparison.*)` |
+| `Contains`, `StartsWith`, `EndsWith`, `ToLower`/`ToUpper`, `Length`, `Trim`/`TrimStart`/`TrimEnd`, `Substring`, `Replace`, `IndexOf`, `+` (concat) | `DateTime.AddDays` / date arithmetic, `TimeSpan` arithmetic |
+| `Math.Abs/Round/Ceiling/Floor/Sqrt/Pow/Sign` | `string.Format`, interpolation |
+| Date parts: `Year`/`Month`/`Day`/`Hour`/`Minute`/`Second` | `Select` projecting into anonymous types or tuples |
+| Flag enums: `HasFlag(...)`, `(x & f) == f` | `GroupBy` on multiple keys |
+| `DocumentFunctions.Soundex(...)` (+ `MapFunctionTranslation` for custom) | `SelectMany`, `Distinct`, `Union`, `Except`, `Zip` (two document types: [`Join`](/documentdb/querying/#joins)) |
+| Nested property access (`o.Address.City`) | Custom method calls (unless registered via `MapFunctionTranslation`) |
+| `collection.Any()`, `Any(predicate)`, `Count()`, `Count(predicate)` | |
+| Captured closure variables; enum & `DateTime` equality/comparison | |
+| `Sum/Min/Max/Average` on child collections in `.Select`; single-key `GroupBy` | |
+
+[Encrypted properties](/documentdb/encryption/) narrow this further: a `Randomized` property cannot appear in a predicate at all, and a `Deterministic` one supports equality only (`==`, `!=`, `WhereIn`). Both throw with an explanation rather than matching nothing. `OrderBy` over an encrypted property is not rejected but sorts by ciphertext.
+
+If your predicate needs something on the right column of this table, fall back to **raw SQL** via `Query<T>("...", parameters)` — but note that raw SQL is **not supported on LiteDB or IndexedDB** (client-side eval only). Azure Table and DynamoDB support a raw string query too, but over **promoted columns** only (an OData `$filter` fragment / PartiQL condition, not the JSON body).
+
+## Provider-specific limitations
+
+Full matrix on [Provider Reference](/documentdb/providers/). The most consequential:
+
+| Provider | What's missing or different |
+|---|---|
+| **PostgreSQL** | `Upsert` is **shallow merge only**, not RFC 7396 deep merge. No spatial. No `Backup()`. |
+| **SQL Server** | Same shallow `Upsert`. Requires SQL Server **2025+** / Azure SQL with native `JSON` type. No spatial. No `Backup()`. |
+| **MySQL** | No spatial. No `Backup()`. |
+| **Oracle** | Requires Oracle Database **23ai+**. No spatial. No native change feed. No `Backup()`. Vector / ANN search is supported, but HNSW/IVF indexes need the `vector_memory_size` pool configured (exact search works without it). `SetProperty`/`RemoveProperty` go through PL/SQL helper functions (the connecting user needs `CREATE PROCEDURE`). |
+| **CosmosDB** | No `Backup()`. No `CreateIndexAsync` (tune indexing policy on the container). Cost model is RU-per-operation — full scans over unindexed paths get expensive fast. |
+| **MongoDB** | No raw SQL. No spatial. No `CreateIndexAsync` (manage indexes with native Mongo tooling). Transactions are **compensating** on single-node deployments — only inserts are tracked and rolled back; updates and removes are not. Use a replica set + custom `IClientSessionHandle` for true ACID. |
+| **Azure Table** | Predicates evaluated in C# after a single-partition load — unless the property is promoted with `MapIndexedProperty<T>` (then the filter pushes down to a server-side OData `$filter`; raw string `Query` takes an OData fragment over promoted columns). No spatial/vector/full-text/temporal. **Int/Long Id auto-generation unsupported** (use Guid/string). ~64 KB per-property / 1 MB per-entity body cap (throws a clear error). In-process observation only (no cross-writer change feed). Compensating transactions (inserts only). |
+| **DynamoDB** | Same client-side predicate evaluation + `MapIndexedProperty<T>` pushdown (`FilterExpression`; raw string `Query` is PartiQL over promoted attributes). No spatial/vector/full-text/temporal. **Int/Long Id auto-generation unsupported** (use Guid/string). 400 KB item cap (throws a clear error). Native DynamoDB Streams change feed (`IChangeFeedDocumentStore`). Compensating transactions (inserts only). |
+| **DuckDB** | Single-process / writer-one (like SQLite). No spatial. No `Backup()` (copy the file directly or use DuckDB `EXPORT DATABASE`). `SetProperty`/`RemoveProperty` go through `json_merge_patch` rather than `json_set`/`json_remove`. |
+| **LiteDB** | **All predicates evaluated in C# after a full load** of every document of that type. No raw SQL. No spatial. Fine for small datasets, painful for large ones. |
+| **IndexedDB** | Same client-side predicate evaluation as LiteDB. No raw SQL. No spatial. No `CreateIndexAsync`. Browser quota typically ~50 MB before prompting. Single-tab writer. |
+
+## Concurrency & transactions
+
+- **SQLite / DuckDB** stores keep a single long-lived connection and serialize every operation through a `SemaphoreSlim` — embedded engines lock the whole database on writes, so multi-flighting buys nothing. Two simultaneous callers queue. On SQLite (and SQLCipher), `ConcurrentReads = true` moves reads outside a unit of work onto up to 4 read-only connections, so only writes queue; it needs a file database in WAL mode. See [SQLite](/documentdb/sqlite/#concurrent-reads).
+- **Postgres / MySQL / SQL Server / Oracle** stores open a fresh `DbConnection` per operation and let the ADO.NET driver pool multiplex callers. A single store instance is safe to share across threads and operations execute concurrently up to the pool size.
+- **LiteDB** is single-process: opening the same file from two processes fails.
+- **IndexedDB** is effectively single-tab — multi-tab writes can interleave non-deterministically.
+- **CosmosDB / MongoDB** use their respective documented thread-safe clients (`CosmosClient`, `IMongoClient`) and pool internally.
+- **Nested units of work** are not supported. Opening a session from a transaction-bound store throws.
+- **Optimistic concurrency** (`cfg.MapVersionProperty`) checks the version on `Update` and `Upsert`-as-update only. It does not protect `SetProperty`, `RemoveProperty`, `ExecuteUpdate`, or `ExecuteDelete` — those are unchecked bulk operations.
+
+## Backup
+
+`Backup()` is only on the concrete store types: `SqliteDocumentStore`, `SqlCipherDocumentStore`, `LiteDbDocumentStore`. Not on `IDocumentStore`. Not on the server-database providers (use their native tooling: `pg_dump`, `BACKUP DATABASE`, `mysqldump`, etc.).
+
+## What about size?
+
+There is no built-in cap on document size, but each provider has practical limits:
+
+| Provider | Practical max single-document size |
+|---|---|
+| SQLite | ~1 GB (`SQLITE_MAX_LENGTH`, configurable but rarely worth it) |
+| PostgreSQL `JSONB` | 255 MB (toasted) |
+| SQL Server `JSON` | 2 GB (`max` size) |
+| MySQL `JSON` | 1 GB |
+| Oracle `CLOB` | Effectively unbounded (terabyte-class LOB limits) |
+| DuckDB `JSON` | Practically bounded by available memory during reads (vectorized engine) |
+| CosmosDB | 2 MB per document — **the hard one to plan around** |
+| MongoDB BSON | 16 MB per document — hard server limit |
+| Azure Table | ~64 KB per property (the JSON body column) / 1 MB per entity — throws a clear error above the cap |
+| DynamoDB | 400 KB per item — throws a clear error above the cap |
+| LiteDB | 1 MB per document, 256 MB per page chain |
+| IndexedDB | Browser-dependent, typically tens of MB total quota |
+
+If you have documents approaching these, split them — or, for binary payloads, move them out of the document entirely with [Blobs](/documentdb/blobs), which store the bytes in a sidecar table and load them on demand instead of counting against the document body. On the relational providers a blob can be far larger than these per-document limits (up to 1–2 GB), and it never inflates an ordinary query.
+
+## Schema-free JSON collections: keys must be identifiers
+
+On a [schema-free collection](/documentdb/json-collections/) a collection name must match
+`^[A-Za-z_][A-Za-z0-9_]{0,127}$` and every field-path segment `^[A-Za-z_][A-Za-z0-9_]*$` (max 16 segments).
+Names and paths are interpolated into SQL as literals rather than bound as parameters, and an allow-list of
+identifier characters is the only validation that cannot be escaped out of.
+
+The consequence: JSON keys containing **dashes, spaces or dots are storable but not addressable** — you can
+write `{"order-id": 1}`, but you cannot filter, sort or index on it. A bracket/quoted-segment syntax
+(`items["order-id"]`) is a later addition.

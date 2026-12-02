@@ -1,0 +1,67 @@
+---
+title: BluetoothLE Hubs Release Notes
+description: Shiny.BluetoothLE.Hubs release notes up to 2.0.1. From 3.0 it is part of Universal Hubs.
+tableOfContents: true
+---
+
+import RN from '/src/components/ReleaseNote.astro';
+
+Shiny.BluetoothLE.Hubs shipped on its own up to 2.0.1. From 3.0 it is part of Universal Hubs as the
+`Shiny.UniversalHubs.BluetoothLE` transport: see the [Universal Hubs release notes](/universalhubs/release-notes/) and
+[Upgrading from BluetoothLE Hubs](/universalhubs/upgrading/). The type and method names below are the ones those versions
+shipped with.
+
+## v2
+
+### 2.0.1 - November 24, 2026
+
+<RN type="feature">Resume after a dropped link. A client whose BLE link drops without a goodbye (out of range, its app went to the background) is held for `BleHubHostOptions.ResumeWindow` (30 seconds; zero turns it off): it stays in `ConnectedClients`, its groups and `MaxClients`, and pushes to it are kept (`ResumeBufferSize`, 128). The client reconnects by itself - on any central - with a secret resume token, carries on as the same connection, and the kept pushes are replayed in order; `OnDisconnectedAsync` runs only if it doesn't come back in time. The new `BleHubClientStatus.Reconnecting` shows the gap, and `BleHubConnectOptions.AutomaticReconnect = false` turns it off. Only clients that say they can resume are held, so the wire stays compatible with 2.0 both ways. See [Dropped Links & Resume](/universalhubs/hosting/#dropped-links--resume)</RN>
+<RN type="enhancement">The transport seams carry resume for other transports: `IBleHubTransportEndpoint.EnableResume`, `Resume`, `ResumeWindow` and a channel-checked `Disconnected`, and `IBleHubClientTransportEvents.Reconnecting` / `Reconnected`. Universal Hubs' Multipeer and Nearby transports resume through them</RN>
+
+### 2.0 - November 22, 2026
+
+<RN type="chore" breaking>Built on .NET 11 and Shiny 7: every package targets `net11.0` (and its `-android`, `-ios` and `-maccatalyst` builds), on `Shiny.BluetoothLE` and `Shiny.BluetoothLE.Hosting` 7.0.0. Apps must target .NET 11 (MAUI 11) and move their Shiny packages to 7.0.0. Wire compatible with 1.5</RN>
+<RN type="chore">Releases now come from git tags: package versions no longer come from Nerdbank.GitVersioning</RN>
+
+## v1
+
+### 1.5 - November 6, 2026
+
+<RN type="chore">BluetoothLE Hubs now lives in the [Shiny Hubs repo](https://github.com/shinyorg/hubs) and releases with it: every Shiny.BluetoothLE.Hubs and Shiny.UniversalHubs package shares one version from 1.5</RN>
+
+<RN type="fix">Connecting to a host found in an earlier scan no longer times out on Apple devices. Starting a scan drops undiscovered peripherals from Shiny's cache and creates fresh ones, so the connection's events went to the new instance while the client waited on the old one. `Connect` now uses the manager's current peripheral for that device (`IBleManager.GetKnownPeripheral`)</RN>
+<RN type="feature">Handler hubs: hubs added while the app runs, with no compiled hub class. An `IBleHubHandler` answers methods by name, with values exactly as the caller serialized them. `AddBleHubServer(server => server.AllowHandlerHubs())` lets the server start without compiled hubs, and `IBleHubHandlerHost.Add` / `Remove` manage them, each an `IBleHubHandle` to start, stop and push to. A hub added while the GATT service is up rebuilds it when it first starts, and the other hubs' BLE clients are asked to reconnect then. An advanced seam that Universal Hubs' dynamic hubs are built on. See [Handler Hubs](/universalhubs/dynamic-hubs/)</RN>
+<RN type="feature">`BleHubArgumentWriter.WriteSerialized(bytes)` and `BleHubArgumentReader.ReadSerialized()` write and read a value already serialized, for hubs that never see the values' types</RN>
+<RN type="enhancement">Hidden client seams for proxies dispatched by name: `BleHubClient`'s protected `InvokeSerializedCore` / `StreamSerializedCore` leave results as the host serialized them, and `AddBleHubClientCore()` registers what every client needs without a proxy (`AddBleHubClient` now uses it). Universal Hubs' dynamic hub clients are built on them</RN>
+<RN type="enhancement">An error a hub relays keeps its type: throwing a `BleHubRemoteException` from a hub method sends the caller its `RemoteErrorType` rather than the exception's class name, on every transport. `BleHubRemoteException.TypeOf(exception)` gives the type a caller is told</RN>
+<RN type="fix">`BleHubHost.Dispose` no longer touches the BLE hosting manager when hosting never started. It threw on a device without usable Bluetooth</RN>
+
+### 1.4 - October 23, 2026
+
+<RN type="feature">Media channels: an ordered, bidirectional packet pipe per hub connection on its own L2CAP PSM, for live audio and video. Host: `BleHubHostOptions.EnableMediaChannels(maxPacketSize, secure)`, `IHubContext<THub>.MediaChannelOpened` and `GetMediaChannel(connectionId)`. Client: `IBleHubConnection.CanOpenMediaChannel` and `OpenMediaChannel()`. Both sides get an `IBleHubMediaChannel` (`Send`, `Receive`, `MaxPacketSize`, `IsOpen`, `Completion`), closed when the connection ends or the hub stops</RN>
+<RN type="enhancement">The handshake reply carries the media PSM and a random per-connection token, which the client presents on the channel. The fields are additive, so 1.4 is wire compatible with older hosts and clients</RN>
+<RN type="enhancement">The transport seams carry media channels: `IBleHubClientTransport.CanOpenMediaChannel` / `OpenMediaChannel` (with defaults, so existing transports keep compiling) and `IBleHubTransportEndpoint.MediaChannelOpened`</RN>
+
+### 1.3 - October 12, 2026
+
+<RN type="chore" breaking>Built on Shiny 6: `Shiny.BluetoothLE` and `Shiny.BluetoothLE.Hosting` 6.0.0, and `Shiny.Extensions.Serialization` 6.0.0. Apps referencing Shiny 5.x packages must move to 6.0.0. Wire compatible with 1.2</RN>
+
+### 1.2 - October 10, 2026
+
+<RN type="fix">`Discover()` no longer lists the app's own host. An app that hosts hubs and scans at the same time saw its own advertisement. It is now matched by the service UUID and the advertised local name while the host advertises, so give hosts distinct names</RN>
+
+<RN type="enhancement">Every new BLE connection asks for the largest ATT MTU (517, was 512), and the negotiated size is logged. Android negotiates it; Apple platforms negotiate on their own</RN>
+<RN type="fix">Frames now fill the link. Shiny's `IPeripheral.Mtu` is the payload size (ATT MTU minus 3), and blehubs treated it as the ATT MTU, so every write and notification was 3 bytes smaller than the link allowed. `BleHubConnectedClient.Mtu` now reports the ATT MTU (3 more than before). Wire compatible</RN>
+
+### 1.1 - October 9, 2026
+
+<RN type="feature">Clients can rename themselves without reconnecting: `IBleHubConnection.Rename(name)` and `ClientName`. The host checks the new name with `ValidateClient`, then runs the new `BleHub<T>.OnRenamedAsync(previousName)`, either of which can refuse (`BleHubRemoteException.RenameRefused`). `IHubContext<THub>.ClientRenamed` is raised, and `BleHubConnectedClient.Name` follows renames</RN>
+<RN type="feature">`IBleHubHost.Rename(localName)` renames the host without stopping anything. It re-advertises under the new name and tells every connected client, whose `HostName` updates and `HostRenamed` event is raised in order with hub events</RN>
+<RN type="enhancement">The transport seams carry renames: `IBleHubTransportEndpoint.Rename`, `IBleHubPeerChannel.HostRenamed`, `IBleHubClientTransport.Rename` and `IBleHubClientTransportEvents.HostRenamed`. New members have default implementations, so existing transports keep compiling</RN>
+<RN type="enhancement" breaking>One service UUID per host: every hub is a characteristic inside one service, and it is the only UUID advertised. Set it with `server.ServiceUuid(...)` on the host and `o.ServiceUuid` on each client (both default to `BleHubProtocolOptions.DefaultServiceUuid`). Hubs no longer take a service UUID, and neither does `BleHubRegistration`. Hubs on separate services overflowed the 31 byte advertisement: Android hosts failed to advertise, and iOS hosts were invisible to Android scanners</RN>
+<RN type="enhancement" breaking>One registration call per side. Hosts use `AddBleHubServer(server => server.ServiceUuid(..).Host(..).Protocol(..).AddHub<THub>(characteristicUuid, ..))`, called once; it refuses duplicate hubs, duplicate characteristics and malformed UUIDs at registration. Clients use `AddBleHubClient<T>(characteristicUuid, o => ...)` with the new `BleHubClientOptions` (`ServiceUuid`, `Protocol`). `AddBleHub`, `ConfigureBleHubHost` and `ConfigureBleHubProtocol` are removed</RN>
+<RN type="enhancement">The host and client packages now target Android, iOS and Mac Catalyst as well as `net10.0`, and register the platform BLE stacks for you (`AddBluetoothLeHosting()` / `AddBluetoothLE()`). On Apple the client turns off iOS's background connect, disconnect and notification alerts, because hubs are foreground only; register your own `AppleBleConfiguration` first to change that</RN>
+
+### 1.0 - October 9, 2026
+
+Initial Release

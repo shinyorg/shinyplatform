@@ -1,0 +1,628 @@
+---
+title: Mediator Releases
+tableOfContents: true
+---
+import Aside from '/src/components/Alert.tsx';
+import RN from '/src/components/ReleaseNote.astro';
+
+## 7.0.0 TBD
+<RN type="enhancement" breaking>**.NET 11.** `Shiny.Mediator.Maui` and `Shiny.Mediator.Blazor` now target `net11.0` only and build against MAUI 11 (`Microsoft.Maui.Controls` 11.0.10) and Blazor 11. Every other package ships `net10.0` and `net11.0` builds. Dependencies move to their latest stable releases: Microsoft.Extensions 11, Shiny.Extensions.DependencyInjection / Serialization 6, Sentry 7, Avalonia 12.2, Uno.Sdk 7 and FluentValidation 12.2. `Shiny.Mediator.AppFunctions` uses Shiny.AppFunctions 7 on `net11.0` and 6.6 on `net10.0`.</RN>
+<RN type="chore" breaking>**`Shiny.Mediator.Prism` is discontinued.** The package is no longer built; 6.x releases stay on NuGet. Navigation needs no special package: make it a command whose handler navigates (for example with `Shell.Current.GoToAsync`), as shown in [Strongly Typed Navigation](/mediator/#problem-3---strongly-typed-navigation-with-strongly-typed-arguments). The Prism region event collector and the `IPrismNavigationCommand` / `IPrismRegionNavigationCommand` handlers are gone with it.</RN>
+<RN type="enhancement" breaking>**`Shiny.Mediator.TickerQ` moves to TickerQ 11 (`net11.0`) / 10.5 (`net10.0`), which are no longer MIT.** TickerQ 10.5 and later are source-available, and TickerQ 11 executes no jobs until a license certificate is installed. Without one, scheduled commands are stored but never fire. The Community license is free for companies under US$5M in annual revenue ([license.tickerq.net](https://license.tickerq.net)). TickerQ 11 also requires `options.UseApplicationNamespace("MyApp")` in `AddTickerQ` once the scheduler is enabled. See [Command Scheduling](/mediator/middleware/scheduling#tickerq-scheduling).</RN>
+<RN type="fix">**OpenAPI generator: new OpenAPI reader, and nullable references keep their type.** The generator now parses documents with Microsoft.OpenApi 3.11.1. The 3.8 reader it replaces is vulnerable to a denial of service through YAML alias expansion (GHSA-7pxr-59rr-hqj2, NuGet warning NU1903). A type-less `nullable: true` + `allOf: [$ref]` property (how Swashbuckle and NSwag describe a nullable reference) now generates the referenced type as nullable, e.g. `ReturnTimeState?`, instead of `object?`. If your code treated one of these properties as `object`, update it. A `oneOf` of plain types that includes `string` still generates `string`. See [Type Mapping](/mediator/http/openapi#type-mapping).</RN>
+<RN type="feature">**OpenAPI: server-sent event streams.** An operation whose success response is `text/event-stream` (and offers no `application/json`) now generates a stream contract, `IStreamRequest<T>` with `IServerSentEventsStream`, and a handler that yields one `T` per event. `T` is the event's `data` type, read from OpenAPI 3.2's `itemSchema` (what ASP.NET Core 11 emits for `TypedResults.ServerSentEvents`) or from `schema` in 3.0/3.1 documents. A Mediator server's stream endpoints can now be consumed from its own OpenAPI document. These operations used to generate an `IRequest<HttpResponseMessage>`. See [Server-Sent Event Streams](/mediator/http/openapi#server-sent-event-streams).</RN>
+<RN type="enhancement">**OpenAPI: discriminator `defaultMapping`.** When a discriminator declares OpenAPI 3.2's `defaultMapping`, a payload with a missing or unknown discriminator deserializes to that variant instead of throwing a `JsonException`, so clients keep working when the server adds a variant. See [Discriminated Models](/mediator/http/openapi#discriminated-polymorphic-models).</RN>
+<RN type="enhancement">**OpenAPI: `deprecated` becomes `[Obsolete]`.** Operations, parameters and model properties marked `deprecated: true` are generated with `[Obsolete]`, so code that still uses them gets a CS0618 warning. Generated handlers and JSON converters suppress the warning for themselves.</RN>
+
+## 6.13.0 - November 24, 2026
+<RN type="feature">**New `Shiny.Mediator.Avalonia` package.** `services.AddShinyMediator(cfg => cfg.UseAvalonia())` adds an event collector, `[MainThread]` support, error dialogs, offline, replay and persistent cache. The event collector walks the logical tree of every open window (or the main view on mobile and in the browser), so views and view models that implement `IEventHandler<T>` receive events without being registered. `[MainThread]` handlers run on `Dispatcher.UIThread`. `AddAvaloniaPersistentCache()` stores the cache under `LocalApplicationData`. See [Avalonia](/mediator/extensions/avalonia).</RN>
+<RN type="feature">**Uno Platform: event collector, `[MainThread]` and ContentDialog alerts.** The Uno integration now collects event handlers from the visual tree, so pages, controls and their `DataContext` receive events without being registered in DI. `[MainThread]` handlers run on the window's `DispatcherQueue`. A new `IApplicationBuilder.AddShinyMediator()` overload hands `builder.Window` to the mediator. Without Uno.Extensions hosting, use `UseUno(window)`. `AddConnectivityBroadcaster()` is available again and publishes `ConnectivityChanged`. User error notifications now show in a `ContentDialog`; the old `MessageDialog` failed on Windows App SDK. See [Uno Platform](/mediator/extensions/unoplatform).</RN>
+<RN type="fix">**Uno Platform: persistent cache and offline storage read and delete files correctly.** `StorageService` passed a full path to `StorageFolder.GetFileAsync` when reading, which expects a file name, and its `Delete` path disagreed with the existence check. It now uses plain file I/O in `ApplicationData.Current.LocalFolder`, and `StoreDirectory` can be overridden. The Uno package also declared its own `ConnectivityChanged` record that clashed with the AppSupport one (CS0436); it now uses the shared record, so `IConnectivityEventHandler` works on Uno.</RN>
+<RN type="enhancement">**`[MainThread]` moved to `Shiny.Mediator.AppSupport` and works with any UI framework.** `MainThreadAttribute` and the main-thread request, command and event middleware now live in AppSupport and dispatch through a new `IMainThreadDispatcher`. MAUI, Uno Platform and Avalonia each provide one. For another UI framework, implement `IMainThreadDispatcher` and call `AddMainThreadMiddleware<TDispatcher>()`. The namespaces are unchanged and `Shiny.Mediator.Maui` type-forwards the moved types, so MAUI apps keep compiling and running without changes. The middleware constructors now take an `IMainThreadDispatcher`, which only matters if you construct them yourself. See [Main Thread](/mediator/middleware/mainthread#other-ui-frameworks).</RN>
+<RN type="enhancement">**Generated HTTP/OpenAPI handlers get their own request executor.** The mediator generator can't see handlers that another generator emits, so every generated HTTP request fell back to `LocalRequestExecutor`, which uses `MakeGenericType` and `ActivatorUtilities` on each call. That's reflection per request, and it isn't Native AOT safe. The HTTP/OpenAPI registration now also emits `{RegistrationClass}RequestExecutor` (and a stream executor when there are stream handlers), registered with `TryAddEnumerable`, so calling the registration twice adds it once. It matches the exact request type with one dictionary lookup. Generated requests asked through a covariant result (`IRequest<object>`) now find their handler instead of failing with "No request handler found". ([#64](https://github.com/shinyorg/mediator/issues/64)) Thanks to [@Codelisk](https://github.com/Codelisk) for [#68](https://github.com/shinyorg/mediator/pull/68).</RN>
+<RN type="fix">**Generated JSON converters no longer add `IL2026`/`IL3050` warnings.** Converters for OpenAPI models and contracts and for `[SourceGenerateJsonConverter]` types handed nested members (models, lists, `DateOnly`, dictionaries…) to the `JsonSerializerOptions` overloads of `JsonSerializer`, which are marked `[RequiresUnreferencedCode]`/`[RequiresDynamicCode]`. They now use the `JsonTypeInfo<T>` the options resolve, the same lookup without the warnings. ([#65](https://github.com/shinyorg/mediator/issues/65)) Thanks to [@Codelisk](https://github.com/Codelisk) for [#69](https://github.com/shinyorg/mediator/pull/69).</RN>
+<RN type="fix">**OpenAPI resolver (`GenerateJsonConverters="true"`) covers scalars, lists, arrays and dictionaries.** The generated resolver only answered for models, enums and `List<Model>`/`Model[]`. In an app without reflection (Native AOT, `JsonSerializerIsReflectionEnabledByDefault=false`), members and responses such as `DateOnly`, `Guid?`, `List<Guid>`, `int[]`, `Dictionary<string, int>` (`additionalProperties`) or a `Dictionary<string, Guid>` response threw `NotSupportedException`. The resolver now has an entry for every scalar, `Nullable<T>`, `List<T>`, `T[]` and `Dictionary<string, V>` the generated code reads or writes, at any depth. A converter on `JsonSerializerOptions.Converters` still wins over the built-in scalar converter. ([#66](https://github.com/shinyorg/mediator/issues/66)) Thanks to [@Codelisk](https://github.com/Codelisk) for [#70](https://github.com/shinyorg/mediator/pull/70).</RN>
+<RN type="enhancement">**New `SHINYMED010` warning: value types in contracts under Native AOT.** Under Native AOT, `Microsoft.Extensions.DependencyInjection` can't close open-generic middleware over a value type. An `IRequest<bool>`, an `IRequest<SomeEnum>` or a `record struct` command then throws on its first call once any open middleware (performance logging, caching, offline, main thread…) is registered. When the project sets `PublishAot` or `IsAotCompatible`, the source generator now warns on each `[MediatorSingleton]`/`[MediatorScoped]` handler whose contract or result is a value type. Wrap the value in a record to fix it. JIT projects are unaffected. See [Source Generation](/mediator/sourcegeneration). ([#67](https://github.com/shinyorg/mediator/issues/67)) Thanks to [@Codelisk](https://github.com/Codelisk) for [#71](https://github.com/shinyorg/mediator/pull/71).</RN>
+
+## 6.12.0 - October 13, 2026
+<RN type="feature">**OpenAPI: discriminated (polymorphic) models.** Schemas with a `discriminator` now generate an `abstract` base class, derived variant classes, and a generated `JsonConverter` that dispatches on the discriminator value. Both shapes servers emit are supported: `oneOf`/`anyOf` unions (ASP.NET Core `Microsoft.AspNetCore.OpenApi`) and `allOf` inheritance (NSwag, Swashbuckle), including multi-level hierarchies and the spec's implicit mapping (schema name as the value). The converter finds the discriminator anywhere in the object, and the discriminator is always written first. It works with reflection and with `GenerateJsonConverters="true"` (AOT). Previously the base was generated as a plain class and the variant properties were silently dropped. See [Discriminated Models](/mediator/http/openapi#discriminated-polymorphic-models).</RN>
+<RN type="fix">**OpenAPI: `allOf` inheritance now generates the parent and inline properties.** A schema of the form `allOf: [{ $ref: Parent }, { properties: … }]` (NSwag/Swashbuckle style) was generated as an empty class with no base type. It now derives from `Parent` and declares the inline properties. Generated JSON converters (`GenerateJsonConverters="true"`) also include inherited properties now; before, any property declared on a base class was skipped.</RN>
+
+## 6.11.0 - October 13, 2026
+<RN breaking type="fix">**HTTP route, query and header values are now culture-invariant and URL-encoded.** Generated HTTP handlers (`[Http]` contracts and OpenAPI clients) built the URL with string interpolation, so values used the device culture and were not escaped. On a German device a `DateTimeOffset` query value went out as `04.09.2026 21:46:57 +00:00`: the server read the `+` as a space and answered 400. A `decimal` went out as `1234,5`. Values now go through the new `HttpParameterFormatter`. Dates are sent as round-trip ISO 8601, `DateOnly` as `yyyy-MM-dd`, numbers with the invariant culture, and `bool` as `true`/`false`. Path and query values are URL-encoded. Collection properties repeat the query parameter (`?tag=a&tag=b`) instead of sending the collection's type name. Numeric OpenAPI enums are sent as their value (`status=1`) instead of the generated member name (`status=Value1`). **If you escaped or pre-formatted values yourself, remove that code, or they will be encoded twice.** Path values containing `/` are now escaped as `%2F`. Based on [#58](https://github.com/shinyorg/mediator/pull/58) by [@Codelisk](https://github.com/Codelisk).</RN>
+<RN breaking type="fix">**OpenAPI: `format: decimal` maps to `decimal`, and `format: byte` / `binary` to `byte[]`.** They generated `double` and `string`. `decimal` keeps money values exact, and `byte[]` round-trips as base64 like the spec describes. Generated JSON converters (`GenerateJsonConverters="true"`) read and write `byte[]` as base64 without reflection. **Code that used these properties as `double` or `string` needs updating.** Based on [#58](https://github.com/shinyorg/mediator/pull/58).</RN>
+<RN type="feature">**OpenAPI: enum member names from `x-enumNames` / `x-enum-varnames` and `[Flags]` from `x-enumFlags` (opt-in).** Add `UseEnumNames="true"` to a `<MediatorHttp>` item, and numeric enums from NSwag or AutoRest specs get the server's member names (`Pending`, `InProgress`) instead of `Value0`, `Value1`. Off by default, because it renames members in specs that already carry the extension. See [Numeric Enums](/mediator/http/openapi#numeric-enums). Based on [#58](https://github.com/shinyorg/mediator/pull/58).</RN>
+<RN type="fix">**OpenAPI: integer enums with values outside the `int` range generate as `enum : long`.** Before, they weren't generated at all, and any property that referenced them didn't compile.</RN>
+<RN type="fix">**File cache / offline storage: clearing or removing by partial key no longer races with a concurrent write.** `Clear` and `Remove(partialMatch: true)` copied the index with LINQ `ToList()`, which reads `Count` and then copies. If another request inserted between the two, the copy threw `ArgumentException`. They now take a consistent snapshot. Based on [#58](https://github.com/shinyorg/mediator/pull/58).</RN>
+<RN breaking type="fix">**HTTP requests cancelled by the caller now throw instead of returning `null`.** `BaseHttpRequestHandler.Send`, used by every generated and OpenAPI HTTP handler, caught the `TaskCanceledException` from a caller's `CancellationToken` and returned `default`. The caller couldn't tell a cancelled request from a server that answered `null`, and HTTP commands appeared to succeed. A caller cancel now propagates as `TaskCanceledException`, as it does from `HttpClient`. The internal timeout (`Mediator:Http:Timeout`) still surfaces as `TimeoutException`. **Code that checked for a `null` result after cancelling should catch `OperationCanceledException` instead.** ([#60](https://github.com/shinyorg/mediator/issues/60))</RN>
+<RN type="feature">**Reflection-free contract keys for trimmed and AOT apps (opt-in).** Set `<ShinyMediatorGenerateContractKeys>true</ShinyMediatorGenerateContractKeys>` and the source generator emits an `IContractKeySource` that keys every contract in the project, plus every contract your `[MediatorSingleton]`/`[MediatorScoped]` handlers and middleware use, without reflection. `AddMediatorRegistry()` registers it. Keys keep the existing reflection format (`Full.TypeName_Prop_value…`), so cache and offline entries already stored still match. Turning it on also sets the new `ShinyMediatorReflectionContractKeys` property to `false`, which sets the `Shiny.Mediator.ReflectionContractKeys` runtime switch so the trimmer removes `DefaultContractKeyProvider`'s reflection fallback. A trimmed app then builds without the `IL2075` warning. `DefaultContractKeyProvider` now resolves keys in this order: `IContractKey`, then any registered `IContractKeySource`, then reflection (if enabled). ([#61](https://github.com/shinyorg/mediator/issues/61))</RN>
+<RN type="enhancement">**`Shiny.Mediator` and `Shiny.Mediator.Contracts` are now marked `IsAotCompatible` (and therefore trimmable).** Every trim/AOT analyzer warning in the core library is resolved. The reflection contract-key path carries `[RequiresUnreferencedCode]` behind a feature guard: with the switch unset, a trimmed app gets an actionable `IL2026` that points to `ShinyMediatorGenerateContractKeys` instead of an opaque `IL2075`. `AddDataAnnotations()` is now annotated `[RequiresUnreferencedCode]` because DataAnnotations validation reflects over your contracts. The local request and stream executors are documented as the non-AOT fallback; source-generated executors remain the Native AOT path. ([#61](https://github.com/shinyorg/mediator/issues/61))</RN>
+<RN type="fix">**`SetContractKeyProvider<T>()` now replaces the registered provider.** It used `AddSingleton`, so calling it after `AddShinyMediator` left two `IContractKeyProvider` registrations. It now replaces the existing registration, so the result no longer depends on call order. ([#61](https://github.com/shinyorg/mediator/issues/61))</RN>
+
+## 6.10.0 - October 2026
+<RN type="feature">**New `Shiny.Mediator.AppFunctions` package: run mediator requests and commands from Siri, Shortcuts, Apple Intelligence and Android AppFunctions (Gemini).** Mark a contract with `[AppFunction("id")]` and implement `IAppFunctionRequest<TResult>` (or `IAppFunctionCommand`), then implement `IAppFunctionRequestHandler<TRequest, TResult>` (or `IAppFunctionCommandHandler<TCommand>`) in place of the plain handler interface. Your normal mediator `Handle` method is all you write. [Shiny.AppFunctions](/client/appfunctions/) generates the App Intent and the Android schema, and every assistant call is forwarded through `IMediator`, so middleware, validation, caching, resilience and exception handlers all apply. Inside handlers and middleware, `context.GetAppFunctionContext()`, `IsAppFunctionCall()` and `SayToAssistant(...)` expose the call. A `ValidateException` becomes `InvalidArgument`, with the validation messages as the spoken/shown text. `MediatorAppFunctions.Request` / `Send` forward a hand-written `[AppFunction]` record to a contract that lives in a shared library. See [App Functions](/mediator/extensions/appfunctions).</RN>
+<RN breaking type="fix">**Data annotations validation now evaluates every attribute, not just `[Required]`.** `DataAnnotationsRequestMiddleware` and `DataAnnotationsCommandMiddleware` called `Validator.TryValidateObject` without `validateAllProperties: true`. In that mode .NET only checks `[Required]`, so `[Range]`, `[StringLength]`, `[Url]`, `[EmailAddress]`, `[RegularExpression]` and custom `ValidationAttribute`s on a `[Validate]` contract were silently skipped, even though the docs showed `[Range]` working. They are now enforced. **Contracts that carried these attributes but sent values violating them now fail validation**: a `ValidateResult` request returns the errors, and anything else throws `ValidateException`. Fix the values, or remove attributes you never meant to enforce. **Errors that don't name a property are no longer dropped either.** A `ValidationResult` from `IValidatableObject.Validate` or a class-level `ValidationAttribute` with no member names was skipped when errors were collected, so the contract passed validation. These errors are now reported under the empty-string key (`""`), the object-level convention ASP.NET's ModelState uses.</RN>
+<RN type="fix">**OpenAPI generation no longer aborts on non-string enums.** A schema such as `type: boolean, enum: [false]` threw `A value of type 'System.Boolean' cannot be converted to a 'System.Int32'` (`SHINYMED001`), and nothing was generated for the whole document. The ThemeParks spec 1.17 declares its error envelopes this way. Integer enums read from YAML failed the same way, because the reader surfaces their numbers as decimals. Boolean and non-integral enums now fall back to the schema's plain type (`bool`, `double`). Integer enums generate `Value401 = 401` (`ValueMinus1` for negatives) with a `JsonNumberEnumConverter`. String enum values that aren't valid C# identifiers (`"Too Many Requests"`, keywords) become PascalCase members mapped back to the wire value with `[JsonStringEnumMemberName]`.</RN>
+
+## 6.9.0 - September 28, 2026
+<RN type="fix">**`[MainThread]` handlers no longer pull the caller onto the UI thread.** `MainThreadRequestMiddleware`, `MainThreadCommandMiddleware` and `MainTheadEventMiddleware` (MAUI) completed a `TaskCompletionSource` from inside `MainThread.BeginInvokeOnMainThread` without `TaskCreationOptions.RunContinuationsAsynchronously`, so whatever awaited the `Request`/`Send`/`Publish` — and, for events, the remaining handler fan-out — resumed **inline on the main thread** once the handler finished. A publish made from a background thread (a BLE callback, a timer) then carried its follow-on I/O onto the UI thread and could freeze the app. Completion is now asynchronous and uses `TrySet*`; a token already cancelled before the main thread runs the work skips the handler and surfaces as a cancelled task, and an `OperationCanceledException` from the handler now yields a cancelled task rather than a faulted one (an `await` throws the same exception either way). The same fix was applied to `IMediator.WaitForSingleEvent` (the waiter resumed inline inside the publisher's handler loop) and to `IInternetService.WaitForAvailable` on MAUI, Blazor and Uno (waiters resumed inside the platform's connectivity callback).</RN>
+<RN type="feature">**`ILogger` and `IConfiguration` are now optional everywhere in the mediator.** Every built-in service, executor, and middleware that injected `ILogger<T>`, `ILoggerFactory`, or `IConfiguration` now takes it as an optional constructor argument defaulting to `null`, and every log call is null-conditional (`logger?.LogDebug(…)`). The executors that resolved `ILogger<TRequest>` per dispatch switched from `GetRequiredService` to `GetService`. Configuration-driven behaviour degrades rather than throws: `Utils.GetHandlerSection` accepts a null `IConfiguration` and returns `null`, so `Cache`, `Offline`, `ReplayStream`, `Resilience`, `TimerRefresh`, `PerformanceLogging`, and `UserErrorNotifications` sections simply resolve to "not configured" and the middleware passes through; `Mediator:Http:Timeout` and `Mediator:Http:Debug` fall back to their defaults (20s / off). A container that calls neither `AddLogging()` nor registers an `IConfiguration` now dispatches requests, commands, events, and streams normally — previously it threw `InvalidOperationException` on service resolution.</RN>
+<RN breaking type="enhancement">**Constructor parameter order changed on the types that took `ILogger` / `IConfiguration` first.** Optional parameters must come last in C#, so the logger and configuration arguments moved to the end of their constructors. **This only affects code that constructs these types directly** (tests, manual middleware composition) — DI resolution by name/type is unaffected, as is subclassing where you pass arguments through by position to a base you already updated. Affected: `MediatorImpl`, `InMemoryCommandScheduler`, `ScheduledCommandMiddleware<T>`, `PerformanceLogging{Request,Command}Middleware`, `TimerRefreshStreamRequestMiddleware`, `CachingRequestMiddleware`, `HttpRequestCacheMiddleware`, `OfflineAvailableRequestMiddleware`, `ReplayStreamMiddleware`, `UserNotificationExceptionHandler`, `Resilient{Request,Command}Middleware`, the MAUI/Uno/Blazor `StorageService` and `ConnectivityBroadcaster`, `MauiHttpRequestDecorator`, `ScheduledCommandRunner`, and `TickerQCommandScheduler`. The `HttpHandlerServices` record is also reordered to `(Serializer, HttpClientFactory, Decorators, LoggerFactory?, Configuration?)`. `ReplayStreamMiddleware`'s already-nullable `offline` / `cache` parameters gained `= null` defaults as a side effect.</RN>
+
+## 6.8.0 - July 16, 2026
+<RN breaking type="enhancement">**`IEventExecutor.PublishToBackground` removed.** Nothing called it. `IMediator.PublishToBackground` always ran its own `Task.Run` against `IEventExecutor.Publish`, and `IMediatorContext.PublishToBackground` now does the same (see the scope fix below), so the member was dead weight whose scope-ownership contract was never defined — it took a context without saying who disposed its scope, which is what allowed the leak the fix below had to resolve. **Only affects custom `IEventExecutor` implementations**: delete your `PublishToBackground` member (an explicit `void IEventExecutor.PublishToBackground(...)` implementation will no longer compile). Background publishing routes through your `Publish` as it always did — no behaviour is lost. `IMediator.PublishToBackground` and `IMediatorContext.PublishToBackground` are unaffected and remain the supported way to fire and forget.</RN>
+<RN type="fix">**`IMediatorContext.PublishToBackground` no longer runs handlers against a dead service scope.** The child context it created reused the *caller's* scope, but fire &amp; forget outlives the dispatch that started it — the scope is disposed as soon as the outer `Request`/`Send`/`Publish` returns (and, under ASP.NET Core, when the request ends), so any background handler resolving a scoped dependency threw `ObjectDisposedException`. The context now creates and owns a scope for the background work and disposes it once the handlers finish, matching `IMediator.PublishToBackground` (which was already correct — only the publish-from-inside-a-handler path was affected).</RN>
+<RN type="fix">**`IMediatorContext.PublishToBackground` no longer swallows handler exceptions.** It passed an empty error callback, so an exception thrown by a background event handler vanished silently — while the same call on `IMediator` ran the registered `IExceptionHandler` chain. Both entry points now share one chain, so background failures reach your handlers (and, with the default `PreventEventExceptions` middleware, are logged).</RN>
+<RN type="fix">**`IMediatorContext.ChildContexts` returns a snapshot instead of its live backing list.** The property locked while returning the list itself, so the lock was released before the caller enumerated it. Since events publish in parallel by default and each handler adds a child context, enumerating `ChildContexts` could throw `InvalidOperationException: Collection was modified`.</RN>
+<RN type="fix">**`MapMediatorStreamPost` now maps a POST.** It was a verbatim copy of `MapMediatorStreamGet` — calling `builder.MapGet` and binding the request with `[AsParameters]` — so it registered a *GET* endpoint that read the contract from the query string. It now calls `MapPost` and binds via `[FromBody]`, consistent with `MapMediatorServerSentEventsPost` and the POST/PUT convention used by the non-streaming overloads. Source-generated endpoints were unaffected (`[MediatorHttpPost]` on a stream handler routes to `MapMediatorServerSentEventsPost`); this only affected hand-written `MapMediatorStreamPost` calls. **If you called it directly, your endpoint's HTTP method and binding change** — it now behaves as its name always claimed.</RN>
+<RN type="fix">**OpenAPI generation picks the lowest declared 2xx response, deterministically.** The generator walked `200`, `201`, `202`, `203` without stopping at the first match, so an operation declaring more than one success response with a JSON body generated the contract for the *last* one — `IRequest&lt;OrderTicket&gt;` for a `202` rather than `IRequest&lt;Order&gt;` for the `200`. Inline (non-`$ref`) schemas were also synthesized twice under the same `{operationId}Response` name. Only operations declaring multiple 2xx JSON responses generate differently.</RN>
+<RN type="fix">Bump Shiny.Extensions.Json to 5.1.4 to fix late bound JSON type context bug</RN>
+
+## 6.7.0 - July 15, 2026
+<RN type="enhancement">**Dependency refresh.** Bumped shipped dependencies: **Microsoft.OpenApi** & **Microsoft.OpenApi.YamlReader** `3.0.1 → 3.8.0` (clears the `NU1903` high-severity advisory on 3.0.1; the bundled analyzer DLLs — Microsoft.OpenApi, Microsoft.OpenApi.YamlReader, SharpYaml 2.1.4 — were updated to match, and generator output is unchanged), **Shiny.Extensions.DependencyInjection** & **Shiny.Extensions.Serialization** `5.1.0 → 5.1.2`, **Microsoft.Extensions.Resilience → 10.8.0**, **Dapper** `2.1.35 → 2.1.79`, **InterpolatedSql.Dapper** `2.3.0 → 2.5.1`, and **sqlite-net-pcl** `1.9.172 → 1.11.285`. Test-only tooling (Microsoft.NET.Test.Sdk, Verify.Xunit, Microsoft.Extensions.TimeProvider.Testing) was refreshed as well.</RN>
+<RN type="fix">**OpenAPI generation no longer aborts on operation-id-less path collisions.** Specs without `OperationId`s derive contract names from the HTTP method + path segments; two paths that differ only by path parameters (e.g. `/entity/{id}/schedule` and `/entity/{id}/schedule/{year}/{month}`) previously derived the *same* name, which threw a duplicate-hint-name error that aborted the whole document (no handlers, no `AddGeneratedOpenApiClient` registration). Colliding names are now disambiguated by appending the trailing path parameters (`GetV1EntityScheduleHttpRequest` / `GetV1EntityScheduleByYearMonthHttpRequest`).</RN>
+<RN type="fix">**Inline OpenAPI response and request-body objects are now strongly typed.** A `200` response (or request body) whose schema is an anonymous inline `object` — rather than a `$ref` to a named component schema — previously generated `IRequest<object>`. The generator now synthesizes a named contract from the inline schema (e.g. `GetUsersResponse`), emits its JSON converter, and wires it into the AOT resolver — so newer specs that inline their response shapes generate fully-typed clients.</RN>
+
+## 6.6.0 - June 14, 2026
+<RN breaking type="enhancement">**`ISerializerService` interface removed.** Mediator now consumes `Shiny.ISerializer` from the new `Shiny.Extensions.Serialization` package (registered automatically by `AddShinyMediator`). Replace any direct `ISerializerService` injection with `Shiny.ISerializer`. The runtime-typed `Deserialize(string, Type)` overload moved to the `Shiny.Mediator.Infrastructure.SerializerRuntimeExtensions` extension class.</RN>
+<RN breaking type="enhancement">**`SysTextJsonSerializerService` class removed.** No replacement — the default `ISerializer` is `Shiny.Json.Default`, which is wired into DI by `AddShinyMediator`. Tests that need ad-hoc / anonymous-type serialization can construct a `Shiny.Impl.DefaultJsonSerializer` and add `DefaultJsonTypeInfoResolver` to its chain.</RN>
+<RN breaking type="enhancement">**`ShinyMediatorBuilder.SetSerializer<T>()` removed.** Customize serialization by registering a different `Shiny.ISerializer` in DI before `AddShinyMediator`, or by calling `Shiny.Json.AddContext` / `Shiny.Json.AddResolver` to extend the shared chain.</RN>
+<RN breaking type="enhancement">**`HttpHandlerServices.Serializer` type changed** from `ISerializerService` to `Shiny.ISerializer`. Affects subclasses and direct constructions of the record.</RN>
+<RN breaking type="enhancement">**AOT-strict JSON is now the default.** Mediator no longer falls back to reflection-based STJ. Without a registered `JsonSerializerContext`, any request/response/event/scheduled-command that hits the serializer throws `InvalidOperationException: No JsonTypeInfo registered for type 'T'`. Register your types via `[ShinyJsonContext] partial class AppContext : JsonSerializerContext` with `[JsonSerializable(typeof(T))]` entries — module-init auto-registers it with `Shiny.Json`. See the new [JSON Serialization](/mediator/sourcegeneration#3-json-serialization) section.</RN>
+<RN type="feature">**Mediator now auto-generates JSON wiring for every registered handler's contract types.** A new source-generator step walks every `[MediatorSingleton]` / `[MediatorScoped]`-discovered handler, transitively collects request, response, command, event, stream-request element types **plus their public property types** (so `RideTime → Position` and the like get pulled in automatically), emits a per-type `JsonConverter<T>` for each in-assembly contract type, and ships a single `__ShinyMediatorContractsJsonResolver` per assembly that wires them via `JsonMetadataServices.CreateValueInfo` plus collection wrappers (`List<T>` / `T[]` / `IEnumerable<T>` / `IList<T>` / `ICollection<T>` / `IReadOnlyList<T>` / `IReadOnlyCollection<T>` / `IAsyncEnumerable<T>`). A `[ModuleInitializer]` registers the resolver with `Shiny.Json` before `Main`. **Opt-in (default off)** — enable with `<ShinyMediatorGenerateJsonContext>true</ShinyMediatorGenerateJsonContext>`. Kept opt-in so there is always an escape hatch if the generated resolver misbehaves; when enabled it eliminates the manual `[ShinyJsonContext]` / `[JsonSerializable]` declaration for the common handler-flow path. Cross-assembly types (e.g. types from third-party NuGets) still need explicit registration.</RN>
+<RN type="feature">**OpenAPI HTTP clients are now AOT-clean end-to-end.** When `GenerateJsonConverters="true"` on a `MediatorHttp` item, the generator emits a custom `IJsonTypeInfoResolver` per client that wires every generated model, contract, and enum (including `Nullable<TEnum>` and `List<T>` / `T[]` shapes) via `JsonMetadataServices` factories, plus a `[ModuleInitializer]` that registers it with `Shiny.Json`. Zero consumer setup required.</RN>
+<RN type="feature">**`StorageCacheService` refactored to a non-generic envelope.** `InternalCacheEntry<T>` → `InternalCacheEntry` carrying a pre-serialized `string ValueJson`. The persisted shape no longer depends on the closed-generic type of the cached value, eliminating the failure mode where caching `IReadOnlyList<ParkRideInfo>` threw `No JsonTypeInfo registered for type 'InternalCacheEntry<IReadOnlyList<ParkRideInfo>>'` under the strict chain. `StorageCacheService` now takes `Shiny.ISerializer` alongside its existing dependencies.</RN>
+<RN type="feature">**Built-in AppSupport JSON resolver auto-registers infrastructure wire types.** A new `Shiny.Mediator.Infrastructure.AppSupportJsonResolver` (in `Shiny.Mediator.AppSupport`) wires JsonTypeInfo for `InternalCacheEntry`, `OfflineStore`, `CacheItemConfig`, and the `AbstractFileStorageService` (category → key → filename) index via hand-rolled converters. A `[ModuleInitializer]` registers it with `Shiny.Json` — users never have to declare these envelope types in their own `JsonSerializerContext`.</RN>
+<RN type="feature">**Built-in AspNet JSON resolver auto-registers `ValidateResult`.** A new `Shiny.Mediator.Infrastructure.AspNetJsonResolver` (in `Shiny.Mediator.AspNet`) wires JsonTypeInfo for `ValidateResult`. `ValidationJsonExceptionHandler` no longer calls raw `JsonSerializer.Serialize` (which silently bypassed the chain and was AOT-hostile) — it now routes through the injected `Shiny.ISerializer` so the 400-response body works under the strict chain without users declaring `ValidateResult` anywhere.</RN>
+<RN type="feature">**AI tool generator no longer reflects through `SerializeToElement`.** Generated `AIFunction.InvokeCoreAsync` previously called `JsonSerializer.SerializeToElement(arguments)` (reflection-based, AOT-hostile) to extract typed values from the MEAI `AIFunctionArguments` dictionary. It now reads each property directly via a switch covering the three runtime shapes — already-typed boxed primitive, `JsonElement`, or null — with explicit numeric widening (e.g. `long → int`) for STJ's number defaults. Complex / collection property types deserialize through `Shiny.Json.Default.Options` so the chain (which the new contracts resolver populates) supplies the JsonTypeInfo.</RN>
+<RN type="feature">**`MemoryCacheService` no longer uses reflection over `MemoryCache` internals.** `Remove(partialMatch: true)` and `Clear` now use an in-process key index kept in sync via `PostEvictionCallback`, making the cache AOT/trim-safe and changing prefix removal from O(all entries) to O(matches).</RN>
+<RN type="enhancement">**New `JsonConverterSourceGenerator.GenerateJsonConverter(context, typeSymbol, attachAttribute: false)` overload.** Emits just the per-type `JsonConverter<T>` class without trying to wire a `[JsonConverter]` attribute via a partial declaration — so the contracts resolver can generate converters for non-partial user records without forcing `partial` everywhere. The legacy `[SourceGenerateJsonConverter]` path keeps `attachAttribute: true` semantics unchanged.</RN>
+<RN type="fix">**`MemoryCacheExtensions.RemoveByKeyStartsWith` actually filters by prefix.** Previous implementation was missing the `StartsWith` predicate and silently removed every entry in the cache.</RN>
+<RN type="fix">**Generated JSON converters now support records declared with a body and `init`/`set` properties.** The converter generator assumed every record was positional and emitted `new T(arg1, arg2, …)` in its `Read` method. A record declared with a body and no primary constructor — e.g. `public record AnchorPointDto { [JsonPropertyName("x")] public float X { get; init; } [JsonPropertyName("y")] public float Y { get; init; } }` — has no such constructor, so the generated converter failed to compile (`CS1729`). The generator now picks the deserialization constructor the way `System.Text.Json` does (explicit `[JsonConstructor]`, else parameterless, else the widest constructor) and constructs via `new T(ctorArgs) { InitProp = …, … }` — positional records keep emitting `new T(a, b)`, body/`init` records now emit `new T() { X = x, Y = y }`. Affects the opt-in contracts resolver, `[SourceGenerateJsonConverter]`, and OpenAPI `GenerateJsonConverters` paths. `[JsonPropertyName]` remapping continues to be honored on the wire.</RN>
+<RN type="enhancement">Bumped `Shiny.Extensions.DependencyInjection` to v5 and added `Shiny.Extensions.Serialization` v5.</RN>
+
+## 6.5.0 - May 30, 2026
+<RN type="feature">New TickerQ library to enable command scheduling</RN>
+<RN type="enhancement">Aligning DI internals with Shiny.Extensions.DependencyInjection</RN>
+<RN type="fix">**Generated JSON converters now handle nullable enum properties under NativeAOT** — when `MediatorHttp` items use `GenerateJsonConverters="true"`, the `JsonConverterSourceGenerator` previously detected only `TypeKind.Enum` and missed `Nullable<TEnum>` (which has `TypeKind.Struct`). Nullable enum properties fell through to `JsonSerializer.Deserialize<TEnum?>` and `JsonSerializer.Serialize`. At runtime under NativeAOT this triggers `NullableConverter<TEnum>`, which uses reflection to look up the inner enum's converter and throws *"missing native code or metadata"* against the nullable converter type. The generator now unwraps `Nullable<TEnum>` and emits `(TEnum?)Enum.Parse<TEnum>(reader.GetString()!)` on read and `value.Prop?.ToString()` on write — fully inline and trim/AOT-safe</RN>
+
+## 6.4.0 - May 17, 2026
+<RN type="fix">Fixed MAUI `StorageService.DeleteFile` — inverted condition (`!File.Exists`) prevented cached files from ever being deleted</RN>
+<RN type="fix">Fixed service scope leak in `LocalEventExecutor` — each event handler was creating a new scope instead of reusing the parent scope, leading to accumulated unreleased scopes</RN>
+<RN type="fix">Fixed child scope disposal in `MediatorContext` — `Request`, `Send`, and `Publish` now properly dispose child scopes in a `finally` block</RN>
+<RN type="fix">Fixed `StorageCacheService` concurrency — replaced the single global semaphore with per-key locking via the new `KeyedLocker`, so the factory runs exactly once per key without serializing unrelated keys. `Get` now also takes the per-key lock, eliminating a sliding-expiration race where two concurrent reads could overwrite each other</RN>
+<RN type="fix">Fixed `MemoryCacheService.GetOrCreate` cache stampede — `IMemoryCache.GetOrCreateAsync` does not lock the factory, so N concurrent callers for the same key would each invoke the factory. Now wraps the factory in a per-key `KeyedLocker` so it runs exactly once per key</RN>
+<RN type="fix">Fixed `HttpRequestCacheMiddleware` double-wrap bug — `TryCacheEntry` was wrapping the result in a `CacheEntry<TResult>` before calling `ICacheService.Set<TResult>(...)`, which itself wraps the value, so the cache stored `CacheEntry<CacheEntry<TResult>>` and subsequent `Get<TResult>` calls always missed</RN>
+<RN type="fix">Fixed `HttpRequestCacheMiddleware` cache stampede — `Get → next → Set` was unsynchronized, so concurrent requests for the same URL would all hit the network. Now per-key locked via `KeyedLocker`</RN>
+<RN type="enhancement">New `Shiny.Mediator.Infrastructure.KeyedLocker` — per-key async mutual exclusion primitive used by cache services and middleware for stampede protection; safe for any singleton component that needs to serialize work by key</RN>
+<RN type="fix">Fixed `PublishToBackground` exception handling — `TryHandle` was fire-and-forget (`_ =`), so exception handlers were never awaited. Now properly awaited</RN>
+<RN type="fix">Fixed `InMemoryCommandScheduler` scope and activity lifecycle — moved scope/activity creation outside the try block and added `finally` disposal to prevent leaks</RN>
+<RN type="fix">Fixed Blazor `InternetService.WaitForAvailable` — single `TaskCompletionSource` meant only one concurrent caller could wait. Now supports multiple concurrent waiters</RN>
+<RN type="fix">Fixed `MemoryCacheService.Remove` with partial match — was modifying the cache entry collection during enumeration, causing `InvalidOperationException`. Now snapshots matching keys before removal</RN>
+<RN type="fix">Fixed `QueuedEventMiddleware` `SampleState` timer — added `CancellationTokenSource` to properly cancel in-flight timers on dispose and prevent stale callbacks</RN>
+<RN type="fix">Fixed `AbstractFileStorageService` concurrent access — simplified semaphore patterns and prevented potential deadlocks from double semaphore acquisition in `GetFileIndexer`. Data-file writes are now serialized per `(category, key)` with `KeyedLocker`, so two concurrent `Set` calls on the same key can no longer tear the file content</RN>
+<RN type="fix">Removed dead copy-pasted code from `EventStream` extension method (unused `TaskCompletionSource` and cancellation registration)</RN>
+
+## 6.3.0 - April 2026
+<RN type="feature">AI Tool Integration — expose your mediator contracts as AI-callable tools via `Microsoft.Extensions.AI`. Annotate contracts with `[Description]` and the source generator produces `AIFunction` wrappers with JSON schemas automatically. Enable with `ShinyMediatorGenerateAITools` MSBuild property.</RN>
+<RN type="enhancement">AI source generator is now built into the main `Shiny.Mediator.SourceGenerators` — no separate `Shiny.Mediator.MicrosoftAI.SourceGenerators` package needed</RN>
+<RN type="enhancement">Compiler error `SHINYMED100` is emitted when `ShinyMediatorGenerateAITools` is enabled but `Microsoft.Extensions.AI` is not referenced</RN>
+<RN type="enhancement">`[Sample]` and `[Throttle]` event middleware is now registered automatically as part of the default middleware — no need to call a separate registration method</RN>
+<RN type="fix">Fixed async enumerator disposal in stream middleware (`ReplayStreamMiddleware`, `SentryStreamRequestMiddleware`, `TimerRefreshStreamRequestMiddleware`) — enumerators are now properly disposed in a `finally` block to prevent resource leaks</RN>
+<RN type="fix">Fixed thread-safety in MAUI `MauiEventCollector` — page tracking collection is now synchronized with a lock to prevent concurrent modification issues</RN>
+<RN type="fix">Fixed service scope disposal in `Mediator.Request` — scope is now properly disposed after request completion</RN>
+<RN type="fix">Fixed `PublishToBackground` scope lifetime — service scope and activity were being disposed before the background task completed, now properly managed within the background task</RN>
+<RN type="fix">Fixed `InMemoryCommandScheduler` race condition — timer creation is now inside the lock to prevent duplicate timers</RN>
+<RN type="fix">Fixed MAUI `ConnectivityBroadcaster` and `MauiEventCollector` to resolve `IApplication` from the service provider instead of constructor injection to avoid circular dependency issues</RN>
+
+## 6.2.1 - February 26, 2026
+<RN type="feature">New `[Sample]` attribute for event handler methods - fixed-window sampling where the first event starts a timer, subsequent events replace the pending delegate without resetting the timer, and the last event is executed when the window expires</RN>
+<RN type="fix">`[Throttle]` now implements true throttle behavior - the first event executes immediately, then all subsequent events within the cooldown window are discarded. Previously, `[Throttle]` implemented debounce/sample behavior</RN>
+
+```csharp
+// Sample: fixed-window, last event wins at end of window
+// No explicit registration needed — included in default middleware
+
+public partial class MyEventHandler : IEventHandler<MyEvent>
+{
+  [Sample(1000)] // 1 second window
+  public Task Handle(MyEvent myEvent, IMediatorContext context, CancellationToken ct)
+  {
+    // First event starts a 1s timer. Subsequent events replace the pending delegate
+    // but do NOT reset the timer. When the timer fires, the last event is executed.
+  }
+}
+
+// Throttle: first event executes immediately, cooldown discards the rest
+// No explicit registration needed — included in default middleware
+
+public partial class MyEventHandler : IEventHandler<MyEvent>
+{
+  [Throttle(1000)] // 1 second cooldown
+  public Task Handle(MyEvent myEvent, IMediatorContext context, CancellationToken ct)
+  {
+    // First event executes immediately. All events within the next 1s are discarded.
+    // After cooldown expires, the next event executes immediately again.
+  }
+}
+```
+
+## 6.2.0 - February 19, 2026
+<RN type="feature">New Throttle attribute for event handler methods - ensures last event is delivered after X seconds</RN>
+<RN type="enhancement">Middleware can be ordered in terms of execution by marking your middleware class with `[MiddlewareOrder(int)]` (higher numbers are closer to the handler)</RN>
+
+```csharp
+services.AddShinyMediator(x => x.AddThrottledEventHandlers());
+
+public class MyEventHandler : IEventHandler<MyEvent>
+{
+  [Throttle(1000)] // respresents milliseconds, so 1000 = 1 second
+  public Task Handle(MyEvent myEvent, EventContext context)
+  {
+    // this will ensure that if multiple MyEvent are published within 5 seconds, only the last one will be delivered after the 5 seconds is up
+    // if only one event is published, it will be delivered immediately
+    // if multiple events are published, the timer resets with each new event and only the last event is delivered after 5 seconds of no new events
+  }
+}
+```
+
+## v6.1.3 - February 7, 2026
+<RN type="fix">OpenAPI handler generation no longer uses C# required so that json converter generation is not broken</RN>
+
+## v6.1.2 - February 6, 2026
+<RN type="enhancement">New HTTP Response Cache Middleware - Caches HTTP responses based on CacheControl MaxAge</RN>
+<RN type="fix">OpenAPI handler generation naming would get URI parameters in the name</RN>
+
+## v6.1.1 - January 16, 2026
+<RN type="fix">OpenAPI source generator was not generating URI path correctly for PUT/POST</RN>
+
+## v6.1.0 - TBD
+<RN type="fix">New extension IMediator.EventStream could drop events and has been redesigned for speed</RN>
+<RN type="fix">RuntimeEventRegister is now thread-safe</RN>
+<RN type="enhancement">BaseHttpRequestHandler now handles commands</RN>
+
+### v6.0.2 - January 3, 2026
+<RN type="fix">ASPNET endpoint source generator was missing a namespace when used in a library that didn't use the web sdk (missing global using)</RN>
+
+### v6.0.1 - December 21, 2025
+<RN type="fix">Fix OpenAPI improper/duplicate type generation</RN>
+<RN type="fix" breaking={true}>OpenAPI source generator automatically adds a postfix of HttpRequest if contract postfix is left empty</RN>
+<RN type="fix">Fix OpenAPI nullables</RN>
+<RN type="fix">Fix OpenAPI timespans</RN>
+
+### v6.0.0 - December 5, 2025
+<RN type="feature" breaking={true}>Moving to .NET 8 & 10 as minimum target</RN>
+<RN type="feature" breaking={true}>New HTTP Client Source Generation now generates handlers, contracts, JSON converters, and registration to make it fully compatible.  This will require you to call a new registration method, but its setup through MediatorHttpItem remains the same</RN>
+<RN type="feature" breaking={true}>DirectHttpRequest is gone.  You can create your own HTTP objects as before which will source generate a handler</RN>
+<RN type="enhancement">New PublishToBackground on IMediator and IMediatorContext intended to fix scoping issues that can occur on aspnet fire & forget scenarios.  This new method spawns a new child scope so you can continue to run without worrying about disposal.  Note that you can still use Publish to await all event completions using the same service scope</RN>
+<RN type="enhancement">The HTTP Client source generation no longer ignores missing OperationIDs.  It inferes the contact name using the HTTP verb and path info (ie. GET /user/list = GetUserList)</RN>
+<RN type="enhancement">ASPNET no longer enforces operation ID in the attribute setup</RN>
+<RN type="enhancement">We now support async enumerable responses.  Sample below:</RN>
+<RN type="enhancement" repo="mediator" pr={true} githubNumber="51" contributor="codelisk">PrismRegionNavigationCommand for region-based navigation</RN>
+
+#### Async Enumerable Responses
+```csharp
+// if your endpoint does NOT support server sent events, you can still use IAsyncEnumerable<T> - just remove the IServerSentEventsStream interface
+[Get("/api/sse")]
+public class ServerSentEventsRequest : IStreamRequest<EventItem>, IServerSentEventsStream
+{
+}
+```
+
+## v5
+
+### v5.1 - October 27, 2025
+<RN type="chore" breaking={true}>ASPNET source generator no longer generates a registration ASPNET method.  Register your handlers manually or with `[MediatorScopedAttribute]`</RN>
+<RN type="enhancement">ASPNET now generates endpoints for stream requests</RN>
+<RN type="enhancement">New utility extensions for IMediator `WaitForEvent` and `EventStream` that listens on event publisher</RN>
+<RN type="feature">NEW mediator extension in aspnet that allows you to send stream requests as server sent events - you need to create your own endpoint at this, but you can call `mediator.RequestServerSentEvents(MyStreamRequest, IHttpContextAccessor)` and `mediator.EventStreamToServerSentEvents<TEventType>(IHttpContextAccessor)`</RN>
+
+### v5.0 - October 25, 2025
+<RN type="feature">New contract key generator - sample below</RN>
+<RN type="feature">HTTP generated contracts can now generate JSON converters to remove any need of reflection.  This feature is off by default</RN>
+<RN type="feature">Re-releasing standalone Sentry library due to AOT not being supported on MAUI via Sentry.Diagnostics</RN>
+<RN type="feature">New source generator to register middleware without having to worry about open generic registration</RN>
+<RN type="feature">Mediator source generator now generates an AOT/Trimmable request & stream request executor along with dependency injection registration</RN>
+<RN type="feature" breaking={true}>Cache, Timer Refresh, Replay, and other mediator attributes now source generate against handlers.  The breaking change is that your handler must now be partial.  This update helps remove all of the reflection required to use the method level attributes.</RN>
+<RN type="feature" breaking={true}>Handlers & Middleware registration methods are no longer generated by our source generators.  We now generate a module initializer that automatically sets all registrations up in a global registry.  To use the global registry, simply call `services.AddShinyMediator(x => x.AddRegistry())`.  We will not call this method automatically, to ensure users are aware of how/where the magic is happening</RN>
+<RN type="enhancement" breaking={true}>MAUI storage services like offline now use the cache directory</RN>
+<RN type="enhancement">New RuntimeEventRegistration service that you can add event handlers to at runtime dynamically</RN>
+<RN type="enhancement">HTTP handlers now use the HTTP Client Factory internally</RN>
+<RN type="fix">Child context should not receive a copy of the parent's headers as this will crash things like caching for a child request</RN>
+<RN type="chore" breaing={true}>RegisterHandlerAttribute is called MediatorSingletonAttribute or MediatorScopedAttribute - These new attributes also handle middleware registration</RN>
+<RN type="chore" breaking={true}>IRequestKey has been renamed to IContractKey</RN>
+
+#### New JSON Converter Source Generator
+This feature allows you to generate JSON converters at compile time instead of using reflection at runtime.  This is especially useful for AOT scenarios like iOS and Blazor WebAssembly.
+Unfortunately, we are unable to "piggyback" source generators (ours to System.Text.Json), so we found the easiest way to do this was to generate JSON converters, NOT the types emitted by the System.Text.Json source generator.
+
+Setting JSON converters allow you to push JsonConverterAttribute on the type instead of having to pass around a centralized JSON context.  
+
+We have two flavours of JSON generation.  The first one (and most importantly) is for our HTTP client code generation.  NOTE that JsonConverter generation is NOT enabled by default yet.
+
+```xml
+<ItemGroup>
+  <MediatorHttp Include="OpenApiRemote" 
+                Uri="https://youruri" 
+                GenerateJsonConverters="true"
+                Visible="false" />
+</ItemGroup>
+```
+
+Secondly, there will be times for features such as offline data storage or caching where data needs to serialize down to disk.  These types obviously aren't generated by our source generators and are likely
+types you've created.  We've created a secondary way to create JSON converters for your own types.
+
+```csharp
+[SourceGenerateJsonConverter]
+public partial class YourClass 
+{
+  public string? Name { get; set; }
+  public int Age { get; set; }
+}
+```
+
+NOTE: Your class must be partial and the attribute must be placed on the type directly.
+
+#### New Contract Key Source Generator
+This feature allows you to generate a contract key at compile time instead of using reflection at runtime.  This is especially useful for AOT scenarios like iOS and Blazor WebAssembly.
+
+* Type must be partial
+* Keys support property names with formatting (like DateTime)
+* If no key is specified, it will generate a key format for all public instance properties that are not null
+
+```csharp
+[Shiny.Mediator.ContractKeyAttribute("MyClass_{MyProperty}_{Date:yyyyMMdd}")]
+public partial class MyClass 
+{
+  public string? MyProperty { get; set;}
+  public string? UnusedProperty { get; set;}
+  public DateTime? Date { get; set;}
+}
+
+// UnusedProperty will not be included in the contract key
+// If a property is null, it is replaced with an empty string
+// Date will be formatted as yyyyMMdd if not null
+```
+
+#### JSON Converter Generation
+
+```xml
+<ItemGroup>
+  <MediatorHttp Include="OpenApiRemote" 
+                Uri="https://youruri" 
+                GenerateJsonConverters="true"
+                Visible="false" />
+</ItemGroup>
+```
+
+
+## v4
+
+### 4.9.1
+<RN type="fix" repo="mediator" githubNumber="40">Fix storage service deadlock</RN>
+<RN type="fix">Fix another release semaphore state in storage service indexing</RN>
+
+### 4.9.0 - July 26, 2025
+<RN type="feature">Blazor now has a connectivity event broadcaster.  Simply add `<InternetConnectivity />` to your main layout (don't add more than 1)</RN>
+<RN type="enhancement">`IContractKeyProvider` provides a new injectable and external way of providing contract keys allowing you to pull values from configuration, source generation, etc without using reflection.  Our current provider works on reflection to maintain backwards compat, but we have a lot of things planned here</RN>
+<RN type="enhancement">Blazor now has a `IConnectivityEventHandler` that you can implement to receive connectivity events</RN>
+<RN type="enhancement">UseBlazor will no longer error on .NET MAUI apps.  It will only register the Blazor event collector. If running in the browser, all of Blazor's infrastructure is registered</RN>
+<RN type="enhancement">HTTP requests and responses are put on the IMediatorContext.Headers so you can access them in your handlers</RN>
+<RN type="fix">Blazor connectivity handler was not broadcasting changes</RN>
+<RN type="fix" repo="mediator" githubNumber="39">Only release semaphore slim call, if that call passed the wait state</RN>
+
+### 4.8.0 - July 18, 2025
+<RN type="enhancement">User notification exception handler will no longer try to react for subrequests</RN>
+<RN type="enhancement">IMediatorContext.Exception is now set if an exception is thrown in the scope of a send/request</RN>
+<RN type="enhancement">HTTP requests now ensure base URL + route name doesn't produce double slashes based on how you configure either side</RN>
+<RN type="enhancement">Improved logging and diagnostics for error handling</RN>
+<RN type="enhancement">Improved logging in UserErrorNotifications exception handler</RN>
+<RN type="feature">Blazor now contains a `InternetConnectivity` component that you can add to your pages.  It will broadcast to the IConnectivityEventHandler while alive.  If you set NoInternetMessage, it will also render the text to your page.  Text has no styling.  Wrap this component however you want</RN>
+
+### 4.7.0 - June 25, 2025
+<RN type="enhancement" breaking={true}>HTTP decorators now take the cancellation token for the handler request</RN>
+<RN type="enhancement">HTTP decorators now allows you to generate the models only (and not generating the contracts for the HTTP calls themselves) - Sample Below</RN>        
+<RN type="enhancement">HTTP request generator now allows you to specify if you want the classes accessor to be public or internal.  Sample below</RN>
+<RN type="enhancement">Cancellation tokens now traverse all of the store types like cache, offline, and storage services</RN>
+<RN type="fix">Blazor will now clear cache when called</RN>
+
+```xml
+<ItemGroup>
+    <MediatorHttp Include="Json File or Name"
+                  Uri="If using name above"
+                  Namespace="YourNamespace"
+                  ContractPostfix="Request"
+                  UseInternalClasses="true"
+                  GeneratorModelsOnly="true"
+                  Visible="false"/>
+</ItemGroup>
+```
+
+### 4.6.3 - 4.6.6 - June 20, 2025
+<RN type="fix">HTTP Request source generator was emitting duplicate generated code attributes</RN>
+<RN type="fix">HTTP Request Handler wi[InlineData("./Http/standard.json", "HttpRequest", "TestApi", false)]ll properly use injected serializer from Mediator</RN>
+<RN type="fix">UseOpenApi has been removed from ASPNET attributes - use ExcludeFromDescription</RN>
+
+### 4.6.2 - June 18, 2025
+<RN type="fix">HTTP Request source generator was not emitting inline enum values properly</RN>
+
+### 4.6.1 - June 17, 2025
+<RN type="fix">ASPNET endpoint source generator was duplicating endpoints in partial classes</RN>
+<RN type="chore">Remove unnecessary Uno library from Shiny.Mediator.Uno</RN>
+
+### 4.6.0 - June 16, 2025
+<RN type="enhancement" breaking={true}>Moving to FluentValidation v12</RN>
+<RN type="chore">Bump SharpYaml and Microsoft OpenAPI</RN>
+
+### 4.5.0 - June 10, 2025
+<RN type="enhancement" breaking={true}>ASP.NET source generator now generates minimal API routes and the dependency injection mapping</RN>
+<RN type="enhancement" breaking={true}>ASP.NET source generator now places http attributes on the handler method, not the class</RN>
+<RN type="enhancement">ASP.NET source generator allows you to place optional MediatorHttpGroupAttribute that allows you to work against multiple handler methods within a class</RN>
+
+### 4.4.0 - June 3, 2025
+<RN type="enhancement">NEW MAUI Event collector now watches application events to collect MAUI pages.  This allows for better management of nested pages and events</RN>
+<RN type="enhancement">ConnectivityBroadcaster now uses a technique similar to new MAUI event collector to find event handlers</RN>
+<RN type="fix">HTTP source generator will now use double instead of int when number format is not set</RN>
+<RN type="enhancement">Improvements to how diagnostic activities are created and managed through the pipeline - Sentry is now deprecated because of this.  Use `Sentry.DiagnosticSource` to hook into standard diagnostics</RN>
+<RN type="enhancement" breaking={true}>Handler registration in source generator will now use ShinyMediatorBuilder so it can be used inside of Add</RN>
+<RN type="enhancement" breaking={true}>HTTP timeout is now set via configuration and has been removed from attribute</RN>
+<RN type="enhancement" breaking={true}>HTTP request decorators are no longer generic based - you can access the raw object off the mediator context</RN>
+<RN type="enhancement" breaking={true}>Performance logging is no longer installed with default middleware since activity diagnostics are builtin</RN>
+<RN type="feature">Direct/Raw HTTP request with builtin handler</RN>
+
+### 4.2.2 - May 23, 2025
+<RN type="enhancement">Source generator target name now uses a more specific name to not conflict with other libraries</RN>
+<RN type="enhancement">Bump Uno to v6</RN>
+
+### 4.2.1 - May 8, 2025
+<RN type="fix">Exception handlers were meant to be optional - Mediator will now properly manage exception handler optionally and ensure they aren't pinned in scope which causes an error for Microsoft Extensions DI</RN>
+
+### 4.2.0 - April 25, 2025
+<RN type="feature" repo="mediator" githubNumber={25} contributor="codelisk">Prism Region Event Collector</RN>
+<RN type="enhancement" repo="mediator" githubNumber={27} contributor="JeremyBP">MAUI Event collector will iterate the page modal stack</RN>
+<RN type="enhancement">ASPNET extension now offers a ValidationJsonExceptionHandler which takes a middleware exception and translates it back to the client</RN>
+<RN type="enhancement">Sentry extension will no longer attempt to do transactions if Sentry is not active in dependency injection (due to debug mode or code flags of some sort)</RN>
+<RN type="fix" repo="mediator" githubNumber={30}>MSFT memorycache extension was not committing Set values properly (only seen during force cache refresh)</RN>
+<RN type="fix" repo="mediator" githubNumber={28} contributor="codelisk">Fix timer refresh stream middleware when no header is present in mediator context</RN>
+<RN type="fix" repo="mediator">Timer refresh stream middleware using proper timespan value and ensuring cancellation on timer</RN>
+<RN type="fix" repo="mediator">Timer refresh stream middleware will now fire the initial request immediately instead of imposing a wait</RN>
+<RN type="fix" repo="mediator">Command scheduling when header is not present in command scheduling</RN>
+<RN type="chore" repo="mediator" breaking={true}>Command scheduler does not need to validate due date - middleware already handles it</RN>
+<RN type="enhancement" repo="mediator">Timer refresh now has lots of debug logging to help users detect issues</RN>
+
+### 4.1.0 - March 28, 2025
+<RN type="fix">Cache configuration values not checked properly in middleware</RN>
+<RN type="enhancement" breaking={true}>ICacheControl has been removed as it polluted the contract model AND could reset cache values used by other calls to that cached value</RN>
+<RN type="enhancement">IMediatorContext.ForceCacheRefresh and SetCacheConfig are now proper extension methods off IMediatorContext</RN>
+<RN type="enhancement">ICacheService.Set now returns the CacheEntry</RN>
+<RN type="fix">ForceCacheRefresh now returns cache information</RN>
+
+### 4.0.4 - March 24, 2025
+<RN type="fix" repo="mediator" githubNumber={22} contributor="codelisk">Caching middleware not returning value</RN>
+<RN type="fix">Fixed Microsoft Extensions MemoryCache extension method 'GetEntries' to work on NET9</RN>
+
+### 4.0.3 - March 23, 2025
+<RN type="fix">CachingRequestMiddleware throws NullReferenceException</RN>>
+<RN type="fix">Ensure cache expiration or hit on StorageCacheService</RN>
+<RN type="enhancement">HTTP handling now uses proper logging templates</RN>
+<RN type="enhancement">Adding Mediator:Http:Debug = true to your configuration allows mediator HTTP request to log out all of the HTTP request & responses</RN>
+
+### 4.0.2 - March 14, 2025
+<RN type="fix">If deserialization in file store fails for any reason, return default</RN>
+<RN type="fix">Remove unnecessary library from Dapper extension</RN>
+<RN type="fix">Proper generic constraint added to RequestMiddleware</RN>
+<RN type="fix">InMemoryCommandScheduler now bypasses middleware and exception handling</RN>
+<RN type="chore">Move to SLNX</RN>
+<RN type="chore">Move to centralized nuget packages</RN>
+
+### 4.0.1 - March 5, 2025
+<RN type="enhancement">IHttpRequestDecorator now takes in an IMediatorContext argument</RN>
+
+### 4.0.0 - March 4, 2025
+<RN type="feature">ICommandExecuter, IEventExecutor, IStreamRequestExecutor, and IRequestExecutor all added behind mediator to allow more plug points for things like Sentry to watch scope</RN>
+<RN type="enhancement" breaking={true}>IMediator.Request now returns a tuple with context and result instead of having a separate extension</RN>
+<RN type="enhancement" breaking={true}>RequestContext, EventContext, CommandContext, and EventAggregatedContext are now all MediatorContext.  (I)MediatorContext has ChildContexts to replace EventAggregatedContext</RN>
+<RN type="enhancement" breaking={true}>BypassMiddleware & BypassExceptionHandling is now built directly into the mediator context</RN>
+<RN type="enhancement" breaking={true}>You no longer pass headers to mediator calls, there is a callback that provides an IMediatorContext where you can setup all the necessary headers directly</RN>
+<RN type="enhancement">MediatorContext now has an activity source for providing telemetry through handlers and middleware</RN>
+<RN type="enhancement">MAUI connectivity broadcaster now watches for pages (and their binding context) appearing to see if it should receive connectivity event as well as sending last event value immediately</RN>
+<RN type="fix">Stream Requests now have their service scope properly disposed even if an error occurs during enumeration</RN>
+<RN type="chore" breaking={true}>MediatorContext Values is now called Headers</RN>
+<RN type="chore" breaking={true}>ShinyConfigurator is now called ShinyMediatorBuilder</RN>
+<RN type="enhancement">
+Ability to skip source generation using
+```xml
+<PropertyGroup>
+  <ShinyMediatorSkipGenerate>true</ShinyMediatorSkipGenerate>
+</PropertyGroup>
+```
+</RN>
+
+## v3
+### 3.3.1 - February 20, 2025
+<RN type="feature">[Uno Platform Integration](/mediator/extensions/unoplatform)</RN>
+<RN type="feature">[Sentry Integration](/mediator/extensions/sentry)</RN>
+<RN type="enhancement">Ability to bypass middleware using headers - mediator.Send(..., cancelToken, Headers.BypassMiddleware)</RN>
+<RN type="enhancement">Ability to bypass error traps using `Headers.BypassExceptionHandling` - all Shiny Mediator middleware that error trap will respect this header</RN>
+<RN type="enhancement">Performance middleware uses the better, allocation free version of the Stopwatch</RN>
+<RN type="fix" breaking={true}>Offline and persistent cache could collide if the same type used both</RN>
+<RN type="fix" repo="mediator" githubNumber={16} contributor="ss-lordjay">HTTP post bodies do not serialize property</RN>
+<RN type="chore">Remove Sourcelink as it is built in now</RN>
+
+### 3.2.0 - January 30, 2025
+<RN type="feature">Global Exception Handling via new `IExceptionHandler`</RN>
+<RN type="enhancement">User error notification now works on global exception handling</RN>
+
+#### MAUI
+<RN type="feature">ConnectivityBroadcaster allows your services to take `IEventHandler<ConnectivityChanged>` to have your services listen to one central location of connectivity change events</RN>
+
+### 3.1.2 - January 28, 2025
+
+<RN type="fix">Event handlers were not getting their sent headers set in the event context</RN>
+<RN type="fix">Removed cancellation token from event context to prevent misuse</RN>
+<RN type="fix">RequestContext property RequestHandler has been renamed to Handler to be consistent with other context objects</RN>
+<RN type="fix">Ensure only one cache service can be installed</RN>
+
+#### App Support
+<RN type="enhancement">Internet service now has an event to monitor connectivity</RN>
+
+#### MAUI
+<RN type="enhancement">Support Multi-Window MAUI apps in event collector</RN>
+<RN type="enhancement">AlertDialogService now looks at Windows like event collector</RN>
+<RN type="fix">MauiHttpRequestDecorator safeties geolocation header appending and improves configuration</RN>
+
+#### Prism
+<RN type="enhancement">Add PrismNavigationCommand & PrismNavigationRecord bases to inherit</RN>
+
+### 3.1.0 - January 25, 2025
+
+#### Core
+<RN type="enhancement">Ability to control timer refresh through header arguments</RN>
+<RN type="enhancement">You can now force cache refreshing through Request(contract, cancel token, CacheExtensions.ForceCacheRefreshHeader)</RN>
+<RN type="enhancement">Ability to set cache arguments through header arguments</RN>
+<RN type="enhancement">Commands can now be scheduled through headers</RN>
+
+#### Dapper Extension
+<RN type="enhancement">Dapper requests now have requests keys built-in to their request objects</RN>
+<RN type="enhancement">Dapper requests now accept transactions and command types</RN>
+
+### 3.0.0 - January 24, 2025
+
+<RN type="feature">New Dapper Extension that allows you to easily (and smartly) use Dapper with InterpolatedSql in a smart way that allows you to take advantage of all the mediator middleware.  This further allows you to make the middleware act as a SQL interceptor as well.</RN>
+<RN type="feature" breaking={true}>Commands replace Requests and also have their own pipeline</RN>
+<RN type="feature">Command Scheduling with basic in-memory scheduler</RN>
+<RN type="feature">Ability to send headers to a mediator command/request/stream that is added to the context</RN>
+<RN type="enhancement">ReplayStreamMiddleware now sets values on the context as it passes each layer</RN>
+<RN type="enhancement" breaking={true}>AddShinyMediator now has a flag to allow you to remove all of the default middleware (defaults to true)</RN>
+<RN type="enhancement">Timeout support for HTTP handler</RN>
+<RN type="enhancement">Full logging in HTTP handler to debug your requests</RN>
+<RN type="enhancement">Replay middleware will not try to return handler result when timeout detection (removes downstream crash)</RN>
+<RN type="enhancement">Caching setup is now in the base Shiny.Mediator allowing for easier caching extension</RN>
+<RN type="enhancement">Shiny.Mediator.AppSupport has a 'Persistent Cache' that survives app restarts - Works great for offline scenarios too</RN>
+<RN type="enhancement">Replay will now optional grab cache if available first and ONLY then will it fall back to online</RN>
+<RN type="enhancement">ASP.NET extensions now include MapMediatorPost extension methods of the IEndpointRouteBuilder to work well with minimal APIs</RN>
+<RN type="enhancement" breaking={true}>EventContext is passed to event handlers as well as middleware</RN>
+<RN type="enhancement" breaking={true}>Command and Request contexts are now available at the handlers</RN>
+<RN type="enhancement" breaking={true}>Stream request handlers now bring in request contexts</RN>
+<RN type="fix">Offline middleware returns offline result when TimeoutException is thrown by internal middleware or handler</RN>
+<RN type="chore">Shiny.Mediator.Caching is deprecated and replaced by Shiny.Mediator.Caching.MicrosoftMemoryCache</RN>
+<RN type="chore" breaking={true}>ExecutionContext has been renamed to RequestContext</RN>
+<RN type="chore" breaking={true}>EventExecutionContext is now called EventContext </RN>
+
+## v2
+### 2.1.1 - Oct 30, 2024
+<RN type="enhancement">More Prism navigation contract control</RN>
+
+### 2.1.0 - Oct 19, 2024
+<RN type="enhancement">Reducing some infrastructure reflection as we work towards a potential AOT compliant library</RN>
+<RN type="enhancement">Downgrading source generator libraries to work with older net8 SDKs</RN>
+<RN type="enhancement">OpenAPI generator now factors in TimeSpans</RN>
+<RN type="enhancement">Serializer service now exists in the main library with optional configuration</RN>
+<RN type="enhancement">IMediator Publish now allows you to setup publish in parallel or sequential</RN>
+<RN type="fix">HttpRequestHandler will use serializer service</RN>
+
+### 2.0.3 - Oct 7, 2024
+<RN type="enhancement">Easy extensions methods for AddShinyMediator for the MauiAppBuilder and WebAssemblyHostBuilder</RN>
+
+### 2.0.2 - Oct 6, 2024
+<RN type="fix">ASPNET extension was not generating the proper result type for POST & PUT</RN>
+
+### 2.0.1 - Oct 6, 2024
+<RN type="fix">OpenApiGenerator was not returning subtypes from string</RN>
+<RN type="enhancement" breaing={true}>ASPNET OperationId is not enforced through the attribute constructor</RN>
+<RN type="chore">Improved source generator logging</RN>
+
+
+### 2.0.0 - Oct 4, 2024
+<RN type="feature">Most middleware and internal handlers now support configuration via Microsoft.Extensions.Configuration vs using attributes - HTTP, Timer Refresh, Offline, Stream Replay, Performance Logging, Caching, User Notifications</RN>
+<RN type="feature">Blazor now supports offline, stream replay, and user notification middleware</RN>
+<RN type="feature">ExecutionContext allows you to add metadata from middleware that can be consumed by the caller (IMediator.RequestWithContext return ExecutionResult, Send now returns ExecutionContext)</RN>
+<RN type="feature">EventAggregatedExecutionContext(List of EventExecutionContext) allows you to add metadata from middleware that can be consumed by the caller - IMediator.Publish now returns this by default</RN>
+<RN type="enhancement">OpenApiGenerator now allows DateOnly, TimeOnly, and Stream results</RN>
+<RN type="enhancement">OpenApiGenerator offers better support for inline enums and subtypes (node based APIs)</RN>
+<RN type="enhancement">Improved logging, so you can see your pipeline execution pipeline front to back</RN>
+<RN type="enhancement">Request Handlers that return a result that is marked with `IEvent` will now publish it automatically</RN>
+<RN type="enhancement">Stream Replay will now also wait for internet connectivity before pumping a new data request</RN>
+<RN type="fix">OpenApiGenerator now tacks on global namespace to all object types</RN>
+<RN type="fix">Registration source generator did not default the library namespace</RN>
+<RN type="fix" githubNumber={11} pr={true} contributor='osyyyS'>Shell and NRE fixes for MAUI Event Collector</RN>
+<RN type="fix">OpenApiGenerator returns INT by default when no format is supplied</RN>
+<RN type="chore" breaking={true}>IRequestMiddleware and IStreamRequestMiddleware signature changed to support ExecutionContext and reduce argument count</RN>
+<RN type="chore" breaking={true}>Contract feature attributes have been removed for ReplayStream, Cache, Resilience, & Offline</RN>
+<RN type="chore" breaking={true}>ReplayStream and Offline are only across sessions now</RN>
+<RN type="chore" breaking={true}>TimedLoggingRequestMiddleware has been renamed to PerformanceLoggingMiddleware (including registration extensions)</RN>
+<RN type="chore" breaking={true}>TimedLoggingAttribute has been removed in favour of ONLY using configuration going forward</RN>
+<RN type="chore" breaking={true}>UserNotifyAttribute has been removed in favour of ONLY using configuration going forward</RN>
+
+## v1
+### 1.8.1 - September 14, 2024
+<RN type="fix">OpenApiGenerator was not writing return results if they were arrays</RN>
+
+### 1.8.0 - September 11, 2024
+<RN type="feature">New HTTP Request Handler and framework</RN>
+<RN type="feature">New HTTP Request OpenAPI source generator</RN>
+<RN type="enhancement">ICacheControl is now available for contracts that allows more direct control over your cached calls</RN>
+<RN type="fix">OfflineAvailableAttribute was not allowed to be applied to contracts</RN>
+
+### 1.7.4 - August 9, 2024
+<RN type="fix">Fix implicit namespace usage</RN>
+
+### 1.7.3 - August 7, 2024
+<RN type="fix">Source generators were not generating scoped handlers</RN>
+<RN type="enhancement">aspnet HttpGet and HttpDelete is now supported.  Contracts are mapped using [AsParamters]</RN>
+
+
+### 1.7.2 - July 28, 2024
+<RN type="enhancement">IRequestKey now has default interface implement to use ReflectKey</RN>
+<RN type="enhancement">Minor timestampedresult signature improvement</RN>
+
+### 1.7.1 - July 28, 2024
+<RN type="enhancement">Attributes for offline, caches, etc can now be applied on the request contract AND/OR the request handlers</RN>
+<RN type="enhancement">IRequestKey.ReflectKey looks through all public, instance, getters that are not null into part of the key</RN>
+<RN type="enhancement">Logging is now built into the core mediator library</RN>
+<RN type="enhancement">Request pipeline now has logging built-in</RN>
+<RN type="enhancement">ExceptionHandlerEventMiddleware & TimedLoggingRequestMiddleware moved from MAUI to main library</RN>
+
+### 1.7.0 - July 20, 2024
+<RN type="feature">New contract validation middleware using data annotations or fluentvalidation</RN>
+<RN type="enhancement">Add new contract TimestampedResult generic to help with timestamps of when a cache or offline bundle is from</RN>
+
+### 1.6.0 - July 7, 2024
+<RN type="enhancement">Refresh timer middleware is now installed by default</RN>
+<RN type="enhancement">Add Name to HTTP attribute in ASP.NET extension</RN>
+<RN type="enhancement">Streaming AsyncEnumerables now mapped by ASP.NET extension</RN>
+<RN Type="enhancement">More MemoryCache extensions (clear by partial key, get entries)</RN>
+
+### 1.5.0 - July 5, 2024
+<RN type="feature">Shiny.Mediator.AspNet - that allows you to map your request handlers directly to HTTP endpoints</RN>
+<RN type="enhancement" breaking={true}>Source Generator attributes have been renamed from RegisterHandler & RegisterMiddleware to SingletonHandler/ScopedHandler & SingletonMiddleware/ScopedMiddleware</RN>
+
+### 1.4.5 - July 3, 2024
+<RN type="feature">Strongly typed navigation now exists for Shell, just like Prism. This functionality is built into Shiny.Mediator.Maui</RN>
+
+### 1.4.0 - June 30, 2024
+<RN type="feature">Shiny.Mediator.Prism - this new package allows you to easily create strongly typed navigation routes & arguments while working across modules</RN>
+
+### 1.3.0 - June 29, 2024
+<RN type="enhancement">Request Keys can be controlled by implementing IRequestKey on your request object allowing you to return a cache/offline/replay key based on your arg values</RN>
+<RN type="enhancement">MainThread middleware can now be used on request handlers as well</RN>
+<RN type="enhancement">UserExceptionRequestMiddleware is now configurable and can be appled with attribute `[UserExceptionRequestMiddleware]` on each request handler method</RN>
+<RN type="feature">Mediator middleware that has some form of store (cache/replay/offline) now responds to a global event called `Shiny.Mediator.Middleware.FlushAllStoresEvent` in Shiny.Mediator that calls all stores to be flushed</RN>
+<RN type="feature">Resiliency middleware (Shiny.Mediator.Resilience} based on Microsoft.Extensions.Resilience</RN>
+<RN type="feature">Offline Availability Middleware separated from caching and allows you to store across app sessions as needed (part of Shiny.Mediator.Maui)</RN>
+<RN type="feature" breaking={true}>Caching middleware is now Shiny.Mediator.Caching and uses IMemoryCache under the hood</RN>
+
+### 1.2.0 - June 19, 2024
+<RN type="feature">Streaming Requests that request IAsyncEnumerable</RN>
+<RN type="feature">Streaming Request Middleware</RN>
+<RN type="feature">OOTB Streaming Request Middleware - Timer Refresh & Replay</RN>
+
+### 1.1.0 - June 17, 2024
+<RN type="fix">Void requests `IRequestHandler<T>` would not always resolve</RN>
+<RN type="fix">Relaxed generic constraints on RequestMiddleware</RN>
+<RN type="enhancement">MAUI CacheRequestMiddleware can hnow have cache flushed per item or all</RN>
+
+### 1.0.0 - June 15, 2024
+Our initial release - checkout the following:
+* [Getting Started](/client/mediator/)
+* [Blog Post](/blog/mediator1/)

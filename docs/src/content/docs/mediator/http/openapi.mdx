@@ -1,0 +1,258 @@
+---
+title: OpenAPI Contract Generation
+---
+import { Steps } from '@astrojs/starlight/components';
+
+Shiny Mediator can generate HTTP request contracts and response types directly from an OpenAPI (Swagger) specification. This eliminates the need to manually write contracts for APIs that already have an OpenAPI document.
+
+## Overview
+
+If your API already has an OpenAPI spec, you don't need to hand-write `IHttpRequest<T>` contracts for every endpoint. Instead, add a `<MediatorHttp>` MSBuild item to your project and Shiny Mediator's source generator will produce all the contracts and response types at build time.
+
+:::note
+When an operation defines an `OperationId`, it is used to derive the contract class name. If it
+doesn't, the name is derived from the HTTP method plus the literal (non-parameter) path segments
+(e.g. `GET /v1/entity/{id}/live` → `GetV1EntityLiveHttpRequest`). Two operation-id-less paths that
+would otherwise collide — such as `/entity/{id}/schedule` and `/entity/{id}/schedule/{year}/{month}`
+— are disambiguated automatically by appending the trailing path parameters
+(`GetV1EntityScheduleHttpRequest` and `GetV1EntityScheduleByYearMonthHttpRequest`). Providing
+meaningful operation IDs still yields the clearest names.
+:::
+
+## Setup
+
+<Steps>
+1. Ensure `Shiny.Mediator` is installed in your project
+
+2. Add a `<MediatorHttp>` item to your `.csproj` file pointing to your OpenAPI document
+
+    **From a local file:**
+    ```xml
+    <ItemGroup>
+        <MediatorHttp Include="OpenApiDoc.json"
+                      Namespace="MyApp.Api"
+                      ContractPostfix="HttpRequest"
+                      Visible="false" />
+    </ItemGroup>
+    ```
+
+    **From a remote URI:**
+    ```xml
+    <ItemGroup>
+        <MediatorHttp Include="OpenApiRemote"
+                      Uri="https://api.myapp.com/swagger/v1/swagger.json"
+                      Namespace="MyApp.Api"
+                      ContractPostfix="HttpRequest"
+                      Visible="false" />
+    </ItemGroup>
+    ```
+
+3. Register the generated client in your service configuration
+
+    ```csharp
+    builder.Services.AddShinyMediator(x => x.AddGeneratedOpenApiClient());
+    ```
+
+    :::note
+    The `.AddGeneratedOpenApiClient()` method will only exist if OpenAPI handlers have been generated. It registers all `MediatorHttp` elements in that library.
+    :::
+
+4. Build your project - contracts are generated automatically
+
+5. Use the generated contracts like any other HTTP request
+
+    ```csharp
+    var result = await mediator.Request(new GetUsersHttpRequest
+    {
+        Page = 1,
+        PageSize = 25
+    });
+    ```
+</Steps>
+
+## MSBuild Attributes Reference
+
+| Attribute | Required | Description |
+|-----------|----------|-------------|
+| `Include` | Yes | The local file path to the OpenAPI document, or a placeholder name when using `Uri` |
+| `Uri` | No | A remote URL to fetch the OpenAPI document from. When set, `Include` is still required but serves as an identifier |
+| `Namespace` | Yes | The C# namespace for the generated contracts |
+| `ContractPrefix` | No | Text prepended to each generated contract name |
+| `ContractPostfix` | No | Text appended to each generated contract name (e.g. `"HttpRequest"`) |
+| `Visible` | No | Set to `"false"` to hide the item from the IDE solution explorer. Recommended when using `Uri` |
+| `GenerateJsonConverters` | No | Set to `"true"` to source-generate JSON converters for AOT scenarios. See [Configuration & AOT](./configuration) |
+| `UseEnumNames` | No | Set to `"true"` to name numeric enum members from the `x-enumNames` (NSwag) or `x-enum-varnames` (AutoRest) extension and add `[Flags]` when `x-enumFlags: true`. Off by default: members are `Value1`, `ValueMinus1`, … See [Type Mapping](#type-mapping) |
+
+## Example Configuration
+
+```xml
+<ItemGroup>
+    <!-- Local OpenAPI file -->
+    <MediatorHttp Include="specs/products-api.json"
+                  Namespace="MyApp.Products"
+                  ContractPrefix="Products"
+                  ContractPostfix="HttpRequest"
+                  Visible="false" />
+
+    <!-- Remote OpenAPI file -->
+    <MediatorHttp Include="UsersApi"
+                  Uri="https://api.myapp.com/swagger/v1/swagger.json"
+                  Namespace="MyApp.Users"
+                  ContractPostfix="HttpRequest"
+                  Visible="false" />
+</ItemGroup>
+```
+
+## Discriminated (Polymorphic) Models
+
+Schemas with a `discriminator` are generated as a class hierarchy. Nothing needs to be turned on. The generator recognizes the two shapes servers actually emit:
+
+- **Union style** (ASP.NET Core `Microsoft.AspNetCore.OpenApi`, `[JsonPolymorphic]`/`[JsonDerivedType]`): the base declares `oneOf`/`anyOf` of `$ref`s plus a `discriminator`.
+- **Inheritance style** (NSwag, Swashbuckle `UseAllOfForInheritance`): the base declares the `discriminator` and derived schemas use `allOf: [{ $ref: Base }, { ...own properties }]`. Multi-level hierarchies (`Puppy : Dog : Animal`) are supported.
+
+```yaml
+Animal:
+  type: object
+  discriminator:
+    propertyName: kind
+    mapping:
+      dog: '#/components/schemas/Dog'
+  properties:
+    kind: { type: string }
+    name: { type: string }
+Dog:
+  allOf:
+    - $ref: '#/components/schemas/Animal'
+    - type: object
+      properties:
+        breed: { type: string }
+Cat:            # not in the mapping - its discriminator value is its schema name, "Cat"
+  allOf:
+    - $ref: '#/components/schemas/Animal'
+    - type: object
+      properties:
+        lives: { type: integer }
+```
+
+generates
+
+```csharp
+[JsonConverter(typeof(AnimalJsonConverter))]
+public abstract partial class Animal
+{
+    [JsonPropertyName("kind")]
+    public abstract string Kind { get; set; }
+
+    [JsonPropertyName("name")]
+    public string? Name { get; set; }
+}
+
+public partial class Dog : Animal
+{
+    [JsonPropertyName("kind")]
+    public override string Kind { get; set; } = "dog";
+
+    [JsonPropertyName("breed")]
+    public string? Breed { get; set; }
+}
+
+public partial class Cat : Animal { /* Kind = "Cat", Lives */ }
+```
+
+So `List<Animal>` deserializes into `Dog`/`Cat` instances, and `new Dog()` serializes with `"kind": "dog"`.
+
+- The generated `AnimalJsonConverter` reads the discriminator wherever it sits in the object, then hands the payload to the variant's own `JsonTypeInfo`. It works with plain reflection and with `GenerateJsonConverters="true"` (AOT), where it is registered in the generated resolver.
+- The discriminator is always written as the first property, so a strict reader on the other side (System.Text.Json without `AllowOutOfOrderMetadataProperties`) accepts it.
+- Values missing from `discriminator.mapping` use the schema name, as the OpenAPI spec defines.
+- `$type` (ASP.NET Core's default discriminator) becomes a `Type` property.
+- Bases are always `abstract`. A payload with a missing or unknown discriminator throws a `JsonException`, unless the discriminator declares an OpenAPI 3.2 `defaultMapping`: then those payloads deserialize to that variant (`defaultMapping: '#/components/schemas/OtherAnimal'`), which keeps clients working when the server adds a variant they don't know yet. A mapping entry or `defaultMapping` that points at the base itself (or outside the hierarchy) is ignored with a `SHINYMED009` warning, as is a schema claimed by two bases (C# has single inheritance).
+
+## Server-Sent Event Streams
+
+An operation whose success response is `text/event-stream` (and offers no `application/json`) generates a stream contract instead of a request: `IStreamRequest<T>` plus the `IServerSentEventsStream` marker. The generated handler reads the response as server-sent events and yields one `T` per event, deserialized from its `data`.
+
+`T` comes from the event schema: OpenAPI 3.2's `itemSchema` (what ASP.NET Core 11 emits for `TypedResults.ServerSentEvents`), or `schema` in 3.0/3.1 documents. When that schema is an event envelope (`data` plus `event`/`id`/`retry`, or ASP.NET Core 10's `SseItem<T>` fields), `T` is the type of `data`; otherwise the schema itself is the payload.
+
+```yaml
+/ticks:
+  get:
+    operationId: getTicks
+    responses:
+      '200':
+        content:
+          text/event-stream:
+            itemSchema:
+              type: object
+              required: [data]
+              properties:
+                data: { $ref: '#/components/schemas/Tick' }
+                event: { type: string }
+                id: { type: string }
+```
+
+```csharp
+// generated: public partial class GetTicksHttpRequest : IStreamRequest<Tick>, IServerSentEventsStream
+await foreach (var (context, tick) in mediator.Request(new GetTicksHttpRequest()))
+{
+    // one Tick per event
+}
+```
+
+So a Mediator server mapping stream contracts with the [ASP.NET extension](/mediator/extensions/aspnet) can be consumed from its own OpenAPI document with no hand-written contracts.
+
+## Type Mapping
+
+| OpenAPI schema | C# type |
+|----------------|---------|
+| `integer` / `int32` | `int` |
+| `integer` / `int64` | `long` |
+| `number` / `float` | `float` |
+| `number` / `double` (or no format) | `double` |
+| `number` / `decimal` | `decimal` |
+| `string` / `date-time` | `DateTimeOffset` |
+| `string` / `date` | `DateOnly` |
+| `string` / `time` | `TimeOnly` |
+| `string` / `uuid` | `Guid` |
+| `string` / `byte` or `binary` | `byte[]` (base64 in JSON) |
+| `array` | `List<T>` |
+| `oneOf` of plain types that includes `string` | `string` |
+
+A property is nullable (`T?`) when it isn't listed in `required`, or when its schema allows null: OpenAPI 3.1 `type: [x, "null"]`, or 3.0 `nullable: true`. That includes the type-less `nullable: true` + `allOf: [$ref]` shape Swashbuckle and NSwag emit for a nullable reference, which generates the referenced type as nullable (e.g. `ReturnTimeState?`).
+
+### Numeric Enums
+
+Integer enums generate a C# enum serialized as numbers (`JsonNumberEnumConverter`). An enum whose values don't fit in `int` gets `long` as its underlying type. In path, query and header values a numeric enum is sent as its number.
+
+The schema only carries the values, so members are named `Value0`, `Value1`, `ValueMinus1`. Servers built with NSwag or AutoRest also emit the C# names as an extension. Set `UseEnumNames="true"` to use them:
+
+```xml
+<MediatorHttp Include="./specs/orders.json"
+              Namespace="MyApp.Orders"
+              UseEnumNames="true" />
+```
+
+```json
+"OrderStatus": {
+  "type": "integer",
+  "enum": [0, 1, 2],
+  "x-enumNames": ["Pending", "InProgress", "Shipped"]
+}
+```
+
+```csharp
+public enum OrderStatus
+{
+    Pending = 0,
+    InProgress = 1,
+    Shipped = 2,
+}
+```
+
+`x-enum-varnames` (AutoRest) is read when `x-enumNames` is absent, and `x-enumFlags: true` adds `[Flags]`. If the name list doesn't match the values one-to-one, the generator falls back to `Value{n}`. The switch is off by default because turning it on renames the members of any enum your spec already annotates.
+
+## Notes and Limitations
+
+- When using the `Uri` attribute, you must still set the `Include` value to satisfy the MSBuild ItemGroup requirements. Use `Visible="false"` to hide it from the IDE solution explorer.
+- The `OperationId` is used to derive the contract class name when present; otherwise the name is derived from the HTTP method and path segments (see the note under [Overview](#overview)). Meaningful operation IDs still produce the clearest names.
+- Operations, parameters and model properties marked `deprecated: true` are generated with `[Obsolete]`, so callers get a compiler warning (CS0618). The generated handlers and converters suppress it for themselves.
+- Response and request-body schemas that are defined inline (an anonymous `object` rather than a `$ref` to a named component schema) are given a synthesized, strongly-typed contract (e.g. `GetUsersResponse`) instead of falling back to a weakly-typed `object`.

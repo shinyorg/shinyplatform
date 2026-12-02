@@ -1,0 +1,127 @@
+---
+title: Music Releases
+tableOfContents: true
+---
+
+import RN from '/src/components/ReleaseNote.astro';
+
+## v4
+
+### 4.1.0 - August 7, 2026
+<RN type="feature">`IAudioOutputDevices` — reports the audio **output** route music is playing through (`Current`), lists what the OS reports (`GetOutputs()`), and raises `Changed` when the route changes (headphones unplugged, Bluetooth speaker connects). Registered by `AddShinyMusic()`; no permission required. Output only — capture devices are out of scope for a music library — and read-only, since neither platform lets an app switch the route</RN>
+<RN type="feature">`AudioOutputDevice` (`Id`, `Name`, `Type`, `IsCurrent`) and the `AudioOutputType` enum normalize what each platform reports: `BuiltInSpeaker`, `BuiltInReceiver`, `WiredHeadphones`, `WiredHeadset`, `Bluetooth` (HFP/SCO/LE), `BluetoothA2dp`, `Usb`, `CarAudio`, `Hdmi`, `AirPlay`, `Unknown`</RN>
+<RN type="feature">`AudioOutputExtensions` classification helpers — `IsWired()`, `IsBluetooth()`, `IsBuiltIn()`, `IsHeadphones()`, `IsExternalSystem()` — each with an overload for both `AudioOutputDevice` and `AudioOutputType`, so callers ask "is this wired?" instead of spelling out every variant. `IsWired()` deliberately includes `Usb`, since on handsets with no 3.5mm jack the wired option *is* USB-C</RN>
+<RN type="feature" platform="Android">Android enumerates every connected output via `AudioManager.GetDevices` and observes changes with an `AudioDeviceCallback`. `AudioDeviceInfo` has no "active" flag, so `Current` is derived by ranking the connected routes the way the platform's own media routing policy does — Bluetooth, then wired, then USB, then car/HDMI, then the built-in speaker, with the earpiece last</RN>
+<RN type="feature" platform="iOS">Apple reports `Current` directly from `AVAudioSession.CurrentRoute` and observes the route-change notification. The OS only exposes the *active* route's ports — full discovery belongs to the system route picker — so `GetOutputs()` returns that route rather than every reachable AirPlay/Bluetooth destination</RN>
+<RN type="enhancement" platform="iOS">Loading a large library is substantially faster. Single-track lookups by id (`GetTrackByIdAsync`, `GetAlbumArtPathAsync`, `CopyTrackAsync`, `AnalyzeLevelsAsync`) previously materialized the whole `MPMediaQuery.SongsQuery` and scanned every item in managed code to find one track — an O(N) scan per call, so fetching album art across a full list was O(N²). They now resolve the track with an indexed `MPMediaPropertyPredicate` on the persistent id, letting MediaPlayer do the lookup</RN>
+<RN type="enhancement" platform="Android">Track-list loads are substantially faster. Every track-returning call (`GetAllTracksAsync`, `GetTracksAsync`, `SearchTracksAsync`, `GetTrackByIdAsync`, `GetTracksByIdsAsync`, `GetPlaylistTracksAsync`) previously rebuilt a genre map by issuing **one `ContentResolver` query per genre** against the genre-members URI — each a Binder round-trip to `MediaProvider` — before any track was read, so load time scaled with the number of genres in the library. On Android 11+ (API 30) genre is now read directly from the per-track `GENRE` column in the same cursor, eliminating those extra queries entirely; pre-30 devices keep the genre-members fallback</RN>
+<RN type="feature">`IMusicPlayer.CreateVuMeter(implied?, interval?)` returns an `IVuMeter` — an event-based VU meter (`LevelChanged` raising `VuLevel { Position, Rms, Peak, Energy }`) for the current playback. It reports `IsLive` so callers can tell a real output tap from the implied approximation. Also adds `AudioLevels.SampleAt(position)` for a single implied reading</RN>
+<RN type="feature" platform="Android">The Android VU meter is a **real audio-output tap** via `android.media.audiofx.Visualizer` (`IsLive == true`), attached to a stable audio session id so it survives track changes. Requires the app to hold `RECORD_AUDIO`; without it, `CreateVuMeter` falls back to the implied meter</RN>
+<RN type="feature" platform="iOS">The Apple VU meter is the **implied** meter (`IsLive == false`): `VuLevel`s are synthesized from the `AudioLevels` analysis at the current playback position, because `MPMusicPlayerController` plays out of process and exposes no output tap</RN>
+<RN type="enhancement" platform="Android">`IMusicPlayer.PlayAsync` now prepares the track **asynchronously** (`MediaPlayer.PrepareAsync`) instead of blocking the caller on the synchronous `Prepare()`. The call returns as soon as playback is initiated — matching the Apple implementation's fire-and-forget behaviour — and transitions to `Playing` from the prepared callback. `Position`/`Duration` report `Zero` and `Seek` is ignored during the brief prepare window. This keeps callers (e.g. an AI `play_track` tool) from blocking until the track has buffered</RN>
+<RN type="feature">`AnalyzeLevelsAsync(trackId, window?)` on `IMediaLibrary` — decodes a track to PCM **offline, without playing it**, and returns an `AudioLevels` with per-window `Rms`/`Peak` envelopes (normalized `0.0–1.0`) for drawing a waveform / VU meter, plus `Sections`: contiguous `AudioSection` runs classified by relative `AudioEnergy` (`Silent`/`Quiet`/`Moderate`/`Loud`) — the coarse "song structure" for locating an intro, chorus, or solo. Returns `null` for DRM-protected / streaming-only tracks that cannot be decoded to PCM (the same tracks `CopyTrackAsync` refuses)</RN>
+<RN type="feature" platform="Android">Android implements `AnalyzeLevelsAsync` by copying the track to a temp file and decoding it with `MediaExtractor` + `MediaCodec` (16-bit PCM) in the background; the temp copy keeps analysis working while the same track is playing</RN>
+<RN type="feature" platform="iOS">Apple platforms implement `AnalyzeLevelsAsync` by exporting the track (`AVAssetExportSession`) and decoding the copy with `AVAssetReader`. Decoding a copy — rather than the `ipod-library` asset the system player holds exclusively during playback — means analysis works **while the track is playing**, not only when stopped. DRM-protected tracks aren't exportable and return `null`</RN>
+<RN type="feature">`LyricsExtensions.GetInstrumentalGaps(duration?, minimumGap?)` and `ParseSyncedLyrics()` (namespace `Shiny.Music`) — derive the instrumental (no-vocal) stretches of a track (intro, breaks, solos, outro) from time-synced LRC lyrics alone. Because it needs **no audio decode, it works even for DRM tracks** where `AnalyzeLevelsAsync` returns `null`; combine the two to tell a loud solo from a quiet intro</RN>
+<RN type="feature">`Shiny.Music.Extensions.AI` — new `analyze_song_structure` tool in the `AddLibrary()` area returns a track's instrumental gaps and audio-energy sections (in seconds) so an agent can start playback at a specific moment — "play the famous guitar solo". `play_track` now accepts an optional `start_seconds` to begin partway in</RN>
+
+### 4.0.1 - July 24, 2026
+<RN type="fix" platform="iOS">`PlayAsync` no longer occasionally fails to start a track on iOS/Mac Catalyst. `MPMusicPlayerController.SetQueue` loads its queue asynchronously, so the immediate `Play()` could land before the queue was ready and silently no-op — most visible when starting a full-length track (a track that was then seeked appeared to work, because setting `CurrentPlaybackTime` incidentally kicks playback awake). Playback is now retried from the queue's `PrepareToPlay` completion, guarded so it never resurrects a track a `Stop()` cancelled or restarts one already playing</RN>
+<RN type="fix" platform="iOS">Stopping playback while a duck is active no longer leaves other audio ducked. On Apple, releasing the session with `SetActive(false)` fails with `IsBusy` while app audio is still draining (e.g. a `Stop()` that interrupts playback mid-announcement), which could strand the `AVAudioSession` in `DuckOthers` — so the next track started already quiet. The session now switches to `MixWithOthers` before attempting to deactivate, reliably releasing the duck even when deactivation cannot run yet</RN>
+
+### 4.0 - July 13, 2026
+<RN type="feature">`Volume` (get/set, `0.0`–`1.0`) and `VolumeChanged` on `IMusicPlayer` control and observe the **device-wide system media volume**, independent of any active duck. Reading works on all platforms; observe changes from the hardware buttons, Control Center, or a successful set via `VolumeChanged`</RN>
+<RN type="feature">`IsVolumeControlSupported` on `IMusicPlayer` — reports whether the `Volume` setter is honored: `true` on Android, `false` on Apple. Guard writes with it, since setting volume on Apple throws `NotSupportedException`</RN>
+<RN type="feature" platform="Android">Android reads and writes the system `STREAM_MUSIC` volume via `AudioManager` (`IsVolumeControlSupported` is `true`); `VolumeChanged` observes the system volume through a `ContentObserver`. The stream is integer-stepped, so a set value is quantized to the nearest step</RN>
+<RN type="feature" platform="iOS">Apple reads `AVAudioSession.OutputVolume` reliably, but **setting the volume is not supported** — the setter throws `NotSupportedException` (`IsVolumeControlSupported` is `false`), as iOS/Mac Catalyst expose no supported API to change system volume. `VolumeChanged` fires from KVO on the session's output volume; direct the user to the hardware buttons or an `MPVolumeView` to change volume</RN>
+<RN type="fix">Ducking now enforces a **single active duck** — calling `Duck()` while a duck is already active returns a no-op scope instead of superseding the existing one (previously last-writer-wins). This prevents a superseded duck's restore-fade from racing the new duck on the shared volume, which could leave the music stuck at a lowered level; the active duck restores normally when its scope is disposed</RN>
+<RN type="feature" breaking platform="Android">Android permission checks now run on **Shiny.Core**'s `AndroidPlatform` (`GetCurrentPermissionStatus` / `RequestAccess`), replacing the built-in activity provider. Your app must be under Shiny hosting — call `.UseShiny()` in MAUI (or use `ShinyAndroidApplication` + `ShinyAndroidActivity` natively) — otherwise `IMediaLibrary` cannot resolve `AndroidPlatform`. This makes `Shiny.Core` a dependency on the Android target and fixes the config-change-during-dialog hang from the previous fragment-based implementation</RN>
+<RN type="feature" platform="iOS">`SearchCatalogAsync(term, limit)` on `IMediaLibrary` — searches the Apple Music streaming **catalog** (via MusicKit `MusicCatalogSearchRequest`), returning tracks that need not be in the user's library; the first call prompts for MusicKit authorization and results come back empty without a subscription/authorization rather than throwing</RN>
+<RN type="feature" platform="iOS">`CatalogId` property on `MusicMetadata` — set on catalog search results; passing such a track to `IMusicPlayer.PlayAsync` streams it by catalog id via `MPMusicPlayerStoreQueueDescriptor`, so catalog tracks are playable without adding them to the library (active Apple Music subscription required). `SearchCatalogAsync` is Apple-only and throws `PlatformNotSupportedException` on Android</RN>
+<RN type="feature" platform="iOS">`Shiny.Music.Extensions.AI` — new opt-in `AddCatalog()` area exposing a `search_catalog` tool so an LLM agent can search the Apple Music streaming catalog and play results via `play_track`; Apple-only and deliberately excluded from `AddAll()`, so guard the registration with `#if IOS || MACCATALYST`</RN>
+
+## v3
+
+### 3.2 - July 7, 2026
+<RN type="feature">`Shiny.Music.Extensions.AI` — a new companion package that exposes the music library and player as [Microsoft.Extensions.AI](https://learn.microsoft.com/dotnet/ai/) tool functions, so an LLM chat agent can search, browse, play, and manage playlists through natural language; register with `AddMusicAITools(...)` and pass the resolved `MusicAITools.Tools` to any `IChatClient`</RN>
+<RN type="feature">Opt-in tool areas via the `AddMusicAITools` builder — `AddLibrary()` (search/browse/genres/playlists/lyrics), `AddPlayback()` (play/pause/resume/stop/seek/now-playing), `AddPlaylistManagement()` (create/modify/delete custom playlists), or `AddAll()`; anything not added stays invisible to the model</RN>
+<RN type="feature">`browse_tracks` tool filters the library by genre, year, decade, and free text — the natural path for "pick a song for my mood" or era-based requests</RN>
+<RN type="enhancement">AI tool package is AOT-compatible (hand-authored JSON schemas, no reflection) and depends only on `Microsoft.Extensions.AI.Abstractions`</RN>
+
+### 3.1 - July 7, 2026
+<RN type="feature">Audio ducking — `Duck(DuckOptions?)` on `IMusicPlayer` lowers the currently playing music so an announcement can be heard over top, returning an `IAsyncDisposable` scope that restores full volume when disposed; ideal for TTS prompts and navigation callouts</RN>
+<RN type="feature">`DuckOptions` record — control the ducked `Level` (0.0-1.0) plus `FadeIn`/`FadeOut` ramp durations; defaults to 20% with 200ms fades</RN>
+<RN type="feature">`IsDucked` property on `IMusicPlayer` — reports whether a duck scope is currently active</RN>
+<RN type="enhancement">Last-writer-wins duck semantics — a newer duck supersedes an older one; disposing the active scope restores volume while disposing a superseded scope is a no-op, and ducking with nothing playing returns a no-op scope</RN>
+<RN type="feature" platform="Android">Android ducking lowers the player's own track, honoring `DuckOptions.Level` and the fade durations exactly</RN>
+<RN type="feature" platform="iOS">Apple ducking activates `AVAudioSession` with `DuckOthers` (level and fades are advisory — the OS controls duck depth and ramp); announcement audio played through the app audio session plays at full volume over the ducked music</RN>
+<RN type="feature">`GetTrackByIdAsync(trackId)` on `IMediaLibrary` — resolve a single track by its identifier, returns `null` if not found</RN>
+<RN type="feature">`GetTracksByIdsAsync(trackIds)` on `IMediaLibrary` — resolve multiple tracks in a single query, ordered to match the input; ideal for rehydrating a saved queue or favorites list</RN>
+<RN type="feature">`GetPlaylistByIdAsync(playlistId)` on `IMediaLibrary` — resolve a single playlist (with song count) by identifier, including custom playlists; returns `null` if not found</RN>
+
+### 3.0 - May 3, 2026
+<RN type="feature">Mac Catalyst support — all features now work on macOS via Mac Catalyst in addition to iOS and Android</RN>
+<RN type="feature">Removed `Microsoft.Maui.Essentials` dependency — the library no longer requires .NET MAUI, enabling use in plain .NET for iOS/Android projects</RN>
+<RN type="feature">Custom playlist CRUD on `IMediaLibrary` — `CreatePlaylistAsync`, `RemovePlaylistAsync`, `AddTrackToPlaylistAsync`, `RemoveTrackFromPlaylistAsync` for app-managed playlists stored locally as JSON</RN>
+<RN type="feature">`PlayCount` property on `MusicMetadata` — number of times a track has been played</RN>
+<RN type="feature" platform="iOS">Play counts from `MPMediaItem.PlayCount` on Apple platforms</RN>
+<RN type="feature" platform="Android">Play counts tracked locally and auto-incremented on `PlayAsync` on Android</RN>
+<RN type="feature" platform="Android">Android runtime permission handling via `ActivityProvider` — no longer requires MAUI Permissions API</RN>
+<RN type="feature" platform="iOS">Streaming subscription check now uses MusicKit `MusicSubscription` instead of `SKCloudServiceController`</RN>
+<RN type="breaking">Removed `Volume` property from `IMusicPlayer`</RN>
+<RN type="breaking">Removed `IMusicIdentifier` and ShazamKit song identification</RN>
+
+## v2
+
+### 2.0 - April 22, 2026
+<RN type="feature">`ILyricsProvider` interface — fetch lyrics for any music track via dependency injection</RN>
+<RN type="feature">`LyricsResult` record — contains `PlainLyrics` (plain text) and `SyncedLyrics` (synchronized LRC format with timestamps)</RN>
+<RN type="feature">`LrcLibLyricsProvider` — default cross-platform lyrics provider using the free [LRCLIB](https://lrclib.net) service, with AOT-compatible source-generated JSON serialization</RN>
+<RN type="feature">`GetAlbumArtPathAsync(trackId)` on `IMediaLibrary` — retrieve album artwork as a file path for use as an image source</RN>
+<RN type="feature">`Volume` property on `IMusicPlayer` — get/set playback volume from 0.0 (silent) to 1.0 (full), with automatic clamping</RN>
+<RN type="feature" platform="Android">Android lyrics via LRCLIB — matches tracks by artist, title, and duration</RN>
+<RN type="feature" platform="Android">Android album art via MediaStore content URI</RN>
+<RN type="feature" platform="Android">Android volume control via `MediaPlayer.SetVolume`</RN>
+<RN type="feature" platform="iOS">iOS lyrics via LRCLIB (default) and `MPMediaItem.Lyrics` (native, via `IMediaLibrary` cast)</RN>
+<RN type="feature" platform="iOS">iOS album art via `MPMediaItem.Artwork` — exported as cached JPEG (600x600, 85% quality)</RN>
+<RN type="feature" platform="iOS">iOS volume control via `AVPlayer.Volume`</RN>
+
+## v1
+
+### 1.3 - March 13, 2026
+<RN type="feature">`GetPlaylistsAsync()` on `IMediaLibrary` — returns all playlists from the device music library with song counts, sorted alphabetically</RN>
+<RN type="feature">`GetPlaylistTracksAsync(playlistId)` on `IMediaLibrary` — returns all tracks in a playlist, in playlist order</RN>
+<RN type="feature">`PlaylistInfo` record — contains playlist Id, Name, and SongCount</RN>
+<RN type="feature" platform="Android">Android playlist querying via `MediaStore.Audio.Playlists` and `MediaStore.Audio.Playlists.Members`</RN>
+<RN type="feature" platform="iOS">iOS playlist querying via `MPMediaQuery.PlaylistsQuery` and `MPMediaPlaylist`</RN>
+
+### 1.2 - March 13, 2026
+<RN type="feature">`MusicFilter` class — combine Genre, Year, Decade, and SearchQuery criteria with AND logic to filter tracks</RN>
+<RN type="feature">`GetTracksAsync(MusicFilter)` on `IMediaLibrary` — query tracks matching any combination of filter criteria</RN>
+<RN type="feature">`GetYearsAsync()` on `IMediaLibrary` — returns distinct release years with track counts, with optional `MusicFilter` parameter</RN>
+<RN type="feature">`GetDecadesAsync()` on `IMediaLibrary` — returns distinct decades (e.g., 1990s) with track counts, with optional `MusicFilter` parameter</RN>
+<RN type="feature">`GroupedCount<T>` record — generic type pairing a grouped value with its track count, used by all grouping methods</RN>
+<RN type="feature">`Year` property on `MusicMetadata` — the release year of the track (nullable)</RN>
+<RN type="feature">`GetGenresAsync` now accepts an optional `MusicFilter` and returns `GroupedCount<string>` with track counts</RN>
+<RN type="feature">Cross-dimensional browsing — get genres by decade, decades by genre, years by genre, etc.</RN>
+<RN type="feature" platform="Android">Year metadata read from `MediaStore.Audio.Media.YEAR`</RN>
+<RN type="feature" platform="iOS">Year metadata extracted from `MPMediaItem.ReleaseDate`</RN>
+
+### 1.1 - March 12, 2026
+<RN type="feature">`GetGenresAsync()` on `IMediaLibrary` — returns all distinct genre names from the user's music library, sorted alphabetically</RN>
+<RN type="feature" platform="Android">Android genre querying via `MediaStore.Audio.Genres`</RN>
+<RN type="feature" platform="iOS">iOS genre querying via `MPMediaQuery.GenresQuery`</RN>
+
+### 1.0 - March 6, 2026
+<RN type="feature">Permission management — request and check music library access using platform-native APIs</RN>
+<RN type="feature">Music metadata querying — retrieve all tracks or search by title, artist, or album</RN>
+<RN type="feature">Audio playback — play, pause, resume, and stop music files with state change and completion events</RN>
+<RN type="feature">File copying — copy music files to app-local storage (where DRM permits)</RN>
+<RN type="feature">Dependency injection — `AddShinyMusic()` extension method for `IServiceCollection` registration</RN>
+<RN type="feature">`HasStreamingSubscriptionAsync()` — check for active Apple Music subscription capability on iOS</RN>
+<RN type="feature">`StoreId` property on `MusicMetadata` — Apple Music catalog ID enabling streaming playback of subscription content</RN>
+<RN type="feature" platform="Android">Android implementation using `MediaStore.Audio.Media` and `Android.Media.MediaPlayer`</RN>
+<RN type="feature" platform="iOS">iOS implementation using `MPMediaQuery` and `AVAudioPlayer`</RN>
+<RN type="feature" platform="iOS">Streaming playback of Apple Music subscription tracks via `MPMusicPlayerController.SystemMusicPlayer` using `StoreId`</RN>
+<RN type="feature" platform="iOS">DRM-aware — `ContentUri` is empty for Apple Music subscription tracks that cannot be copied, but streaming playback is available via `StoreId`</RN>
+<RN type="feature" platform="iOS">`IsExplicit` property on `MusicMetadata` — reports whether a track is marked as explicit content via `MPMediaItem.IsExplicitItem`</RN>

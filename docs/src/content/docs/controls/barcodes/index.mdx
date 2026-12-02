@@ -1,0 +1,128 @@
+---
+title: Barcodes & QR Codes
+description: Pure-managed 1D and 2D barcode + QR code rendering for .NET MAUI and Blazor
+---
+import LibBuilder from '../../../../components/Boilerplate/LibBuilder';
+import NugetDownloads from '/src/components/NugetDownloads.astro';
+import PlatformSupport from '/src/components/PlatformSupport.astro';
+import AiSkill from '/src/components/AiSkill.astro';
+import { LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+`Shiny.Maui.Controls.Barcodes` and `Shiny.Blazor.Controls.Barcodes` are separate add-on packages that **render** 1D and 2D barcodes — including QR codes — using [ZXing.Net](https://github.com/micjahn/ZXing.Net). The PNG path uses a pure-managed, AOT-safe encoder built into the package: **no SkiaSharp, no `System.Drawing`** — so the exact same code ships clean on iOS, Android, Mac Catalyst, Windows, and Blazor WebAssembly.
+
+There are three ways to produce a barcode, all backed by the same encoder:
+
+| Approach | Where it lives | Use it when |
+|---|---|---|
+| **MAUI views** — `BarcodeView`, `QRCodeView` | `Shiny.Maui.Controls.Barcodes` | You want a barcode on a XAML page |
+| **Blazor components** — `BarcodeView`, `QRCodeView` | `Shiny.Blazor.Controls.Barcodes` | You want a barcode in a Razor component (SVG or PNG) |
+| **Headless `BarcodeRenderer`** | `Shiny.Controls.Barcodes` (shared) | You need raw PNG bytes / SVG / data URI with no UI — PDFs, emails, label printing, services |
+
+:::note[Generation, not scanning]
+These packages **draw** barcodes. To **read/scan** a barcode with the device camera, use the `BarcodeAnalyzer` on the CameraView — see [CameraView → Frame Analyzers](/controls/cameraview/analyzers/).
+:::
+
+- <NugetDownloads name="Shiny.Maui.Controls.Barcodes" />
+- <NugetDownloads name="Shiny.Blazor.Controls.Barcodes" />
+
+<PlatformSupport frameworks={["maui", "blazor"]} />
+
+**MAUI**
+
+| | |
+|---|---|
+| <img src="/images/barcodes/s1.png" width="200" alt="QR Code" /> | <img src="/images/barcodes/s2.png" width="200" alt="Barcode symbology gallery" /> |
+
+**Blazor**
+
+| QR code | Symbology gallery |
+|:---:|:---:|
+| <img src="/images/barcodes/blazor-s1.png" width="220" alt="QR code on Blazor" /> | <img src="/images/barcodes/blazor-s2.png" width="220" alt="Symbology gallery on Blazor" /> |
+
+<LibBuilder componentName="barcodes" client:load />
+
+## Features
+
+| Feature | Description |
+| --- | --- |
+| **13 symbologies** | `QRCode`, `Aztec`, `DataMatrix`, `Pdf417`, `Code128`, `Code39`, `Code93`, `Codabar`, `Ean8`, `Ean13`, `UpcA`, `UpcE`, `Itf`. See [Symbologies](/controls/barcodes/symbologies/). |
+| **`QRCodeView` shortcut** | locks `Format = QRCode`, exposes a single square `Size` property, and adds `ErrorCorrection` (`Low` / `Medium` / `Quartile` / `High`). |
+| **Pure-managed PNG encoder** | custom zlib + CRC32 + Adler32 implementation; no SkiaSharp / `System.Drawing` dependency. |
+| **Inline SVG on Blazor** | single-`<path>` output with `shape-rendering="crispEdges"`, scales infinitely without aliasing, stays tiny in the DOM. |
+| **Configurable foreground / background colors** | hex on the shared options, MAUI `Color` on the MAUI views, CSS strings on Blazor. |
+| **Headless API** | `BarcodeRenderer.RenderPng / RenderSvg / RenderDataUri` for use from view models, services, PDF builders, etc. |
+| **AOT-safe** | pure managed code, no dynamic codegen, no reflection-only types. |
+
+## AI Skill
+
+<AiSkill skillName="shiny-controls" />
+
+## Installation
+
+### .NET MAUI
+
+```bash
+dotnet add package Shiny.Maui.Controls.Barcodes
+```
+
+```xml
+xmlns:bc="http://shiny.net/maui/barcodes"
+```
+
+No DI registration is required — the views are plain `ContentView`s.
+
+### Blazor
+
+```bash
+dotnet add package Shiny.Blazor.Controls.Barcodes
+```
+
+```razor
+@using Shiny.Blazor.Controls.Barcodes
+@using Shiny.Controls.Barcodes
+```
+
+## Quick Start
+
+### .NET MAUI
+
+```xml
+<!-- 1D / 2D — pick any supported Format -->
+<bc:BarcodeView Value="5901234123457"
+                Format="Ean13"
+                PixelWidth="400"
+                PixelHeight="150" />
+
+<!-- QR code shortcut -->
+<bc:QRCodeView Value="https://shinylib.net"
+               Size="300"
+               ErrorCorrection="High" />
+```
+
+### Blazor
+
+```razor
+<!-- SVG output (default) — crisp at any CSS size -->
+<BarcodeView Value="5901234123457" Format="BarcodeFormat.Ean13" />
+
+<!-- QR shortcut -->
+<QRCodeView Value="https://shinylib.net" Size="300"
+            QRErrorCorrection="QRErrorCorrection.High" />
+```
+
+### From code (no UI)
+
+```csharp
+using Shiny.Controls.Barcodes;
+
+byte[] png = BarcodeRenderer.RenderPng("https://shinylib.net", BarcodeFormat.QRCode);
+```
+
+## Where to next
+
+<CardGrid>
+  <LinkCard title=".NET MAUI Usage" href="/controls/barcodes/maui/" description="BarcodeView & QRCodeView, properties, theming, and binding examples." />
+  <LinkCard title="Blazor Usage" href="/controls/barcodes/blazor/" description="SVG vs PNG output, CSS sizing, parameters, and re-render behavior." />
+  <LinkCard title="Headless Rendering" href="/controls/barcodes/rendering/" description="BarcodeRenderer + BarcodeRenderOptions for PDFs, emails, and exports." />
+  <LinkCard title="Symbologies" href="/controls/barcodes/symbologies/" description="Per-format input rules, validation, and QR error correction." />
+</CardGrid>

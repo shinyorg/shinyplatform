@@ -1,0 +1,136 @@
+---
+title: Reverse Geocoding
+---
+import PlatformSupport from '/src/components/PlatformSupport.astro';
+import AiSkill from '/src/components/AiSkill.astro';
+import NugetDownloads from '/src/components/NugetDownloads.astro';
+
+## Getting Started
+
+| | |
+|---------|---------|
+| Downloads | <NugetDownloads name="Shiny.Gps" /> |
+
+<PlatformSupport os={["android", "ios", "windows", "macos", "linux", "web"]} />
+
+:::note[Packages]
+GPS, motion activity and geocoding ship in **`Shiny.Gps`**; geofencing ships in **`Shiny.Geofencing`**. The two are
+independent, so install only what you use. **`Shiny.Locations`** is now a meta-package with no code of its own that
+references both, so existing apps keep working by updating the version. Every type kept the `Shiny.Locations`
+namespace, and `Position`/`Distance` moved into `Shiny.Core`.
+:::
+
+Reverse geocoding turns a `Position` into a readable address: street, city, region, postal code and country. Shiny uses the
+geocoder built into iOS, Mac Catalyst, macOS and Android, and the free [OpenStreetMap Nominatim](https://nominatim.org/) API
+everywhere else, so there is no API key to manage on any platform. Every geocoder needs network access.
+
+| Platform | Geocoder |
+|----------|----------|
+| iOS / Mac Catalyst / macOS 26+ | MapKit `MKReverseGeocodingRequest` |
+| iOS / Mac Catalyst 15-25, macOS below 26 | CoreLocation `CLGeocoder` |
+| Android 33+ | `android.location.Geocoder` (listener API) |
+| Android < 33 | `android.location.Geocoder` (run off the calling thread) |
+| Android without a geocoding backend (no Google Play Services) | OpenStreetMap Nominatim |
+| Windows, Linux, Blazor WebAssembly | OpenStreetMap Nominatim |
+
+## Setup
+
+```csharp
+using Shiny;
+
+services.AddGeocoding();
+```
+
+Reverse geocoding doesn't need a location permission, because you pass it the position. Getting that position from the GPS
+still does.
+
+If you register your own `IGeocoder` before calling `AddGeocoding()`, Shiny keeps yours.
+
+## Usage
+
+Inject `IGeocoder`:
+
+```csharp
+public class AddressService(IGeocoder geocoder, IGpsManager gps)
+{
+    public async Task<string?> GetCurrentAddress(CancellationToken ct)
+    {
+        if (!geocoder.IsSupported)
+            return null;
+
+        var reading = await gps.GetLastReadingOrCurrentPosition(cancellationToken: ct);
+        if (reading == null)
+            return null;
+
+        var placemarks = await geocoder.ReverseGeocode(reading.Position, ct);
+        return placemarks.FirstOrDefault()?.FormattedAddress;
+    }
+}
+```
+
+`ReverseGeocode` returns the matches, most relevant first, and an empty list when nothing matched.
+
+:::note[Android]
+Devices without a geocoding backend (typically devices without Google Play Services) used to report `IsSupported = false`.
+`AddGeocoding()` now registers the OpenStreetMap geocoder on those devices instead, so `IsSupported` is `true` everywhere.
+:::
+
+## OpenStreetMap Nominatim
+
+On Windows, Linux, Blazor WebAssembly and Android devices without Play Services, `IGeocoder` calls Nominatim's
+`reverse` API. The implementation is internal: inject `IGeocoder` as usual, and configure it through `AddGeocoding`:
+
+```csharp
+services.AddGeocoding(o =>
+{
+    o.Email = "support@myapp.com";       // lets the server's operators reach you before they block you
+    o.Language = "en";                   // defaults to the current UI culture
+    // o.BaseUri = new Uri("https://nominatim.mycompany.com/"); // your own server, for heavy use
+});
+```
+
+| Option | Default | Description |
+|--------|---------|-------------|
+| `BaseUri` | `NominatimOptions.PublicServer` (`https://nominatim.openstreetmap.org/`) | The Nominatim server. Point it at a self-hosted or other Nominatim-compatible server to get past the public rate limit |
+| `UserAgent` | `<entry assembly>/<version> (Shiny.Gps)` | Identifies your app, as the public server requires. Browsers don't let a page set it, so Blazor WebAssembly doesn't send it and the browser's `Referer` identifies the app instead |
+| `Email` | `null` | A contact address sent with each request. The public server asks for one if you send a lot of requests |
+| `Language` | current UI culture | The language results come back in (`en`, `fr-CA`). `null` lets the server use local names |
+| `MinimumRequestInterval` | 1 second | The minimum time between requests. Lower it only for a server you run yourself |
+| `CacheSize` | 100 | How many results are kept in memory, keyed on the position rounded to about a metre. `0` turns the cache off |
+
+The public server is free, but its [usage policy](https://operations.osmfoundation.org/policies/nominatim/) limits clients
+to one request a second, requires an identifying User-Agent, and asks clients to cache results. Shiny keeps to it: requests
+run one at a time and are spaced by `MinimumRequestInterval`, so calls made close together queue up. A failed request still
+counts toward the limit. Nominatim returns one placemark at most. Don't reverse geocode every GPS reading against the
+public server. Geocode when the user asks, or after a significant move.
+
+:::caution[Attribution]
+Results from Nominatim are © OpenStreetMap contributors, and you must credit them wherever you show results. Display
+`NominatimOptions.Attribution` (`"© OpenStreetMap contributors"`), ideally linked to
+https://www.openstreetmap.org/copyright. The native geocoders on iOS, Mac Catalyst and Android don't need it.
+:::
+
+## Placemark
+
+| Property | Description |
+|----------|-------------|
+| `Position` | The position the placemark describes |
+| `Name` | Name of the place: a landmark or business, or the street address |
+| `SubThoroughfare` | Street number |
+| `Thoroughfare` | Street name |
+| `SubLocality` | Neighbourhood or district |
+| `Locality` | City or town |
+| `SubAdministrativeArea` | County or equivalent |
+| `AdministrativeArea` | State, province or equivalent |
+| `PostalCode` | Postal or zip code |
+| `CountryCode` | ISO 3166-1 alpha-2 country code |
+| `CountryName` | Localized country name |
+| `FormattedAddress` | The full address on one line, formatted by the platform |
+
+A component the geocoder couldn't resolve is `null`. Results come back in the device's language (with Nominatim,
+`NominatimOptions.Language`, which defaults to it). With Nominatim, `CountryCode` is upper-cased to match the native
+geocoders, and `Position` is the point Nominatim matched rather than the one you asked about.
+
+## AI Coding Assistant
+
+<AiSkill skillName="shiny-locations" />

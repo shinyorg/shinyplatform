@@ -1,0 +1,141 @@
+---
+title: Scheduler | Getting Started
+description: Calendar, agenda timeline, and event list components for .NET MAUI
+---
+import GitHubStars from '/src/components/GitHubStars.astro';
+import NugetDownloads from '/src/components/NugetDownloads.astro';
+import { Steps } from '@astrojs/starlight/components';
+import PlatformSupport from '/src/components/PlatformSupport.astro';
+import AiSkill from '/src/components/AiSkill.astro';
+import LibBuilder from '../../../../components/Boilerplate/LibBuilder';
+
+A .NET MAUI scheduling and calendar component library providing three views: a monthly calendar, an agenda timeline, and a vertically scrolling event list. All views are AOT-safe, fully programmatic (no XAML internals), and share a single `ISchedulerEventProvider` interface for data.
+
+| | |
+|---------|---------|
+| GitHub | <GitHubStars org="shinyorg" repo="controls" /> |
+| MAUI | <NugetDownloads name="Shiny.Maui.Controls" /> |
+| Blazor | <NugetDownloads name="Shiny.Blazor.Controls" /> |
+
+<PlatformSupport frameworks={["maui", "blazor"]} />
+
+## Screenshots
+
+**MAUI**
+
+| Calendar | Agenda | Event List |
+|:--------:|:------:|:----------:|
+| <img src="/images/scheduler/s1.png" width="200" alt="Calendar View" /> | <img src="/images/scheduler/s2.png" width="200" alt="Agenda View" /> | <img src="/images/scheduler/s3.png" width="200" alt="Event List View" /> |
+| <img src="/images/scheduler/s4.png" width="200" alt="Agenda with Calendar Picker" /> | | |
+
+**Blazor**
+
+| Calendar view | Agenda view | Event list |
+|:---:|:---:|:---:|
+| <img src="/images/scheduler/blazor-s1.png" width="220" alt="Calendar view on Blazor" /> | <img src="/images/scheduler/blazor-s2.png" width="220" alt="Agenda view on Blazor" /> | <img src="/images/scheduler/blazor-s3.png" width="220" alt="Event list on Blazor" /> |
+
+## Features
+
+| Feature | Description |
+| --- | --- |
+| **Three views** | Monthly calendar grid, day/multi-day agenda timeline, and vertically scrolling event list |
+| **Shared data interface** | All views consume `ISchedulerEventProvider` so you write your data layer once |
+| **AOT-safe** | All bindings use static lambda overloads, no string-based reflection |
+| **Custom templates** | Every visual element (events, headers, loaders, day pickers) is replaceable via `DataTemplate` |
+| **Multi-day events** | Events spanning multiple days are handled automatically across all views |
+| **Gesture support** | Swipe/pan navigation and pinch-to-zoom on all views |
+| **Date constraints** | `MinDate`/`MaxDate` on all views to limit navigation and selection |
+| **Multiple timezones** | Agenda view supports additional timezone columns with sticky headers |
+| **Infinite scroll** | Event list loads more data as you scroll in both directions |
+| **Current time marker** | Agenda displays a live time indicator that updates every minute |
+
+## Setup
+
+<LibBuilder componentName="scheduler" client:load />
+
+<Steps>
+1. Implement `ISchedulerEventProvider`
+
+   ```csharp
+   public class MyEventProvider : ISchedulerEventProvider
+   {
+       public async Task<IReadOnlyList<SchedulerEvent>> GetEvents(
+           DateTimeOffset start, DateTimeOffset end)
+       {
+           return await myService.GetEventsAsync(start, end);
+       }
+
+       public void OnEventSelected(SchedulerEvent selectedEvent)
+       {
+           // Handle event tap — navigate to detail, show dialog, etc.
+       }
+
+       public bool CanCalendarSelect(DateOnly selectedDate) => true;
+       public void OnCalendarDateSelected(DateOnly selectedDate) { }
+       public void OnAgendaTimeSelected(DateTimeOffset selectedTime) { }
+       public bool CanSelectAgendaTime(DateTimeOffset selectedTime) => true;
+   }
+   ```
+
+2. Add a view to your page
+
+   ```xml
+   <ContentPage xmlns:scheduler="clr-namespace:Shiny.Maui.Scheduler;assembly=Shiny.Maui.Scheduler">
+       <scheduler:SchedulerCalendarView
+           Provider="{Binding Provider}"
+           SelectedDate="{Binding SelectedDate}" />
+   </ContentPage>
+   ```
+</Steps>
+
+## Core Models
+
+### SchedulerEvent
+
+```csharp
+public class SchedulerEvent
+{
+    public string Identifier { get; set; }   // Default: new Guid
+    public string Title { get; set; }
+    public string? Description { get; set; }
+    public Color? Color { get; set; }
+    public bool IsAllDay { get; set; }
+    public DateTimeOffset Start { get; set; }
+    public DateTimeOffset End { get; set; }
+}
+```
+
+### ISchedulerEventProvider
+
+```csharp
+public interface ISchedulerEventProvider
+{
+    Task<IReadOnlyList<SchedulerEvent>> GetEvents(DateTimeOffset start, DateTimeOffset end);
+    void OnEventSelected(SchedulerEvent selectedEvent);
+    bool CanCalendarSelect(DateOnly selectedDate);
+    void OnCalendarDateSelected(DateOnly selectedDate);
+    void OnAgendaTimeSelected(DateTimeOffset selectedTime);
+    bool CanSelectAgendaTime(DateTimeOffset selectedTime);
+
+    // Agenda drag/resize - default interface methods, so existing providers need no changes.
+    // See Drag & Drop Editing.
+    bool CanChangeEvent(SchedulerEvent evt) => false;
+    bool CanChangeEventTo(SchedulerEventChange change) => true;
+    Task<bool> OnEventChanged(SchedulerEventChange change) => Task.FromResult(false);
+}
+```
+
+The provider is not resolved from DI — you pass any implementation directly to the view via the `Provider` bindable property (from XAML binding or code-behind). This means you can use different providers for different views, or swap providers at runtime.
+
+## AI Coding Assistant
+
+<AiSkill skillName="shiny-controls" />
+
+## Next Steps
+
+- [Calendar View](/controls/scheduler/calendar) — Monthly calendar grid with event indicators
+- [Agenda View](/controls/scheduler/agenda) — Day/multi-day timeline with overlap detection
+- [Drag & Drop Editing](/controls/scheduler/drag-drop) — Move and resize agenda events by dragging
+- [Event List](/controls/scheduler/event-list) — Vertically scrolling event list grouped by day
+- [Custom Templates](/controls/scheduler/templates) — Override any visual element with custom DataTemplates
+- [Release Notes](/controls/scheduler/release-notes)

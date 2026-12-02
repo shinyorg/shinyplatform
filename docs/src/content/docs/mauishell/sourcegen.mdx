@@ -1,0 +1,386 @@
+---
+title: Shell | Source Generation
+description: Eliminate boilerplate with ShellMap and ShellProperty source generation attributes
+---
+
+Shiny Shell includes source generators that eliminate route registration boilerplate and create strongly-typed navigation extensions. Decorate your ViewModels with attributes and the generators handle the rest.
+
+## ShellMap Attribute
+
+Apply `[ShellMap<TPage>]` to a ViewModel to register it with a page and route.
+
+```csharp
+[ShellMap<DetailPage>("Detail")]
+public class DetailViewModel
+{
+}
+```
+
+| Parameter | Type | Description |
+|---|---|---|
+| `route` | `string` | The Shell route name for this page. Also used as the generated constant and method name. Must be a valid C# identifier. |
+| `registerRoute` | `bool` | Whether to register the route with Shell (default: `true`). Set to `false` for pages already defined in `AppShell.xaml` |
+| `description` | `string` | Optional description used by the source generator to produce XML doc comments, `[Description]` attributes, and `GeneratedRouteInfo` metadata. Enables AI tooling integration. |
+
+```csharp
+// Root page defined in AppShell.xaml — don't re-register the route
+[ShellMap<MainPage>(registerRoute: false)]
+public class MainViewModel
+{
+}
+```
+
+:::caution
+The `route` value must be a valid C# identifier (no hyphens, spaces, or leading digits). Invalid routes produce a **SHINY001** compiler error.
+:::
+
+### Route Naming
+
+When you specify a `route`, it is used as:
+- The **constant name** in `Routes` (e.g., `Routes.Detail`)
+- The **method suffix** in navigation extensions (e.g., `NavigateToDetail`)
+- The **string value** passed to Shell routing
+
+When no `route` is specified, the page type name without the `Page` suffix is used as the generated name, and the full page type name is used as the route value:
+
+```csharp
+[ShellMap<DetailPage>("Detail")]
+// → Routes.Detail = "Detail"
+// → NavigateToDetail(...)
+
+[ShellMap<HomePage>]
+// → Routes.Home = "HomePage"
+// → NavigateToHome(...)
+```
+
+## ShellProperty Attribute
+
+Mark ViewModel properties with `[ShellProperty]` to include them in the generated navigation extension methods.
+
+| Parameter | Type | Description |
+|---|---|---|
+| `description` | `string` | Optional description used by the source generator to produce XML doc comments, `[Description]` attributes on parameters, and `GeneratedRouteParameter` metadata |
+| `required` | `bool` | Whether this parameter is required for navigation (default: `true`). Optional parameters get default values in the generated method signature |
+
+```csharp
+[ShellMap<DetailPage>("Detail", description: "Navigate to the detail page")]
+public class DetailViewModel
+{
+    [ShellProperty("The item identifier")]
+    public int Id { get; set; }
+
+    [ShellProperty("The display name")]
+    public string Name { get; set; }
+}
+```
+
+The generator creates a strongly-typed extension method with parameters matching each `[ShellProperty]`, including XML docs and `[Description]` attributes when descriptions are provided:
+
+```csharp
+// Generated — you call this instead of manual NavigateTo
+await navigator.NavigateToDetail(id: 42, name: "Allan");
+```
+
+## What Gets Generated
+
+The source generators produce up to six files (nav extensions can be individually disabled):
+
+### Routes.g.cs
+
+A static class with `const string` fields for every route.
+
+```csharp
+public static class Routes
+{
+    public const string Detail = "Detail";
+    public const string Main = "MainPage";
+    public const string Modal = "Modal";
+}
+```
+
+### NavigationExtensions.g.cs
+
+Strongly-typed extension methods on `INavigator` for each ViewModel with `[ShellProperty]` attributes. When `description` is set on `[ShellMap]` and `[ShellProperty]`, the generated methods include XML doc comments and `[Description]` attributes for AI tooling integration.
+
+```csharp
+public static class NavigationExtensions
+{
+    /// <summary>
+    /// Navigate to the detail page
+    /// </summary>
+    /// <param name="id">The item identifier</param>
+    /// <param name="name">The display name</param>
+    /// <param name="relativeNavigation">If true, it will navigate/stack from where the application currently is otherwise, it will reset the stack to this new route</param>
+    [Description("Navigate to the detail page")]
+    public static Task NavigateToDetail(this INavigator navigator,
+        [Description("The item identifier")] int id,
+        [Description("The display name")] string name,
+        [Description("...")] bool relativeNavigation = true)
+    {
+        return navigator.NavigateTo<DetailViewModel>(x =>
+        {
+            x.Id = id;
+            x.Name = name;
+        }, relativeNavigation);
+    }
+}
+```
+
+:::note
+XML doc comments, `[Description]` attributes, and `relativeNavigation` parameter descriptions are only generated when the `[ShellMap]` `description` parameter is set. Without a description, the methods are generated without any documentation attributes.
+:::
+
+### NavigationBuilderExtensions.g.cs
+
+A DI registration method that replaces all manual `.Add<TPage, TViewModel>()` calls. Uses inline string literals so it works regardless of whether route constants are enabled.
+
+```csharp
+public static class NavigationBuilderExtensions
+{
+    public static ShinyAppBuilder AddGeneratedMaps(this ShinyAppBuilder builder)
+    {
+        builder.Add<DetailPage, DetailViewModel>("Detail");
+        builder.Add<MainPage, MainViewModel>("MainPage", registerRoute: false);
+        builder.Add<ModalPage, ModalViewModel>("Modal");
+        return builder;
+    }
+}
+```
+
+### NavigationBuilderNavExtensions.g.cs
+
+Strongly-typed `Add` extension methods on `INavigationBuilder` for use with the fluent navigation builder. Generated alongside `NavigationExtensions.g.cs` when nav extensions are enabled.
+
+```csharp
+public static class NavigationBuilderNavExtensions
+{
+    public static INavigationBuilder AddDetail(this INavigationBuilder builder, int id, string name)
+    {
+        return builder.Add<DetailViewModel>(x => { x.Id = id; x.Name = name; });
+    }
+
+    public static INavigationBuilder AddModal(this INavigationBuilder builder)
+    {
+        return builder.Add<ModalViewModel>();
+    }
+}
+```
+
+Usage:
+```csharp
+await navigator
+    .CreateBuilder()
+    .AddDetail(id: 42, name: "Allan")
+    .AddModal()
+    .Navigate();
+```
+
+### DialogExtensions.g.cs
+
+Fully inferred `Show{Route}Dialog` extension methods on `INavigator`, emitted only for `[ShellMap]` ViewModels that also implement [`IDialogAware<T>`](/mauishell/dialogs#viewmodel-dialogs). Not generated at all when there are none.
+
+```csharp
+public static class DialogExtensions
+{
+    public static Task<DialogResult<string>> ShowPickColorDialog(this INavigator navigator,
+        string? preset = null,
+        CancellationToken cancellationToken = default)
+    {
+        return navigator.ShowDialog<PickColorViewModel, string>(x => { if (preset is not null) x.Preset = preset; }, cancellationToken);
+    }
+}
+```
+
+An optional `[ShellProperty]` of a non-nullable reference type becomes a nullable parameter, and leaving the argument out keeps the viewmodel's own initializer (`Preset = "Violet"` above) instead of assigning `null`. Value types are always assigned, `default` when omitted.
+
+Usage:
+```csharp
+var result = await navigator.ShowPickColorDialog(preset: "Violet");
+```
+
+These wrappers exist because C# cannot infer a type argument from a constraint — calling `INavigator.ShowDialog<TViewModel, T>` directly always requires *both* type arguments spelled out. The generated method closes both of them and surfaces `[ShellProperty]` values as parameters, in the same required-then-optional order as `NavigateTo{Route}`.
+
+Dialog methods are deliberately excluded from the AI tool surface — an AI agent should be driving navigation, not blocking on a modal awaiting human input.
+
+### AiExtensions.g.cs
+
+A `GetGeneratedRouteInfo()` extension method on `INavigator` that returns structured metadata about all registered routes and their parameters. Designed for AI agents and tooling to discover available navigation routes at runtime.
+
+```csharp
+public static class AiExtensions
+{
+    [Description("This provides a list of routes throughout the application")]
+    public static GeneratedRouteInfo[] GetGeneratedRouteInfo(this INavigator navigator) =>
+    [
+        new("Detail", "Navigate to the detail page",
+            [new("Id", "The item identifier", "int", true), new("Name", "The display name", "string", true)]),
+        new("MainPage", "", []),
+        new("Modal", "", [])
+    ];
+}
+```
+
+The `GeneratedRouteInfo` record contains:
+- `Route` — the Shell route name
+- `Description` — the description from `[ShellMap]` (empty string if not set)
+- `Parameters` — array of `GeneratedRouteParameter` records for all `[ShellProperty]` properties
+
+Each `GeneratedRouteParameter` contains:
+- `ParameterName` — the property name
+- `Description` — from `[ShellProperty("...")]` (empty string if not set)
+- `TypeName` — the CLR type name (e.g., `"string"`, `"int"`)
+- `IsRequired` — from `[ShellProperty(required: ...)]`
+
+All `[ShellProperty]` properties are included in the parameters array, even those without descriptions.
+
+When AI extensions are enabled (`ShinyMauiShell_GenerateAiExtensions=true`), the generator also produces `GetAiToolApplicableGeneratedRoutes()`, `NavigateToRoute()`, `GetAiTools()`, and `AiRoutePrompt` for AI integration. `NavigateToRoute` automatically converts string values from the AI to the target property type — `int`, `bool`, `double`, enums (case-insensitive), `DateTime`, `Guid`, and more. See [AI Integration](/mauishell/ai/) for details.
+
+## Configuring Source Generation
+
+You can disable individual generated files via MSBuild properties in your `.csproj`:
+
+```xml
+<PropertyGroup>
+    <!-- Disable route constants (Routes.g.cs) -->
+    <ShinyMauiShell_GenerateRouteConstants>false</ShinyMauiShell_GenerateRouteConstants>
+
+    <!-- Disable navigation extensions (NavigationExtensions.g.cs, NavigationBuilderNavExtensions.g.cs, DialogExtensions.g.cs, and AddGeneratedMaps) -->
+    <ShinyMauiShell_GenerateNavExtensions>false</ShinyMauiShell_GenerateNavExtensions>
+
+    <!-- Enable AI extensions (disabled by default, requires Microsoft.Extensions.AI) -->
+    <ShinyMauiShell_GenerateAiExtensions>true</ShinyMauiShell_GenerateAiExtensions>
+
+    <!-- Customize the generated class name (default: AiExtensions) -->
+    <ShinyMauiShell_AiExtensionsClassName>MyAppRouteExtensions</ShinyMauiShell_AiExtensionsClassName>
+
+    <!-- Customize the AI navigate method name (default: NavigateToRoute) -->
+    <ShinyMauiShell_AiNavigateMethodName>GoToPage</ShinyMauiShell_AiNavigateMethodName>
+</PropertyGroup>
+```
+
+| Property | Default | Controls |
+|---|---|---|
+| `ShinyMauiShell_GenerateRouteConstants` | `true` | `Routes.g.cs` |
+| `ShinyMauiShell_GenerateNavExtensions` | `true` | `NavigationExtensions.g.cs`, `NavigationBuilderNavExtensions.g.cs`, `DialogExtensions.g.cs`, `AiExtensions.g.cs`, and `NavigationBuilderExtensions.g.cs` (`AddGeneratedMaps`) |
+| `ShinyMauiShell_GenerateAiExtensions` | `false` | `GetAiToolApplicableGeneratedRoutes`, `NavigateToRoute`, `GetAiTools()`, and `AiRoutePrompt`. Requires `Microsoft.Extensions.AI` (**SHINY003** error if missing) |
+| `ShinyMauiShell_AiExtensionsClassName` | `AiExtensions` | Class name for the route info/AI extensions class |
+| `ShinyMauiShell_AiNavigateMethodName` | `NavigateToRoute` | Method name for the AI-friendly navigate method |
+
+`DialogExtensions.g.cs` is additionally only generated when at least one of those ViewModels implements `IDialogAware<T>`.
+
+`NavigationBuilderExtensions.g.cs` (`AddGeneratedMaps()`) and `AiExtensions.g.cs` are only generated when at least one `[ShellMap]` attribute is detected and `ShinyMauiShell_GenerateNavExtensions` is enabled. If maps are detected but nav extensions are disabled, the generator emits a **SHINY002** warning.
+
+## Before & After
+
+### Without source generation
+
+```csharp
+// MauiProgram.cs — manual registration
+builder
+    .UseShinyShell(x => x
+        .Add<MainPage, MainViewModel>(registerRoute: false)
+        .Add<DetailPage, DetailViewModel>("Detail")
+        .Add<ModalPage, ModalViewModel>("Modal")
+    );
+
+// Navigation — string-based, error-prone
+await navigator.NavigateTo("Detail", ("Id", 42), ("Name", "Allan"));
+```
+
+### With source generation
+
+```csharp
+// MauiProgram.cs — one line
+builder.UseShinyShell(x => x.AddGeneratedMaps());
+
+// Navigation — strongly typed, compile-time checked
+await navigator.NavigateToDetail(id: 42, name: "Allan");
+```
+
+## Using AddGeneratedMaps
+
+Replace your manual route registrations with the generated method in `MauiProgram.cs`:
+
+```csharp
+public static MauiApp CreateMauiApp()
+{
+    var builder = MauiApp.CreateBuilder();
+    builder
+        .UseMauiApp<App>()
+        .UseShinyShell(x => x.AddGeneratedMaps())
+        .ConfigureFonts(fonts =>
+        {
+            fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
+            fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
+        });
+
+    return builder.Build();
+}
+```
+
+All `[ShellMap]` decorated ViewModels are automatically registered — no manual `.Add()` calls needed.
+
+`AddGeneratedMaps()` also describes every `[ShellMap]` route for the [route registry](#listing-routes-at-runtime):
+it calls `builder.AddRouteInfo(...)` with the route's description and `[ShellProperty]` parameters.
+
+## Listing routes at runtime
+
+`IRouteRegistry` lists every route the app has mapped. It lets code that does not configure the app,
+such as a library, a test or a diagnostics tool, see where the app can navigate. `UseShinyShell`
+registers it.
+
+```csharp
+public interface IRouteRegistry
+{
+    // Every mapped route, in the order it was mapped
+    IReadOnlyList<RouteRegistration> Routes { get; }
+
+    // By route name (not a URI - no "//" or segments), or null
+    RouteRegistration? GetRoute(string route);
+
+    // The route mapped to a ViewModel type, or null
+    RouteRegistration? GetRouteForViewModel(Type viewModelType);
+}
+```
+
+```csharp
+public class RouteDump(IRouteRegistry routes, ILogger<RouteDump> logger)
+{
+    public void Log()
+    {
+        foreach (var route in routes.Routes)
+            logger.LogInformation("{Route}: {Page} / {ViewModel} - {Description} ({Params})",
+                route.Route, route.PageType.Name, route.ViewModelType.Name, route.Description,
+                route.Parameters == null ? "unknown" : String.Join(", ", route.Parameters.Select(p => $"{p.TypeName} {p.ParameterName}")));
+    }
+}
+```
+
+| `RouteRegistration` | Type | Description |
+|:--|:--|:--|
+| `Route` | `string` | The route name, as passed to `NavigateTo` |
+| `PageType` | `Type` | The page |
+| `ViewModelType` | `Type` | The ViewModel bound to the page |
+| `IsRegisteredWithShell` | `bool` | True when the route is registered with Shell and pushed. False for a `ShellContent` declared in AppShell XAML (`registerRoute: false`), reached with an absolute `//` route |
+| `Description` | `string?` | The `[ShellMap]` description. Null when there is none or the route was mapped by hand |
+| `Parameters` | `IReadOnlyList<GeneratedRouteParameter>?` | The ViewModel's `[ShellProperty]` parameters (name, description, type name, required). Null when the route was mapped by hand, which is different from an empty list (no parameters) |
+
+Routes from `AddGeneratedMaps()` are fully described, with no need for the
+[AI extensions](/mauishell/ai). A route mapped by hand with `Add<TPage, TViewModel>()` has a null
+`Description` and `Parameters` unless you describe it yourself:
+
+```csharp
+builder.UseShinyShell(x => x
+    .Add<ReportPage, ReportViewModel>("report")
+    .AddRouteInfo(new GeneratedRouteInfo(
+        "report",
+        "Shows a monthly report",
+        [new GeneratedRouteParameter("Month", "The month to show", "int", true)]
+    ))
+);
+```
+
+`GeneratedRouteInfo` and `GeneratedRouteParameter` are in the `Shiny.Infrastructure` namespace. The
+order of `Add` and `AddRouteInfo` does not matter, but route info for a route that is never mapped is
+not listed. Routes declared only in AppShell XAML, with no Shiny mapping, belong to Shell and are not
+listed either.

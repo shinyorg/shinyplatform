@@ -1,0 +1,178 @@
+---
+title: Motion Activity
+---
+import PlatformSupport from '/src/components/PlatformSupport.astro';
+import AiSkill from '/src/components/AiSkill.astro';
+import GitHubStars from '/src/components/GitHubStars.astro';
+import NugetDownloads from '/src/components/NugetDownloads.astro';
+
+## Getting Started
+
+| | |
+|---------|---------|
+| GitHub | <GitHubStars org="shinyorg" repo="shiny" /> |
+| Downloads | <NugetDownloads name="Shiny.Gps" /> |
+
+<PlatformSupport frameworks={["maui"]} os={["android", "ios"]} />
+
+:::note[Packages]
+GPS, motion activity and geocoding ship in **`Shiny.Gps`**; geofencing ships in **`Shiny.Geofencing`**. The two are
+independent, so install only what you use. **`Shiny.Locations`** is now a meta-package with no code of its own that
+references both, so existing apps keep working by updating the version. Every type kept the `Shiny.Locations`
+namespace, and `Position`/`Distance` moved into `Shiny.Core`.
+:::
+
+Shiny provides cross-platform motion activity recognition, allowing your app to detect whether the user is walking, running, cycling, driving, or stationary.
+
+- On **iOS**, this uses `CMMotionActivityManager` from the CoreMotion framework.
+- On **Android**, this uses Google Play Services [Activity Recognition API](https://developers.google.com/android/reference/com/google/android/gms/location/ActivityRecognition).
+
+:::note
+Motion activity recognition requires Google Play Services on Android. If Play Services are unavailable, the `AddMotionActivity` registration silently no-ops.
+:::
+
+## Setup
+
+Register motion activity recognition in `MauiProgram.cs`:
+
+```csharp
+// Without a background delegate
+services.AddMotionActivity();
+
+// With a background delegate for processing activity changes in the background
+services.AddMotionActivity<MyMotionActivityDelegate>();
+```
+
+### Platform Permissions
+
+**iOS:** Add to `Info.plist`:
+```xml
+<key>NSMotionUsageDescription</key>
+<string>This app uses motion activity to detect your movement type</string>
+```
+
+**Android:** The `ACTIVITY_RECOGNITION` permission is required and will be requested automatically via `RequestAccess()`.
+
+## Observing Motion Activity
+
+### Foreground (C# Event)
+
+Subscribe to `MotionActivityReadingReceived` to observe activity changes in the UI. Rx has been removed from `Shiny.Locations` — this is a plain `event EventHandler<MotionActivityReading>`.
+
+```csharp
+public class MyViewModel : IDisposable
+{
+    readonly IMotionActivityManager activityManager;
+
+    public MyViewModel(IMotionActivityManager activityManager)
+    {
+        this.activityManager = activityManager;
+    }
+
+    public async Task Start()
+    {
+        var access = await this.activityManager.RequestAccess();
+        if (access != AccessState.Available)
+            return;
+
+        await this.activityManager.StartListener();
+        this.activityManager.MotionActivityReadingReceived += this.OnReading;
+    }
+
+    public async Task Stop()
+    {
+        this.activityManager.MotionActivityReadingReceived -= this.OnReading;
+        await this.activityManager.StopListener();
+    }
+
+    void OnReading(object? sender, MotionActivityReading reading)
+    {
+        // reading.Activity    → MotionActivityType (Walking, Running, Cycling, etc.)
+        // reading.Confidence  → MotionActivityConfidence (Low, Medium, High)
+        // reading.Timestamp   → DateTimeOffset
+    }
+
+    public void Dispose()
+        => this.activityManager.MotionActivityReadingReceived -= this.OnReading;
+}
+```
+
+### Background (Delegate)
+
+Implement `IMotionActivityDelegate` for processing activity changes even when the app is backgrounded:
+
+```csharp
+public class MyMotionActivityDelegate : IMotionActivityDelegate
+{
+    readonly ILogger<MyMotionActivityDelegate> logger;
+
+    public MyMotionActivityDelegate(ILogger<MyMotionActivityDelegate> logger)
+    {
+        this.logger = logger;
+    }
+
+    public Task OnReading(MotionActivityReading reading)
+    {
+        this.logger.LogInformation(
+            "Activity: {Activity}, Confidence: {Confidence}",
+            reading.Activity,
+            reading.Confidence
+        );
+        return Task.CompletedTask;
+    }
+}
+```
+
+Register the delegate:
+
+```csharp
+services.AddMotionActivity<MyMotionActivityDelegate>();
+```
+
+### Surviving a process restart
+
+`IsListening` is saved to Shiny's settings store. If the OS ends the process while the listener is running, Shiny registers for activity updates again when the app next starts, and `IsListening` stays `true` until you call `StopListener()`. So check `IsListening` before calling `StartListener()`, which throws if a listener is already running:
+
+```csharp
+if (!activityManager.IsListening)
+    await activityManager.StartListener();
+```
+
+On Android, the last reading is saved too, so `GetLastReading()` returns it after a restart. On iOS and Mac Catalyst, `GetLastReading()` asks CoreMotion for the last 10 minutes of activity instead.
+
+## API Reference
+
+### IMotionActivityManager
+
+| Member | Return Type | Description |
+|--------|-------------|-------------|
+| `IsListening` | `bool` | Whether the manager is listening. Saved across app restarts |
+| `GetCurrentStatus()` | `AccessState` | Get current permission status without prompting |
+| `RequestAccess()` | `Task<AccessState>` | Request permission to use motion activity |
+| `GetLastReading()` | `Task<MotionActivityReading?>` | Get the last known reading, querying the platform if needed |
+| `MotionActivityReadingReceived` | `event EventHandler<MotionActivityReading>` | Foreground stream of activity changes |
+| `StartListener()` | `Task` | Start listening for activity changes |
+| `StopListener()` | `Task` | Stop listening for activity changes |
+
+### MotionActivityType
+
+| Value | Description |
+|-------|-------------|
+| `Unknown` | Activity could not be determined |
+| `Stationary` | Device is not moving |
+| `Walking` | User is walking |
+| `Running` | User is running |
+| `Cycling` | User is cycling |
+| `Automotive` | User is in a vehicle |
+
+### MotionActivityConfidence
+
+| Value | Description |
+|-------|-------------|
+| `Low` | Low confidence in the detected activity |
+| `Medium` | Medium confidence |
+| `High` | High confidence |
+
+## AI Coding Assistant
+
+<AiSkill skillName="shiny-locations" />

@@ -1,0 +1,88 @@
+---
+title: Beacons
+description: iBeacon ranging and monitoring, Eddystone scanning and broadcasting as a beacon for a Shiny.AppDeviceBridge web app, backed by Shiny.Beacons
+---
+
+import NugetBadge from '/src/components/NugetBadge.astro';
+import BridgeApi from '/src/components/BridgeApi.astro';
+
+<NugetBadge name="Shiny.AppDeviceBridge.Beacons" />
+
+The beacons bridge ranges and monitors iBeacons, scans Eddystone frames and broadcasts the device as a beacon, backed by Shiny.Beacons.
+
+## Install and register
+
+```bash
+dotnet add package Shiny.AppDeviceBridge.Beacons
+```
+
+```csharp
+builder.UseAppDeviceBridge(
+    bridge => bridge.AddBeaconsBridge(),
+    webApp => { /* … */ }
+);
+```
+
+| Client | C# | TypeScript |
+| --- | --- | --- |
+| `IBeaconsBridge` | `AddBeaconsBridgeClient()` | `BeaconsBridge` |
+
+## Details
+
+`AddBeaconsBridge()` registers all four features. To leave some out, pass `BeaconFeatures` flags: for
+example `AddBeaconsBridge(BeaconFeatures.Ranging | BeaconFeatures.Eddystone)` skips monitoring's background location and
+broadcasting's advertise permission. A feature left out answers `501`. So does one the platform reports as `NotSupported`,
+such as iBeacon ranging and monitoring on macOS, where CoreLocation has neither. `GET beacons/status` shows each
+feature's access.
+
+| Topic | Details |
+| --- | --- |
+| **Ranging** | `POST beacons/ranging` takes a region: `identifier`, `uuid`, and optionally `major`, then `minor`. Each beacon seen arrives as `beacons.ranged`, tagged with the region, with RSSI, an estimated distance and a proximity bucket. Listen first: without a listener it answers `409`. Several regions can range at once, and all of them stop once nothing listens. Ranging is a foreground activity. |
+| **Monitoring** | `POST beacons/regions` watches a region for enter and exit, in the background and across restarts. Transitions arrive as `beacons.region` while a page is open; with no page, handle them in the app's own Shiny beacon delegate. Without permission it answers `409`. |
+| **Eddystone** | `POST beacons/eddystone` sends UID, URL, TLM and EID frames as `beacons.eddystone`, one flat shape with `frameType` saying which fields are set. It needs a listener too. |
+| **Broadcasting** | `POST beacons/broadcast/ibeacon`, `…/eddystone-uid` or `…/eddystone-url` starts advertising and replaces any advertisement already running. A URL too long for an Eddystone-URL frame answers `400`. Apple platforms stop the advertisement in the background. |
+| **Platform setup** | Shiny.Beacons'. On iOS and Mac Catalyst: `NSLocationWhenInUseUsageDescription` for ranging, `NSLocationAlwaysAndWhenInUseUsageDescription` for monitoring, and `NSBluetoothAlwaysUsageDescription` for Eddystone and broadcasting. On Android: `BLUETOOTH_SCAN` and `BLUETOOTH_CONNECT` (location before Android 12), `BLUETOOTH_ADVERTISE` to broadcast, and `FOREGROUND_SERVICE_CONNECTED_DEVICE` with `POST_NOTIFICATIONS` to monitor. Linux answers `501`. |
+
+## From the page
+
+Ask for the feature you need, listen, then start ranging a region. Ranging reports every beacon in range about once
+a second while the page is open; monitoring reports entering and leaving a region, in the background too, though it reaches the web app only while a
+page is open. React to it with the app closed from the app's own Shiny beacon delegate — see [Native Calls & Background](/appdevicebridge/background/).
+
+```ts
+import { BeaconsBridge } from "@shinyorg/appdevicebridge";
+
+const beacons = new BeaconsBridge();
+const { access } = await beacons.requestAccess({ feature: "Ranging" });
+if (access !== "Available") return;
+
+await beacons.onBeacon(b => console.log(b.major, b.minor, b.proximity, `${b.distance.toFixed(1)} m`));
+await beacons.startRanging({
+    identifier: "store",
+    uuid: "B9407F30-F5F8-466E-AFF9-25556B57FE6D",
+    major: null,
+    minor: null,
+    notifyOnEntry: true,
+    notifyOnExit: true
+});
+
+// later
+await beacons.stopRanging("store");
+```
+
+## Requests
+
+<BridgeApi bridges={["BeaconsBridge"]} show="requests" />
+
+## Events
+
+<BridgeApi bridges={["BeaconsBridge"]} show="events" />
+
+## Types
+
+<BridgeApi bridges={["BeaconsBridge"]} show="types" />
+
+## Security
+
+These routes sit under `AppDeviceBridgePolicies.Bridges` like every other bridge: callers on this device by default.
+See [Security](/appdevicebridge/security/).

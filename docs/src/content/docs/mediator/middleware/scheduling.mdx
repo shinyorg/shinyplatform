@@ -1,0 +1,161 @@
+---
+title: Command Scheduling
+---
+import { Steps } from '@astrojs/starlight/components';
+import NugetBadge from '/src/components/NugetBadge.tsx';
+
+Commands are often designed to tell a system to do something.  You don't need a response other than "did it crash".  Commands offer additional capabilities such as deferred execution/scheduling and it is super simple to add!
+
+:::note
+Command scheduling middleware only applies to [Commands](/mediator/commands)
+:::
+
+## MediatorContext Command Scheduling
+
+<Steps>
+1. Create a command that implements `ICommand` like normal (part of Shiny.Mediator.Contracts)
+    ```csharp
+    public class MyScheduledCommand : ICommand;
+    ```
+
+2. Create a standard command handler.  Notice there is nothing special about this handler.
+    ```csharp
+    public class MyScheduledCommandHandler : ICommandHandler<MyScheduledCommand>
+    {
+        public async Task Handle(MyScheduledCommand command, IMediatorContext context, CancellationToken ct)
+        {
+            // do something with the command
+        }
+    }
+    ```
+3. Register the handler and enable command scheduling
+    ```csharp
+    services.AddShinyMediator(x => 
+    {
+        x.AddCommandScheduler<MyCommandScheduler>();
+        // ... command registration left out for brevity
+    });
+    ```
+3. When calling the IMediator.Send method, we add an additional parameter to the context
+    ```csharp
+    IMediator mediator; // dependency inject like normal
+    await mediator.Send(
+        new MySchedule(), 
+        CancellationToken.None,
+        ctx => ctx.SetCommandSchedule(DateTimeOffset.Now.AddMinutes(10))
+    );
+    ```
+</Steps>
+
+## Contract Scheduling
+
+<Steps>
+1. Create a command that implements `IScheduledCommand` (part of Shiny.Mediator.Contracts)
+    ```csharp
+    public class MyScheduledCommand : IScheduledCommand
+    {
+        public DateTime DueAt { get; set; }
+    }
+    ```
+
+2. Create a standard command handler.  Notice there is nothing special about this handler.
+    ```csharp
+    public class MyScheduledCommandHandler : ICommandHandler<MyScheduledCommand>
+    {
+        public async Task Handle(MyScheduledCommand command, IMediatorContext context, CancellationToken ct)
+        {
+            // do something with the command
+        }
+    }
+    ```
+
+3. Follow all the steps to register the handler shown in [Commands](/mediator/commands)
+4. Register the command scheduling middleware in your AddShinyMediator registration
+    ```csharp
+    services.AddShinyMediator(x => x.AddInMemoryCommandScheduling());
+    ```
+
+5. Now, sends your command
+    ```csharp
+    IMediator mediator;
+    await mediator.Send(new MyScheduledCommand
+    {
+        DueAt = DateTime.UtcNow.AddMinutes(5)
+    });
+    ```
+
+    :::note
+    The command will go through all of the normal middleware but will when scheduled to run, it will go directly to your command handler 
+    :::
+
+</Steps>
+
+## TickerQ Scheduling
+
+<NugetBadge name="Shiny.Mediator.TickerQ" />
+
+In-memory is fine for getting up and running, but scheduled commands are lost when the app restarts. `Shiny.Mediator.TickerQ` persists them through [TickerQ](https://tickerq.net) and re-dispatches each one to its handler when it is due.
+
+:::caution[TickerQ licensing]
+TickerQ 10.5 and later are source-available, not MIT, and TickerQ 11 will not execute jobs until a license certificate is installed. The Community license is free for companies under US$5M in annual revenue, individuals, nonprofits and education; other organizations need a commercial subscription. See [license.tickerq.net](https://license.tickerq.net). The `net11.0` build of `Shiny.Mediator.TickerQ` depends on TickerQ 11, the `net10.0` build on TickerQ 10.5.
+:::
+
+<Steps>
+1. Install `Shiny.Mediator.TickerQ` and a TickerQ operational store such as `TickerQ.EntityFrameworkCore`
+2. Register the scheduler with the mediator, then configure TickerQ. TickerQ 11 requires an explicit application namespace once the scheduler is enabled.
+    ```csharp
+    builder.Services.AddShinyMediator(x => x.AddTickerQCommandScheduling());
+
+    builder.Services.AddTickerQ(options =>
+    {
+        options.UseApplicationNamespace("MyApp");
+        options.AddOperationalStore<TimeTickerEntity, CronTickerEntity>(ef =>
+            ef.UseTickerQDbContext<TickerQDbContext>(db => db.UseSqlite("Data Source=tickerq.db"))
+        );
+    });
+
+    var app = builder.Build();
+    app.UseTickerQ();
+    ```
+3. Send `IScheduledCommand` contracts (or use `SetCommandSchedule`) like any other scheduled command. Scheduled commands are serialized with the mediator's `ISerializer`, so add them to your `[ShinyJsonContext]`.
+</Steps>
+
+## Custom Scheduling
+
+There are likely instances where you want scheduling backed by something else entirely. Implement your own scheduler:
+
+
+<Steps>
+1. Create a command scheduler by impleming `Shiny.Mediator.ICommandScheduler` (part of Shiny.Mediator)
+    ```csharp
+    public class MyCommandScheduler : ICommandScheduler
+    {
+        public Task Schedule(IMediatorContext context, DateTimeOffset dueAt, CancellationToken cancellationToken)
+        {
+            // IMediatorContext contains all of the "stuff" you need
+            mediator.Message; // object of your mediator contract
+            mediator.MessageHandler; // the handler to call - HOWEVER: consider using context.Send
+
+            // It is not recommended you use the cancellation token before STORING whatever data here as this is related to the WRITING of the call, NOT the run of the scheduled command
+        }
+    }
+    ```
+    
+2. Now register during your AddShinyMediator registration
+    ```csharp
+    services.AddShinyMediator(x => x.AddCommandScheduler<MyCommandScheduler>());
+    ```
+
+3. Now, when you send a command that implements `IScheduledCommand`, it will go through your scheduler
+    ```csharp
+    IMediator mediator;
+    await mediator.Send(new MyScheduledCommand
+    {
+        DueAt = DateTime.UtcNow.AddMinutes(5)
+    });
+    ```
+</Steps>
+
+:::note
+You can only have one command scheduler registered
+:::

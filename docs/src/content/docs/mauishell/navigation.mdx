@@ -1,0 +1,454 @@
+---
+title: Shell | Navigation
+description: Full INavigator API reference for route-based and ViewModel-based navigation
+---
+
+All navigation in Shiny Shell goes through the `INavigator` interface. Inject it into your ViewModels via constructor injection.
+
+```csharp
+public class MyViewModel(INavigator navigator)
+{
+    // navigator is ready to use
+}
+```
+
+## NavigateTo (Route)
+
+Navigate to a registered route by name, optionally passing arguments as key-value tuples.
+
+```csharp
+// Simple route navigation
+await navigator.NavigateTo("details");
+
+// With arguments
+await navigator.NavigateTo("details", ("Id", 42), ("Name", "Allan"));
+```
+
+When using string-based routes with tuple args, arguments are received on the target ViewModel via `IQueryAttributable.ApplyQueryAttributes`. When using `[ShellProperty]`, properties are set directly — no `IQueryAttributable` needed.
+
+## NavigateTo (ViewModel)
+
+Navigate by ViewModel type with an optional configuration action for strongly-typed argument passing.
+
+```csharp
+// Navigate to a ViewModel
+await navigator.NavigateTo<DetailViewModel>();
+
+// With strongly-typed property setup
+await navigator.NavigateTo<DetailViewModel>(vm => vm.Id = 42);
+
+// With additional route arguments
+await navigator.NavigateTo<DetailViewModel>(
+    vm => vm.Id = 42,
+    ("ExtraArg", "value")
+);
+```
+
+:::note
+If you are setting properties on the ViewModel during navigation, those properties should be observable (e.g. use `[ObservableProperty]` or raise `PropertyChanged`) if they are bound on the Page.
+:::
+
+## Relative Navigation
+
+Both `NavigateTo` overloads accept a `relativeNavigation` parameter (default `true`). When set to `false`, the URI is prefixed with `//` to navigate from the root, replacing the navigation stack.
+
+```csharp
+// Relative navigation (default) — pushes onto the stack
+await navigator.NavigateTo("details");
+await navigator.NavigateTo<DetailViewModel>();
+
+// Root navigation — resets to root and navigates
+await navigator.NavigateTo("dashboard", relativeNavigation: false);
+await navigator.NavigateTo<DashboardViewModel>(relativeNavigation: false);
+
+// With configuration
+await navigator.NavigateTo<DashboardViewModel>(
+    vm => vm.WelcomeMessage = "Hello!",
+    relativeNavigation: false
+);
+```
+
+:::caution
+Root navigation (`relativeNavigation: false` or `CreateBuilder(fromRoot: true)`) uses the `//` URI prefix, which requires the target route to be declared in your `AppShell.xaml` (or other Shell XAML). Routes registered only via `Routing.RegisterRoute` (or `[ShellMap]` with `registerRoute: true`) cannot be navigated to from root — Shell will throw a navigation error.
+
+If you need a page to support root navigation, add it as a `ShellContent` in your Shell XAML and use `registerRoute: false` in `[ShellMap]`:
+
+```xml
+<ShellContent ContentTemplate="{DataTemplate local:DashboardPage}" Route="DashboardPage" />
+```
+
+```csharp
+[ShellMap<DashboardPage>(registerRoute: false)]
+public class DashboardViewModel { }
+```
+:::
+
+## Navigation Builder
+
+The `INavigationBuilder` provides a fluent API for constructing multi-segment navigation URIs in a single call. Create one via `INavigator.CreateBuilder()`.
+
+```csharp
+// Push three pages in one navigation: ChainPage/DetailPage/ChainPage
+await navigator
+    .CreateBuilder()
+    .Add<ChainViewModel>(x => x.Text = "Page1")
+    .Add<DetailViewModel>(x => x.Id = 42)
+    .Add<ChainViewModel>(x => x.Text = "Page3")
+    .Navigate();
+
+// Pop back 2 pages, then push a new page: ../../ChainPage
+await navigator
+    .CreateBuilder()
+    .PopBack(2)
+    .Add<ChainViewModel>(x => x.Text = "After Pop")
+    .Navigate();
+
+// Navigate from root: //ChainPage/DetailPage
+await navigator
+    .CreateBuilder(fromRoot: true)
+    .Add<ChainViewModel>(x => x.Text = "Root Start")
+    .Add<DetailViewModel>(x => x.Id = 1)
+    .Navigate();
+
+// Mix string routes and ViewModel-based segments
+await navigator
+    .CreateBuilder()
+    .Add("settings")
+    .Add<DetailViewModel>(x => x.Id = 99)
+    .Navigate();
+
+// Skip the navigation interceptors - for the navigation a guard itself performs
+await navigator
+    .CreateBuilder()
+    .BypassInterceptors()
+    .Add<DetailViewModel>(x => x.Id = 42)
+    .Navigate();
+```
+
+| Method | Description |
+|---|---|
+| `CreateBuilder(bool fromRoot)` | Creates a builder. `fromRoot: true` prefixes the URI with `//` |
+| `PopBack(int count)` | Adds `..` pop segments. Must be called before any `Add` calls. Not valid with `fromRoot: true` |
+| `Add<TViewModel>()` | Adds a route segment for the ViewModel type |
+| `Add<TViewModel>(configure)` | Adds a route segment with a configure callback invoked when the page is created |
+| `Add(string routeName)` | Adds a raw route string segment |
+| `BypassInterceptors()` | Skips the [navigation interceptors](/mauishell/interceptors) for this navigation. Callable anywhere in the chain |
+| `Navigate()` | Builds the URI and executes the navigation. Returns `false` when an interceptor cancelled it. Takes `bypassInterceptors` and `cancellationToken` |
+
+:::caution
+On iOS and Mac Catalyst, a navigation that pushes more than one page (a builder chain, or a relative URI such as `A/B`) runs without the push animation. MAUI's iOS Shell crashes when it inserts the earlier pages while the last one is still animating in. Single-page navigations, and every navigation on Android and Windows, still animate.
+:::
+
+:::note
+When using source-generated extensions, typed `Add` methods are generated for each `[ShellMap]` ViewModel. For example, `[ShellMap<ChainPage>]` with `[ShellProperty] Text` generates `AddChain(string text)` on `INavigationBuilder`.
+:::
+
+:::caution
+When using `CreateBuilder(fromRoot: true)`, the first route segment must be declared in your Shell XAML — see the [Relative Navigation](#relative-navigation) section for details.
+:::
+
+## GoBack
+
+Navigate back one or more pages, optionally passing arguments to the previous ViewModel.
+
+```csharp
+// Simple go back
+await navigator.GoBack();
+
+// Go back with arguments
+await navigator.GoBack(("Result", "saved"), ("Timestamp", DateTime.UtcNow));
+
+// Go back multiple pages
+await navigator.GoBack(2);
+
+// Go back multiple pages with arguments
+await navigator.GoBack(2, ("Result", "saved"));
+```
+
+## PopToRoot
+
+Pop the entire navigation stack back to the root page.
+
+```csharp
+await navigator.PopToRoot();
+
+// With arguments
+await navigator.PopToRoot(("Status", "complete"));
+```
+
+## ShowDialog
+
+`INavigator.ShowDialog<TViewModel, T>` presents a mapped Page/ViewModel pair as a dialog and awaits a strongly typed result from it, instead of pushing it onto the navigation stack. See [ViewModel Dialogs](/mauishell/dialogs#viewmodel-dialogs) for the full API — including the source-generated `Show{Route}Dialog` wrappers that need no type arguments.
+
+```csharp
+var result = await navigator.ShowPickColorDialog(preset: "Violet");
+if (result.TryGetValue(out var colour))
+    this.Selected = colour;
+```
+
+`Navigating` / `Navigated` are deliberately **not** raised for dialogs, and `INavigationAware` / `INavigationConfirmation` are not consulted — showing a dialog is not a navigation stack mutation, and a "are you sure you want to leave" guard firing on a dialog would be wrong.
+
+## SwitchShell
+
+Replace the entire active Shell at runtime. Useful for switching between different app experiences (e.g. tabbed layout, flyout menu, onboarding flow).
+
+```csharp
+// Switch to a new Shell instance
+await navigator.SwitchShell(new AdminShell());
+
+// Switch to a Shell resolved from DI
+await navigator.SwitchShell<AdminShell>();
+```
+
+The current Shell's ViewModel receives `OnNavigatingFrom` before the switch, and the `Navigating` event fires with `NavigationType.SwitchShell`.
+
+:::note
+The new Shell must be a fresh instance — do not reuse a Shell that was previously displayed. Shell instances resolved via `SwitchShell<TShell>()` are created from the DI container each time.
+:::
+
+## Tab Badges
+
+`INavigator` can set and clear badges on tabs that already exist in the active Shell: a count, any
+text, or an empty string for a dot.
+
+```csharp
+// By route
+await navigator.SetTabBadge("Inbox", 3);
+await navigator.SetTabBadge("Inbox", "New");
+await navigator.SetTabBadge("Inbox", "");      // a dot
+await navigator.ClearTabBadge("Inbox");
+
+// By ViewModel mapping
+await navigator.SetTabBadge<InboxViewModel>(7);
+await navigator.ClearTabBadge<InboxViewModel>();
+```
+
+The badge is MAUI 11's `BaseShellItem.BadgeText`, set on the tab's `ShellSection`. MAUI draws it on
+Android, iOS, Mac Catalyst and Windows (Windows shows non-numeric text as a dot); on other targets it is
+set but not drawn, and nothing throws. Badges set on one Shell are put back on the tabs of a Shell you
+switch to.
+
+Colors are styling, so they stay in XAML:
+
+```xml
+<TabBar>
+    <Tab Title="Inbox" BadgeColor="Purple" BadgeTextColor="White">
+        <ShellContent ContentTemplate="{DataTemplate local:InboxPage}" Route="Inbox" />
+    </Tab>
+</TabBar>
+```
+
+:::note
+The target route must already be present as a tab in the active Shell. Don't also bind `BadgeText` in
+XAML on a tab you drive with `SetTabBadge` - setting it replaces the binding. On iOS 27 the tab bar
+currently draws the system red whatever `BadgeColor` says.
+:::
+
+### Reading badge values
+
+`INavigator` only sets and clears badges. To read back what was set, resolve `ShellTabBadgeManager`
+(namespace `Shiny.Infrastructure`, registered in DI):
+
+```csharp
+public class BadgeReport(ShellTabBadgeManager badges)
+{
+    public string? Inbox => badges.Get("Inbox");      // null when the tab has no badge, "" for a dot
+
+    public IReadOnlyDictionary<string, string> All => badges.Values;
+}
+```
+
+`Values` is a snapshot keyed by tab route, safe to read from any thread. `Get` accepts the same routes
+as `SetTabBadge`: a route name, or a full route whose last segment is the tab (`"//main/Inbox"`). A
+badge that failed to set (the tab could not be found) is not recorded.
+
+## Toolbar Badges
+
+MAUI 11 also badges `ToolbarItem`s. A toolbar item belongs to its page, so there is no `INavigator`
+call for it - bind `BadgeText` to the ViewModel. `null` hides the badge and `""` shows a dot.
+
+```xml
+<ContentPage.ToolbarItems>
+    <ToolbarItem Text="Inbox"
+                 Command="{Binding OpenInboxCommand}"
+                 BadgeText="{Binding UnreadCount}"
+                 BadgeColor="Red" />
+</ContentPage.ToolbarItems>
+```
+
+```csharp
+public partial class MailViewModel : ObservableObject
+{
+    [ObservableProperty] string? unreadCount;
+}
+```
+
+## XAML Navigation
+
+For route-based navigation from XAML, use the `Navigate` attached properties instead of a ViewModel command.
+
+```xml
+<Button Text="Open Detail"
+        shiny:Navigate.Route="Detail"
+        shiny:Navigate.ParameterKey="ItemId"
+        shiny:Navigate.ParameterValue="{Binding SelectedId}" />
+```
+
+`RelativeNavigation` defaults to `true`. Set it to `false` for root navigation:
+
+```xml
+<ToolbarItem Text="Home"
+             shiny:Navigate.Route="MainPage"
+             shiny:Navigate.RelativeNavigation="False" />
+```
+
+For multiple parameters:
+
+```xml
+<Button Text="Open Modal"
+        shiny:Navigate.Route="modal">
+    <shiny:Navigate.Parameters>
+        <shiny:NavigationParameters>
+            <shiny:NavigationParameter Key="Arg1" Value="{Binding NavArg}" />
+            <shiny:NavigationParameter Key="Arg2" Value="5" />
+        </shiny:NavigationParameters>
+    </shiny:Navigate.Parameters>
+</Button>
+```
+
+:::note
+`Navigate` currently supports `Button`, `MenuItem`, and `ToolbarItem`.
+:::
+
+## Navigation Events
+
+:::tip
+`Navigating` and `Navigated` observe navigation — they cannot change it. To **cancel or redirect** a
+navigation, use a [navigation interceptor](/mauishell/interceptors).
+:::
+
+`INavigator` exposes two events for observing navigation lifecycle:
+
+### Navigating (Pre-Navigation)
+
+Fires before navigation occurs. Provides the source ViewModel instance and destination route.
+
+```csharp
+navigator.Navigating += (sender, args) =>
+{
+    // args.FromUri         — current location URI
+    // args.FromViewModel   — source ViewModel instance (object?)
+    // args.ToUri           — destination route URI
+    // args.NavigationType  — Push, SetRoot, GoBack, PopToRoot, or SwitchShell
+    // args.Parameters      — navigation parameters
+};
+```
+
+| Property | Type | Description |
+|---|---|---|
+| `FromUri` | `string?` | The current Shell location URI |
+| `FromViewModel` | `object?` | The source page's ViewModel instance |
+| `ToUri` | `string` | The destination route URI |
+| `NavigationType` | `NavigationType` | `Push`, `SetRoot`, `GoBack`, `PopToRoot`, or `SwitchShell` |
+| `Parameters` | `IReadOnlyDictionary<string, object>` | Navigation parameters |
+
+### Navigated (Post-Navigation)
+
+Fires after navigation completes and the destination page's ViewModel is resolved.
+
+```csharp
+navigator.Navigated += (sender, args) =>
+{
+    // args.ToUri           — destination route URI
+    // args.ToViewModel     — destination ViewModel instance (object?)
+    // args.NavigationType  — Push, SetRoot, GoBack, PopToRoot, or SwitchShell
+    // args.Parameters      — navigation parameters
+};
+```
+
+| Property | Type | Description |
+|---|---|---|
+| `ToUri` | `string` | The destination route URI |
+| `ToViewModel` | `object?` | The destination page's ViewModel instance |
+| `NavigationType` | `NavigationType` | `Push`, `SetRoot`, `GoBack`, `PopToRoot`, or `SwitchShell` |
+| `Parameters` | `IReadOnlyDictionary<string, object>` | Navigation parameters |
+
+### Example: Navigation Logger
+
+Use `IMauiInitializeService` to hook events for cross-cutting concerns like logging or analytics:
+
+```csharp
+public class NavigationLogger(
+    ILogger<NavigationLogger> logger,
+    INavigator navigator
+) : IMauiInitializeService
+{
+    public void Initialize(IServiceProvider services)
+    {
+        navigator.Navigating += (_, args) =>
+        {
+            logger.LogInformation(
+                "Navigating from '{FromUri}' to '{ToUri}' | Type: {NavigationType} | FromViewModel: {FromViewModel}",
+                args.FromUri,
+                args.ToUri,
+                args.NavigationType,
+                args.FromViewModel?.GetType().Name
+            );
+        };
+
+        navigator.Navigated += (_, args) =>
+        {
+            logger.LogInformation(
+                "Navigated to '{ToUri}' | Type: {NavigationType} | ToViewModel: {ToViewModel}",
+                args.ToUri,
+                args.NavigationType,
+                args.ToViewModel?.GetType().Name
+            );
+        };
+    }
+}
+
+// Register in MauiProgram.cs
+builder.Services.AddSingleton<IMauiInitializeService, NavigationLogger>();
+```
+
+:::note
+`Navigating` and `Navigated` fire only for navigation Shiny performs. To see **every** navigation,
+including the tab taps, flyout items and back button Shell handles itself, app links and shortcuts,
+and how each one ended, use a [navigation observer](/mauishell/observers).
+:::
+
+## Passing Arguments
+
+When using `[ShellProperty]`, the source-generated navigation methods set properties directly on the ViewModel — no `IQueryAttributable` needed:
+
+```csharp
+[ShellMap<DetailPage>("Detail")]
+public partial class DetailViewModel : ObservableObject
+{
+    [ShellProperty]
+    public int Id { get; set; }
+}
+
+// Generated method sets Id directly
+await navigator.NavigateToDetail(id: 42);
+```
+
+For string-based `NavigateTo(route, args)` with tuple parameters, arguments are delivered via the MAUI built-in `IQueryAttributable` interface:
+
+```csharp
+public class DetailViewModel : IQueryAttributable
+{
+    public int Id { get; set; }
+
+    public void ApplyQueryAttributes(IDictionary<string, object> query)
+    {
+        if (query.TryGetValue("Id", out var id))
+            Id = (int)id;
+    }
+}
+```
+
+:::tip
+The recommended approach is to use `[ShellProperty]` with the source-generated navigation methods or `NavigateTo<TViewModel>(vm => ...)`, which both set properties directly without `IQueryAttributable`.
+:::

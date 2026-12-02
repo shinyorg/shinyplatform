@@ -1,0 +1,1443 @@
+---
+/**
+ * Homepage navigation — "the finder".
+ *
+ * Replaces the old left drawer with a command palette. Browsing shows the
+ * topic columns (each keeping its sidebar accent hue, which is real
+ * information, not decoration); typing filters the full ~600-page index.
+ *
+ * This is the site's only search control. Typing matches page titles from the
+ * sidebar index (instant, no network) and, underneath those, full text from
+ * Pagefind's static index — so there is no separate header search box to
+ * hand off to. See `Search.astro`.
+ *
+ * Rendered globally by `Header.astro`, so every page can open it. Triggers:
+ * the header's "Browse docs" button (desktop), the mobile menu button, the
+ * hero button, `/`, or ⌘K / Ctrl+K.
+ *
+ * A trigger carrying `data-finder-anchor="header"` opens the panel docked
+ * under the site header (mega-menu); anything else opens it centred.
+ */
+import { Icon } from '@astrojs/starlight/components';
+import SocialIcons from '@astrojs/starlight/components/SocialIcons.astro';
+import ThemeSelect from '@astrojs/starlight/components/ThemeSelect.astro';
+import { sidebarTopics, isNewItem } from '../sidebar-topics.mjs';
+import { categories } from '../data/libraryCatalog';
+import { shinyApps } from '../data/shinyApps';
+
+/** Library taglines by sidebar label — each library's subtitle in the browse view. */
+const taglines = new Map(categories.flatMap((c) => c.libraries.map((l) => [l.label, l.tagline])));
+// External links (the Blazor Playgrounds) share labels with libraries but aren't them.
+const noteFor = (item) =>
+  item.homenavNote ?? (/^https?:\/\//.test(resolveLink(item)) ? undefined : taglines.get(item.label));
+
+function resolveLink(item) {
+  if (item.link) {
+    return /^https?:\/\//.test(item.link) || item.link.startsWith('/')
+      ? item.link
+      : `/${item.link}`;
+  }
+  if (item.items?.length) return resolveLink(item.items[0]);
+  return '#';
+}
+
+/** Headline entries per topic — what the browse view shows. */
+function collectTopItems(items) {
+  const results = [];
+  for (const item of items) {
+    if (item.expandInHomenav && item.items?.length) {
+      for (const child of item.items) {
+        if (!child.label) continue;
+        results.push({ label: child.label, note: noteFor(child), link: resolveLink(child), attrs: child.attrs, isNew: isNewItem(child) });
+      }
+      continue;
+    }
+    if (item.label) results.push({ label: item.label, note: noteFor(item), link: resolveLink(item), isNew: isNewItem(item) });
+  }
+  return results;
+}
+
+/**
+ * Fully flatten a topic into every individual control (the Controls topic).
+ * A node marked `jumpTo` is a standalone control — emit it, but keep recursing
+ * so controls nested inside a control's own group still surface.
+ */
+function collectControls(items, out = []) {
+  for (const item of items) {
+    if (item.jumpTo === true && item.label) {
+      out.push({ label: item.label, link: resolveLink(item), attrs: item.attrs, isNew: isNewItem(item) });
+    }
+    if (item.items?.length) collectControls(item.items, out);
+  }
+  return out;
+}
+
+/** Every linkable page, with the trail that tells two "Getting Started"s apart. */
+function collectAll(items, trail, out) {
+  for (const item of items) {
+    if (!item.label) continue;
+    if (item.link) {
+      out.push({ l: item.label, h: resolveLink(item), t: trail.join(' › ') });
+    }
+    if (item.items?.length) collectAll(item.items, [...trail, item.label], out);
+  }
+  return out;
+}
+
+/** Tree items by resolved link, so `featuredInHomenav` entries pick up their item's "New" state. */
+const itemsByLink = new Map();
+(function indexLinks(items) {
+  for (const item of items) {
+    if (item.link && !itemsByLink.has(resolveLink(item))) itemsByLink.set(resolveLink(item), item);
+    if (item.items?.length) indexLinks(item.items);
+  }
+})(sidebarTopics.flatMap((topic) => topic.items || []));
+
+const topics = sidebarTopics.map((topic) => ({
+  label: topic.label,
+  icon: topic.icon,
+  link: resolveLink(topic),
+  flatten: topic.flattenInHomenav === true,
+  // Highlighted links pulled out of the tree — see `featuredInHomenav` in sidebar-topics.mjs.
+  featured: (topic.featuredInHomenav || []).map((item) => ({
+    label: item.label,
+    note: item.note,
+    link: resolveLink(item),
+    isNew: isNewItem(itemsByLink.get(resolveLink(item))),
+  })),
+  items: topic.flattenInHomenav
+    ? collectControls(topic.items || []).sort((a, b) => a.label.localeCompare(b.label))
+    : collectTopItems(topic.items || []),
+}));
+
+/**
+ * Short topics ride the masonry columns; a flattened topic (the whole control
+ * catalogue) gets its own full-width band underneath them, so every control is
+ * listed. Nothing is truncated — a control you can't see is a control you
+ * assume doesn't exist.
+ */
+const columnTopics = topics
+  .filter((t) => !t.flatten)
+  .map((t, i) => ({ ...t, c: i % 10 }));
+
+const wideTopics = topics
+  .filter((t) => t.flatten)
+  .map((t, i) => ({ ...t, c: (columnTopics.length + i) % 10 }));
+
+// Search index, tagged with its topic so results can carry the right accent.
+const index = sidebarTopics.flatMap((topic, ti) =>
+  collectAll(topic.items || [], [topic.label], []).map((e) => ({ ...e, c: ti % 10 }))
+);
+---
+
+<div class="finder not-content" id="finder" hidden>
+  <div class="finder-scrim" data-close-finder></div>
+
+  <div class="finder-panel" role="dialog" aria-modal="true" aria-label="Find a page">
+    <div class="finder-search">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg>
+      <input
+        id="finder-input"
+        type="search"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder="Search 600 pages — try “geofence”, “datagrid”, “background job”"
+        aria-label="Search the documentation"
+      />
+      <button class="finder-esc" data-close-finder type="button">Esc</button>
+    </div>
+
+    <div class="finder-body">
+      <!-- Browse: topic columns -->
+      <div class="finder-browse" id="finder-browse">
+        <div class="browse-cols">
+          {columnTopics.map((topic, i) => (
+            <section class="topic" data-c={topic.c} style={`--n:${i}`}>
+              <a class="topic-head" href={topic.link}>
+                <span class="topic-icon"><Icon name={topic.icon} /></span>
+                <span class="topic-name">{topic.label}</span>
+              </a>
+              {topic.featured.length > 0 && (
+                <ul class="topic-featured">
+                  {topic.featured.map((item) => (
+                    <li>
+                      <a href={item.link}>
+                        <span class="feat-label">{item.label}{item.isNew && <span class="new-pill">New</span>}</span>
+                        {item.note && <span class="feat-note">{item.note}</span>}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <ul class="topic-items">
+                {topic.items.map((item) => (
+                  <li>
+                    <a href={item.link} class:list={[{ 'has-note': item.note }]} {...(item.attrs || {})}>
+                      <span class="item-label">{item.label}{item.isNew && <span class="new-pill">New</span>}</span>
+                      {item.note && <span class="item-note">{item.note}</span>}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+
+        {/* Our own apps: a band of its own, desktop and mobile alike. Each
+            card opens the app's website; the head goes to /foundation/apps/. */}
+        <section class="topic topic-wide topic-apps" style={`--n:${columnTopics.length}`}>
+          <a class="topic-head" href="/foundation/apps/">
+            <span class="topic-icon"><Icon name="laptop" /></span>
+            <span class="topic-name">Apps</span>
+            <span class="topic-all">About &rarr;</span>
+          </a>
+          <ul class="app-cards">
+            {shinyApps.map((app) => (
+              <li>
+                <a href={app.website} target="_blank" rel="noopener noreferrer">
+                  <img src={app.logo} alt="" width="34" height="34" loading="lazy" />
+                  <span class="app-text">
+                    <span class="app-name">{app.name}</span>
+                    <span class="app-tagline">{app.tagline}</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        {wideTopics.map((topic, i) => (
+          <section class="topic topic-wide" data-c={topic.c} style={`--n:${columnTopics.length + 1 + i}`}>
+            <a class="topic-head" href={topic.link}>
+              <span class="topic-icon"><Icon name={topic.icon} /></span>
+              <span class="topic-name">{topic.label}</span>
+              <span class="topic-all">All {topic.items.length} &rarr;</span>
+            </a>
+            {topic.featured.length > 0 && (
+              <ul class="topic-featured topic-featured-wide">
+                {topic.featured.map((item) => (
+                  <li>
+                    <a href={item.link}>
+                      <span class="feat-label">{item.label}{item.isNew && <span class="new-pill">New</span>}</span>
+                      {item.note && <span class="feat-note">{item.note}</span>}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <ul class="topic-items topic-items-wide">
+              {topic.items.map((item) => (
+                <li><a href={item.link} {...(item.attrs || {})}>{item.label}{item.isNew && <span class="new-pill">New</span>}</a></li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+
+      <!-- Search: flat result list -->
+      <ul class="finder-results" id="finder-results" hidden></ul>
+      <p class="finder-empty" id="finder-empty" hidden>
+        Nothing matches that. Try a shorter word, or browse the topics.
+      </p>
+    </div>
+
+    {/*
+      Mobile only. Below 50rem Starlight hides the header's right group, and
+      this overlay is the page's whole menu — so it has to carry what that
+      group would have shown. On desktop the header still has all of it, and
+      repeating it here would just be noise.
+
+      App Builder is deliberately absent: the footer's "Build a starter
+      project" already goes there. Sponsor leads, as it does in the desktop
+      header, in the same pink.
+    */}
+    <div class="finder-links">
+      <a class="finder-link finder-link--sponsor" href="https://sponsor.shinylib.net" target="_blank" rel="noopener noreferrer">
+        <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.9-9.6-9A5.4 5.4 0 0 1 12 6.1 5.4 5.4 0 0 1 21.6 12c-2.1 4.1-9.6 9-9.6 9Z"/></svg>
+        Sponsor
+      </a>
+      <a class="finder-link" href="/foundation/support/">
+        <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.4 9.2a2.7 2.7 0 0 1 5.2.9c0 1.8-2.6 2.7-2.6 2.7"/><line x1="12" y1="17" x2="12" y2="17.01"/></svg>
+        Help &amp; Support
+      </a>
+      <a class="finder-link" href="/blog/">
+        <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"/></svg>
+        Blog
+      </a>
+      <a class="finder-link" href="https://www.redbubble.com/shop/ap/173996199" target="_blank" rel="noopener noreferrer">
+        <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.4 3.5 16 2a4 4 0 0 1-8 0L3.6 3.5a2 2 0 0 0-1.3 2.2l.6 3.5a1 1 0 0 0 1 .8H6v10a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V10h2.1a1 1 0 0 0 1-.8l.6-3.5a2 2 0 0 0-1.3-2.2Z"/></svg>
+        Merch
+      </a>
+      <a
+        class="finder-link finder-link--logo"
+        href="https://shinysoft.biz"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="ShinySoft Technologies"
+      >
+        <img src="/images/shinysoft-logo-light.png" alt="ShinySoft Technologies" class="logo-light" />
+        <img src="/images/shinysoft-logo-dark.png" alt="ShinySoft Technologies" class="logo-dark" />
+      </a>
+    </div>
+
+    <div class="finder-prefs">
+      <div class="finder-socials"><SocialIcons /></div>
+      <ThemeSelect />
+    </div>
+
+    <div class="finder-foot">
+      <span class="hint"><kbd>Esc</kbd> close</span>
+      <a class="foot-cta" href="/foundation/appbuilder/">
+        Build a starter project
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg>
+      </a>
+    </div>
+  </div>
+</div>
+
+<script type="application/json" id="finder-index" set:html={JSON.stringify(index)}></script>
+
+<style>
+  /* ─────────────────────────────────────────────────────────────
+     Overlay
+     ───────────────────────────────────────────────────────────── */
+  .finder {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    margin: 0;
+    display: grid;
+    align-items: start;
+    justify-items: center;
+    padding: clamp(1rem, 7vh, 5rem) 1rem 1rem;
+  }
+
+  .finder[hidden] { display: none; }
+
+  .finder-scrim {
+    position: absolute;
+    inset: 0;
+    background: rgba(10, 8, 22, 0.55);
+    backdrop-filter: blur(6px) saturate(1.1);
+    -webkit-backdrop-filter: blur(6px) saturate(1.1);
+    animation: scrim-in 0.25s ease both;
+  }
+
+  @keyframes scrim-in { from { opacity: 0; } to { opacity: 1; } }
+
+  .finder-panel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: min(78rem, 100%);
+    max-height: min(80vh, 50rem);
+    margin: 0;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 1rem;
+    background: var(--sl-color-bg);
+    box-shadow: 0 24px 70px rgba(10, 8, 22, 0.45);
+    overflow: hidden;
+    animation: panel-in 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  @keyframes panel-in {
+    from { opacity: 0; transform: translateY(-14px) scale(0.975); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  /* Closing plays in reverse so dismissal reads as an action, not a cut. */
+  .finder.closing .finder-panel { animation: panel-out 0.18s ease both; }
+  .finder.closing .finder-scrim { animation: scrim-out 0.18s ease both; }
+
+  @keyframes panel-out { to { opacity: 0; transform: translateY(-8px) scale(0.985); } }
+  @keyframes scrim-out { to { opacity: 0; } }
+
+  /* ── Search row ──────────────────────────────────────────── */
+  .finder-search {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    flex-shrink: 0;
+    padding: 0.9rem 1rem;
+    border-bottom: 1px solid var(--sl-color-gray-6);
+    background: linear-gradient(100deg,
+      rgb(var(--shiny-violet-rgb) / 0.07),
+      transparent 45%,
+      rgb(var(--shiny-mint-rgb) / 0.07));
+  }
+
+  .finder-search > svg { color: var(--shiny-purple-vivid); flex-shrink: 0; }
+
+  #finder-input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: none;
+    color: var(--sl-color-white);
+    font: inherit;
+    font-size: 1.02rem;
+    font-weight: 500;
+    outline: none;
+  }
+
+  #finder-input::placeholder { color: var(--sl-color-gray-3); }
+  #finder-input::-webkit-search-cancel-button { display: none; }
+
+  .finder-esc {
+    flex-shrink: 0;
+    padding: 0.2rem 0.5rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.35rem;
+    background: none;
+    color: var(--sl-color-gray-3);
+    font: inherit;
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .finder-esc:hover { color: var(--sl-color-white); border-color: var(--sl-color-gray-4); }
+
+  /* ── Scrolling body ──────────────────────────────────────── */
+  .finder-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    /* Touch scrolling: the body is the only thing in the overlay that
+       should move under a finger. */
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+  }
+
+  .finder-body::-webkit-scrollbar { width: 6px; }
+  .finder-body::-webkit-scrollbar-thumb {
+    background: var(--sl-color-gray-5);
+    border-radius: 6px;
+  }
+
+  /* ── Browse view ─────────────────────────────────────────── */
+  .finder-browse {
+    padding: 0.25rem 0 0.5rem;
+  }
+
+  .browse-cols {
+    columns: 5;
+    column-gap: 0;
+  }
+
+  .topic {
+    break-inside: avoid;
+    margin: 0;
+    padding: 0.55rem 0.85rem;
+    /* Columns stagger in behind the panel — one wave, not per-card fades. */
+    animation: topic-in 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(0.1s + var(--n) * 0.035s);
+  }
+
+  @keyframes topic-in {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  .topic-head {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.4rem 0.55rem;
+    border-radius: 0.45rem;
+    color: var(--accent);
+    font-size: 0.82rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+    transition: background 0.15s ease;
+  }
+
+  .topic-head:hover { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+
+  .topic-icon {
+    display: grid;
+    place-items: center;
+    width: 1.4rem;
+    height: 1.4rem;
+    flex-shrink: 0;
+    border-radius: 0.35rem;
+    background: color-mix(in srgb, var(--accent) 16%, transparent);
+    font-size: 0.85rem;
+  }
+
+  .topic-name { flex: 1; min-width: 0; }
+
+  .topic-all {
+    flex-shrink: 0;
+    font-size: 0.72rem;
+    font-weight: 700;
+    opacity: 0.75;
+  }
+
+  .topic-head:hover .topic-all { opacity: 1; }
+
+  /* ── Featured links ──────────────────────────────────────────
+     Pulled out of the tree because they matter more than their nesting
+     suggests. Accent-tinted card, so they read as a different kind of row
+     to the plain list underneath. */
+  .topic-featured {
+    list-style: none;
+    margin: 0.3rem 0 0.15rem;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .topic-featured li { margin: 0; }
+
+  .topic-featured a {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    padding: 0.35rem 0.55rem;
+    border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent);
+    border-radius: 0.45rem;
+    background: color-mix(in srgb, var(--accent) 9%, transparent);
+    color: var(--accent);
+    text-decoration: none;
+    transition: background 0.14s ease, border-color 0.14s ease, transform 0.14s ease;
+  }
+
+  .topic-featured a:hover {
+    background: color-mix(in srgb, var(--accent) 18%, transparent);
+    border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+    transform: translateY(-1px);
+  }
+
+  .feat-label {
+    font-size: 0.83rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .feat-note {
+    color: var(--sl-color-gray-2);
+    font-size: 0.72rem;
+    font-weight: 500;
+    line-height: 1.25;
+  }
+
+  /* In the full-width band there is room to sit them side by side. */
+  .topic-featured-wide {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+  }
+
+  .topic-featured-wide li { flex: 1 1 14rem; }
+
+  .topic-featured-wide a { height: 100%; }
+
+  .topic-items {
+    list-style: none;
+    margin: 0.15rem 0 0;
+    padding: 0;
+  }
+
+  .topic-items li { margin: 0; }
+
+  .topic-items a {
+    display: block;
+    padding: 0.235rem 0.55rem;
+    border-radius: 0.35rem;
+    color: var(--sl-color-gray-1);
+    font-size: 0.83rem;
+    font-weight: 500;
+    text-decoration: none;
+    /* Left rule grows on hover: shows which topic the row belongs to. */
+    box-shadow: inset 0 0 0 0 var(--accent);
+    transition: color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+  }
+
+  .topic-items a:hover {
+    color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 9%, transparent);
+    box-shadow: inset 2px 0 0 0 var(--accent);
+  }
+
+
+  /* Libraries carry their catalog tagline (libraryCatalog.ts) under the name. */
+  .topic-items a.has-note { padding-block: 0.3rem; }
+
+  .item-label { display: block; }
+
+  .item-note {
+    display: block;
+    margin-top: 0.05rem;
+    color: var(--sl-color-gray-2);
+    font-size: 0.72rem;
+    font-weight: 450;
+    line-height: 1.3;
+  }
+
+  /* Same meaning as the sidebar's "New" badge — driven by `dateUpdated` in sidebar-topics.mjs. */
+  .new-pill {
+    display: inline-block;
+    margin-inline-start: 0.4rem;
+    padding: 0 0.35rem;
+    border: 1px solid var(--sl-color-green);
+    border-radius: 0.25rem;
+    background: var(--sl-color-green-low);
+    color: var(--sl-color-green-high);
+    font-size: 0.66rem;
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: 0.02em;
+    vertical-align: 0.08em;
+  }
+
+  /* ── Full-width band (the control catalogue) ─────────────── */
+  .topic-wide {
+    margin-top: 0.35rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid var(--sl-color-gray-6);
+  }
+
+  /* ── Apps band ───────────────────────────────────────────── */
+  .topic-apps { --accent: var(--shiny-purple-vivid, var(--shiny-violet)); }
+
+  .app-cards {
+    list-style: none;
+    margin: 0.3rem 0 0.15rem;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+    gap: 0.4rem;
+  }
+
+  .app-cards li { margin: 0; }
+
+  .app-cards a {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    height: 100%;
+    padding: 0.45rem 0.6rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.5rem;
+    color: var(--sl-color-white);
+    text-decoration: none;
+    transition: background 0.14s ease, border-color 0.14s ease, transform 0.14s ease;
+  }
+
+  .app-cards a:hover {
+    border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
+    transform: translateY(-1px);
+  }
+
+  .app-cards img {
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+  }
+
+  .app-text { display: flex; flex-direction: column; gap: 0.1rem; min-width: 0; line-height: 1.25; }
+  .app-name { font-size: 0.83rem; font-weight: 700; }
+  .app-tagline { font-size: 0.72rem; color: var(--sl-color-gray-2); }
+
+  /* Auto-fits ~5 columns at full panel width, fewer as it narrows. */
+  .topic-items-wide {
+    columns: 13rem;
+    column-gap: 0.5rem;
+  }
+
+  .topic-items-wide li { break-inside: avoid; }
+
+  /* Per-topic accent — matches the sidebar's topic hues. */
+  .topic[data-c='0'] { --accent: var(--topic-0); }
+  .topic[data-c='1'] { --accent: var(--topic-1); }
+  .topic[data-c='2'] { --accent: var(--topic-2); }
+  .topic[data-c='3'] { --accent: var(--topic-3); }
+  .topic[data-c='4'] { --accent: var(--topic-4); }
+  .topic[data-c='5'] { --accent: var(--topic-5); }
+  .topic[data-c='6'] { --accent: var(--topic-6); }
+  .topic[data-c='7'] { --accent: var(--topic-7); }
+  .topic[data-c='8'] { --accent: var(--topic-8); }
+  .topic[data-c='9'] { --accent: var(--topic-9); }
+
+  :global(:root[data-theme='dark']) .topic[data-c='0'] { --accent: var(--topic-0); }
+  :global(:root[data-theme='dark']) .topic[data-c='1'] { --accent: var(--topic-1); }
+  :global(:root[data-theme='dark']) .topic[data-c='2'] { --accent: var(--topic-2); }
+  :global(:root[data-theme='dark']) .topic[data-c='3'] { --accent: var(--topic-3); }
+  :global(:root[data-theme='dark']) .topic[data-c='4'] { --accent: var(--topic-4); }
+  :global(:root[data-theme='dark']) .topic[data-c='5'] { --accent: var(--topic-5); }
+  :global(:root[data-theme='dark']) .topic[data-c='6'] { --accent: var(--topic-6); }
+  :global(:root[data-theme='dark']) .topic[data-c='7'] { --accent: var(--topic-7); }
+  :global(:root[data-theme='dark']) .topic[data-c='8'] { --accent: var(--topic-8); }
+  :global(:root[data-theme='dark']) .topic[data-c='9'] { --accent: var(--topic-9); }
+
+  /* ── Search results ──────────────────────────────────────── */
+  .finder-results {
+    list-style: none;
+    margin: 0;
+    padding: 0.4rem;
+  }
+
+  .finder-results[hidden] { display: none; }
+
+  .finder-empty {
+    margin: 0;
+    padding: 2.5rem 1rem;
+    text-align: center;
+    color: var(--sl-color-gray-3);
+    font-size: 0.9rem;
+  }
+
+  .finder-empty[hidden] { display: none; }
+
+  /* ── Site links + preferences (mobile only) ──────────────── */
+  .finder-links,
+  .finder-prefs {
+    display: none;
+    flex-shrink: 0;
+    padding: 0.45rem 0.75rem 0.4rem;
+    border-top: 1px solid var(--sl-color-gray-6);
+  }
+
+  @media (max-width: 50rem) {
+    .finder-links {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.4rem;
+    }
+
+    .finder-prefs {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      border-top: 0;
+      padding-block: 0 0.45rem;
+    }
+  }
+
+  .finder-link {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    padding: 0.5rem 0.3rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-radius: 0.5rem;
+    color: var(--sl-color-white);
+    font-size: 0.76rem;
+    font-weight: 650;
+    line-height: 1.2;
+    text-align: center;
+    text-decoration: none;
+  }
+
+  .finder-link:hover {
+    border-color: var(--sl-color-accent);
+    background-color: var(--sl-color-accent-low);
+    color: var(--sl-color-text-accent);
+  }
+
+  /* Five chips in three columns: the wordmark takes the second row's spare
+     column, which suits it better than a square anyway. */
+  .finder-link--logo {
+    grid-column: span 2;
+  }
+
+  .finder-link--sponsor {
+    border-color: #db61a2;
+  }
+
+  .finder-link--sponsor svg {
+    color: #db61a2;
+  }
+
+  .finder-link--sponsor:hover {
+    border-color: #db61a2;
+    background-color: rgba(219, 97, 162, 0.12);
+    color: var(--sl-color-white);
+  }
+
+  /* ShinySoft is a wordmark, not an icon + label — let the artwork be the
+     whole chip and centre it against the icon chips beside it. */
+  .finder-link--logo img {
+    width: 100%;
+    max-width: 7.5rem;
+    height: auto;
+  }
+
+  /* The "light" asset is drawn for light backgrounds, "dark" for dark ones */
+  .finder-link--logo .logo-dark,
+  :global(:root[data-theme='dark']) .finder-link--logo .logo-light {
+    display: none;
+  }
+
+  :global(:root[data-theme='dark']) .finder-link--logo .logo-dark {
+    display: block;
+  }
+
+  .finder-socials {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  /* ── Footer ──────────────────────────────────────────────── */
+  .finder-foot {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex-shrink: 0;
+    margin: 0;
+    padding: 0.6rem 1rem;
+    border-top: 1px solid var(--sl-color-gray-6);
+    background: var(--sl-color-gray-7, var(--sl-color-bg));
+    font-size: 0.75rem;
+    color: var(--sl-color-gray-3);
+  }
+
+  .hint { display: inline-flex; align-items: center; gap: 0.3rem; white-space: nowrap; flex-shrink: 0; }
+
+  .hint kbd {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.25rem;
+    height: 1.3rem;
+    line-height: 1;
+    padding: 0.1rem 0.3rem;
+    border: 1px solid var(--sl-color-gray-5);
+    border-bottom-width: 2px;
+    border-radius: 0.3rem;
+    background: var(--sl-color-bg);
+    font: inherit;
+    font-size: 0.7rem;
+  }
+
+  .foot-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    margin-left: auto;
+    color: var(--shiny-purple-vivid);
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+
+  .foot-cta svg { transition: transform 0.18s ease; }
+  .foot-cta:hover svg { transform: translateX(3px); }
+
+  /* ─────────────────────────────────────────────────────────────
+     Header-docked variant
+
+     Opened from the header's "Browse docs" button, the same panel drops
+     out of the toolbar instead of floating centre-screen, so it reads as
+     that button's menu. The scrim starts below the nav bar, which keeps
+     the header — and the open trigger — visible and lit.
+     ───────────────────────────────────────────────────────────── */
+  .finder.from-header {
+    align-items: start;
+    justify-items: start;
+    padding: calc(var(--sl-nav-height, 3.5rem) + 0.35rem) var(--sl-nav-pad-x, 1rem) 1rem;
+  }
+
+  .finder.from-header .finder-scrim { top: var(--sl-nav-height, 3.5rem); }
+
+  .finder.from-header .finder-panel {
+    width: min(84rem, 100%);
+    max-height: min(80vh, 48rem);
+    border-top-left-radius: 0.35rem;
+    border-top-right-radius: 0.35rem;
+    box-shadow: 0 18px 46px rgba(10, 8, 22, 0.34);
+    animation: panel-drop 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* Hairline that ties the panel back to the brand rule in the header. */
+  .finder.from-header .finder-panel::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 2px;
+    background: linear-gradient(90deg, var(--shiny-violet), var(--shiny-mint), var(--shiny-lime-ink));
+  }
+
+  @keyframes panel-drop {
+    from { opacity: 0; transform: translateY(-12px); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  .finder.from-header.closing .finder-panel { animation: panel-out 0.16s ease both; }
+
+  /* ── Responsive ──────────────────────────────────────────── */
+  @media (max-width: 76rem) { .browse-cols { columns: 4; } }
+  @media (max-width: 64rem) { .browse-cols { columns: 3; } }
+  @media (max-width: 52rem) { .browse-cols { columns: 2; } }
+
+  @media (max-width: 40rem) {
+    .browse-cols { columns: 1; }
+    .topic-items-wide { columns: 1; }
+    .topic-featured-wide { flex-direction: column; }
+    .finder-panel { max-height: 84vh; }
+    .finder { padding-top: 1rem; }
+    .finder.from-header { padding: calc(var(--sl-nav-height, 3.5rem) + 0.35rem) 0.5rem 0.5rem; }
+    .finder-foot .hint { display: none; }
+
+    /* On a phone this overlay *is* the menu, so it should take the screen it
+       has: the links, prefs and footer rows below eat a third of the panel,
+       and every pixel left over goes to the list you came here to read. */
+    .finder.from-header .finder-panel {
+      max-height: calc(100vh - var(--sl-nav-height, 3.5rem) - 0.85rem);
+      max-height: calc(100dvh - var(--sl-nav-height, 3.5rem) - 0.85rem);
+    }
+
+    /* A fixed height, not just a cap: with only max-height, WebKit sizes the
+       flex:1 body to its content and the panel's overflow:hidden clips it, so
+       there is nothing left to scroll. */
+    .finder-panel {
+      height: 84vh;
+      height: 84dvh;
+    }
+
+    .finder.from-header .finder-panel {
+      height: calc(100vh - var(--sl-nav-height, 3.5rem) - 0.85rem);
+      height: calc(100dvh - var(--sl-nav-height, 3.5rem) - 0.85rem);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .finder-scrim, .finder-panel, .topic,
+    .finder.closing .finder-panel, .finder.closing .finder-scrim,
+    .finder.from-header .finder-panel {
+      animation: none !important;
+    }
+  }
+</style>
+
+<style is:global>
+  /* Search rows are created at runtime via innerHTML, so Astro's scoped
+     styles never match them. These rules are global, namespaced under the
+     finder's own id so nothing else on the site can pick them up. */
+  #finder-results li { margin: 0; }
+
+  #finder-results .res {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    padding: 0.5rem 0.7rem;
+    border-radius: 0.5rem;
+    text-decoration: none;
+    box-shadow: inset 0 0 0 0 var(--accent);
+    transition: background 0.12s ease, box-shadow 0.12s ease;
+  }
+
+  #finder-results .res-label {
+    flex-shrink: 0;
+    color: var(--sl-color-white);
+    font-size: 0.92rem;
+    font-weight: 650;
+  }
+
+  #finder-results .res-trail {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--sl-color-gray-2);
+    font-size: 0.78rem;
+  }
+
+  /* Body-text hits stack title over excerpt; title hits stay one line. */
+  #finder-results .res--text {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.15rem;
+  }
+
+  #finder-results .res-head {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    min-width: 0;
+  }
+
+  #finder-results .res--text .res-label {
+    flex-shrink: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  #finder-results .res-excerpt {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    color: var(--sl-color-gray-2);
+    font-size: 0.78rem;
+    line-height: 1.45;
+  }
+
+  /* Section label between the two kinds of hit. Not a row — the arrow keys
+     skip it (only `.res-item` is navigable). */
+  #finder-results .res-sep {
+    padding: 0.7rem 0.7rem 0.3rem;
+    color: var(--sl-color-gray-3);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  #finder-results mark {
+    padding: 0 0.1em;
+    border-radius: 0.2em;
+    background: color-mix(in srgb, var(--accent) 30%, transparent);
+    color: inherit;
+    font-weight: 800;
+  }
+
+  #finder-results li.on .res,
+  #finder-results .res:hover {
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+    box-shadow: inset 3px 0 0 0 var(--accent);
+  }
+
+  #finder-results li.on .res-label { color: var(--accent); }
+
+  /* Per-topic accent, matching the browse columns. */
+  #finder-results .res[data-c='0'] { --accent: var(--topic-0); }
+  #finder-results .res[data-c='1'] { --accent: var(--topic-1); }
+  #finder-results .res[data-c='2'] { --accent: var(--topic-2); }
+  #finder-results .res[data-c='3'] { --accent: var(--topic-3); }
+  #finder-results .res[data-c='4'] { --accent: var(--topic-4); }
+  #finder-results .res[data-c='5'] { --accent: var(--topic-5); }
+  #finder-results .res[data-c='6'] { --accent: var(--topic-6); }
+  #finder-results .res[data-c='7'] { --accent: var(--topic-7); }
+  #finder-results .res[data-c='8'] { --accent: var(--topic-8); }
+  #finder-results .res[data-c='9'] { --accent: var(--topic-9); }
+
+  :root[data-theme='dark'] #finder-results .res[data-c='0'] { --accent: var(--topic-0); }
+  :root[data-theme='dark'] #finder-results .res[data-c='1'] { --accent: var(--topic-1); }
+  :root[data-theme='dark'] #finder-results .res[data-c='2'] { --accent: var(--topic-2); }
+  :root[data-theme='dark'] #finder-results .res[data-c='3'] { --accent: var(--topic-3); }
+  :root[data-theme='dark'] #finder-results .res[data-c='4'] { --accent: var(--topic-4); }
+  :root[data-theme='dark'] #finder-results .res[data-c='5'] { --accent: var(--topic-5); }
+  :root[data-theme='dark'] #finder-results .res[data-c='6'] { --accent: var(--topic-6); }
+  :root[data-theme='dark'] #finder-results .res[data-c='7'] { --accent: var(--topic-7); }
+  :root[data-theme='dark'] #finder-results .res[data-c='8'] { --accent: var(--topic-8); }
+  :root[data-theme='dark'] #finder-results .res[data-c='9'] { --accent: var(--topic-9); }
+</style>
+
+<script>
+  (function () {
+    const root = document.getElementById('finder');
+    const input = document.getElementById('finder-input') as HTMLInputElement | null;
+    const browse = document.getElementById('finder-browse');
+    const results = document.getElementById('finder-results');
+    const empty = document.getElementById('finder-empty');
+    const dataEl = document.getElementById('finder-index');
+    if (!root || !input || !browse || !results || !empty || !dataEl) return;
+
+    type Entry = { l: string; h: string; t: string; c: number };
+    const index: Entry[] = JSON.parse(dataEl.textContent || '[]');
+
+    let active = -1;
+    let lastFocus: HTMLElement | null = null;
+
+    // The overlay ships inside the site header so every page gets it. Reparent
+    // to <body> so no ancestor stacking context (header, sidebar) can cap it.
+    if (root.parentElement !== document.body) document.body.appendChild(root);
+
+    const triggers = Array.from(
+      document.querySelectorAll<HTMLElement>('[data-open-finder]')
+    );
+
+    /* ── Open / close ─────────────────────────────────────── */
+    /** `anchor` is the trigger that asked; a header one docks the panel. */
+    function open(anchor?: HTMLElement | null) {
+      lastFocus = document.activeElement as HTMLElement;
+      // "Browse Docs" also lives inside Starlight's mobile sidebar. That is a
+      // popover, so it paints in the top layer where no z-index can reach over
+      // it — it has to be dismissed, not merely covered.
+      const pane = document.getElementById('starlight__sidebar');
+      if (pane?.matches(':popover-open')) pane.hidePopover();
+      root.hidden = false;
+      root.classList.remove('closing');
+      root.classList.toggle('from-header', anchor?.dataset.finderAnchor === 'header');
+      triggers.forEach((t) => {
+        t.classList.toggle('is-open', t === anchor);
+        if (t.hasAttribute('aria-expanded')) t.setAttribute('aria-expanded', String(t === anchor));
+      });
+      document.body.style.overflow = 'hidden';
+      input.value = '';
+      render('');
+      // Focus after paint so the panel animation isn't skipped by the scroll.
+      // Not on touch screens: the keyboard would cover half the list the user
+      // opened the menu to browse, and iOS scrolls the page under the overlay.
+      if (!window.matchMedia('(pointer: coarse)').matches) {
+        requestAnimationFrame(() => input.focus());
+      }
+    }
+
+    function close() {
+      root.classList.add('closing');
+      triggers.forEach((t) => {
+        t.classList.remove('is-open');
+        if (t.hasAttribute('aria-expanded')) t.setAttribute('aria-expanded', 'false');
+      });
+      const done = () => {
+        root.hidden = true;
+        root.classList.remove('closing', 'from-header');
+        document.body.style.overflow = '';
+        lastFocus?.focus();
+      };
+      const panel = root.querySelector('.finder-panel');
+      if (!panel || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return done();
+      panel.addEventListener('animationend', done, { once: true });
+      setTimeout(done, 300);
+    }
+
+    triggers.forEach((el) => el.addEventListener('click', () => open(el)));
+
+    // The sidebar toggle sits beside the header button on docs pages. Opening
+    // the sidebar hands the screen over to it, so the finder steps aside.
+    document.getElementById('starlight__sidebar')?.addEventListener('toggle', (e) => {
+      if ((e as ToggleEvent).newState === 'open' && !root.hidden) close();
+    });
+    root.querySelectorAll('[data-close-finder]').forEach((el) =>
+      el.addEventListener('click', close)
+    );
+
+
+    /* ── Matching ─────────────────────────────────────────── */
+    /**
+     * Trim a common English suffix so "geofence" reaches "Geofencing" and
+     * "notifications" reaches "Notification". Only for longer words — a
+     * 3-letter term like "ble" must stay intact or it matches everything.
+     */
+    function stem(word: string) {
+      return word.length >= 5 ? word.replace(/(?:ies|ing|es|s|e)$/, '') : word;
+    }
+
+    /** All terms must appear somewhere in the entry. */
+    function matches(entry: Entry, keys: string[]) {
+      const hay = (entry.l + ' ' + entry.t + ' ' + entry.h).toLowerCase();
+      return keys.every((k) => hay.includes(k));
+    }
+
+    /** Rank on the first term: label hits beat trail hits beat URL hits. */
+    function score(entry: Entry, key: string) {
+      const label = entry.l.toLowerCase();
+      if (label === key) return 0;
+      if (label.startsWith(key)) return 1;
+      // Word-start inside the label beats a mid-word hit.
+      if (label.includes(' ' + key)) return 2;
+      if (label.includes(key)) return 3;
+      if (entry.t.toLowerCase().includes(key)) return 4;
+      return 5;
+    }
+
+    function mark(text: string, q: string) {
+      const at = text.toLowerCase().indexOf(q);
+      if (at < 0) return escape(text);
+      return (
+        escape(text.slice(0, at)) +
+        '<mark>' + escape(text.slice(at, at + q.length)) + '</mark>' +
+        escape(text.slice(at + q.length))
+      );
+    }
+
+    function escape(s: string) {
+      return s.replace(/[&<>"]/g, (c) =>
+        ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] as string)
+      );
+    }
+
+    /* ── Full text (Pagefind) ─────────────────────────────── */
+    /**
+     * Starlight writes a static Pagefind index into `dist/pagefind` at build
+     * time (`pagefind: true` in `astro.config.mjs`). It only exists in a real
+     * build, so `npm run dev` gets the title index alone — use `npm run
+     * preview` to exercise full text.
+     *
+     * Loaded lazily on the first keystroke: nobody who only browses the topic
+     * columns should pay for the index.
+     */
+    let pagefind: Promise<any> | null = null;
+
+    function loadPagefind() {
+      if (pagefind) return pagefind;
+      if (import.meta.env.DEV) return (pagefind = Promise.resolve(null));
+      const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+      pagefind = import(/* @vite-ignore */ `${base}/pagefind/pagefind.js`)
+        .then(async (pf: any) => {
+          await pf.options({ baseUrl: import.meta.env.BASE_URL });
+          pf.init();
+          return pf;
+        })
+        .catch(() => null);
+      return pagefind;
+    }
+
+    /** Compare hrefs without letting a trailing slash or a hash split a page. */
+    function norm(u: string) {
+      return u.split('#')[0].replace(/\/$/, '').toLowerCase();
+    }
+
+    function samePage(a: string, b: string) {
+      return norm(a) === norm(b);
+    }
+
+    /**
+     * Pagefind knows a page's <title> but not where it sits. The sidebar index
+     * already has the breadcrumb and the topic accent for every page, so look
+     * the URL up there — otherwise a body-text hit on a page called
+     * "Architecture" tells the reader nothing about which library it belongs to.
+     */
+    const byUrl = new Map(index.map((e) => [norm(e.h), e]));
+
+    type TextHit = { url: string; title: string; excerpt: string };
+
+    async function fullText(q: string): Promise<TextHit[]> {
+      const pf = await loadPagefind();
+      if (!pf) return [];
+      const search = await pf.search(q);
+      const docs = await Promise.all(
+        search.results.slice(0, 8).map((r: any) => r.data())
+      );
+      return docs
+        .filter((d: any) => d && d.url && d.meta && d.meta.title)
+        .map((d: any) => ({ url: d.url, title: d.meta.title, excerpt: d.excerpt || '' }));
+    }
+
+    /* ── Render ───────────────────────────────────────────── */
+    /**
+     * Every render bumps this. A Pagefind query that comes back holding a
+     * stale token belongs to a search the visitor has already typed past, so
+     * its rows are dropped rather than appended under the wrong query.
+     */
+    let token = 0;
+    let textTimer: ReturnType<typeof setTimeout> | undefined;
+
+    function render(raw: string) {
+      const q = raw.trim().toLowerCase();
+      active = -1;
+      token++;
+      clearTimeout(textTimer);
+
+      clearTimeout(settleTimer);
+      shownTerm = q;
+
+      if (!q) {
+        browse.hidden = false;
+        results.hidden = true;
+        empty.hidden = true;
+        results.innerHTML = '';
+        // Cleared box: the next thing typed is a new search, even if it is a
+        // repeat of the one just abandoned.
+        sentTerm = '';
+        return;
+      }
+
+      settleTimer = setTimeout(() => trackSettled(q), SETTLE_MS);
+
+      const keys = q.split(/\s+/).filter(Boolean).map(stem);
+      const hits = index
+        .filter((e) => matches(e, keys))
+        .map((e) => ({ e, s: score(e, keys[0]) }))
+        .sort((a, b) => a.s - b.s || a.e.l.length - b.e.l.length)
+        .slice(0, 40);
+
+      browse.hidden = true;
+      results.hidden = hits.length === 0;
+      // Full text may still land, so "nothing matches" has to wait for it.
+      empty.hidden = true;
+
+      results.innerHTML = hits
+        .map(
+          ({ e }) =>
+            `<li class="res-item"><a class="res" data-c="${e.c % 10}" href="${e.h}">` +
+            `<span class="res-label">${mark(e.l, keys[0])}</span>` +
+            `<span class="res-trail">${escape(e.t)}</span></a></li>`
+        )
+        .join('');
+
+      if (hits.length) setActive(0);
+
+      // Debounced: Pagefind is fast, but not fast enough to run per keystroke
+      // while someone types a whole word.
+      const mine = token;
+      const titleUrls = hits.map(({ e }) => e.h);
+      textTimer = setTimeout(() => {
+        fullText(raw.trim())
+          .then((text) => appendText(mine, text, titleUrls))
+          .catch(() => appendText(mine, [], titleUrls));
+      }, 130);
+    }
+
+    /** Append the body-text hits under the title hits, minus any duplicates. */
+    function appendText(mine: number, text: TextHit[], titleUrls: string[]) {
+      if (mine !== token) return;
+
+      const fresh = text.filter((t) => !titleUrls.some((u) => samePage(u, t.url)));
+      const hadTitles = results.querySelectorAll('li.res-item').length > 0;
+
+      if (fresh.length) {
+        results.insertAdjacentHTML(
+          'beforeend',
+          '<li class="res-sep">In page content</li>' +
+            fresh
+              .map((t) => {
+                const known = byUrl.get(norm(t.url));
+                const trail = known
+                  ? known.t
+                  : (t.url.split('/').filter(Boolean)[0] || '').replace(/^./, (c) => c.toUpperCase());
+                return (
+                  `<li class="res-item"><a class="res res--text" data-c="${known ? known.c % 10 : 0}" href="${escape(t.url)}">` +
+                  '<span class="res-head">' +
+                  `<span class="res-label">${escape(t.title)}</span>` +
+                  `<span class="res-trail">${escape(trail)}</span>` +
+                  '</span>' +
+                  `<span class="res-excerpt">${t.excerpt}</span></a></li>`
+                );
+              })
+              .join('')
+        );
+      }
+
+      const any = hadTitles || fresh.length > 0;
+      results.hidden = !any;
+      empty.hidden = any;
+      if (any && active < 0) setActive(0);
+    }
+
+    /** Only `.res-item` rows are navigable — the section label is not a result. */
+    function setActive(i: number) {
+      const items = results.querySelectorAll('li.res-item');
+      if (!items.length) return;
+      active = (i + items.length) % items.length;
+      items.forEach((li, n) => li.classList.toggle('on', n === active));
+      items[active].scrollIntoView({ block: 'nearest' });
+    }
+
+    /* ── Analytics ────────────────────────────────────────── */
+    /**
+     * One event per *settled* query rather than one per keystroke. Without the
+     * wait, "d", "do", "doc", "docu"… all arrive as separate searches and the
+     * GA report becomes a list of prefixes with the real question buried in it.
+     *
+     * The delay is deliberately longer than the Pagefind one (130ms): by the
+     * time it fires the body-text rows have been appended, so the result count
+     * read back off the DOM is the true one rather than the title-only count.
+     *
+     * `search` is GA4's own recommended event, but `search_term` only reaches
+     * reports once it is registered as a custom dimension in the GA4 admin —
+     * the automatic one is Enhanced Measurement's, which keys off a `?q=` in
+     * the URL and never sees a finder that never navigates. `search_no_results`
+     * is the one worth watching: it is the list of things the docs were asked
+     * for and did not have.
+     */
+    const SETTLE_MS = 900;
+
+    function track(name: string, params: Record<string, unknown>) {
+      const gtag = (window as any).gtag;
+      // Absent when GA is blocked, or on a page served before the tag loaded.
+      if (typeof gtag !== 'function') return;
+      gtag('event', name, params);
+    }
+
+    /**
+     * Search terms are free text a visitor typed, and GA must not be sent
+     * anything that identifies one. Too short to mean anything, absurdly long,
+     * or shaped like an email address — none of those go.
+     */
+    function reportable(q: string) {
+      return q.length >= 3 && q.length <= 100 && !/\S+@\S+\.\S+/.test(q);
+    }
+
+    let settleTimer: ReturnType<typeof setTimeout> | undefined;
+    /** The last term actually sent, so a pause mid-word does not send twice. */
+    let sentTerm = '';
+    /** The term the rows on screen belong to, for the click event. */
+    let shownTerm = '';
+
+    function trackSettled(q: string) {
+      if (!reportable(q) || q === sentTerm) return;
+      sentTerm = q;
+      const count = results.querySelectorAll('li.res-item').length;
+      track('search', { search_term: q, search_results: count });
+      if (count === 0) track('search_no_results', { search_term: q });
+    }
+
+    /**
+     * Which result was taken, and how far down it was. A term that searches
+     * well but whose first hit nobody clicks is a ranking problem, and it looks
+     * identical to a successful search without this.
+     */
+    function trackResultClick(link: HTMLAnchorElement) {
+      if (!reportable(shownTerm)) return;
+      const items = Array.from(results.querySelectorAll('li.res-item'));
+      const row = link.closest('li.res-item');
+      track('search_result_click', {
+        search_term: shownTerm,
+        link_url: link.getAttribute('href') || '',
+        // 1-based, and 0 when the row has somehow gone — never a silent -1.
+        search_position: row ? items.indexOf(row) + 1 : 0,
+        search_result_kind: link.classList.contains('res--text') ? 'content' : 'title'
+      });
+    }
+
+    results.addEventListener('click', (e) => {
+      const link = (e.target as HTMLElement).closest('a.res') as HTMLAnchorElement | null;
+      if (link) trackResultClick(link);
+    });
+
+    input.addEventListener('input', () => render(input.value));
+
+    /* ── Keyboard ─────────────────────────────────────────── */
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') { e.preventDefault(); setActive(active + 1); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(active - 1); }
+      else if (e.key === 'Enter') {
+        const link = results.querySelectorAll('li.res-item')[active]?.querySelector('a') as HTMLAnchorElement | undefined;
+        if (link) { e.preventDefault(); trackResultClick(link); window.location.href = link.href; }
+      }
+    });
+
+    const headerTrigger = () =>
+      document.querySelector<HTMLElement>('[data-open-finder][data-finder-anchor="header"]');
+
+    document.addEventListener('keydown', (e) => {
+      const isOpen = !root.hidden;
+
+      if (isOpen && e.key === 'Escape') { e.preventDefault(); close(); return; }
+
+      // ⌘K / Ctrl+K — the chord everyone reaches for. It used to belong to
+      // the header search box; the finder is that box now, so it owns it.
+      if (!isOpen && e.key.toLowerCase() === 'k' && (e.metaKey || e.ctrlKey)) {
+        e.preventDefault();
+        open(headerTrigger());
+        return;
+      }
+
+      // `/` opens, unless the visitor is already typing somewhere.
+      if (!isOpen && e.key === '/' && !e.metaKey && !e.ctrlKey) {
+        const el = document.activeElement as HTMLElement | null;
+        const tag = el?.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || el?.isContentEditable) return;
+        e.preventDefault();
+        open(headerTrigger());
+      }
+    });
+  })();
+</script>

@@ -1,0 +1,180 @@
+---
+title: Getting Started
+---
+import LibBuilder from '../../../components/Boilerplate/LibBuilder';
+import PlatformSupport from '/src/components/PlatformSupport.astro';
+import AiSkill from '/src/components/AiSkill.astro';
+import GitHubStars from '/src/components/GitHubStars.astro';
+import NugetDownloads from '/src/components/NugetDownloads.astro';
+
+| | |
+|---------|---------|
+| GitHub | <GitHubStars org="shinyorg" repo="music" /> |
+| Downloads | <NugetDownloads name="Shiny.Music" /> |
+
+<PlatformSupport frameworks={["dotnet", "maui"]} os={["android", "ios"]} />
+
+:::caution[macOS, Windows, Linux, Blazor]
+Shiny.Music is a **mobile-only** library. macOS, Windows, Linux, and Blazor WebAssembly are not supported — there is no equivalent to the iOS `MediaPlayer` framework or Android `MediaStore` content provider on those platforms, and the browser has no spec for accessing the user's local music library.
+:::
+
+Shiny.Music provides a unified API for accessing the device music library on **Android** and **iOS**. It supports permission management, querying track metadata, playing music files, and copying tracks (where platform restrictions allow).
+
+## Features
+* Request and check music library permissions on both platforms
+* Query all music tracks or search by title, artist, or album
+* Resolve tracks and playlists by identifier — `GetTrackByIdAsync`, `GetTracksByIdsAsync`, and `GetPlaylistByIdAsync` for rehydrating saved queues, favorites, or a resumed session
+* Browse by genre, year, or decade — each with track counts
+* Browse playlists and their tracks
+* Filter tracks by any combination of genre, year, decade, and search query via `MusicFilter`
+* Cross-dimensional browsing — genres by decade, years by genre, etc.
+* Play, pause, resume, stop, and seek within tracks
+* Duck the currently playing music for announcements or TTS via `IMusicPlayer.Duck(DuckOptions?)` — an `IAsyncDisposable` scope that restores full volume when disposed, with configurable duck `Level` and fade durations
+* Read and observe the device media volume via `IMusicPlayer.Volume` / `VolumeChanged` (setting is Android-only — guard with `IsVolumeControlSupported`)
+* Detect the [audio output route](/music/output-devices) with `IAudioOutputDevices` — speaker, wired/USB, Bluetooth, car, HDMI, or AirPlay — with `IsWired()` / `IsBluetooth()` / `IsHeadphones()` helpers and a `Changed` event for pausing when headphones are unplugged
+* Play Apple Music library tracks — including DRM-protected subscription content — via `MPMusicPlayerController` on iOS
+* Search the Apple Music streaming **catalog** with `SearchCatalogAsync` (iOS/Mac Catalyst) and stream results by `CatalogId` — no library membership required
+* Check for active streaming subscriptions
+* Fetch lyrics — plain text and synchronized LRC format via [LRCLIB](https://lrclib.net)
+* Retrieve album artwork as cached file paths
+* Copy music files to app storage (non-DRM content only on iOS)
+* Event-driven playback state changes and completion notifications
+* Manage custom playlists — create, remove, and add tracks via `IMediaLibrary`
+* Track play counts per song via `MusicMetadata.PlayCount`
+* Expose the library and player to an LLM agent as [Microsoft.Extensions.AI](https://learn.microsoft.com/dotnet/ai/) tools via the optional [`Shiny.Music.Extensions.AI`](/music/ai-tools) package
+
+## Platform Support
+
+| Feature | Android | iOS |
+|---|---|---|
+| Permission Request | ✅ | ✅ |
+| Query Tracks | ✅ | ✅ |
+| Search Tracks | ✅ | ✅ |
+| Browse by Genre | ✅ | ✅ |
+| Browse by Year / Decade | ✅ | ✅ |
+| Browse Playlists | ✅ | ✅ |
+| Filter by Genre + Year/Decade | ✅ | ✅ |
+| Local Playback | ✅ | ✅ (MPMusicPlayerController) |
+| Catalog Search + Streaming | ❌ | ✅ (`SearchCatalogAsync` + `CatalogId`) |
+| Ducking | ✅ (exact level + fades) | ✅ (AVAudioSession DuckOthers) |
+| Volume — read / observe | ✅ | ✅ |
+| Volume — set | ✅ | ❌ (`NotSupportedException`) |
+| Output route + change events | ✅ (all connected outputs; current is derived) | ✅ (`AVAudioSession.CurrentRoute`; active route only) |
+| Lyrics (Plain + Synced LRC) | ✅ (LRCLIB) | ✅ (LRCLIB + MPMediaItem.Lyrics) |
+| Album Art | ✅ (MediaStore) | ✅ (MPMediaItem.Artwork, cached to file) |
+| Copy Track | ✅ | ✅ (non-DRM only) |
+| Streaming Subscription Check | ❌ (always `false`) | ✅ (MusicKit MusicSubscription) |
+| Explicit Flag | ❌ | ✅ (via MPMediaItem.IsExplicitItem) |
+| Custom Playlists | ✅ (local JSON) | ✅ (local JSON) |
+| Play Count Tracking | ✅ (local store) | ✅ (MPMediaItem.PlayCount) |
+
+## Setup
+
+<LibBuilder componentName="music" client:load />
+
+:::caution[Android requires Shiny hosting (v4+)]
+On Android, permission checks run on **Shiny.Core**'s `AndroidPlatform`, so your app must be under Shiny hosting — call `.UseShiny()` in `MauiProgram` (or use `ShinyAndroidApplication` + `ShinyAndroidActivity` for a native app). Without it, `IMediaLibrary` cannot resolve `AndroidPlatform`. See [Permissions](/music/permissions/#shiny-hosting-is-required-v4). Apple platforms have no such requirement.
+:::
+
+### Optional: AI Tools
+
+To let an LLM chat agent search, browse, play, and manage playlists through natural language, add the companion package:
+
+```bash
+dotnet add package Shiny.Music.Extensions.AI
+```
+
+See [AI Tools](/music/ai-tools) for how to register and use it. It depends only on `Microsoft.Extensions.AI.Abstractions` and is AOT-compatible.
+
+## Quick Example
+
+```csharp
+public class MyPage
+{
+    readonly IMediaLibrary _library;
+    readonly IMusicPlayer _player;
+    readonly ILyricsProvider _lyrics;
+
+    public MyPage(IMediaLibrary library, IMusicPlayer player, ILyricsProvider lyrics)
+    {
+        _library = library;
+        _player = player;
+        _lyrics = lyrics;
+    }
+
+    async Task PlayFirstTrack()
+    {
+        // 1. Request permission
+        var status = await _library.RequestPermissionAsync();
+        if (status != PermissionStatus.Granted)
+            return;
+
+        // 2. Get all tracks
+        var tracks = await _library.GetAllTracksAsync();
+        if (tracks.Count == 0)
+            return;
+
+        // 3. Play the first track
+        await _player.PlayAsync(tracks[0]);
+
+        // 4. Duck the music while an announcement plays, then restore volume
+        await using (_player.Duck())
+        {
+            // play a TTS prompt or alert sound over the lowered music here
+        }
+
+        // 5. Get album artwork
+        var artPath = await _library.GetAlbumArtPathAsync(tracks[0].Id);
+
+        // 6. Fetch lyrics (plain or synced LRC)
+        var lyrics = await _lyrics.GetLyricsAsync(tracks[0]);
+
+        // 7. Listen for completion
+        _player.PlaybackCompleted += (s, e) =>
+        {
+            Console.WriteLine("Track finished!");
+        };
+    }
+
+    async Task BrowseAndFilter()
+    {
+        // Browse genres with track counts
+        var genres = await _library.GetGenresAsync();
+        foreach (var g in genres)
+            Console.WriteLine($"{g.Value} ({g.Count} tracks)");
+
+        // Browse decades
+        var decades = await _library.GetDecadesAsync();
+        foreach (var d in decades)
+            Console.WriteLine($"{d.Value}s ({d.Count} tracks)");
+
+        // Get rock tracks from the 1990s
+        var tracks = await _library.GetTracksAsync(new MusicFilter
+        {
+            Genre = "Rock",
+            Decade = 1990
+        });
+
+        // Get genres within the 2000s
+        var genresIn2000s = await _library.GetGenresAsync(new MusicFilter { Decade = 2000 });
+
+        // Browse playlists
+        var playlists = await _library.GetPlaylistsAsync();
+        foreach (var p in playlists)
+            Console.WriteLine($"{p.Name} ({p.SongCount} songs)");
+
+        // Get tracks in a playlist
+        var playlistTracks = await _library.GetPlaylistTracksAsync(playlists[0].Id);
+    }
+}
+```
+
+## Samples
+* [Sample MAUI App](https://github.com/shinyorg/music/tree/main/sample/MusicSample)
+
+## AI Coding Assistant
+
+<AiSkill skillName="shiny-music" />
+
+## Links
+* [GitHub Repository](https://github.com/shinyorg/music)

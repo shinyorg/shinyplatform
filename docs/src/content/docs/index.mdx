@@ -1,0 +1,345 @@
+---
+title: "Welcome to the Shiny Platform"
+description: "Everything you need on .NET, in one platform: native UI, Document DB and EF Core extensions, communications, devices, background work, AI, the back end and .NET Aspire integrations."
+template: splash
+tableOfContents: false
+head:
+  - tag: style
+    content: "h1#_top { display: none !important; }"
+---
+import { Icon } from '@astrojs/starlight/components';
+import HomeHero from '/src/components/HomeHero.astro';
+import ControlsMarquee from '/src/components/ControlsMarquee.astro';
+import HomeMotion from '/src/components/HomeMotion.astro';
+import RecentPostsBanner from '/src/components/RecentPostsBanner.astro';
+import Testimonials from '/src/components/Testimonials.astro';
+import BehindShiny from '/src/components/BehindShiny.astro';
+import LibraryExplorer from '/src/components/LibraryExplorer.astro';
+import WhatsNewGrid from '/src/components/WhatsNewGrid.astro';
+import ShinyApps from '/src/components/ShinyApps.astro';
+import PlatformPillars from '/src/components/PlatformPillars.astro';
+import skills from '/src/data/skills.json';
+
+<HomeMotion />
+
+<RecentPostsBanner />
+
+<HomeHero />
+
+<div class="trust-row not-content" data-reveal="up" data-reveal-delay="450">
+  <p class="trust-lead">Shipping in production at</p>
+  <div class="trust-logos" data-stagger="up" data-stagger-step="90" data-reveal-delay="550">
+    <a href="https://www.speedydock.com/" target="_blank" rel="noopener noreferrer" aria-label="SpeedyDock">
+      <img src="/images/sponsors/speedydock-dark.png" alt="SpeedyDock" />
+    </a>
+    <a href="https://www.troublefreepool.com/blog/poolmath/" target="_blank" rel="noopener noreferrer" aria-label="PoolMath">
+      <img src="/images/sponsors/poolmath.png" alt="PoolMath" />
+    </a>
+    <a href="https://www.moultrie.com" target="_blank" rel="noopener noreferrer" aria-label="Moultrie">
+      <img src="/images/sponsors/moultrie.svg" alt="Moultrie" />
+    </a>
+  </div>
+  <a class="trust-more" href="#in-production">Read what their teams say</a>
+</div>
+
+<div data-kicker="One platform" class="section-header" id="platform">
+  <h2 data-reveal="split">Literally everything you need on .NET</h2>
+  <p data-reveal="up" data-reveal-delay="220">From the screen your users touch to the server it talks to, and everything in between. Pick the layer you need today; the rest fits the same way when you get there.</p>
+</div>
+
+<PlatformPillars />
+
+<div data-kicker="Fresh off the press" class="section-header">
+  <h2 data-reveal="split">What's New</h2>
+  <p data-reveal="up" data-reveal-delay="220">Recently shipped across the platform.</p>
+</div>
+
+<WhatsNewGrid limit={8} />
+
+<p class="whats-new-all not-content"><a href="/whats-new/">See everything that's new<Icon name="right-arrow" /></a></p>
+
+<div data-kicker="The libraries" class="section-header">
+  <h2 data-reveal="split">Libraries</h2>
+  <p data-reveal="up" data-reveal-delay="220">Fifty-plus libraries, grouped by the problem they solve. Every one runs on .NET 9 and later, AOT and trimming clean.</p>
+</div>
+
+<LibraryExplorer />
+
+<div class="ai-spotlight" data-reveal="scale">
+  <div class="motion-orb motion-orb--green ai-orb" aria-hidden="true" data-parallax="-0.18" data-depth="26"></div>
+  <div class="motion-orb motion-orb--purple ai-orb-alt" aria-hidden="true" data-parallax="0.12" data-depth="-18"></div>
+  <div class="ai-spotlight-intro">
+    <span class="eyebrow" data-reveal="blur" data-reveal-delay="150">Powered by Microsoft.Extensions.AI</span>
+    <h2 class="ai-spotlight-title" data-reveal="blur" data-reveal-delay="250">Build AI Into Your Apps</h2>
+    <p class="ai-spotlight-sub" data-reveal="up" data-reveal-delay="450">Turn your contracts, services, routes, and data into AI-callable tools — or drop in a complete voice assistant. Source-generated, AOT-safe function calling that works across mobile, desktop, web, and server.</p>
+  </div>
+
+  <div class="ai-card-grid" data-stagger="up" data-stagger-step="60" data-reveal-delay="300">
+    <a class="ai-card" data-spotlight href="/aiconversation/">
+      <span class="ai-card-icon"><Icon name="comment" /></span>
+      <span class="ai-card-title">AI Conversations</span>
+      <span class="ai-card-desc">A complete conversational service — chat, speech-to-text, text-to-speech, and wake word behind one interface. Swap OpenAI, Azure, Ollama, or Copilot freely.</span>
+      <span class="ai-card-more">Explore<Icon name="right-arrow" /></span>
+    </a>
+    <a class="ai-card" data-spotlight href="/mauishell/ai/">
+      <span class="ai-card-icon"><Icon name="rocket" /></span>
+      <span class="ai-card-title">Shell Navigation</span>
+      <span class="ai-card-desc">Generated AITool instances let an AI discover your routes, infer parameters from natural language, and navigate to the right page.</span>
+      <span class="ai-card-more">Explore<Icon name="right-arrow" /></span>
+    </a>
+    <a class="ai-card" data-spotlight href="/mediator/extensions/ai">
+      <span class="ai-card-icon"><Icon name="puzzle" /></span>
+      <span class="ai-card-title">Mediator</span>
+      <span class="ai-card-desc">Expose request and command contracts as AI-callable tools — AIFunction wrappers and JSON schemas generated automatically from your attributes.</span>
+      <span class="ai-card-more">Explore<Icon name="right-arrow" /></span>
+    </a>
+    <a class="ai-card" data-spotlight href="/di/ai-tools/">
+      <span class="ai-card-icon"><Icon name="setting" /></span>
+      <span class="ai-card-title">Dependency Injection</span>
+      <span class="ai-card-desc">Tag a service interface and source-generate fully typed, reflection-free AIFunction tools, all registered with a single call.</span>
+      <span class="ai-card-more">Explore<Icon name="right-arrow" /></span>
+    </a>
+    <a class="ai-card" data-spotlight href="/documentdb/ai-tools/">
+      <span class="ai-card-icon"><Icon name="document" /></span>
+      <span class="ai-card-title">Document DB</span>
+      <span class="ai-card-desc">Vector / ANN search across pgvector, SQL Server 2025, Cosmos DiskANN, Mongo Atlas, DuckDB vss, and sqlite-vec — plus LLM-callable tool functions, structured filters, and auto-embed on insert via Microsoft.Extensions.AI.</span>
+      <span class="ai-card-more">Explore<Icon name="right-arrow" /></span>
+    </a>
+    <a class="ai-card" data-spotlight href="/efcore/ai-tools/">
+      <span class="ai-card-icon"><Icon name="seti:db" /></span>
+      <span class="ai-card-title">EF Core</span>
+      <span class="ai-card-desc">Expose the entities of any <code>DbContext</code> as AI-callable query, count, aggregate and CRUD tools — behind a per-caller scope the model can't see or widen, pushed down to SQL. Read-only by default, with the same tools served over MCP.</span>
+      <span class="ai-card-more">Explore<Icon name="right-arrow" /></span>
+    </a>
+    <a class="ai-card" data-spotlight href="/health/ai-tools/">
+      <span class="ai-card-icon"><Icon name="heart" /></span>
+      <span class="ai-card-title">Health</span>
+      <span class="ai-card-desc">Expose HealthKit and Health Connect data as AI-callable tools — let an agent read steps, heart rate, sleep, and more, or log workouts and nutrition, with opt-in, read-only-by-default capabilities.</span>
+      <span class="ai-card-more">Explore<Icon name="right-arrow" /></span>
+    </a>
+    <a class="ai-card" data-spotlight href="/client/contactstore/ai-tools/">
+      <span class="ai-card-icon"><Icon name="phone" /></span>
+      <span class="ai-card-title">Contacts</span>
+      <span class="ai-card-desc">Let an agent search the device address book, look up a contact, and — when you opt-in to write — create, update, or delete contacts. Read-only by default.</span>
+      <span class="ai-card-more">Explore<Icon name="right-arrow" /></span>
+    </a>
+    <a class="ai-card" data-spotlight href="/client/calendarstore/ai-tools/">
+      <span class="ai-card-icon"><Icon name="seti:clock" /></span>
+      <span class="ai-card-title">Calendar</span>
+      <span class="ai-card-desc">Let an agent list device calendars, search events in a date window, and — with per-operation write opt-in — create, update, or delete events. Read-only by default.</span>
+      <span class="ai-card-more">Explore<Icon name="right-arrow" /></span>
+    </a>
+    <a class="ai-card" data-spotlight href="/client/notifications/ai-tools/">
+      <span class="ai-card-icon"><Icon name="list-format" /></span>
+      <span class="ai-card-title">Reminders</span>
+      <span class="ai-card-desc">Turn local notifications into reminder tools — an agent can list pending reminders and, with write opt-in, schedule one-time or daily reminders and cancel them.</span>
+      <span class="ai-card-more">Explore<Icon name="right-arrow" /></span>
+    </a>
+    <a class="ai-card" data-spotlight href="/client/locations/ai-tools/">
+      <span class="ai-card-icon"><Icon name="magnifier" /></span>
+      <span class="ai-card-title">Location</span>
+      <span class="ai-card-desc">Give an agent read-only GPS awareness — where the user is, plus great-circle distance and rough travel-time estimates to any destination.</span>
+      <span class="ai-card-more">Explore<Icon name="right-arrow" /></span>
+    </a>
+    <a class="ai-card" data-spotlight href="/client/appfunctions/ai-tools/">
+      <span class="ai-card-icon"><Icon name="star" /></span>
+      <span class="ai-card-title">App Functions</span>
+      <span class="ai-card-desc">The functions your app exposes to Siri and Gemini become tools for your own in-app LLM — same handlers, same sign-in and permission delegates, and the model finds entity ids with the generated search tools.</span>
+      <span class="ai-card-more">Explore<Icon name="right-arrow" /></span>
+    </a>
+    <a class="ai-card" data-spotlight href="/music/ai-tools/">
+      <span class="ai-card-icon"><Icon name="random" /></span>
+      <span class="ai-card-title">Music</span>
+      <span class="ai-card-desc">Let an agent search and browse the device music library, pick a track for a mood, control playback, and manage playlists — with opt-in tool areas and structured JSON results.</span>
+      <span class="ai-card-more">Explore<Icon name="right-arrow" /></span>
+    </a>
+    <a class="ai-card" data-spotlight href="/controls/agent-view/">
+      <span class="ai-card-icon"><Icon name="comment-alt" /></span>
+      <span class="ai-card-title">AgentView & A2UI</span>
+      <span class="ai-card-desc">Render any AG-UI agent as a native conversation on MAUI and Blazor, with streaming markdown, tool-call cards and approvals, and let the model draw A2UI surfaces out of real Shiny controls.</span>
+      <span class="ai-card-more">Explore<Icon name="right-arrow" /></span>
+    </a>
+    <a class="ai-card" data-spotlight href="/httpserver/mcp/">
+      <span class="ai-card-icon"><Icon name="laptop" /></span>
+      <span class="ai-card-title">MCP Server</span>
+      <span class="ai-card-desc">Host a Model Context Protocol server over Streamable HTTP on the Shiny HTTP server. No ASP.NET Core needed, so it runs inside a .NET MAUI app.</span>
+      <span class="ai-card-more">Explore<Icon name="right-arrow" /></span>
+    </a>
+    <a class="ai-card" data-spotlight href="/controls/cameraview/ai/">
+      <span class="ai-card-icon"><Icon name="seti:image" /></span>
+      <span class="ai-card-title">Document Scanner</span>
+      <span class="ai-card-desc">A cheap native detector watches every CameraView frame, and only a steady, real document is sent, as one frame, to any vision <code>IChatClient</code> for structured extraction. On Apple Intelligence devices it can run on the device.</span>
+      <span class="ai-card-more">Explore<Icon name="right-arrow" /></span>
+    </a>
+  </div>
+</div>
+
+---
+
+<div data-kicker="Ship faster with AI" class="section-header">
+  <h2 data-reveal="split">AI Coding Assistant Skills</h2>
+  <p data-reveal="up" data-reveal-delay="220">Get contextual code generation and best practices directly in your IDE</p>
+</div>
+
+<div class="skills-band not-content" data-reveal="up">
+  <div class="skills-copy">
+    <p>Every Shiny library has an AI skill that understands its APIs, patterns, and conventions. These skills work with <strong>Claude Code</strong> and <strong>GitHub Copilot</strong> to help you scaffold projects, generate code, and follow best practices.</p>
+    <ul class="skills-points">
+      <li><span class="skills-num">{skills.length}</span> skills in one plugin</li>
+      <li><span class="skills-num">1</span> install, loaded only when relevant</li>
+    </ul>
+    <a class="skills-cta" href="/foundation/ai-skills/">Browse all AI skills and installation instructions<Icon name="right-arrow" /></a>
+  </div>
+  <div class="skills-term" aria-label="Install the Shiny skills plugin">
+    <div class="skills-term-bar"><i></i><i></i><i></i><span>terminal</span></div>
+    <div class="skills-lines">
+      <span class="skills-c"># Claude Code</span>
+      <span><span class="skills-p">$</span> claude plugin marketplace add shinyorg/skills</span>
+      <span><span class="skills-p">$</span> claude plugin install shiny@shiny</span>
+      <span class="skills-gap"></span>
+      <span class="skills-c"># GitHub Copilot</span>
+      <span><span class="skills-p">$</span> copilot plugin marketplace add {'https://github.com/shinyorg/skills'}</span>
+      <span><span class="skills-p">$</span> copilot plugin install shiny@shiny</span>
+    </div>
+  </div>
+</div>
+
+---
+
+<div data-kicker="UI controls" class="section-header">
+  <h2 data-reveal="split">85+ controls, two hosts, one theme contract</h2>
+  <p data-reveal="up" data-reveal-delay="220">Native .NET MAUI and Blazor components out of the same design system — no WebViews, no per-platform forks.</p>
+</div>
+
+<ControlsMarquee />
+
+<div class="controls-cta not-content" data-reveal="up">
+  <a class="controls-cta-primary" href="/controls/">Browse every control</a>
+  <a class="controls-cta-link" href="/controls/theming/creator">Build a theme</a>
+</div>
+
+---
+
+<div data-kicker="Built with Shiny" class="section-header" id="our-apps">
+  <h2 data-reveal="split">Our Apps</h2>
+  <p data-reveal="up" data-reveal-delay="220">Desktop apps we build and ship on Shiny and .NET MAUI, for macOS, Windows and Linux.</p>
+</div>
+
+<ShinyApps />
+
+---
+
+<div data-kicker="In production" class="section-header" id="in-production">
+  <h2 data-reveal="split">Trusted In Production</h2>
+  <p data-reveal="up" data-reveal-delay="220">Companies building real products on the Shiny Platform</p>
+</div>
+
+<Testimonials />
+
+<div data-kicker="Sponsors" class="section-header" id="sponsors">
+  <h2 data-reveal="split">Thank You, Sponsors</h2>
+  <p data-reveal="up" data-reveal-delay="220">These companies sponsor Shiny's open-source work. Thank you for keeping it going.</p>
+</div>
+
+<div class="sponsor-grid not-content" data-stagger="up" data-stagger-step="80">
+  <a class="sponsor-card" data-spotlight href="https://opcommsolutions.com/" target="_blank" rel="noopener noreferrer">
+    <span class="sponsor-logo sponsor-logo--mark">
+      <img src="/images/sponsors/opcomm.png" alt="" />
+      <span class="sponsor-wordmark">OpComm Solutions</span>
+    </span>
+    <span class="sponsor-site">opcommsolutions.com<Icon name="external" /></span>
+  </a>
+  <a class="sponsor-card" data-spotlight href="https://www.speedydock.com/" target="_blank" rel="noopener noreferrer">
+    <span class="sponsor-logo">
+      <img class="sponsor-img-light" src="/images/sponsors/speedydock-light.png" alt="SpeedyDock" />
+      <img class="sponsor-img-dark" src="/images/sponsors/speedydock-dark.png" alt="SpeedyDock" />
+    </span>
+    <span class="sponsor-site">speedydock.com<Icon name="external" /></span>
+  </a>
+  <a class="sponsor-card" data-spotlight href="https://www.lifespeak.com/" target="_blank" rel="noopener noreferrer">
+    <span class="sponsor-logo">
+      <img class="sponsor-img-invert" src="/images/sponsors/lifespeak.svg" alt="LifeSpeak" />
+    </span>
+    <span class="sponsor-site">lifespeak.com<Icon name="external" /></span>
+  </a>
+</div>
+
+---
+
+<div class="company-section not-content" data-reveal="scale" data-spotlight>
+  <div class="motion-orb motion-orb--purple company-orb" aria-hidden="true" data-parallax="-0.2" data-depth="24"></div>
+  <div class="company-intro">
+    <span class="eyebrow" data-reveal="blur" data-reveal-delay="150">The Company Behind Shiny</span>
+    <a href="https://shinysoft.biz" target="_blank" rel="noopener noreferrer" class="company-logo" data-reveal="up" data-reveal-delay="250">
+      <img src="/images/shinysoft-logo-light.png" alt="ShinySoft Technologies" class="company-logo-light" />
+      <img src="/images/shinysoft-logo-dark.png" alt="ShinySoft Technologies" class="company-logo-dark" />
+    </a>
+    <p class="company-tagline" data-reveal="up" data-reveal-delay="350">Modernizing businesses with technology</p>
+    <p class="company-blurb" data-reveal="up" data-reveal-delay="430">
+      Shiny.NET isn't a side project — it's the open-source foundation of the consulting work we do every day. ShinySoft builds and maintains the entire Shiny suite (40M+ NuGet downloads and counting), which means the same people who ship your product also own the libraries underneath it. Bugs get fixed by the maintainer, not filed into a queue.
+    </p>
+  </div>
+
+  <div class="company-services" data-stagger="up" data-stagger-step="70" data-reveal-delay="200">
+    <div class="company-service">
+      <span class="company-service-title">Commercial Support</span>
+      <span class="company-service-desc">Guaranteed response times on Shiny bug fixes, straight from the maintainers. Plans from US$1,500 a year.</span>
+    </div>
+    <div class="company-service">
+      <span class="company-service-title">Fractional CTO</span>
+      <span class="company-service-desc">Senior technical leadership — architecture, strategy, roadmaps, and mentoring your team without a full-time hire.</span>
+    </div>
+    <div class="company-service">
+      <span class="company-service-title">Team Augmentation</span>
+      <span class="company-service-desc">Senior engineers embedded alongside your team to deliver features and level up the people around them.</span>
+    </div>
+    <div class="company-service">
+      <span class="company-service-title">Idea to Product</span>
+      <span class="company-service-desc">Business analysis that turns a concept into a scoped, buildable plan before a line of code is written.</span>
+    </div>
+    <div class="company-service">
+      <span class="company-service-title">AI Implementation</span>
+      <span class="company-service-desc">Capturing data, moving it reliably, storing it in a queryable shape, and integrating models responsibly.</span>
+    </div>
+    <div class="company-service">
+      <span class="company-service-title">Mobile &amp; Cross-Platform</span>
+      <span class="company-service-desc">Production .NET MAUI, iOS, and Android apps — built on the same Shiny libraries documented here.</span>
+    </div>
+    <div class="company-service">
+      <span class="company-service-title">IoT &amp; Bluetooth</span>
+      <span class="company-service-desc">Device fleet management and hardware integration, backed by years of real-world BLE experience.</span>
+    </div>
+    <div class="company-service">
+      <span class="company-service-title">Fleet &amp; Field Operations</span>
+      <span class="company-service-desc">Location tracking and telematics for teams that work away from a desk.</span>
+    </div>
+  </div>
+
+  <div class="company-links" data-stagger="up" data-stagger-step="90">
+    <a href="https://shinysoft.biz/contact" target="_blank" rel="noopener noreferrer" class="company-cta primary">
+      <Icon name="email" />
+      <span>Start a Conversation</span>
+    </a>
+    <a href="https://shinysoft.biz/services" target="_blank" rel="noopener noreferrer" class="company-cta arrow">
+      <span>What We Do</span>
+      <Icon name="right-arrow" />
+    </a>
+    <a href="https://shinysoft.biz/support/?utm_source=shinylib&utm_medium=home&utm_campaign=support" target="_blank" rel="noopener noreferrer" class="company-cta arrow">
+      <span>Support Plans</span>
+      <Icon name="right-arrow" />
+    </a>
+    <a href="https://shinysoft.biz" target="_blank" rel="noopener noreferrer" class="company-cta">
+      <Icon name="external" />
+      <span>shinysoft.biz</span>
+    </a>
+  </div>
+</div>
+
+---
+
+<div data-kicker="The people" class="section-header">
+  <h2 data-reveal="split">Behind Shiny</h2>
+  <p data-reveal="up" data-reveal-delay="220">The person who maintains these libraries, and the show he records every week. You always know who is on the other end of an issue.</p>
+</div>
+
+<BehindShiny />

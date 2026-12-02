@@ -1,0 +1,407 @@
+---
+title: Source Generation
+description: The source generators that power Shiny Mediator's AOT/trim-safe, reflection-free pipeline.
+---
+import { Steps, Tabs, TabItem, CardGrid, LinkCard } from '@astrojs/starlight/components';
+import NugetBadge from '/src/components/NugetBadge.tsx';
+
+<NugetBadge name="Shiny.Mediator" showLabel={true} />
+
+Shiny Mediator ships an assortment of source generators that reduce boilerplate, keep the pipeline
+**AOT/trim-safe** (no runtime reflection), and improve performance. Most generators live in the core
+`Shiny.Mediator` package; endpoint mapping lives in `Shiny.Mediator.AspNet`. They run automatically
+once the relevant package is referenced — you opt individual features in with attributes or MSBuild
+properties.
+
+<CardGrid>
+  <LinkCard title="Handler & Middleware Registration" href="#handler--middleware-registration" description="Auto-register handlers with a single attribute." />
+  <LinkCard title="Executers" href="#executers-request--stream-request" description="Reflection-free request & stream dispatch." />
+  <LinkCard title="JSON Serialization" href="#json-serialization" description="AOT-strict JsonTypeInfo wiring for your contracts." />
+  <LinkCard title="Contract Keys" href="#contract-keys" description="Generate cache keys from a format string, or reflection-free keys for every contract." />
+  <LinkCard title="HTTP Contracts" href="#http-contracts" description="Generate typed clients from OpenAPI." />
+  <LinkCard title="Handler Attributes" href="#attribute-usage-handler-methods" description="Read method attributes without reflection." />
+  <LinkCard title="ASP.NET Endpoints" href="#aspnet-endpoint-creation" description="Map handlers to minimal-API endpoints." />
+  <LinkCard title="AI Tools" href="#ai-tools" description="Expose contracts as AI-callable tools." />
+</CardGrid>
+
+## Handler & Middleware Registration
+
+Apply `[MediatorSingleton]` or `[MediatorScoped]` to a handler or middleware and the generator writes
+the DI registration for you — no manual wiring, no assembly scanning. These attributes also feed the
+[Executers](#executers-request--stream-request), so if you use them you need nothing else.
+
+```csharp
+[MediatorSingleton]
+public class MyHandler : IRequestHandler<MyRequest, MyResponse>
+{
+    // ...
+}
+
+// in your startup - AddMediatorRegistry is generated into your assembly
+services.AddShinyMediator(x => x.AddMediatorRegistry());
+```
+
+`AddMediatorRegistry()` is emitted as an extension on both `ShinyMediatorBuilder` and
+`IServiceCollection`, so either form works:
+
+```csharp
+builder.Services.AddShinyMediator(x => x.AddMediatorRegistry());
+// or
+builder.Services.AddMediatorRegistry();
+```
+
+The **only** thing these attributes decide is the DI lifetime (singleton vs scoped) — they take no
+constructor arguments or named properties.
+
+:::caution
+Source-generated registrations register your implementation against **every** interface it implements
+(deduped by type). For middleware, only the **first** mediator middleware interface on a class is
+registered — keep separate middleware in separate classes.
+:::
+
+:::note
+Inside the ASP.NET extension, handlers must be **scoped** (`[MediatorScoped]`) due to the nature of
+web requests. See [ASP.NET Endpoint Creation](#aspnet-endpoint-creation).
+:::
+
+### Configuration options
+
+The attributes themselves aren't configurable, but the generated registry can be tuned from your
+`.csproj`:
+
+| Property                                 | Default               | Description                                                            |
+| :--------------------------------------- | :-------------------- | :--------------------------------------------------------------------- |
+| `ShinyMediatorRegistryMethodName`        | `AddMediatorRegistry` | Renames the generated registration method.                             |
+| `ShinyMediatorRegistryUseInternalClass`  | `false`               | Emits the generated registry class as `internal` instead of `public`.  |
+| `RootNamespace`                          | assembly name         | Namespace the generated code is placed in.                             |
+
+```xml
+<PropertyGroup>
+    <ShinyMediatorRegistryMethodName>AddMyAppHandlers</ShinyMediatorRegistryMethodName>
+    <ShinyMediatorRegistryUseInternalClass>true</ShinyMediatorRegistryUseInternalClass>
+</PropertyGroup>
+```
+
+## Executers (Request & Stream Request)
+
+This gets around a generics limitation in .NET: you can't create a generic type at runtime without
+knowing its type parameters at compile time. Our v4-and-earlier implementations reached for
+reflection; v5+ solves it with source generation instead — far more performant, and AOT-safe.
+
+The generator produces strongly-typed executers for your requests and stream requests, dispatching
+with `is` type tests rather than `MakeGenericType`.
+
+:::caution[Native AOT]
+Handlers registered by hand (not through `[MediatorSingleton]` / `[MediatorScoped]`) fall back to the
+built-in local executer, which closes a generic wrapper over the request type at runtime. For Native
+AOT, register your handlers with the attributes so the generated executer dispatches them.
+HTTP and OpenAPI generated handlers get their own generated executer, registered by their registration
+method (e.g. `AddGeneratedOpenApiClient()`).
+:::
+
+:::caution[Value types in contracts under Native AOT (`SHINYMED010`)]
+Open-generic middleware (performance logging, caching, offline, main thread, resilience…) is closed per
+contract by `Microsoft.Extensions.DependencyInjection`. Under Native AOT it refuses value-type type
+arguments, so an `IRequest<bool>`, an `IRequest<SomeEnum>` or a `record struct` command throws on its
+first call once any open middleware of that kind is registered. When the project sets `PublishAot` or
+`IsAotCompatible`, the generator reports warning **`SHINYMED010`** on each `[MediatorSingleton]` /
+`[MediatorScoped]` handler whose contract or result is a value type. Wrap the value in a reference type,
+such as `public record IsOpenResult(bool Value);`.
+:::
+
+:::tip
+There are **no attributes** to apply here. Executers are produced automatically from the
+`[MediatorSingleton]` / `[MediatorScoped]` handlers above and registered by `AddMediatorRegistry()`.
+:::
+
+If you need to control the generated class names (rare), two MSBuild properties are available:
+
+| Property                                      | Default                                  |
+| :-------------------------------------------- | :--------------------------------------- |
+| `ShinyMediatorRequestExecutorClassName`       | `GeneratedMediatorRequestExecutor`       |
+| `ShinyMediatorStreamRequestExecutorClassName` | `GeneratedMediatorStreamRequestExecutor` |
+
+## JSON Serialization
+
+Starting in v6.6 mediator routes all JSON through `Shiny.ISerializer` from the
+[`Shiny.Extensions.Serialization`](https://www.nuget.org/packages/Shiny.Extensions.Serialization)
+package. The default chain is **AOT-strict** — no reflection fallback — so every type mediator
+touches (request, response, event, scheduled-command payload, storage / cache entry) must have a
+`JsonTypeInfo` registered.
+
+:::danger
+The compiler can't catch missing registrations. If you forget one, you'll hit
+`InvalidOperationException: No JsonTypeInfo registered for type 'T'` **at runtime**.
+:::
+
+### Register your contracts
+
+Declare a partial `JsonSerializerContext` with `[JsonSerializable(typeof(T))]` for every type that
+crosses the wire, and tag it with `[ShinyJsonContext]` so a generated `[ModuleInitializer]` registers
+it with `Shiny.Json` before `Main` runs.
+
+```csharp
+using System.Text.Json.Serialization;
+using Shiny;
+
+[ShinyJsonContext]
+[JsonSerializable(typeof(GetCustomerRequest))]
+[JsonSerializable(typeof(CustomerResponse))]
+[JsonSerializable(typeof(OrderPlacedEvent))]
+internal partial class AppJsonContext : JsonSerializerContext;
+```
+
+:::note
+`[ShinyJsonContext]` and `[ShinyJsonInclude]` are defined in `Shiny.Extensions.Serialization` —
+mediator relies on them but does not redefine them.
+:::
+
+### Auto-generate the wiring (opt-in)
+
+Rather than hand-declaring a context, you can have mediator generate the JSON wiring for every
+registered handler's contract types. It walks every `[MediatorSingleton]` / `[MediatorScoped]`
+handler, transitively collects request, response, command, event, and stream-request element types
+**plus their public property types**, emits a per-type `JsonConverter<T>` for each in-assembly
+contract, and ships a single `__ShinyMediatorContractsJsonResolver` per assembly that a
+`[ModuleInitializer]` registers with `Shiny.Json` before `Main`.
+
+Enable it in your project file:
+
+```xml
+<PropertyGroup>
+    <ShinyMediatorGenerateJsonContext>true</ShinyMediatorGenerateJsonContext>
+</PropertyGroup>
+```
+
+:::tip[Why opt-in?]
+It's off by default so there's always an escape hatch: if the generated resolver ever misbehaves for
+your types, leave it off and declare your own `[ShinyJsonContext]`. Cross-assembly types (e.g.
+contracts from third-party NuGets) are the owning assembly's responsibility and still need explicit
+registration there.
+:::
+
+### Collections
+
+If a response or property is shaped like `List<Customer>`, `Customer[]`, or
+`IAsyncEnumerable<Customer>`, mark the element type with `[ShinyJsonInclude]` — the extensions
+generator emits the collection-shape wrappers automatically.
+
+```csharp
+[ShinyJsonInclude]
+public partial class Customer { /* ... */ }
+```
+
+### HTTP client contracts
+
+- **OpenAPI clients** — when `GenerateJsonConverters="true"` on a `MediatorHttp` item, the generator
+  emits a custom `IJsonTypeInfoResolver` wiring every generated model, contract, and enum (including
+  `Nullable<TEnum>`), every scalar the generated code reads or writes (`Guid`, `DateOnly`, `T?`…), and
+  `List<T>` / `T[]` / `Dictionary<string, V>` shapes at any depth, plus a `[ModuleInitializer]`.
+  Converters on `JsonSerializerOptions.Converters` still win for scalars. No `[ShinyJsonContext]`
+  needed — it's fully automatic. See [OpenAPI Contract Generation](/mediator/http/openapi).
+- **Attribute-driven clients** (`[Http]`, `[HttpParameter]`, `[HttpBody]`) — request and result types
+  are user-written, so they must live in a registered `[ShinyJsonContext]` partial. See
+  [Request Contracts](/mediator/http/contracts).
+
+## Contract Keys
+
+Creating request keys on your contracts is tedious and easy to get wrong (nulls, formatting). The
+`[ContractKey]` attribute takes a composite format string — `{PropertyName}`, with an optional
+`:format` for formattable types — and generates the `IContractKey` implementation for you. The target
+type must be `partial`.
+
+<Tabs>
+  <TabItem label="Before">
+    ```csharp
+    public class MyRequest : IRequest<Something>, IContractKey
+    {
+        public string Name { get; set; }
+        public DateTimeOffset? Date { get; set; }
+
+        public string GetKey()
+            => $"MyRequest_{Name}_{Date?.ToString("yyyyMMddHHmmss")}";
+    }
+    ```
+  </TabItem>
+  <TabItem label="After">
+    ```csharp
+    [ContractKey("MyRequest_{Name}_{Date:yyyyMMddHHmmss}")]
+    public partial class MyRequest : IRequest<Something>
+    {
+        public string Name { get; set; }
+        public DateTimeOffset? Date { get; set; }
+    }
+    ```
+  </TabItem>
+</Tabs>
+
+The format string is optional — omit it and a key is composed from all properties. See
+[Contract Keys](/mediator/contractkeys) for how the caching, offline, and stream-replay middleware
+use these keys.
+
+### Reflection-free keys for every contract (opt-in)
+
+Contracts without `IContractKey` or `[ContractKey]` are keyed by reflection over their public
+properties. That isn't trim-safe: a trimmed app gets an `IL2026` warning from
+`DefaultContractKeyProvider`. To drop the reflection, turn on generated keys:
+
+```xml
+<PropertyGroup>
+    <ShinyMediatorGenerateContractKeys>true</ShinyMediatorGenerateContractKeys>
+</PropertyGroup>
+```
+
+The generator emits an internal `GeneratedContractKeySource` (an `IContractKeySource`) covering every
+request, stream request, command, and event declared in the project, plus any contract a
+`[MediatorSingleton]` / `[MediatorScoped]` handler or middleware uses. `AddMediatorRegistry()` registers
+it. The keys use the **same format as the reflection fallback**, so cache and offline entries you
+already stored stay valid. Types that can't be keyed statically are skipped and still go through the
+fallback: generic, abstract, or inaccessible types, types with indexers, and types with non-public
+getters.
+
+Turning it on also sets `ShinyMediatorReflectionContractKeys` to `false` for that project. That sets
+the `Shiny.Mediator.ReflectionContractKeys` runtime switch, so the trimmer removes the reflection path
+and the warning goes away. A contract that nothing covers then throws `InvalidOperationException`
+instead of being keyed by reflection.
+
+| Property                              | Default                                                | Description                                                                 |
+| :------------------------------------ | :----------------------------------------------------- | :-------------------------------------------------------------------------- |
+| `ShinyMediatorGenerateContractKeys`   | `false`                                                | Generates and registers the reflection-free `IContractKeySource`.          |
+| `ShinyMediatorReflectionContractKeys` | `true` (`false` when generated keys are on)            | Set to `true` to keep reflection as a fallback, or to `false` to strip it on its own. |
+
+:::tip
+Set these in the **app** project, because the runtime switch only applies to the executable.
+Generated sources from several projects stack: each library's `AddMediatorRegistry()` adds its own.
+:::
+
+## HTTP Contracts
+
+There are lots of libraries that generate HTTP clients (Refitter is a great option). But when you
+generate them **inside** Shiny Mediator, every HTTP call flows through the same
+[middleware](/mediator/middleware) — caching, offline, resiliency, and more.
+
+Point a `<MediatorHttp>` item at an OpenAPI/Swagger document and the generator produces all the
+request contracts and response types at build time:
+
+```xml
+<ItemGroup>
+    <!-- Local OpenAPI file -->
+    <MediatorHttp Include="specs/products-api.json"
+                  Namespace="MyApp.Products"
+                  ContractPostfix="HttpRequest"
+                  GenerateJsonConverters="true"
+                  Visible="false" />
+
+    <!-- Remote OpenAPI document -->
+    <MediatorHttp Include="UsersApi"
+                  Uri="https://api.myapp.com/swagger/v1/swagger.json"
+                  Namespace="MyApp.Users"
+                  ContractPostfix="HttpRequest"
+                  Visible="false" />
+</ItemGroup>
+```
+
+```csharp
+// register the generated client
+builder.Services.AddShinyMediator(x => x.AddGeneratedOpenApiClient());
+```
+
+See [OpenAPI Contract Generation](/mediator/http/openapi) for the full MSBuild metadata reference, or
+[Request Contracts](/mediator/http/contracts) if you'd rather hand-write contracts with the `[Http]` /
+`[HttpParameter]` / `[HttpBody]` attributes.
+
+## Attribute Usage (handler methods)
+
+Reading attributes off methods at runtime requires deep reflection. To keep things AOT/trim-safe, a
+source generator hoists handler-method attributes so middleware can read them without reflection. Mark
+the handler `partial` and the generator wires it up.
+
+```csharp
+public partial class MyHandler : IRequestHandler<MyRequest, MyResponse>
+{
+    [MyCustomAttribute]
+    public Task<MyResponse> Handle(MyRequest request, CancellationToken ct)
+    {
+        // ...
+    }
+}
+```
+
+### Implementing your own handler attributes
+
+Best of all, the generator works with your own mediator attributes. Inherit
+`Shiny.Mediator.MediatorMiddlewareAttribute` and we'll pick it off the handlers for you.
+
+```csharp
+public class MyCustomAttribute : MediatorMiddlewareAttribute
+{
+    public string MyProperty { get; set; }
+}
+
+public partial class MyHandler : IRequestHandler<MyRequest, MyResponse>
+{
+    [MyCustomAttribute(MyProperty = "Hello")]
+    public Task<MyResponse> Handle(MyRequest request, CancellationToken ct)
+    {
+        // ...
+    }
+}
+
+public class MyMiddleware<TRequest, TResult> : IRequestMiddleware<TRequest, TResult>
+    where TRequest : IRequest<TResult>
+{
+    public async Task<TResult> Process(
+        IMediatorContext context,
+        RequestHandlerDelegate<TResult> next,
+        CancellationToken cancellationToken
+    )
+    {
+        var attribute = context.GetHandlerAttribute<MyCustomAttribute>();
+        if (attribute != null)
+        {
+            // do something with attribute.MyProperty
+        }
+
+        return await next();
+    }
+}
+```
+
+## ASP.NET Endpoint Creation
+
+The [`Shiny.Mediator.AspNet`](https://www.nuget.org/packages/Shiny.Mediator.AspNet) package maps your
+request, command, and stream handlers directly to ASP.NET Core minimal-API endpoints — no reflection,
+no repetitive `app.MapPost(...)` boilerplate.
+
+<Steps>
+1. Annotate a handler method with `[MediatorHttpGet]`, `[MediatorHttpPost]`, `[MediatorHttpPut]`, or
+   `[MediatorHttpDelete]`, optionally grouping the class with `[MediatorHttpGroup]`.
+
+   ```csharp
+   [MediatorScoped] // handlers must be scoped in ASP.NET
+   [MediatorHttpGroup("/routes", RequiresAuthorization = true)]
+   public class MyHandler : IRequestHandler<MyRequest, MyResult>
+   {
+       [MediatorHttpPost("MyOperation", "/my")] // -> /routes/my
+       public async Task<MyResult> Handle(MyRequest request, IMediatorContext context, CancellationToken ct)
+           => new MyResult();
+   }
+   ```
+
+2. Call the generated `MapGeneratedMediatorEndpoints()` after building your app.
+
+   ```csharp
+   app.MapGeneratedMediatorEndpoints();
+   ```
+</Steps>
+
+Stream handlers are exposed as Server-Sent Events (GET/POST only). See the full walkthrough, attribute
+properties, and fluent minimal-API registration on the
+[ASP.NET Core (Handler to Endpoint)](/mediator/extensions/aspnet) page.
+
+## AI Tools
+
+The generator can also expose your request and command contracts as AI-callable tools via
+[Microsoft.Extensions.AI](https://www.nuget.org/packages/Microsoft.Extensions.AI). Enable it with the
+`ShinyMediatorGenerateAITools` MSBuild property (default off; requires the `Microsoft.Extensions.AI`
+package or you'll get compiler error `SHINYMED100`). See [AI Tools](/mediator/extensions/ai).

@@ -1,0 +1,116 @@
+---
+title: Push (Server)
+---
+import NugetDownloads from '/src/components/NugetDownloads.astro';
+import PlatformSupport from '/src/components/PlatformSupport.astro';
+import LibBuilder from '/src/components/Boilerplate/LibBuilder';
+
+Server-side push notification dispatch for .NET. A provider-agnostic core with four built-in transports —
+direct **APNs** (token-based `.p8` / ES256 over HTTP/2, no FCM dependency for Apple), **FCM** (HTTP v1, with
+multicast batching), **Web Push** (VAPID + RFC 8291), and **WNS** (Windows, modern Windows App SDK / Entra
+auth) — plus pluggable persistence (Shiny.DocumentDb), structured targeting, an interceptor pipeline,
+automatic dead-token pruning, multi-app keyed registration, and `System.Diagnostics.Metrics` telemetry. The
+whole library is AOT/trim-safe.
+
+<PlatformSupport frameworks={["dotnet", "aspnet"]} />
+
+<LibBuilder componentName="extensions-push" client:load />
+
+:::note[Server, not client]
+This is the **server/backend** library that *sends* push notifications. For the on-device side
+(registering for and receiving push in a .NET MAUI app) use the client [`Shiny.Push`](/client/push/) library —
+a different package. [Client Apps](/extensions-push/client-apps) covers turning the tokens it reports into device
+registrations, and the client [Platform Setup](/client/push/setup) covers Apple, Firebase, Windows and Web Push end to end.
+:::
+
+| Transport | Platform setup | Client app setup |
+|---|---|---|
+| [APNs](/extensions-push/apns) | [Apple Developer setup](/extensions-push/apns#apple-developer-setup) | [Apple](/client/push/setup#apple-apns) |
+| [FCM](/extensions-push/fcm) | [Firebase setup](/extensions-push/fcm#firebase-setup) | [Android](/client/push/setup#android-firebase-cloud-messaging) |
+| [WNS](/extensions-push/wns) | [Microsoft setup](/extensions-push/wns#microsoft-setup) | [Windows](/client/push/setup#windows-wns) |
+| [Web Push](/extensions-push/webpush) | [VAPID keys](/extensions-push/webpush#vapid-keys) | [Web Push](/client/push/setup#web-push-blazor-webassembly) |
+
+| | |
+|---------|---------|
+| Core (incl. APNs, FCM, Web Push &amp; WNS) | <NugetDownloads name="Shiny.Extensions.Push" /> |
+| DocumentDb | <NugetDownloads name="Shiny.Extensions.Push.DocumentDb" /> |
+
+## Features
+
+| Feature | Description |
+| --- | --- |
+| **Provider-agnostic core** | one `IPushManager`; transports plug in as `IPushProvider` |
+| **Four transports in the box** | direct APNs (`.p8`/ES256 over HTTP/2), FCM (HTTP v1), Web Push (VAPID + RFC 8291), and WNS (Windows App SDK / Entra auth) all ship in the core package; each is opt-in via `AddApns` / `AddFcm` / `AddWebPush` / `AddWns` |
+| **Structured, AOT-safe targeting** | send to a user, tags/segments, explicit tokens, or broadcast |
+| **Rich payloads** | title/body, badge, sound, deep link, collapse id, TTL, silent/background pushes, plus per-platform escape hatches (`ApplePushOptions`, `AndroidPushOptions`, `WebPushOptions`, `WindowsPushOptions`) |
+| **Automatic token hygiene** | expired/invalid tokens are pruned; rotated tokens are applied back |
+| **Interceptors** | localize, personalize, or suppress per device |
+| **Event receivers** | observe the send lifecycle (batch start/finish, per-device sent/failed) for telemetry, receipts, or dead-letter capture |
+| **Batching / FCM multicast** | batch-capable transports deliver many devices per call (FCM: up to 500 per `/batch` request); on by default via `IPushBatchProvider` |
+| **Multi-app** | keyed registrations serve several apps from one server |
+| **Metrics** | counters + latency histogram via `System.Diagnostics.Metrics` (OpenTelemetry-ready) |
+| **Pluggable persistence** | in-memory out of the box, or Shiny.DocumentDb on any backend |
+
+## Getting Started
+
+Install the core package — it includes the APNs, FCM, Web Push and WNS transports — and, optionally, a
+persistence package:
+
+```bash
+dotnet add package Shiny.Extensions.Push
+dotnet add package Shiny.Extensions.Push.DocumentDb   # optional; defaults to in-memory
+```
+
+Register the service:
+
+```csharp
+using Shiny.Extensions.Push;
+using Shiny.Extensions.Push.Apns;
+using Shiny.Extensions.Push.DocumentDb;
+using Shiny.DocumentDb.Sqlite;
+
+builder.Services.AddPushNotifications(push =>
+{
+    push.AddApns(o =>
+    {
+        o.TeamId   = "ABCDE12345";
+        o.KeyId    = "KEY1234567";
+        o.BundleId = "com.example.app";
+        o.PrivateKeyPath = "AuthKey_KEY1234567.p8";   // or o.PrivateKey = "<PEM contents>"
+    });
+
+    // Persistence (omit to use the in-memory repository)
+    push.UseDocumentDb(o => o.DatabaseProvider = new SqliteDatabaseProvider("Data Source=push.db"));
+});
+```
+
+Register a device when your app reports its token:
+
+```csharp
+await pushManager.RegisterDevice(new DeviceRegistration
+{
+    DeviceToken    = "<apns-device-token>",
+    Platform       = DevicePlatform.iOS,
+    DeviceId       = "install-guid",            // stable identity across token rotation
+    UserIdentifier = "user-42",
+    Tags           = ["beta", "sports"],
+    Environment    = PushEnvironment.Production  // APNs tokens are environment-specific
+});
+```
+
+Send:
+
+```csharp
+var result = await pushManager.SendToUser("user-42", new PushNotification
+{
+    Title    = "Goal!",
+    Message  = "Your team just scored",
+    Badge    = 1,
+    DeepLink = "app://match/123"
+});
+// result.BatchId, result.Sent, result.Failed, result.TokensRemoved, result.Skipped
+```
+
+Next: [Client Apps](/extensions-push/client-apps), [Sending](/extensions-push/sending),
+[APNs](/extensions-push/apns), [FCM](/extensions-push/fcm), [WNS](/extensions-push/wns),
+[Web Push](/extensions-push/webpush), [Persistence](/extensions-push/persistence), [Metrics](/extensions-push/metrics).

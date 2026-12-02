@@ -1,0 +1,89 @@
+---
+title: ShinyImage
+description: Image loading for .NET MAUI and Blazor with placeholder artwork, download progress, error artwork, SVG rendering and a pluggable image service
+---
+import NugetDownloads from '/src/components/NugetDownloads.astro';
+import PlatformSupport from '/src/components/PlatformSupport.astro';
+import AiSkill from '/src/components/AiSkill.astro';
+
+An image that always shows *something*: placeholder artwork, a loading ring, the image itself, or error artwork. On MAUI it loads through an `IImageService` that caches to memory and disk, caps how many downloads run at once, and collapses concurrent requests for the same URI into a single download — and it renders **SVG** as vectors rather than as a rasterized bitmap. On Blazor it streams through `fetch` so the ring can report a real percentage.
+
+- <NugetDownloads name="Shiny.Maui.Controls" />
+- <NugetDownloads name="Shiny.Blazor.Controls" />
+
+<PlatformSupport frameworks={["maui", "blazor"]} />
+
+## Screenshots
+
+**MAUI** (iOS)
+
+| Loaded, error artwork, placeholder | Custom loading template | Queued downloads |
+|:---:|:---:|:---:|
+| <img src="/images/shinyimage/s1.png" width="220" alt="A loaded photo, the built-in error glyph for a 404, and the placeholder section" /> | <img src="/images/shinyimage/s2.png" width="220" alt="A LoadingTemplate replacing the ring, bound to the live progress" /> | <img src="/images/shinyimage/s3.png" width="220" alt="Thirty images sharing a small download budget" /> |
+
+**Blazor**
+
+| The ring | Placeholder behind the ring | Error artwork | Browser-loaded thumbnails |
+|:---:|:---:|:---:|:---:|
+| <img src="/images/shinyimage/blazor-s1.png" width="220" alt="The progress ring while a photo streams in" /> | <img src="/images/shinyimage/blazor-s2.png" width="220" alt="Placeholder artwork staying put under the ring, plus a custom LoadingContent" /> | <img src="/images/shinyimage/blazor-s3.png" width="220" alt="Error artwork after an HTTP 404" /> | <img src="/images/shinyimage/blazor-s4.png" width="220" alt="DisableProgress handing thumbnails straight to the browser" /> |
+
+## Basic Usage
+
+**MAUI**
+
+```xml
+<shiny:ShinyImage Uri="{Binding AvatarUrl}"
+                  PlaceholderImage="avatar_placeholder.png"
+                  ErrorImage="broken_image.png"
+                  Aspect="AspectFill"
+                  HeightRequest="120" />
+```
+
+**Blazor**
+
+```razor
+<ShinyImage Uri="@PhotoUrl"
+            PlaceholderUri="/images/placeholder.svg"
+            Alt="Profile photo"
+            ObjectFit="cover" />
+```
+
+The placeholder sits **behind** the loading ring rather than being swapped out for it, so a blurred thumbnail with a progress ring over it is two properties.
+
+## The ring picks its own mode
+
+There is no `IsIndeterminate` to set. `Percent` is `null` in exactly the cases where a percentage would be a lie:
+
+- the request is **queued**, waiting for a download slot — nothing has been measured yet
+- the response carried **no `Content-Length`** (chunked transfer, or a proxy that stripped it)
+- the source is local, so there is nothing to stream and nothing to measure
+- the browser is loading the image itself (the Blazor CORS fallback)
+
+Null means the ring spins; anything else means it fills and counts. Bind `Uri` and let the control decide.
+
+## One property, five kinds of source
+
+`Uri` is the only thing most pages bind. It takes a remote URL, a file path, a bundled asset, an embedded resource via `resource://`, or an inline `data:` URI — and the control decides what to do with each. Raster or vector is decided by looking at the **payload**, not the file extension.
+
+```xml
+<shiny:ShinyImage Uri="https://cdn.example.com/photo.jpg" />
+<shiny:ShinyImage Uri="resource://MyApp.Assets.logo.svg" />
+<shiny:ShinyImage Uri="art/diagram.svg" />
+```
+
+See [Image Sources](/controls/shinyimage/sources/) for what each form means and how it is resolved.
+
+## Where to go next
+
+| Page | What it covers |
+|---|---|
+| [Image Sources](/controls/shinyimage/sources/) | Every `Uri` form — remote, file, bundled asset, `resource://`, `data:` — and the explicit `Source` |
+| [SVG](/controls/shinyimage/svg/) | Vector rendering on MAUI, per-placement tinting, the parse cache, and exactly what is and is not drawn |
+| [Progress & Templates](/controls/shinyimage/progress/) | `ImageLoadProgress`, and replacing the ring or the error artwork on either host |
+| [Caching & ImageService](/controls/shinyimage/imageservice/) | The MAUI memory/disk tiers, the download queue, de-duplication, and bringing your own `HttpClient` |
+| [Blazor](/controls/shinyimage/blazor/) | The browser's disk cache, one fetch per URL, streamed progress, the CORS fallback, and authenticated images |
+| [Properties & Events](/controls/shinyimage/properties/) | The full property tables for both hosts |
+
+## AI Skill
+
+<AiSkill skillName="shiny-controls" />

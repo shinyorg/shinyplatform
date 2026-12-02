@@ -1,0 +1,113 @@
+---
+title: Advanced Registration
+---
+
+## Self Registration
+
+Register a class as itself rather than against its interface:
+
+```csharp
+[Singleton(AsSelf = true)]
+public class AppState : IStandardInterface;
+
+// Registers as: services.AddSingleton<AppState>();
+// NOT as: services.AddSingleton<IStandardInterface, AppState>();
+```
+
+## Multiple Interfaces
+
+When a class implements multiple interfaces and is registered as `Singleton` or `Scoped`, Shiny automatically registers it against **all** interfaces with shared instance resolution:
+
+```csharp
+[Singleton]
+public class MultiService : IServiceA, IServiceB { }
+// Both IServiceA and IServiceB resolve to the same MultiService instance
+```
+
+To target a specific interface instead:
+
+```csharp
+[Singleton(Type = typeof(IServiceA))]
+public class MultiService : IServiceA, IServiceB { }
+// Only registered against IServiceA
+```
+
+## Keyed Services
+
+Register services with a key for disambiguation:
+
+```csharp
+[Singleton(KeyedName = "primary")]
+public class PrimaryCache : ICache { }
+
+[Singleton(KeyedName = "fallback")]
+public class FallbackCache : ICache { }
+```
+
+## TryAdd Semantics
+
+Prevent overwriting an existing registration:
+
+```csharp
+[Singleton(TryAdd = true)]
+public class DefaultLogger : ILogger { }
+// Uses TryAddSingleton — won't replace an ILogger that's already registered
+```
+
+## Factory-Form Source Generation
+
+Classes attributed with `[Singleton]`/`[Scoped]`/`[Transient]`/`[Service]` are emitted in **factory form** — the generator expands the constructor and wires DI lookups at compile time. No reflection at runtime.
+
+```csharp
+[Singleton]
+public class MyService(IDep dep) : IMyService { }
+
+// Generated:
+// services.AddSingleton<IMyService>(sp => new MyService(sp.GetRequiredService<IDep>()));
+```
+
+Constructor selection matches `ActivatorUtilities` rules:
+- `[ActivatorUtilitiesConstructor]` is honored
+- Otherwise, the constructor with the most parameters is picked
+- `[FromKeyedServices("key")]` parameters resolve via `GetRequiredKeyedService<T>("key")`
+- `IServiceProvider` parameters are passed through directly
+- Optional parameters — those with an explicit default (e.g. `IFoo? foo = null`) or a nullable reference annotation — resolve via `GetService<T>()` (or `GetKeyedService<T>("key")`) so an unregistered dependency does **not** throw; the declared default is used as the fallback:
+
+```csharp
+[Singleton]
+public class MyService(IFoo? foo = null) { }
+
+// Generated:
+// services.AddSingleton<MyService>(sp => new MyService(sp.GetService<global::Foo>()));
+```
+
+Multi-interface classes emit explicit forwarders rather than relying on reflection:
+
+```csharp
+[Singleton]
+public class MyService : IFoo, IBar { }
+
+// Generated:
+// services.AddSingleton<MyService>(sp => new MyService());
+// services.AddSingleton<IFoo>(sp => sp.GetRequiredService<MyService>());
+// services.AddSingleton<IBar>(sp => sp.GetRequiredService<MyService>());
+```
+
+Because every attributed registration is factory-based, resolve chains like `OnResolved` and `BindOnResolve` compose naturally.
+
+## Resolve Chains
+
+Chain a callback onto the most recently registered factory-based service. The callback fires after the container constructs the instance but before it's returned. Fires once per construction: singleton → once total, scoped → once per scope, transient → every resolve.
+
+```csharp
+services
+    .AddSingleton<IFoo>(sp => new Foo())
+    .OnResolved<IFoo>((foo, sp) => foo.Configure(sp.GetRequiredService<IOptions>()));
+
+// Action<TService> overload when the IServiceProvider isn't needed
+services
+    .AddSingleton<IFoo>(sp => new Foo())
+    .OnResolved<IFoo>(foo => foo.Initialize());
+```
+
+The chain is AOT-clean — it wraps the factory directly. Type-based registrations (`AddSingleton<TService, TImpl>()`) and pre-built instance registrations are rejected at registration time; use a factory-based form instead (or rely on the source generator, which always emits factory form).
