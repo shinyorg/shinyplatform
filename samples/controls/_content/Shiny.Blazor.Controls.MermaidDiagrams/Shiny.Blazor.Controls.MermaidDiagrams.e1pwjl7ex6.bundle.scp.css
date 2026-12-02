@@ -1,0 +1,13 @@
+/* _content/Shiny.Blazor.Controls.MermaidDiagrams/MermaidDiagram.razor.rz.scp.css */
+.shiny-mermaid[b-dadgxm52bw] {
+    display: block;
+    width: 100%;
+    overflow: auto;
+}
+
+[b-dadgxm52bw] .shiny-mermaid svg {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+}

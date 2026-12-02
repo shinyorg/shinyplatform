@@ -1,0 +1,32 @@
+/* _content/Shiny.Blazor.Controls.Keyframe/States/ImplicitTransitions.razor.rz.scp.css */
+.shiny-implicit-children[b-z9aknrqcqg] >  * {
+    transition: var(--shiny-implicit-transition, none);
+}
+
+/* Auto reduced motion: changes apply at once when the user asked for less motion. */
+@media (prefers-reduced-motion: reduce) {
+    .shiny-motion-auto[b-z9aknrqcqg],
+    .shiny-motion-auto.shiny-implicit-children[b-z9aknrqcqg] >  * {
+        transition-duration: 0s !important;
+        transition-delay: 0s !important;
+    }
+}
+/* _content/Shiny.Blazor.Controls.Keyframe/States/VisualStates.razor.rz.scp.css */
+/* Auto reduced motion: a state change snaps when the user asked for less motion. */
+@media (prefers-reduced-motion: reduce) {
+    .shiny-motion-auto[b-zh4nngl2w5] {
+        transition-duration: 0s !important;
+        transition-delay: 0s !important;
+    }
+}
+/* _content/Shiny.Blazor.Controls.Keyframe/Transitions/TransitionGroup.razor.rz.scp.css */
+/* Leaving items are pinned in place with position:absolute, relative to the list. */
+.shiny-transition-group[b-gw4ndfdr31] {
+    position: relative;
+}
+
+/* An item added after the list is interactive stays hidden until its enter animation starts, so a
+   Server round trip never shows it at rest for a frame first. */
+[data-shiny-tg-entering][b-gw4ndfdr31] {
+    visibility: hidden;
+}

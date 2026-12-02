@@ -1,0 +1,276 @@
+/* _content/Shiny.Blazor.Controls.Camera/CameraView.razor.rz.scp.css */
+.shiny-camera[b-v1y6wcjvlt] {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background: #000;
+    overflow: hidden;
+}
+
+.shiny-camera-video[b-v1y6wcjvlt] {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.shiny-camera-overlay[b-v1y6wcjvlt] {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+/* _content/Shiny.Blazor.Controls.Camera/Media/MediaHost.razor.rz.scp.css */
+/* The modal camera is dark on purpose, like every system camera: a light frame around the viewfinder skews how
+   the user judges exposure. The accent follows the theme. */
+
+.shiny-media-host[b-sv8fmokvm2] {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: flex;
+    flex-direction: column;
+    background: #000;
+    color: #fff;
+    outline: none;
+    font-family: var(--shiny-font-family, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif);
+    animation: shiny-media-in-b-sv8fmokvm2 160ms ease-out;
+}
+
+@keyframes shiny-media-in-b-sv8fmokvm2 {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .shiny-media-host[b-sv8fmokvm2] { animation: none; }
+}
+
+.shiny-media-stage[b-sv8fmokvm2] {
+    position: absolute;
+    inset: 0;
+}
+
+.shiny-media-review[b-sv8fmokvm2] {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: #000;
+}
+
+.shiny-media-message[b-sv8fmokvm2],
+.shiny-media-status[b-sv8fmokvm2] {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    max-width: min(420px, calc(100% - 48px));
+    padding: 14px 18px;
+    border-radius: 12px;
+    background: rgba(0, 0, 0, 0.72);
+    text-align: center;
+    font-size: 15px;
+    line-height: 1.4;
+}
+
+.shiny-media-top[b-sv8fmokvm2] {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: calc(env(safe-area-inset-top, 0px) + 12px) 16px 24px;
+    background: linear-gradient(rgba(0, 0, 0, 0.6), transparent);
+}
+
+.shiny-media-heading[b-sv8fmokvm2] {
+    flex: 1;
+    min-width: 0;
+    text-align: center;
+    padding-top: 6px;
+}
+
+.shiny-media-title[b-sv8fmokvm2] {
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.shiny-media-instructions[b-sv8fmokvm2] {
+    margin-top: 4px;
+    font-size: 14px;
+    opacity: 0.85;
+}
+
+.shiny-media-bottom[b-sv8fmokvm2] {
+    position: relative;
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 32px 16px calc(env(safe-area-inset-bottom, 0px) + 20px);
+    background: linear-gradient(transparent, rgba(0, 0, 0, 0.65));
+}
+
+.shiny-media-controls[b-sv8fmokvm2] {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 48px;
+    min-height: 76px;
+}
+
+.shiny-media-icon[b-sv8fmokvm2],
+.shiny-media-round[b-sv8fmokvm2] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.16);
+    color: #fff;
+    cursor: pointer;
+}
+
+.shiny-media-icon[b-sv8fmokvm2] {
+    width: 44px;
+    height: 44px;
+    flex: none;
+}
+
+.shiny-media-icon-spacer[b-sv8fmokvm2] {
+    width: 44px;
+    flex: none;
+}
+
+.shiny-media-round[b-sv8fmokvm2] {
+    width: 64px;
+    height: 64px;
+}
+
+.shiny-media-round.is-accept[b-sv8fmokvm2] {
+    background: var(--shiny-color-primary, #0055D9);
+}
+
+.shiny-media-icon svg[b-sv8fmokvm2],
+.shiny-media-round svg[b-sv8fmokvm2] {
+    width: 24px;
+    height: 24px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.shiny-media-icon:focus-visible[b-sv8fmokvm2],
+.shiny-media-round:focus-visible[b-sv8fmokvm2],
+.shiny-media-shutter:focus-visible[b-sv8fmokvm2],
+.shiny-media-chip:focus-visible[b-sv8fmokvm2] {
+    outline: 3px solid var(--shiny-color-primary, #0055D9);
+    outline-offset: 3px;
+}
+
+.shiny-media-shutter[b-sv8fmokvm2] {
+    width: 76px;
+    height: 76px;
+    padding: 0;
+    border: 4px solid #fff;
+    border-radius: 50%;
+    background: transparent;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.shiny-media-shutter span[b-sv8fmokvm2] {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: #fff;
+    transition: transform 120ms ease, border-radius 120ms ease, width 120ms ease, height 120ms ease;
+}
+
+.shiny-media-shutter:active:not(:disabled) span[b-sv8fmokvm2] {
+    transform: scale(0.9);
+}
+
+.shiny-media-shutter.is-video span[b-sv8fmokvm2] {
+    background: #EF4444;
+}
+
+.shiny-media-shutter.is-recording span[b-sv8fmokvm2] {
+    width: 30px;
+    height: 30px;
+    border-radius: 6px;
+}
+
+.shiny-media-shutter:disabled[b-sv8fmokvm2],
+.shiny-media-round:disabled[b-sv8fmokvm2] {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.shiny-media-effects[b-sv8fmokvm2] {
+    display: flex;
+    gap: 8px;
+    max-width: 100%;
+    overflow-x: auto;
+    padding: 2px 2px 6px;
+    scrollbar-width: none;
+}
+
+.shiny-media-effects[b-sv8fmokvm2]::-webkit-scrollbar {
+    display: none;
+}
+
+.shiny-media-chip[b-sv8fmokvm2] {
+    flex: none;
+    padding: 7px 14px;
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.35);
+    color: #fff;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.shiny-media-chip.is-selected[b-sv8fmokvm2] {
+    background: #fff;
+    border-color: #fff;
+    color: #000;
+}
+
+.shiny-media-results[b-sv8fmokvm2] {
+    max-width: 100%;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.55);
+    font-size: 14px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.shiny-media-last[b-sv8fmokvm2] {
+    opacity: 0.85;
+}
+
+.shiny-media-elapsed[b-sv8fmokvm2] {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 12px;
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.55);
+    font-variant-numeric: tabular-nums;
+    font-size: 15px;
+}
+
+.shiny-media-rec-dot[b-sv8fmokvm2] {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #EF4444;
+}
