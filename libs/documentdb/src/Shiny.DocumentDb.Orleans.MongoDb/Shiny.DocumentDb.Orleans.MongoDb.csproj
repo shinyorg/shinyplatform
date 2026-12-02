@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <TargetFrameworks>$(LibraryTargetFrameworks)</TargetFrameworks>
+        <Description>MongoDB registration for the Shiny.DocumentDb Orleans grain storage provider.</Description>
+        <PackageTags>orleans;grainstorage;documentdb;mongodb;shiny</PackageTags>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\Shiny.DocumentDb.Orleans\Shiny.DocumentDb.Orleans.csproj" />
+        <ProjectReference Include="..\Shiny.DocumentDb.MongoDb\Shiny.DocumentDb.MongoDb.csproj" />
+    </ItemGroup>
+</Project>

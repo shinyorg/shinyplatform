@@ -1,0 +1,449 @@
+@inject DocumentAdminService Admin
+@inject ProfileStore Profiles
+
+@if (this.error is not null)
+{
+    <div class="note err"><span class="mono">@this.error</span></div>
+}
+
+@if (this.indexWarning is not null)
+{
+    <div class="note warn">@this.indexWarning</div>
+}
+
+@if (this.stats is { } s)
+{
+    <div class="panel">
+        <div class="body flush statgrid">
+            <div class="stat"><div class="k">Documents</div><div class="v">@s.DocumentCount.ToString("N0")</div></div>
+            <div class="stat"><div class="k">Fields seen</div><div class="v">@(this.schema?.Fields.Count ?? 0)</div></div>
+            <div class="stat">
+                <div class="k">JSON size</div>
+                <div class="v">@(s.TotalJsonBytes is { } total ? DatabaseUploadService.Humanize(total) : "—")</div>
+            </div>
+            <div class="stat">
+                <div class="k">Largest</div>
+                <div class="v">@(s.LargestJsonBytes is { } largest ? DatabaseUploadService.Humanize(largest) : "—")</div>
+            </div>
+        </div>
+    </div>
+}
+
+<div class="panel">
+    <header>
+        Inferred shape
+        <span class="spacer"></span>
+        <span class="faint">sampled @(this.schema?.SampleSize ?? 0) document(s)</span>
+        <button class="btn sm" type="button" disabled="@this.busy" @onclick="this.Load">Refresh</button>
+    </header>
+
+    <div class="body">
+        <p class="muted" style="margin-top: 0">
+            The store is schema-free, so this describes what the sampled documents actually contain -
+            not a contract. A field below 100% is simply absent from some documents.
+        </p>
+    </div>
+
+    <div class="body flush tablewrap">
+        <table class="data">
+            <thead>
+                <tr>
+                    <th>Path</th>
+                    <th>Type</th>
+                    <th class="right">Present</th>
+                    <th>Example</th>
+                    <th>Index</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var field in this.schema?.Fields ?? [])
+                {
+                    var existing = this.indexes.FirstOrDefault(i => i.TypeName == this.TypeName && i.Path == field.Path);
+                    <tr>
+                        <td class="cell-mono">
+                            @field.Path
+                            @if (field.Encryption is { } enc)
+                            {
+                                <span class="badge" title="Field-level encryption · @string.Join(", ", enc.KeyIds) · @enc.ModeSummary">🔒 encrypted</span>
+                            }
+                        </td>
+                        <td class="muted">@field.Types</td>
+                        <td class="right cell-mono @(field.IsOptional ? "faint" : "")">@field.PercentPresent%</td>
+                        <td class="cell-mono faint"><span class="cellval">@field.Example</span></td>
+                        <td class="right nowrap">
+                            @if (existing is not null)
+                            {
+                                <span class="badge" title="@existing.Name">indexed</span>
+                                @if (!this.readOnly)
+                                {
+                                    <button class="btn ghost sm" type="button" disabled="@this.busy"
+                                            @onclick="() => this.Drop(existing.Name)">Drop</button>
+                                }
+                            }
+                            else if (!this.readOnly && !field.Types.Contains("object") && !field.Types.Contains("array"))
+                            {
+                                <button class="btn ghost sm" type="button" disabled="@this.busy"
+                                        @onclick="() => this.Create(field.Path)">Index</button>
+                            }
+                        </td>
+                    </tr>
+                }
+
+                @if (this.schema is { Fields.Count: 0 })
+                {
+                    <tr><td colspan="5" class="faint" style="height: 80px; text-align: center">No documents to sample.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@if (this.EncryptedFieldCount > 0)
+{
+    <div class="panel">
+        <header>
+            🔒 Encryption
+            <span class="spacer"></span>
+            <span class="faint">@this.EncryptedFieldCount protected field(s)</span>
+            @if (this.inventory is null)
+            {
+                <button class="btn sm" type="button" disabled="@this.countingKeys"
+                        @onclick="this.LoadInventory">
+                    @(this.countingKeys ? "Counting…" : $"Count keys across {this.stats?.DocumentCount.ToString("N0") ?? "all"} document(s)")
+                </button>
+            }
+            else
+            {
+                <button class="btn ghost sm" type="button" disabled="@this.countingKeys" @onclick="this.LoadInventory">Recount</button>
+            }
+        </header>
+
+        <div class="body">
+            <p class="muted" style="margin-top: 0">
+                These fields hold <span class="mono">enc:1:&lt;key&gt;:&lt;base64&gt;</span> envelopes written by
+                <span class="mono">MapProperty(…, p =&gt; p.Encrypt())</span>. This tool never creates one and never
+                overwrites one without asking. Counting reads every document of this type on paths that are not
+                indexed, so it is a button rather than something this page does on load.
+            </p>
+        </div>
+
+        <div class="body flush tablewrap">
+            <table class="data">
+                <thead>
+                    <tr>
+                        <th>Path</th>
+                        <th>Mode</th>
+                        <th>Keys in sample</th>
+                        <th>Coverage</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var field in this.schema?.Fields.Where(f => f.Encryption is not null) ?? [])
+                    {
+                        var stats = this.inventory?.Paths.FirstOrDefault(p => p.Path == field.Path);
+                        <tr>
+                            <td class="cell-mono">@field.Path</td>
+                            <td class="muted">
+                                @field.Encryption!.ModeSummary
+                                @if (!field.Encryption.DeterministicObserved)
+                                {
+                                    <sup class="faint" title="Randomized mode can never repeat a ciphertext, so a repeat would prove deterministic mode. No repeat proves nothing either way — this tool will not claim randomized.">(?)</sup>
+                                }
+                            </td>
+                            <td class="cell-mono faint">@string.Join(", ", field.Encryption.KeyIds)</td>
+                            <td class="muted">
+                                @if (stats is null)
+                                {
+                                    <span class="faint">not counted</span>
+                                }
+                                else
+                                {
+                                    <span class="@(stats.RotationComplete ? "" : "warntext")">@stats.Verdict</span>
+                                    <div class="faint cell-mono" style="margin-top: 4px">
+                                        @foreach (var (keyId, count) in stats.ByKeyId.OrderByDescending(x => x.Value))
+                                        {
+                                            <span style="margin-right: 10px">@keyId: @count.ToString("N0")</span>
+                                        }
+                                        @if (stats.OtherKeys > 0)
+                                        {
+                                            <span style="margin-right: 10px">other: @stats.OtherKeys.ToString("N0")</span>
+                                        }
+                                        @if (stats.Plaintext > 0)
+                                        {
+                                            <span>plaintext: @stats.Plaintext.ToString("N0")</span>
+                                        }
+                                    </div>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="body">
+            <p class="muted" style="margin-bottom: 0">
+                Rewrapping is a library call — <span class="mono">store.RewrapAsync&lt;T&gt;()</span> — because it needs
+                the type's mapping and the key ring in-process. What this card is for is telling you
+                <em>whether you still need to run it</em>: retiring a key while documents are still under it makes
+                those documents unreadable.
+            </p>
+        </div>
+    </div>
+}
+
+<div class="panel">
+    <header>
+        Indexes on @this.Table
+        <span class="spacer"></span>
+        <span class="faint">@this.allIndexes.Count total, @this.allIndexes.Count(i => i.IsDocumentDb) from DocumentDb</span>
+    </header>
+
+    <div class="body">
+        <p class="muted" style="margin-top: 0">
+            Every index on the table, not only the ones DocumentDb created — an index someone added by
+            hand is often exactly what explains a query's speed. Only DocumentDb's own can be dropped
+            from here.
+        </p>
+    </div>
+
+    <div class="body flush tablewrap">
+        <table class="data">
+            <thead>
+                <tr>
+                    <th>Index</th>
+                    <th>Type</th>
+                    <th>Path / definition</th>
+                    <th class="right">Size</th>
+                    <th class="right">Scans</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var index in this.allIndexes)
+                {
+                    <tr>
+                        <td class="cell-mono">
+                            @index.Name
+                            @if (index.Json is { IsComposite: true })
+                            {
+                                <span class="badge role" title="Covers more than one path">composite</span>
+                            }
+                        </td>
+                        <td>
+                            @if (index.Json is { } json)
+                            {
+                                @json.TypeName
+                            }
+                            else
+                            {
+                                <span class="badge role" title="Not created by DocumentDb">external</span>
+                            }
+                        </td>
+                        <td class="cell-mono faint">
+                            <span class="cellval" title="@(index.Definition ?? index.Json?.Path)">
+                                @(index.Json?.Path ?? index.Definition ?? "—")
+                            </span>
+                        </td>
+                        <td class="right cell-mono faint">
+                            @(index.SizeBytes is { } bytes ? DatabaseUploadService.Humanize(bytes) : "—")
+                        </td>
+                        <td class="right cell-mono @(index.Scans == 0 ? "" : "faint")">
+                            @if (index.Scans is { } scans)
+                            {
+                                @if (scans == 0)
+                                {
+                                    <span class="badge ro" title="The planner has not used this index since statistics were last reset">unused</span>
+                                }
+                                else
+                                {
+                                    @scans.ToString("N0")
+                                }
+                            }
+                            else
+                            {
+                                <text>—</text>
+                            }
+                        </td>
+                        <td class="right">
+                            @if (!this.readOnly && index.IsDocumentDb)
+                            {
+                                <button class="btn ghost sm" type="button" disabled="@this.busy"
+                                        @onclick="() => this.Drop(index.Name)">Drop</button>
+                            }
+                        </td>
+                    </tr>
+                }
+
+                @if (this.allIndexes.Count == 0)
+                {
+                    <tr><td colspan="6" class="faint" style="height: 80px; text-align: center">No indexes on this table.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    @if (!this.readOnly)
+    {
+        <div class="pager">
+            <input type="text" class="grow mono" placeholder="path.to.field — or several, comma-separated, for a composite index"
+                   @bind="this.newIndexPath" @bind:event="oninput" />
+            <button class="btn sm" type="button" disabled="@(this.busy || string.IsNullOrWhiteSpace(this.newIndexPath))"
+                    @onclick="() => this.Create(this.newIndexPath)">Create index</button>
+            <span class="info">named @this.PreviewIndexName</span>
+        </div>
+    }
+</div>
+
+<div class="panel">
+    <header>Envelope</header>
+    <div class="body flush tablewrap">
+        <table class="data">
+            <thead>
+                <tr><th>Column</th><th>Meaning</th></tr>
+            </thead>
+            <tbody>
+                <tr><td class="cell-mono">Id</td><td class="muted">Primary key, unique per TypeName. Mirrored into the JSON body.</td></tr>
+                <tr><td class="cell-mono">TypeName</td><td class="muted">The document type - <span class="mono">@this.TypeName</span> here.</td></tr>
+                <tr><td class="cell-mono">Data</td><td class="muted">The JSON body. Queried with the provider's JSON functions.</td></tr>
+                <tr><td class="cell-mono">CreatedAt</td><td class="muted">Set on insert.</td></tr>
+                <tr><td class="cell-mono">UpdatedAt</td><td class="muted">Touched on every write.</td></tr>
+                @if (this.hasTenant)
+                {
+                    <tr><td class="cell-mono">TenantId</td><td class="muted">Shared-table multi-tenancy discriminator.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string ProfileId { get; set; } = "";
+    [Parameter, EditorRequired] public string Table { get; set; } = "";
+    [Parameter, EditorRequired] public string TypeName { get; set; } = "";
+
+    InferredSchema? schema;
+    IReadOnlyList<JsonIndexInfo> indexes = [];
+    IReadOnlyList<IndexInfo> allIndexes = [];
+    TableStats? stats;
+    EncryptionInventory? inventory;
+    string newIndexPath = "";
+    string? error;
+    string? indexWarning;
+    bool busy;
+    bool countingKeys;
+    bool readOnly;
+    bool hasTenant;
+
+    int EncryptedFieldCount => this.schema?.Fields.Count(f => f.IsEncrypted) ?? 0;
+
+    /// <summary>Comma-separated input becomes a composite index over each path.</summary>
+    IReadOnlyList<string> NewIndexPaths =>
+        [.. this.newIndexPath.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)];
+
+    string PreviewIndexName => this.NewIndexPaths.Count == 0
+        ? DocumentAdminService.BuildIndexName(this.TypeName, "field")
+        : DocumentAdminService.BuildIndexName(this.TypeName, this.NewIndexPaths);
+
+    protected override async Task OnParametersSetAsync() => await this.Load();
+
+    async Task Load()
+    {
+        this.busy = true;
+        this.error = null;
+        try
+        {
+            var profile = await this.Profiles.Get(this.ProfileId);
+            this.readOnly = profile?.ReadOnly ?? false;
+
+            var tables = await this.Admin.ListTables(this.ProfileId);
+            this.hasTenant = tables.FirstOrDefault(t => t.Name == this.Table)?.HasTenantColumn ?? false;
+
+            this.schema = await this.Admin.InferSchema(this.ProfileId, this.Table, this.TypeName);
+            this.stats = await this.Admin.GetStats(this.ProfileId, this.Table, this.TypeName);
+
+            // Deliberately cleared rather than kept: a refresh may have re-sampled a different set of
+            // keys, and stale counts under a fresh sample would read as current.
+            this.inventory = null;
+            await this.LoadIndexes();
+        }
+        catch (Exception ex)
+        {
+            this.error = ex.Message;
+        }
+        finally
+        {
+            this.busy = false;
+        }
+    }
+
+    async Task LoadIndexes()
+    {
+        this.indexes = await this.Admin.ListIndexes(this.ProfileId, this.Table);
+        this.allIndexes = await this.Admin.ListAllIndexes(this.ProfileId, this.Table);
+    }
+
+    async Task LoadInventory()
+    {
+        this.countingKeys = true;
+        this.error = null;
+        try
+        {
+            this.inventory = await this.Admin.DescribeEncryption(this.ProfileId, this.Table, this.TypeName);
+        }
+        catch (Exception ex)
+        {
+            this.error = ex.Message;
+        }
+        finally
+        {
+            this.countingKeys = false;
+        }
+    }
+
+    async Task Create(string paths)
+    {
+        this.busy = true;
+        this.error = null;
+        try
+        {
+            var split = paths.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+            // Reported, never blocked: whether an index over an encrypted path is worth having depends on
+            // a mode the sample usually cannot prove, and refusing on a guess would stop the useful case.
+            this.indexWarning = this.schema is null ? null : DocumentAdminService.IndexWarningFor(this.schema, split);
+
+            await this.Admin.CreateIndex(this.ProfileId, this.Table, this.TypeName, split);
+
+            this.newIndexPath = "";
+            await this.LoadIndexes();
+        }
+        catch (Exception ex)
+        {
+            this.error = ex.Message;
+        }
+        finally
+        {
+            this.busy = false;
+        }
+    }
+
+    async Task Drop(string indexName)
+    {
+        this.busy = true;
+        this.error = null;
+        try
+        {
+            await this.Admin.DropIndex(this.ProfileId, this.Table, indexName);
+            await this.LoadIndexes();
+        }
+        catch (Exception ex)
+        {
+            this.error = ex.Message;
+        }
+        finally
+        {
+            this.busy = false;
+        }
+    }
+}
