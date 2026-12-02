@@ -1,0 +1,27 @@
+<Solution>
+  <Folder Name="/.Solution/">
+    <File Path=".github\workflows\ci.yml" />
+    <File Path=".github\workflows\release.yml" />
+    <File Path="AGENTS.md" />
+    <File Path="Build.slnf" />
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Build.targets" />
+    <File Path="Directory.Packages.props" />
+    <File Path="nuget.config" />
+    <File Path="README.md" />
+  </Folder>
+  <Project Path="samples/Sample/Sample.csproj" />
+  <Project Path="samples/Sample.MacOS/Sample.MacOS.csproj" />
+  <Project Path="src/Shiny.UniversalHubs.SourceGenerators/Shiny.UniversalHubs.SourceGenerators.csproj" />
+  <Project Path="src/Shiny.UniversalHubs/Shiny.UniversalHubs.csproj" />
+  <Project Path="src/Shiny.UniversalHubs.BluetoothLE/Shiny.UniversalHubs.BluetoothLE.csproj" />
+  <Project Path="src/Shiny.UniversalHubs.Http/Shiny.UniversalHubs.Http.csproj" />
+  <Project Path="src/Shiny.UniversalHubs.Multipeer/Shiny.UniversalHubs.Multipeer.csproj" />
+  <Project Path="src/Shiny.UniversalHubs.Nearby/Shiny.UniversalHubs.Nearby.csproj" />
+  <Project Path="tests/Shiny.UniversalHubs.BluetoothLE.Tests/Shiny.UniversalHubs.BluetoothLE.Tests.csproj" />
+  <Project Path="tests/Shiny.UniversalHubs.Tests/Shiny.UniversalHubs.Tests.csproj" />
+  <Project Path="tests/Shiny.UniversalHubs.Scenarios/Shiny.UniversalHubs.Scenarios.csproj" />
+  <Project Path="tests/Shiny.UniversalHubs.DeviceTests/Shiny.UniversalHubs.DeviceTests.csproj" />
+  <Project Path="tests/Shiny.UniversalHubs.DeviceTests.MacOS/Shiny.UniversalHubs.DeviceTests.MacOS.csproj" />
+  <Project Path="tests/Shiny.UniversalHubs.DeviceTests.Runner/Shiny.UniversalHubs.DeviceTests.Runner.csproj" />
+</Solution>

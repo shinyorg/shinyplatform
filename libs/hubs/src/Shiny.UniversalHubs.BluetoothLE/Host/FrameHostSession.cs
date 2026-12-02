@@ -1,0 +1,776 @@
+using System.Collections.Concurrent;
+using System.Security.Cryptography;
+using System.Text;
+using Microsoft.Extensions.Logging;
+using Shiny.BluetoothLE.Hosting;
+using Shiny.UniversalHubs.Protocol;
+using Shiny.UniversalHubs;
+
+namespace Shiny.UniversalHubs;
+
+/// <summary>
+/// The host side of the frame protocol (<see cref="FrameCodec"/>) for one hub: reassembles each link's frames, and runs
+/// handshakes, calls, renames, resumes and disconnects through the hub's transport endpoint - BLE is a transport like any
+/// other. The BLE host feeds it GATT writes; tests feed it from an in-memory radio.
+/// </summary>
+internal sealed class FrameHostSession
+{
+    // by link: the BLE central frames come from - a client that resumed is on a new link with the same connection id
+    readonly ConcurrentDictionary<string, FrameHostLink> links = new(StringComparer.OrdinalIgnoreCase);
+    readonly HubRuntime endpoint;
+    readonly HubProtocolOptions options;
+    readonly ILogger? logger;
+    CancellationTokenSource lifetime = new();
+
+
+    public FrameHostSession(HubRuntime endpoint, HubProtocolOptions options, ILogger? logger)
+    {
+        this.endpoint = endpoint;
+        this.options = options;
+        this.logger = logger;
+    }
+
+
+    public HubRuntime Endpoint => this.endpoint;
+
+    /// <summary>
+    /// Sends one frame to a link - set by whoever owns the radio
+    /// </summary>
+    public Func<FrameHostLink, byte[], CancellationToken, Task>? Notify { get; set; }
+
+    /// <summary>
+    /// Whether the hub takes handshakes over these frames - the hub's own state unless the transport says otherwise
+    /// </summary>
+    public Func<bool>? IsRunning { get; set; }
+
+    /// <summary>
+    /// The transport the session's clients are connected through
+    /// </summary>
+    public IHubTransport? Transport { get; init; }
+
+    bool Running => this.IsRunning?.Invoke() ?? this.endpoint.IsRunning;
+
+    public ushort FileTransferPsm { get; set; }
+    public bool FileTransferSecure { get; set; }
+
+    /// <summary>
+    /// The BLE media channel listener - 0 when media channels are off or unavailable
+    /// </summary>
+    public ushort MediaChannelPsm { get; set; }
+    public bool MediaChannelSecure { get; set; }
+    public int MediaMaxPacketSize { get; set; }
+
+    /// <summary>
+    /// Links with a live connection or one still hand-shaking
+    /// </summary>
+    public IEnumerable<FrameHostLink> Links => this.links.Values;
+
+
+    /// <summary>
+    /// The client on a link right now - its connection id differs from the link once it has resumed on a new one
+    /// </summary>
+    public HubConnectedClient? FindClientOnLink(string linkId)
+        => this.links.TryGetValue(linkId, out var link) && link.ConnectionId is { } id ? this.endpoint.FindClient(id) : null;
+
+
+    /// <summary>
+    /// Feeds a frame written by a link. Returns false when the frame is malformed (the GATT write should be failed).
+    /// Complete messages are dispatched in the background.
+    /// </summary>
+    public bool OnFrame(string linkId, int mtu, object? native, ReadOnlySpan<byte> frame)
+    {
+        var link = this.links.GetOrAdd(linkId, id => new FrameHostLink(this, id, this.CreateReassembler()));
+        link.Mtu = mtu;
+        if (native != null)
+            link.Native = native;
+
+        HubMessage? message;
+        try
+        {
+            lock (link.Reassembler)
+                message = link.Reassembler.Add(frame);
+        }
+        catch (HubProtocolException ex)
+        {
+            this.logger?.LogWarning(ex, "Bad frame from {Peer}", linkId);
+            if (ex.MessageId is { } id && link.ConnectionId != null)
+                _ = this.SendError(link, id, nameof(HubProtocolException), ex.Message);
+
+            return false;
+        }
+
+        if (message?.Kind == FrameKind.Disconnect)
+        {
+            // handled inline, in the GATT write - the client unsubscribes right after, and that must find it already gone
+            // rather than be taken for a dropped link
+            this.OnPeerGone(link.LinkId, ProtocolSerializer.ReadDisconnect(message.Payload).ToDisconnect(HubDisconnectReason.ClientDisconnect));
+        }
+        else if (message != null)
+        {
+            // calls run in the background, so a Cancel right behind its call could otherwise be looked at first and lost -
+            // the call is known to the link from here, in arrival order
+            if (message.Kind is FrameKind.Invoke or FrameKind.StreamInvoke)
+                link.Expect(message.MessageId);
+
+            _ = Task.Run(() => this.Dispatch(link, message));
+        }
+
+        return true;
+    }
+
+
+    /// <summary>
+    /// A link is gone - the client unsubscribed, disconnected or was removed. The hub holds a client whose link dropped
+    /// (rather than one that left) when it can resume.
+    /// </summary>
+    public void OnPeerGone(string linkId, HubDisconnect disconnect)
+    {
+        if (!this.links.TryRemove(linkId, out var link))
+            return;
+
+        link.CancelCalls();
+        link.ClientCalls.Close(new HubDisconnectedException("The client's link went before it answered"));
+        if (link.ConnectionId is { } id)
+            this.endpoint.Disconnected(id, link.Channel, disconnect);
+    }
+
+
+    /// <summary>
+    /// Tells links that never finished their handshake to go, and stops answering the ones still under way. The hub's own
+    /// clients are disconnected through the hub.
+    /// </summary>
+    public async Task DisconnectPending(HubDisconnect disconnect)
+    {
+        var pending = this.links.Values.Where(x => x.ConnectionId == null).ToList();
+        await Task.WhenAll(pending.Select(async link =>
+        {
+            try
+            {
+                using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+                await this.Send(link, FrameKind.Disconnect, link.NextHostMessageId(), null, ProtocolSerializer.Serialize(DisconnectInfo.From(disconnect)), cts.Token).ConfigureAwait(false);
+            }
+            catch (Exception ex)
+            {
+                this.logger?.LogInformation(ex, "Could not deliver disconnect to {Peer}", link.LinkId);
+            }
+            this.links.TryRemove(new KeyValuePair<string, FrameHostLink>(link.LinkId, link));
+        })).ConfigureAwait(false);
+
+        this.lifetime.Cancel();
+        this.lifetime = new CancellationTokenSource();
+    }
+
+
+    /// <summary>
+    /// Finds the connected client a media token was issued to
+    /// </summary>
+    public string? FindMediaToken(ReadOnlySpan<byte> token)
+    {
+        foreach (var link in this.links.Values)
+        {
+            if (link.ConnectionId is { } id && link.MediaToken is { } issued && CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(issued), token))
+                return id;
+        }
+        return null;
+    }
+
+
+    internal void Forget(FrameHostLink link)
+    {
+        this.links.TryRemove(new KeyValuePair<string, FrameHostLink>(link.LinkId, link));
+        link.CancelCalls();
+        link.ClientCalls.Close(new HubDisconnectedException("The client was disconnected before it answered"));
+    }
+
+
+    public bool AttachMediaChannel(string connectionId, IHubMediaChannel channel) => this.endpoint.AttachMediaChannel(connectionId, channel);
+
+
+    async Task Dispatch(FrameHostLink link, HubMessage message)
+    {
+        try
+        {
+            switch (message.Kind)
+            {
+                case FrameKind.Handshake:
+                    await this.OnHandshake(link, message).ConfigureAwait(false);
+                    break;
+
+                case FrameKind.Resume:
+                    await this.OnResume(link, message).ConfigureAwait(false);
+                    break;
+
+                case FrameKind.Cancel:
+                    link.Cancel(message.MessageId);
+                    break;
+
+                case FrameKind.Invoke:
+                case FrameKind.StreamInvoke:
+                    try
+                    {
+                        await this.OnInvoke(link, message).ConfigureAwait(false);
+                    }
+                    finally
+                    {
+                        // a call refused before it started never tracked itself
+                        link.Unexpect(message.MessageId);
+                    }
+                    break;
+
+                case FrameKind.Rename:
+                    await this.OnRename(link, message).ConfigureAwait(false);
+                    break;
+
+                case FrameKind.ClientCallResult:
+                    link.ClientCalls.Complete(FrameHostLink.ClientCallId(message.MessageId), message.Payload);
+                    break;
+
+                case FrameKind.ClientCallError:
+                    link.ClientCalls.Fail(FrameHostLink.ClientCallId(message.MessageId), ReadClientError(message));
+                    break;
+
+                // answered straight away, with no hub code - the round trip is the link's latency
+                case FrameKind.Ping:
+                    await this.Send(link, FrameKind.Pong, message.MessageId, null, ReadOnlyMemory<byte>.Empty, this.lifetime.Token).ConfigureAwait(false);
+                    break;
+
+                default:
+                    await this.SendError(link, message.MessageId, nameof(HubProtocolException), $"Unexpected message kind {message.Kind}").ConfigureAwait(false);
+                    break;
+            }
+        }
+        catch (Exception ex)
+        {
+            this.logger?.LogError(ex, "Unhandled error dispatching {Kind} {Id} from {Peer}", message.Kind, message.MessageId, link.LinkId);
+        }
+    }
+
+
+    static Exception ReadClientError(HubMessage message)
+    {
+        try
+        {
+            var error = ProtocolSerializer.ReadError(message.Payload);
+            return new HubRemoteException(error.ErrorType, error.Message);
+        }
+        catch (Exception ex)
+        {
+            return new HubProtocolException($"Unreadable client call error: {ex.Message}");
+        }
+    }
+
+
+    async Task OnHandshake(FrameHostLink link, HubMessage message)
+    {
+        var info = ProtocolSerializer.ReadHandshake(message.Payload);
+        string? rejection = null;
+
+        if (!this.Running)
+            rejection = "Hub is not running";
+        else if (info.ProtocolVersion != FrameCodec.ProtocolVersion)
+            rejection = $"Unsupported protocol version {info.ProtocolVersion}";
+        else if (link.ConnectionId == null)
+        {
+            // the link is the connection id - a client that resumes later keeps it on its new link
+            rejection = await this.endpoint.Connect(link.LinkId, info, link.Channel, client =>
+            {
+                client.Mtu = link.Mtu;
+            }).ConfigureAwait(false);
+
+            if (rejection == null)
+            {
+                link.ConnectionId = link.LinkId;
+
+                // the link went (unsubscribed, dropped, swept) while the hub ran OnConnectedAsync - it was gone before it
+                // had a connection to end, so the hub lets the client go here, or the central's id stays taken
+                if (!this.IsCurrent(link))
+                {
+                    this.logger?.LogInformation("{Peer} went during its handshake", link.LinkId);
+                    this.endpoint.Disconnected(link.LinkId, link.Channel, new HubDisconnect(HubDisconnectReason.ClientTimeout, "The link went during the handshake"));
+                    return;
+                }
+
+                // only a client that can come back is held
+                if (info.Resumable)
+                    link.ResumeToken = this.endpoint.EnableResume(link.LinkId);
+            }
+        }
+
+        var ack = this.CreateAck(link, rejection);
+        await this.Send(link, FrameKind.HandshakeAck, message.MessageId, null, ProtocolSerializer.Serialize(ack), this.lifetime.Token).ConfigureAwait(false);
+
+        if (rejection != null)
+        {
+            this.logger?.LogInformation("Rejected client {Peer}: {Reason}", link.LinkId, rejection);
+            this.links.TryRemove(new KeyValuePair<string, FrameHostLink>(link.LinkId, link));
+        }
+    }
+
+
+    /// <summary>
+    /// Whether the link is still the one frames from its central go to - OnPeerGone takes it out first, then looks at its
+    /// connection id, so a handshake that sets the id and then finds the link here is never missed by both
+    /// </summary>
+    bool IsCurrent(FrameHostLink link)
+    {
+        Interlocked.MemoryBarrier();
+        return this.links.TryGetValue(link.LinkId, out var current) && ReferenceEquals(current, link);
+    }
+
+
+    HandshakeAck CreateAck(FrameHostLink link, string? rejection)
+    {
+        var media = rejection == null && this.MediaChannelPsm > 0;
+        if (media)
+            link.MediaToken ??= NewToken();
+
+        var window = this.endpoint.ResumeWindow;
+        var resume = rejection == null && link.ResumeToken != null && window > TimeSpan.Zero;
+        return new HandshakeAck(
+            rejection == null,
+            rejection,
+            this.endpoint.HostName,
+            this.FileTransferPsm,
+            this.FileTransferSecure,
+            media ? this.MediaChannelPsm : (ushort)0,
+            media && this.MediaChannelSecure,
+            media ? link.MediaToken : null,
+            media ? this.MediaMaxPacketSize : 0,
+            resume ? link.ResumeToken : null,
+            resume ? (int)Math.Ceiling(window.TotalSeconds) : 0
+        )
+        {
+            Ping = rejection == null
+        };
+    }
+
+
+    /// <summary>
+    /// A client back on a new link with its resume token. Accepted, the held connection moves onto this link - same
+    /// connection id, groups and Items - the ack goes out, then the pushes it missed.
+    /// </summary>
+    async Task OnResume(FrameHostLink link, HubMessage message)
+    {
+        ResumeInfo? info = null;
+        try
+        {
+            info = ProtocolSerializer.ReadResume(message.Payload);
+        }
+        catch (Exception ex)
+        {
+            this.logger?.LogDebug(ex, "Malformed resume from {Peer}", link.LinkId);
+        }
+
+        string? rejection;
+        if (info == null)
+            rejection = "Malformed resume";
+        else if (!this.Running)
+            rejection = "Hub is not running";
+        else if (info.ProtocolVersion != FrameCodec.ProtocolVersion)
+            rejection = $"Unsupported protocol version {info.ProtocolVersion}";
+        else if (link.ConnectionId != null)
+            rejection = "Already connected";
+        else
+        {
+            rejection = await this.endpoint.Resume(
+                info.Token,
+                // only a connection made over these frames resumes over them
+                "",
+                channel => channel is FrameHostLink.LinkChannel own && ReferenceEquals(own.Session, this),
+                link.Channel,
+                connectionId =>
+                {
+                    // the new link takes over: frames from this central now belong to the held connection, and whatever
+                    // the old link still had under way is over
+                    foreach (var old in this.links.Values.Where(x => x != link && x.ConnectionId == connectionId).ToList())
+                    {
+                        this.links.TryRemove(new KeyValuePair<string, FrameHostLink>(old.LinkId, old));
+                        old.CancelCalls();
+                    }
+                    link.ConnectionId = connectionId;
+                    link.ResumeToken = info.Token;
+
+                    // gone already - there is nobody to tell; the connection is let go below
+                    if (!this.IsCurrent(link))
+                        return Task.CompletedTask;
+
+                    return this.SendLocked(link, FrameKind.HandshakeAck, message.MessageId, null, ProtocolSerializer.Serialize(this.CreateAck(link, null)), this.lifetime.Token);
+                }
+            ).ConfigureAwait(false);
+
+            if (rejection == null)
+            {
+                // the link went while the connection moved onto it: the hub holds it again (or lets it go) like any
+                // dropped link
+                if (!this.IsCurrent(link))
+                {
+                    this.logger?.LogInformation("{Peer} went while resuming", link.LinkId);
+                    this.endpoint.Disconnected(link.ConnectionId!, link.Channel, new HubDisconnect(HubDisconnectReason.ClientTimeout, "The link went while resuming"));
+                }
+                return;
+            }
+        }
+
+        this.logger?.LogInformation("Could not resume {Peer}: {Reason}", link.LinkId, rejection);
+        await this.Send(link, FrameKind.HandshakeAck, message.MessageId, null, ProtocolSerializer.Serialize(new HandshakeAck(false, rejection, this.endpoint.HostName, 0, false)), this.lifetime.Token).ConfigureAwait(false);
+        this.links.TryRemove(new KeyValuePair<string, FrameHostLink>(link.LinkId, link));
+    }
+
+
+    async Task OnRename(FrameHostLink link, HubMessage message)
+    {
+        if (link.ConnectionId is not { } id)
+        {
+            await this.SendError(link, message.MessageId, nameof(HubProtocolException), "Handshake required").ConfigureAwait(false);
+            return;
+        }
+
+        string? rejection;
+        try
+        {
+            rejection = await this.endpoint.Rename(id, ProtocolSerializer.ReadRename(message.Payload).Name, this.lifetime.Token).ConfigureAwait(false);
+        }
+        catch (HubProtocolException ex)
+        {
+            await this.SendError(link, message.MessageId, nameof(HubProtocolException), ex.Message).ConfigureAwait(false);
+            return;
+        }
+
+        if (rejection == null)
+            await this.Send(link, FrameKind.Completion, message.MessageId, null, ReadOnlyMemory<byte>.Empty, this.lifetime.Token).ConfigureAwait(false);
+        else
+            await this.SendError(link, message.MessageId, HubRemoteException.RenameRefused, rejection).ConfigureAwait(false);
+    }
+
+
+    async Task OnInvoke(FrameHostLink link, HubMessage message)
+    {
+        if (link.ConnectionId is not { } connectionId)
+        {
+            await this.SendError(link, message.MessageId, nameof(HubProtocolException), "Handshake required").ConfigureAwait(false);
+            return;
+        }
+
+        var method = message.Name ?? "";
+        var kind = this.endpoint.GetMethodKind(method);
+        var expected = message.Kind == FrameKind.StreamInvoke ? HubMethodKind.Stream : HubMethodKind.Invoke;
+        if (kind != expected)
+        {
+            var error = kind == HubMethodKind.NotFound
+                ? $"{this.endpoint.Name} has no method '{method}'"
+                : $"'{method}' is {(kind == HubMethodKind.Stream ? "a stream" : "not a stream")}";
+            await this.SendError(link, message.MessageId, "HubMethodNotFound", error).ConfigureAwait(false);
+            return;
+        }
+
+        using var cts = CancellationTokenSource.CreateLinkedTokenSource(this.lifetime.Token);
+        link.Track(message.MessageId, cts);
+        HubInvocationResult? result = null;
+        HubStreamInvocation? stream = null;
+        try
+        {
+            if (kind == HubMethodKind.Invoke)
+            {
+                result = await this.endpoint.Invoke(connectionId, method, message.Payload, cts.Token).ConfigureAwait(false);
+                await this.Send(link, FrameKind.Completion, message.MessageId, null, result.Result ?? ReadOnlyMemory<byte>.Empty, cts.Token).ConfigureAwait(false);
+            }
+            else
+            {
+                stream = this.endpoint.StartStream(connectionId, method, message.Payload, cts.Token);
+                await foreach (var item in stream.Items.WithCancellation(cts.Token).ConfigureAwait(false))
+                    await this.Send(link, FrameKind.StreamItem, message.MessageId, null, item, cts.Token).ConfigureAwait(false);
+
+                await this.Send(link, FrameKind.StreamEnd, message.MessageId, null, ReadOnlyMemory<byte>.Empty, cts.Token).ConfigureAwait(false);
+            }
+        }
+        catch (OperationCanceledException) when (cts.IsCancellationRequested)
+        {
+            // the client cancelled, left, or the host is stopping - nobody is waiting for a reply
+        }
+        catch (Exception ex)
+        {
+            this.logger?.LogWarning(ex, "{Hub}.{Method} failed", this.endpoint.Name, method);
+            await this.SendError(link, message.MessageId, HubRemoteException.TypeOf(ex), ex.Message).ConfigureAwait(false);
+        }
+        finally
+        {
+            link.Untrack(message.MessageId);
+        }
+
+        // deferred so the caller still gets this method's reply - a stream's StreamEnd or error, however it ended
+        if (result is { AbortRequested: true })
+            await this.endpoint.Disconnect(connectionId, new HubDisconnect(HubDisconnectReason.ServerDisconnect, result.AbortReason)).ConfigureAwait(false);
+        else if (stream is { AbortRequested: true })
+            await this.endpoint.Disconnect(connectionId, new HubDisconnect(HubDisconnectReason.ServerDisconnect, stream.AbortReason)).ConfigureAwait(false);
+    }
+
+
+    async Task SendError(FrameHostLink link, ushort messageId, string type, string error)
+    {
+        try
+        {
+            var payload = ProtocolSerializer.Serialize(new RemoteError(type, error));
+            await this.Send(link, FrameKind.Error, messageId, null, payload, this.lifetime.Token).ConfigureAwait(false);
+        }
+        catch (Exception ex)
+        {
+            this.logger?.LogWarning(ex, "Failed to send error to {Peer}", link.LinkId);
+        }
+    }
+
+
+    internal async Task Send(FrameHostLink link, FrameKind kind, ushort messageId, string? name, ReadOnlyMemory<byte> payload, CancellationToken cancellationToken)
+    {
+        // whole messages go out under the lock so frames for one link never interleave
+        await link.SendLock.WaitAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            await this.SendLocked(link, kind, messageId, name, payload, cancellationToken).ConfigureAwait(false);
+        }
+        finally
+        {
+            link.SendLock.Release();
+        }
+    }
+
+
+    // under the link's send lock
+    async Task SendLocked(FrameHostLink link, FrameKind kind, ushort messageId, string? name, ReadOnlyMemory<byte> payload, CancellationToken cancellationToken)
+    {
+        var notify = this.Notify ?? throw new HubException("Hub host is not running");
+        var frames = FrameCodec.Encode(kind, messageId, name, payload.Span, FrameCodec.GetFrameSize(link.Mtu));
+        foreach (var frame in frames)
+            await notify(link, frame, cancellationToken).ConfigureAwait(false);
+    }
+
+
+    MessageReassembler CreateReassembler() => new(this.options.MaxPayloadSize, this.options.ReassemblyTimeout, this.options.MaxPartialMessages);
+
+    static string NewToken() => Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(16));
+}
+
+
+/// <summary>
+/// One link (a BLE central) sending frames to a hub
+/// </summary>
+internal sealed class FrameHostLink
+{
+    // under their own lock: a call is expected from the moment its message is complete, tracked once it runs, and a
+    // Cancel finds it in either state
+    readonly Dictionary<ushort, CancellationTokenSource> inFlight = new();
+    readonly Dictionary<ushort, bool> expected = new();
+    int nextHostId;
+
+
+    public FrameHostLink(FrameHostSession session, string linkId, MessageReassembler reassembler)
+    {
+        this.LinkId = linkId;
+        this.Reassembler = reassembler;
+        this.Channel = new LinkChannel(session, this);
+    }
+
+
+    public string LinkId { get; }
+
+    /// <summary>
+    /// The hub connection on this link, once its handshake (or resume) was accepted
+    /// </summary>
+    public string? ConnectionId { get; set; }
+
+    /// <summary>
+    /// For a test that addresses its clients by connection id - the link until the client resumes elsewhere
+    /// </summary>
+    public string Id => this.ConnectionId ?? this.LinkId;
+
+    public object? Native { get; set; }
+    public int Mtu { get; set; } = 23;
+    public MessageReassembler Reassembler { get; }
+    public SemaphoreSlim SendLock { get; } = new(1, 1);
+    public string? ResumeToken { get; set; }
+
+    /// <summary>
+    /// Issued in the handshake ack when the host serves BLE media channels - the client's first frame on that channel
+    /// </summary>
+    public string? MediaToken { get; set; }
+
+    /// <summary>
+    /// How the hub reaches the client on this link
+    /// </summary>
+    public IHubPeerChannel Channel { get; }
+
+    /// <summary>
+    /// The host's calls to the client on this link, waiting for its answers
+    /// </summary>
+    public PendingClientCalls ClientCalls { get; } = new();
+
+    /// <summary>
+    /// Client call ids travel with the high bit set, like every host allocated id
+    /// </summary>
+    public static ushort ClientCallFrameId(uint id) => (ushort)(0x8000 | (id & 0x7FFF));
+    public static uint ClientCallId(ushort frameId) => (uint)(frameId & 0x7FFF);
+
+
+    /// <summary>
+    /// Host allocated ids have the high bit set so they never collide with client ids
+    /// </summary>
+    public ushort NextHostMessageId() => (ushort)(0x8000 | (Interlocked.Increment(ref this.nextHostId) & 0x7FFF));
+
+    /// <summary>
+    /// Calls on this link that arrived and haven't finished - running, or on their way to
+    /// </summary>
+    public int InFlightCount
+    {
+        get
+        {
+            lock (this.inFlight)
+                return this.inFlight.Count + this.expected.Count;
+        }
+    }
+
+
+    /// <summary>
+    /// A call arrived and is on its way to run - a Cancel for it before it runs cancels it as it starts
+    /// </summary>
+    public void Expect(ushort id)
+    {
+        lock (this.inFlight)
+            this.expected[id] = false;
+    }
+
+
+    public void Unexpect(ushort id)
+    {
+        lock (this.inFlight)
+            this.expected.Remove(id);
+    }
+
+
+    public void Track(ushort id, CancellationTokenSource cts)
+    {
+        bool cancelled;
+        lock (this.inFlight)
+        {
+            cancelled = this.expected.Remove(id, out var c) && c;
+            if (!cancelled)
+                this.inFlight[id] = cts;
+        }
+
+        if (cancelled)
+            CancelQuietly(cts);
+    }
+
+
+    public void Untrack(ushort id)
+    {
+        lock (this.inFlight)
+            this.inFlight.Remove(id);
+    }
+
+
+    public void Cancel(ushort id)
+    {
+        CancellationTokenSource? cts;
+        lock (this.inFlight)
+        {
+            if (!this.inFlight.Remove(id, out cts) && this.expected.ContainsKey(id))
+                this.expected[id] = true;
+        }
+
+        if (cts != null)
+            CancelQuietly(cts);
+    }
+
+
+    public void CancelCalls()
+    {
+        List<CancellationTokenSource> running;
+        lock (this.inFlight)
+        {
+            running = this.inFlight.Values.ToList();
+            this.inFlight.Clear();
+
+            // calls still on their way never get to run
+            foreach (var id in this.expected.Keys.ToList())
+                this.expected[id] = true;
+        }
+
+        foreach (var cts in running)
+            CancelQuietly(cts);
+    }
+
+
+    static void CancelQuietly(CancellationTokenSource cts)
+    {
+        try
+        {
+            cts.Cancel();
+        }
+        catch (ObjectDisposedException)
+        {
+        }
+    }
+
+
+    internal sealed class LinkChannel(FrameHostSession session, FrameHostLink link) : IHubPeerChannel
+    {
+        public FrameHostSession Session => session;
+        public IHubTransport? Transport => session.Transport;
+        public object? GetFeature(Type type) => link.Native is { } native && type.IsInstanceOfType(native) ? native : null;
+
+        public Task Push(string eventName, byte[] arguments, CancellationToken cancellationToken)
+            => session.Send(link, FrameKind.Push, link.NextHostMessageId(), eventName, arguments, cancellationToken);
+
+        public async Task Disconnect(HubDisconnect disconnect, CancellationToken cancellationToken)
+        {
+            try
+            {
+                await session.Send(link, FrameKind.Disconnect, link.NextHostMessageId(), null, ProtocolSerializer.Serialize(DisconnectInfo.From(disconnect)), cancellationToken).ConfigureAwait(false);
+            }
+            finally
+            {
+                // the hub has let the client go - a handshake on this link starts afresh
+                session.Forget(link);
+            }
+        }
+
+        public async Task<Task<ReadOnlyMemory<byte>>> Call(string name, byte[] arguments, CancellationToken cancellationToken)
+        {
+            var (id, answer) = link.ClientCalls.Start(
+                id => _ = this.SendCancel(id),
+                cancellationToken,
+                0x7FFF
+            );
+            try
+            {
+                await session.Send(link, FrameKind.ClientCall, ClientCallFrameId(id), name, arguments, cancellationToken).ConfigureAwait(false);
+            }
+            catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+            {
+                link.ClientCalls.Abandon(id);
+                throw;
+            }
+            catch (Exception ex)
+            {
+                link.ClientCalls.Abandon(id);
+                throw new HubDisconnectedException($"Could not send {name} to the client: {ex.Message}");
+            }
+            return answer;
+        }
+
+        async Task SendCancel(uint id)
+        {
+            try
+            {
+                using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+                await session.Send(link, FrameKind.ClientCallCancel, ClientCallFrameId(id), null, ReadOnlyMemory<byte>.Empty, cts.Token).ConfigureAwait(false);
+            }
+            catch
+            {
+                // the link is gone - the client cancels its calls itself
+            }
+        }
+
+        public Task HostRenamed(string? hostName, CancellationToken cancellationToken)
+            => session.Send(link, FrameKind.HostRenamed, link.NextHostMessageId(), null, ProtocolSerializer.Serialize(new RenameInfo(hostName)), cancellationToken);
+    }
+}

@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <!--
+            net11.0 carries the transport-free core (tested against an in-memory link) and reports Multipeer as unavailable.
+            The Apple targets add the MultipeerConnectivity link. macOS too, for AppKit apps (samples/Sample.MacOS).
+        -->
+        <TargetFrameworks>net11.0;net11.0-ios;net11.0-maccatalyst;net11.0-macos</TargetFrameworks>
+        <IsAotCompatible>true</IsAotCompatible>
+        <RootNamespace>Shiny.UniversalHubs</RootNamespace>
+        <Description>Shiny.UniversalHubs over Apple's MultipeerConnectivity - Apple devices host and join universal hubs over Wi-Fi, peer-to-peer Wi-Fi or Bluetooth with no network needed, beside BLE and HTTP</Description>
+        <PackageTags>$(PackageTags) multipeer multipeerconnectivity awdl peer-to-peer offline</PackageTags>
+    </PropertyGroup>
+    <ItemGroup>
+        <ProjectReference Include="..\Shiny.UniversalHubs\Shiny.UniversalHubs.csproj" />
+        <InternalsVisibleTo Include="Shiny.UniversalHubs.Tests" />
+    </ItemGroup>
+
+    <ItemGroup Condition="!$(TargetFramework.Contains('-'))">
+        <Compile Remove="Platforms\Apple\**\*.cs" />
+    </ItemGroup>
+</Project>

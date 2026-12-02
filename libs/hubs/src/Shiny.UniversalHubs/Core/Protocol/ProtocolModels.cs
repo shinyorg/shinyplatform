@@ -1,0 +1,108 @@
+using System.Text.Json.Serialization;
+
+namespace Shiny.UniversalHubs.Protocol;
+
+/// <summary>
+/// Sent by the client once it is subscribed to the outbox
+/// </summary>
+/// <param name="Resumable">The client can get back onto a dropped link (<see cref="FrameKind.Resume"/>), so the host may
+/// hold it rather than let it go. Absent from clients older than resume - they are never held.</param>
+public sealed record HandshakeInfo(
+    int ProtocolVersion,
+    string? Name,
+    string? AppVersion,
+    Dictionary<string, string>? Properties,
+    bool Resumable = false,
+    string? Serializer = null
+)
+{
+    /// <summary>
+    /// The client answers the host's client calls (contract delegate properties) - absent from older clients, which the
+    /// host never calls
+    /// </summary>
+    public bool ClientCalls { get; init; }
+}
+
+/// <summary>
+/// The host's answer to a handshake
+/// </summary>
+/// <param name="Accepted">Whether the client may use the hub</param>
+/// <param name="Reason">Why the client was refused</param>
+/// <param name="HostName">The host's advertised local name</param>
+/// <param name="FileTransferPsm">The L2CAP PSM serving file transfers, 0 when file transfers are not available</param>
+/// <param name="FileTransferSecure">Whether the L2CAP channel must be opened secure (Android listens on secure and insecure channels separately)</param>
+/// <param name="MediaChannelPsm">The L2CAP PSM serving media channels, 0 when media channels are not available. Absent from hosts older than media channels.</param>
+/// <param name="MediaChannelSecure">Whether the media L2CAP channel must be opened secure</param>
+/// <param name="MediaToken">This connection's media token - the client's first frame on the media channel (its UTF-8 bytes)</param>
+/// <param name="MediaMaxPacketSize">The largest media packet either side may send</param>
+/// <param name="ResumeToken">Secret proof of this connection: a client whose link drops sends it back (<see cref="FrameKind.Resume"/>) on a new link to carry on as the same connection. Null when the host doesn't hold dropped clients. Absent from hosts older than resume.</param>
+/// <param name="ResumeWindowSeconds">How long the host holds a dropped client for it to come back, 0 when it doesn't</param>
+public sealed record HandshakeAck(
+    bool Accepted,
+    string? Reason,
+    string? HostName,
+    ushort FileTransferPsm,
+    bool FileTransferSecure,
+    ushort MediaChannelPsm = 0,
+    bool MediaChannelSecure = false,
+    string? MediaToken = null,
+    int MediaMaxPacketSize = 0,
+    string? ResumeToken = null,
+    int ResumeWindowSeconds = 0
+)
+{
+    /// <summary>
+    /// The host answers <see cref="FrameKind.Ping"/> - an older host answers it with an error, so a client only pings a
+    /// host that says so
+    /// </summary>
+    public bool Ping { get; init; }
+}
+
+
+/// <summary>
+/// A client whose link dropped, back on a new link (<see cref="FrameKind.Resume"/>). The host answers with a
+/// <see cref="HandshakeAck"/>: accepted, the client carries on as the same connection - same id, groups and Items - and
+/// the pushes it missed follow; refused (the window ran out, the token is unknown), it connects again from scratch.
+/// </summary>
+/// <param name="ProtocolVersion">The client's <see cref="FrameCodec.ProtocolVersion"/></param>
+/// <param name="Token">The <see cref="HandshakeAck.ResumeToken"/> the host gave this connection</param>
+public sealed record ResumeInfo(int ProtocolVersion, string Token);
+
+/// <summary>
+/// A handler failure relayed to the caller
+/// </summary>
+public sealed record RemoteError(
+    string ErrorType,
+    string Message
+);
+
+/// <summary>
+/// One side is ending the session. Host to client: the host disconnected the client. Client to host: the client is
+/// leaving. <paramref name="Kind"/> is absent from peers older than it - read it through <see cref="ToDisconnect"/>.
+/// </summary>
+public sealed record DisconnectInfo(string? Reason, HubDisconnectReason? Kind = null)
+{
+    public static DisconnectInfo From(HubDisconnect disconnect) => new(disconnect.Message, disconnect.Reason);
+
+    /// <summary>
+    /// The disconnect this describes - <paramref name="fallback"/> when the sender didn't say why
+    /// </summary>
+    public HubDisconnect ToDisconnect(HubDisconnectReason fallback) => new(this.Kind ?? fallback, this.Reason);
+}
+
+
+/// <summary>
+/// A name changed after the handshake. Client to host (<see cref="FrameKind.Rename"/>): the client's new name - the host
+/// answers with a Completion, or an Error when it refuses. Host to client (<see cref="FrameKind.HostRenamed"/>): the
+/// host's new name. Peers older than these frames refuse a Rename and ignore a HostRenamed.
+/// </summary>
+public sealed record RenameInfo(string? Name);
+
+
+[JsonSerializable(typeof(HandshakeInfo))]
+[JsonSerializable(typeof(HandshakeAck))]
+[JsonSerializable(typeof(RemoteError))]
+[JsonSerializable(typeof(DisconnectInfo))]
+[JsonSerializable(typeof(RenameInfo))]
+[JsonSerializable(typeof(ResumeInfo))]
+internal partial class HubProtocolJsonContext : JsonSerializerContext;

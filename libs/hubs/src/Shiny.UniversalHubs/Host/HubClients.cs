@@ -1,0 +1,157 @@
+namespace Shiny.UniversalHubs;
+
+public interface IHubClients<T>
+{
+    T All { get; }
+    T AllExcept(params IEnumerable<string> excludedConnectionIds);
+    T Client(string connectionId);
+    T Clients(params IEnumerable<string> connectionIds);
+    T Group(string groupName);
+    T Groups(params IEnumerable<string> groupNames);
+    T GroupExcept(string groupName, params IEnumerable<string> excludedConnectionIds);
+
+    /// <summary>
+    /// Every connection of a user (<see cref="HubConnectedClient.UserId"/>), on every transport - user ids are compared
+    /// case-sensitively
+    /// </summary>
+    T User(string userId);
+
+    /// <summary>
+    /// Every connection of any of these users
+    /// </summary>
+    T Users(params IEnumerable<string> userIds);
+}
+
+
+public interface IHubCallerClients<T> : IHubClients<T>
+{
+    T Caller { get; }
+    T Others { get; }
+    T OthersInGroup(string groupName);
+}
+
+
+public interface IGroupManager
+{
+    Task AddToGroupAsync(string connectionId, string groupName, CancellationToken cancellationToken = default);
+    Task RemoveFromGroupAsync(string connectionId, string groupName, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Connection ids currently in a group
+    /// </summary>
+    IReadOnlyList<string> GetMembers(string groupName);
+}
+
+
+/// <summary>
+/// A resolved set of recipients. The generated push extensions (eg. push.StateChanged(state)) send through this.
+/// </summary>
+public readonly struct HubPush<TContract> where TContract : class
+{
+    readonly PushTarget target;
+    readonly IHubSerializer serializer;
+
+    internal HubPush(PushTarget target, IHubSerializer serializer)
+    {
+        this.target = target;
+        this.serializer = serializer;
+    }
+
+    [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
+    public HubArgumentWriter CreateArguments() => new(this.serializer);
+
+    [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
+    public Task Send(string eventName, HubArgumentWriter arguments, CancellationToken cancellationToken = default)
+        => this.target.Send(eventName, arguments.ToArray(), cancellationToken);
+
+    /// <summary>
+    /// Calls a client handler and returns its answer - used by the generated client call extensions
+    /// </summary>
+    [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
+    public async Task<T> Call<T>(string name, HubArgumentWriter arguments, CancellationToken cancellationToken = default)
+    {
+        var answer = await this.target.Call(name, arguments.ToArray(), cancellationToken).ConfigureAwait(false);
+        return this.serializer.Deserialize<T>(answer.Span);
+    }
+
+    internal Task<ReadOnlyMemory<byte>> CallSerialized(string name, HubArgumentWriter arguments, CancellationToken cancellationToken)
+        => this.target.Call(name, arguments.ToArray(), cancellationToken);
+
+    /// <summary>
+    /// Calls a client handler that returns Task and waits for it to finish - used by the generated client call extensions
+    /// </summary>
+    [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
+    public Task Call(string name, HubArgumentWriter arguments, CancellationToken cancellationToken = default)
+        => this.target.Call(name, arguments.ToArray(), cancellationToken);
+}
+
+
+internal sealed class PushTarget(HubRuntime runtime, Func<IEnumerable<HostPeer>> recipients)
+{
+    public Task Send(string eventName, byte[] payload, CancellationToken cancellationToken)
+        => runtime.Push(eventName, payload, recipients(), cancellationToken);
+
+    public Task<ReadOnlyMemory<byte>> Call(string name, byte[] payload, CancellationToken cancellationToken)
+        => runtime.CallClient(name, payload, recipients(), cancellationToken);
+}
+
+
+internal class HubClients<T>(HubRuntime runtime, Func<PushTarget, T> factory) : IHubClients<T>
+{
+    protected HubRuntime Runtime => runtime;
+    protected T Create(Func<IEnumerable<HostPeer>> recipients) => factory(new PushTarget(runtime, recipients));
+
+    public T All => this.Create(() => runtime.ReadyPeers);
+
+    public T AllExcept(params IEnumerable<string> excludedConnectionIds)
+    {
+        var excluded = ToSet(excludedConnectionIds);
+        return this.Create(() => runtime.ReadyPeers.Where(x => !excluded.Contains(x.Id)));
+    }
+
+    public T Client(string connectionId) => this.Create(() => runtime.ReadyPeer(connectionId));
+
+    public T Clients(params IEnumerable<string> connectionIds)
+    {
+        var ids = ToSet(connectionIds);
+        return this.Create(() => runtime.ReadyPeersById(ids));
+    }
+
+    public T Group(string groupName) => this.Create(() => runtime.PeersInGroups([groupName]));
+
+    public T Groups(params IEnumerable<string> groupNames)
+    {
+        var names = groupNames.ToList();
+        return this.Create(() => runtime.PeersInGroups(names));
+    }
+
+    public T GroupExcept(string groupName, params IEnumerable<string> excludedConnectionIds)
+    {
+        var excluded = ToSet(excludedConnectionIds);
+        return this.Create(() => runtime.PeersInGroups([groupName]).Where(x => !excluded.Contains(x.Id)));
+    }
+
+    public T User(string userId)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(userId);
+        return this.Users(userId);
+    }
+
+    public T Users(params IEnumerable<string> userIds)
+    {
+        ArgumentNullException.ThrowIfNull(userIds);
+        var users = new HashSet<string>(userIds, StringComparer.Ordinal);
+        return this.Create(() => runtime.PeersOfUsers(users));
+    }
+
+    protected static HashSet<string> ToSet(IEnumerable<string> ids) => new(ids, StringComparer.OrdinalIgnoreCase);
+}
+
+
+internal sealed class HubCallerClients<T>(HubRuntime runtime, Func<PushTarget, T> factory, string callerId)
+    : HubClients<T>(runtime, factory), IHubCallerClients<T>
+{
+    public T Caller => this.Client(callerId);
+    public T Others => this.AllExcept(callerId);
+    public T OthersInGroup(string groupName) => this.GroupExcept(groupName, callerId);
+}

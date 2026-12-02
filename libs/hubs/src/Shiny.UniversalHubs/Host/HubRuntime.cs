@@ -1,0 +1,1274 @@
+using System.Collections.Concurrent;
+using System.Runtime.CompilerServices;
+using System.Security.Cryptography;
+using System.Text;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Shiny.UniversalHubs.Protocol;
+
+namespace Shiny.UniversalHubs;
+
+/// <summary>
+/// Transport independent runtime for one hub - admits clients, runs hub methods, delivers pushes, holds dropped clients
+/// for resume and tracks groups. Every transport reaches it as an <see cref="IHubEndpoint"/> - BLE through
+/// <see cref="FrameHostSession"/>.
+/// </summary>
+internal sealed class HubRuntime : IGroupManager, IHubEndpoint
+{
+    // by connection id: clients with a live link - the ones a transport can reach right now
+    readonly ConcurrentDictionary<string, HostPeer> peers = new(StringComparer.OrdinalIgnoreCase);
+    // by connection id: every admitted client, including one held for resume (it has no link until it comes back)
+    readonly ConcurrentDictionary<string, HostPeer> connections = new(StringComparer.OrdinalIgnoreCase);
+    // group name -> connection id -> the peer that joined: a client leaving takes out only its own entries, never a later
+    // connection's that reuses its id (BLE's central UUID)
+    readonly ConcurrentDictionary<string, ConcurrentDictionary<string, HostPeer>> groups = new(StringComparer.Ordinal);
+    // makes the MaxClients check and the add one step
+    readonly object admitGate = new();
+    readonly HubDefinition registration;
+    readonly IHubDispatcher dispatcher;
+    readonly IServiceProvider services;
+    readonly HubProtocolOptions options;
+    readonly ILogger? logger;
+    readonly Func<object>? createHub;
+    CancellationTokenSource lifetime = new();
+
+
+    public HubRuntime(
+        HubDefinition registration,
+        IHubDispatcher dispatcher,
+        IServiceProvider services,
+        HubProtocolOptions options,
+        IHubSerializer serializer,
+        ILogger? logger,
+        string? name = null,
+        Func<object>? createHub = null
+    )
+    {
+        this.registration = registration;
+        this.Name = name ?? registration.HubType.Name;
+        this.createHub = createHub;
+        this.dispatcher = dispatcher;
+        this.services = services;
+        this.options = options;
+        this.Serializer = serializer;
+        this.logger = logger;
+    }
+
+
+    public HubDefinition Registration => this.registration;
+
+    /// <summary>
+    /// The hub's name in logs and errors - its class name, or the name a handler hub was added under
+    /// </summary>
+    public string Name { get; }
+    public Type ContractType => this.dispatcher.ContractType;
+    public IHubSerializer Serializer { get; }
+    public IGroupManager Groups => this;
+
+    /// <summary>
+    /// A stopped hub refuses handshakes - its characteristic may still exist when it shares a service with a running hub
+    /// </summary>
+    public bool IsRunning { get; set; }
+
+    public string? HostName { get; set; }
+
+    /// <summary>
+    /// How long a client whose link dropped is held for it to resume, zero for never (<see cref="UniversalServerOptions.ResumeWindow"/>)
+    /// </summary>
+    public TimeSpan ResumeWindow { get; set; }
+
+    /// <summary>
+    /// Pushes kept for a held client (<see cref="UniversalServerOptions.ResumeBufferSize"/>)
+    /// </summary>
+    public int ResumeBufferSize { get; set; } = 128;
+
+    /// <summary>
+    /// Which user a connection belongs to (<see cref="UniversalServerOptions.GetUserId"/>) - null for the default, the
+    /// authenticated name of the connection's ClaimsPrincipal
+    /// </summary>
+    public Func<HubConnection, string?>? GetUserId { get; set; }
+
+    /// <summary>
+    /// How long a client call waits for the answer (<see cref="UniversalServerOptions.ClientCallTimeout"/>)
+    /// </summary>
+    public TimeSpan ClientCallTimeout { get; set; } = TimeSpan.FromSeconds(30);
+
+    /// <summary>
+    /// Peers with a live link - the ones a transport can reach right now
+    /// </summary>
+    public IEnumerable<HostPeer> Peers => this.peers.Values;
+
+    /// <summary>
+    /// Admitted clients, held ones included - pushes to a held client are kept for its resume
+    /// </summary>
+    // the dictionary's own enumerator: lock-free and no snapshot copy, unlike Values, which matters once per push
+    public IEnumerable<HostPeer> ReadyPeers => this.connections.Select(x => x.Value).Where(x => x.Client != null);
+
+
+    /// <summary>
+    /// The admitted client with this connection id, held ones included - a lookup, not a scan
+    /// </summary>
+    public IEnumerable<HostPeer> ReadyPeer(string connectionId)
+        => this.connections.TryGetValue(connectionId, out var peer) && peer.Client != null ? [peer] : [];
+
+
+    /// <summary>
+    /// The admitted clients with these connection ids, held ones included
+    /// </summary>
+    public IEnumerable<HostPeer> ReadyPeersById(IEnumerable<string> connectionIds)
+        => connectionIds.SelectMany(this.ReadyPeer);
+
+
+    /// <summary>
+    /// The admitted clients - held ones included - that belong to one of these users
+    /// </summary>
+    public IEnumerable<HostPeer> PeersOfUsers(IReadOnlySet<string> userIds)
+        => this.ReadyPeers.Where(x => x.Client!.UserId is { } user && userIds.Contains(user));
+    public IReadOnlyList<HubConnectedClient> Clients => this.ReadyPeers.Select(x => x.Client!).ToList();
+
+    public event EventHandler<HubConnectedClient>? ClientConnected;
+    public event EventHandler<HubClientDisconnectedEventArgs>? ClientDisconnected;
+    public event EventHandler<HubClientRenamedEventArgs>? ClientRenamed;
+    public event EventHandler<HubMediaChannelEventArgs>? MediaChannelOpened;
+
+
+    /// <summary>
+    /// The admitted clients - held ones too - whose last channel <paramref name="channel"/> recognizes: one transport's own
+    /// </summary>
+    public IReadOnlyList<string> ConnectionIds(Func<IHubPeerChannel?, bool> channel)
+        => this.connections.Values.Where(x => x.Client != null && channel(x.Channel)).Select(x => x.Id).ToList();
+
+
+    public HubConnectedClient? FindClient(string connectionId)
+        => this.connections.TryGetValue(connectionId, out var peer) ? peer.Client : null;
+
+
+    /// <summary>
+    /// A peer by connection id - admitted, or still being admitted
+    /// </summary>
+    HostPeer? Find(string connectionId)
+        => this.connections.TryGetValue(connectionId, out var peer) ? peer : this.peers.TryGetValue(connectionId, out peer) ? peer : null;
+
+
+    /// <summary>
+    /// A link is gone - the peer unsubscribed, disconnected or was removed. A client whose link dropped (rather than one
+    /// that left or was disconnected) is held for <see cref="ResumeWindow"/> when it can resume.
+    /// </summary>
+    public void OnPeerGone(string connectionId, HubDisconnect disconnect)
+    {
+        if (!this.peers.TryRemove(connectionId, out var peer))
+            return;
+
+        if (this.CanHold(peer, disconnect))
+            this.Hold(peer, disconnect);
+        else
+            this.End(peer, disconnect);
+    }
+
+
+    bool CanHold(HostPeer peer, HubDisconnect disconnect)
+        => peer.Client != null
+           && peer.ResumeToken != null
+           && this.ResumeWindow > TimeSpan.Zero
+           && disconnect.Reason is HubDisconnectReason.ClientTimeout or HubDisconnectReason.ConnectionFailed;
+
+
+    /// <summary>
+    /// Keeps a client whose link dropped - in ConnectedClients, its groups and MaxClients - and keeps what is pushed to it,
+    /// until it resumes or the window runs out
+    /// </summary>
+    void Hold(HostPeer peer, HubDisconnect disconnect)
+    {
+        if (peer.BeginHold(disconnect) is not { } generation)
+            return;
+
+        // what was under way on the old link can't be answered on it - the transport cancels it, and the client has
+        // failed those calls itself
+        peer.CloseMedia();
+        this.logger?.LogInformation("Holding {Client} on {Hub} for {Window} to resume: {Reason}", peer.Client, this.Name, this.ResumeWindow, disconnect);
+        this.ExpireLater(peer, generation);
+    }
+
+
+    /// <summary>
+    /// Lets the client go when this hold is still on once the window is up - a later hold has its own timer
+    /// </summary>
+    void ExpireLater(HostPeer peer, int generation)
+    {
+        var window = this.ResumeWindow;
+        _ = Task.Run(async () =>
+        {
+            await Task.Delay(window).ConfigureAwait(false);
+            if (peer.TryExpireHold(generation) is { } reason)
+            {
+                this.logger?.LogInformation("{Client} did not resume on {Hub} in time", peer.Client, this.Name);
+                this.End(peer, reason);
+            }
+        });
+    }
+
+
+    /// <summary>
+    /// The client is gone for good: OnDisconnectedAsync runs and it leaves its groups
+    /// </summary>
+    void End(HostPeer peer, HubDisconnect disconnect)
+    {
+        var announced = peer.MarkGone();
+        this.peers.TryRemove(new KeyValuePair<string, HostPeer>(peer.Id, peer));
+        peer.Abort();
+        peer.CloseMedia();
+        if (peer.Client == null || !this.RemoveConnection(peer))
+            return;
+
+        var client = peer.Client;
+        this.logger?.LogInformation("Client {Client} left {Hub}: {Reason}", client, this.Name, disconnect);
+        this.Forget(peer, client, disconnect, announced);
+    }
+
+
+    /// <summary>
+    /// OnDisconnectedAsync, then the client leaves its groups - and ClientDisconnected when ClientConnected was raised for it
+    /// </summary>
+    void Forget(HostPeer peer, HubConnectedClient client, HubDisconnect disconnect, bool announced)
+    {
+        _ = Task.Run(async () =>
+        {
+            try
+            {
+                await this.RunLifecycle(peer, client, hub => hub.OnDisconnectedAsync(disconnect)).ConfigureAwait(false);
+            }
+            finally
+            {
+                this.LeaveGroups(peer);
+                if (announced)
+                    this.ClientDisconnected?.Invoke(this, new HubClientDisconnectedEventArgs(client, disconnect));
+            }
+        });
+    }
+
+
+    /// <summary>
+    /// Takes out this peer's group entries - not those of a later connection with the same id
+    /// </summary>
+    void LeaveGroups(HostPeer peer)
+    {
+        var mine = new KeyValuePair<string, HostPeer>(peer.Id, peer);
+        foreach (var group in this.groups)
+            group.Value.TryRemove(mine);
+    }
+
+
+    public async Task Push(string eventName, byte[] payload, IEnumerable<HostPeer> recipients, CancellationToken cancellationToken)
+    {
+        var targets = recipients.Where(x => x.Client != null).Distinct().ToList();
+        // immutable, so every recipient (and every held buffer) can share it
+        var item = new QueuedSend(FrameKind.Push, eventName, payload);
+        await Task.WhenAll(targets.Select(peer => this.Deliver(peer, item, cancellationToken))).ConfigureAwait(false);
+    }
+
+
+    /// <summary>
+    /// Calls a client handler on the one client <paramref name="recipients"/> names and waits for its answer. The call goes
+    /// out under the client's send lock, so it arrives after the pushes made before it.
+    /// </summary>
+    public async Task<ReadOnlyMemory<byte>> CallClient(string name, byte[] payload, IEnumerable<HostPeer> recipients, CancellationToken cancellationToken)
+    {
+        var targets = recipients.Where(x => x.Client != null).Distinct().Take(2).ToList();
+        if (targets.Count != 1)
+        {
+            throw new InvalidOperationException(targets.Count == 0
+                ? $"No client to call {name} on - the connection or user isn't connected to {this.Name}"
+                : $"{name} is a client call with an answer, so it needs exactly one client (Caller, Client(id), or a user with one connection) - these recipients are more than one");
+        }
+
+        var peer = targets[0];
+        var client = peer.Client!;
+        if (!client.AcceptsClientCalls)
+            throw new HubException($"{client} can't answer client calls - its UniversalHubs library is older than client calls");
+
+        using var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, peer.Aborted, this.lifetime.Token);
+        if (this.ClientCallTimeout > TimeSpan.Zero)
+            cts.CancelAfter(this.ClientCallTimeout);
+
+        Task<ReadOnlyMemory<byte>> answer;
+        try
+        {
+            await peer.SendLock.WaitAsync(cts.Token).ConfigureAwait(false);
+            try
+            {
+                // a held client has no link - it couldn't answer, and a call is never replayed
+                if (peer.IsHeld || peer.Channel is not { } channel)
+                    throw new HubDisconnectedException($"{client}'s link dropped - it can't take {name} until it is back");
+
+                answer = await channel.Call(name, payload, cts.Token).ConfigureAwait(false);
+            }
+            finally
+            {
+                peer.SendLock.Release();
+            }
+            return await answer.ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (!cancellationToken.IsCancellationRequested && cts.IsCancellationRequested)
+        {
+            if (peer.Aborted.IsCancellationRequested || this.lifetime.IsCancellationRequested)
+                throw new HubDisconnectedException($"{client} disconnected before it answered {name}");
+
+            throw new TimeoutException($"{client} did not answer {name} within {this.ClientCallTimeout}");
+        }
+    }
+
+
+    /// <summary>
+    /// Sends a push or host rename to one client - or keeps it for the resume when the client is held. Under the peer's
+    /// send lock, so a client gets them in the order they were made, replays first.
+    /// </summary>
+    async Task Deliver(HostPeer peer, QueuedSend item, CancellationToken cancellationToken)
+    {
+        var overflowed = false;
+        try
+        {
+            await peer.SendLock.WaitAsync(cancellationToken).ConfigureAwait(false);
+            try
+            {
+                var buffered = peer.TryBuffer(item, this.ResumeBufferSize);
+                if (buffered == HoldBuffer.NotHeld)
+                {
+                    try
+                    {
+                        await this.DeliverLocked(peer, item, cancellationToken).ConfigureAwait(false);
+                    }
+                    catch when (peer.TryBuffer(item, this.ResumeBufferSize) is var late && late != HoldBuffer.NotHeld)
+                    {
+                        // the link died under this send and the client is held now - it gets this on resume
+                        overflowed = late == HoldBuffer.Overflow;
+                    }
+                }
+                else
+                {
+                    overflowed = buffered == HoldBuffer.Overflow;
+                }
+            }
+            finally
+            {
+                peer.SendLock.Release();
+            }
+        }
+        catch (Exception ex)
+        {
+            this.logger?.LogWarning(ex, "Failed to send {Event} to {Client}", item.Name ?? item.Kind.ToString(), peer.Client);
+        }
+
+        if (overflowed && peer.TryExpireHold() is { } reason)
+        {
+            this.logger?.LogInformation("{Client} missed more than {Size} pushes while away - letting it go", peer.Client, this.ResumeBufferSize);
+            this.End(peer, reason);
+        }
+    }
+
+
+    // under the peer's send lock
+    Task DeliverLocked(HostPeer peer, QueuedSend item, CancellationToken cancellationToken)
+    {
+        if (peer.Channel == null)
+            throw new HubException("The client has no link");
+
+        return item.Kind == FrameKind.HostRenamed
+            ? peer.Channel.HostRenamed(ProtocolSerializer.ReadRename(item.Payload).Name, cancellationToken)
+            : peer.Channel.Push(item.Name ?? String.Empty, item.Payload, cancellationToken);
+    }
+
+
+    public async Task Disconnect(string connectionId, HubDisconnect disconnect)
+    {
+        if (this.Find(connectionId) is not { } peer)
+            return;
+
+        // a held client has no link to be told on
+        if (peer.IsHeld)
+        {
+            this.End(peer, disconnect);
+            return;
+        }
+
+        try
+        {
+            using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+            if (peer.Channel != null)
+                await peer.Channel.Disconnect(disconnect, cts.Token).ConfigureAwait(false);
+        }
+        catch (Exception ex)
+        {
+            this.logger?.LogInformation(ex, "Could not deliver disconnect to {Peer}", connectionId);
+        }
+        // a host-side disconnect is never held
+        this.End(peer, disconnect);
+    }
+
+
+    /// <summary>
+    /// Ends every connection of a user, on every transport - returns how many
+    /// </summary>
+    public async Task<int> DisconnectUser(string userId, HubDisconnect disconnect)
+    {
+        var ids = this.PeersOfUsers(new HashSet<string>([userId], StringComparer.Ordinal)).Select(x => x.Id).ToList();
+        await Task.WhenAll(ids.Select(x => this.Disconnect(x, disconnect))).ConfigureAwait(false);
+        return ids.Count;
+    }
+
+
+    public async Task DisconnectAll(HubDisconnect disconnect)
+    {
+        var ids = this.connections.Keys
+            .Concat(this.peers.Values.Where(x => x.Client == null).Select(x => x.Id))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+        await Task.WhenAll(ids.Select(x => this.Disconnect(x, disconnect))).ConfigureAwait(false);
+        this.lifetime.Cancel();
+        this.lifetime = new CancellationTokenSource();
+    }
+
+
+    public IEnumerable<HostPeer> PeersInGroups(IEnumerable<string> groupNames)
+    {
+        // the groups' members looked up, rather than every client scanned
+        var ids = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var name in groupNames)
+        {
+            if (this.groups.TryGetValue(name, out var members))
+                ids.UnionWith(members.Select(x => x.Key));
+        }
+        return this.ReadyPeersById(ids);
+    }
+
+
+    public Task AddToGroupAsync(string connectionId, string groupName, CancellationToken cancellationToken = default)
+    {
+        // a connection that isn't here (any more) joins nothing, as in SignalR - nothing would ever take it out again
+        if (this.Find(connectionId) is { } owner && !owner.IsGone)
+        {
+            var members = this.groups.GetOrAdd(groupName, _ => new(StringComparer.OrdinalIgnoreCase));
+            members[connectionId] = owner;
+
+            // the client left meanwhile (an OnConnectedAsync still running when it went) - its cleanup may have run already
+            if (owner.IsGone)
+                members.TryRemove(new KeyValuePair<string, HostPeer>(connectionId, owner));
+        }
+        return Task.CompletedTask;
+    }
+
+
+    public Task RemoveFromGroupAsync(string connectionId, string groupName, CancellationToken cancellationToken = default)
+    {
+        if (this.groups.TryGetValue(groupName, out var members))
+            members.TryRemove(connectionId, out _);
+
+        return Task.CompletedTask;
+    }
+
+
+    public IReadOnlyList<string> GetMembers(string groupName)
+        => this.groups.TryGetValue(groupName, out var members) ? members.Select(x => x.Key).ToList() : [];
+
+
+    const string NotResumable = "The connection can't be resumed - connect again";
+
+
+    HostPeer? FindResumable(string? token, Func<HostPeer, bool> transport)
+    {
+        if (String.IsNullOrEmpty(token))
+            return null;
+
+        var bytes = Encoding.UTF8.GetBytes(token);
+        foreach (var peer in this.connections.Values)
+        {
+            if (peer.ResumeToken is { } issued && transport(peer) && CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(issued), bytes))
+                return peer;
+        }
+        return null;
+    }
+
+
+    /// <summary>
+    /// Moves a held client - or one whose drop the host hasn't noticed yet - onto a new link. <paramref name="relink"/>
+    /// swaps the link, <paramref name="acknowledge"/> tells the client it is back, then everything kept for it is sent, all
+    /// under the send lock so nothing overtakes the replay. False when it can't be resumed (gone, or resuming already).
+    /// </summary>
+    async Task<bool> Reattach(HostPeer peer, Action relink, Func<Task> acknowledge)
+    {
+        var (claim, generation) = peer.ClaimForResume();
+        if (claim == ResumeClaim.Refused)
+            return false;
+
+        if (claim == ResumeClaim.WasAttached)
+        {
+            // the client saw the drop first - its old link is dead even though nothing reported it yet
+            this.peers.TryRemove(new KeyValuePair<string, HostPeer>(peer.Id, peer));
+            peer.CloseMedia();
+        }
+
+        List<QueuedSend> replay = [];
+        var delivered = 0;
+        await peer.SendLock.WaitAsync().ConfigureAwait(false);
+        try
+        {
+            if (peer.Overflowed)
+            {
+                peer.MarkGone();
+                _ = Task.Run(() => this.End(peer, new HubDisconnect(HubDisconnectReason.ClientTimeout, "Missed too many messages while away")));
+                return false;
+            }
+
+            relink();
+            await acknowledge().ConfigureAwait(false);
+
+            replay = peer.TakeBuffered();
+            foreach (var item in replay)
+            {
+                await this.DeliverLocked(peer, item, this.lifetime.Token).ConfigureAwait(false);
+                delivered++;
+            }
+
+            peer.FinishResume();
+            this.logger?.LogInformation("{Client} resumed on {Hub} ({Count} missed pushes replayed)", peer.Client, this.Name, replay.Count);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            // the new link failed already - hold again so it can try once more
+            this.logger?.LogInformation(ex, "Resume of {Client} on {Hub} failed", peer.Client, this.Name);
+
+            // off the link that just failed, with what it didn't get kept for the next try
+            this.peers.TryRemove(new KeyValuePair<string, HostPeer>(peer.Id, peer));
+            peer.FailResume(replay.Skip(delivered));
+
+            // a hold that started with this resume has no timer yet
+            if (claim == ResumeClaim.WasAttached)
+                this.ExpireLater(peer, generation);
+            return true;
+        }
+        finally
+        {
+            peer.SendLock.Release();
+        }
+    }
+
+
+    static string NewToken() => Convert.ToHexStringLower(RandomNumberGenerator.GetBytes(16));
+
+
+    /// <summary>
+    /// The handshake rules every transport shares. Returns null when the client is in.
+    /// </summary>
+    async Task<string?> Admit(HostPeer peer, HandshakeInfo info, Action<HubConnectedClient>? configure)
+    {
+        var hubOptions = this.registration.Options;
+        string? rejection;
+
+        // a client without one is from before serializers were named - JSON was all there was
+        var serializer = info.Serializer ?? JsonHubSerializer.FormatName;
+        if (!serializer.Equals(this.Serializer.Name, StringComparison.OrdinalIgnoreCase))
+            rejection = $"Serializer mismatch - this hub uses {this.Serializer.Name}, the client {serializer}";
+        else if (peer.Client == null && hubOptions.MaxClients is { } max && this.ReadyPeers.Count() >= max)
+            rejection = "Host is full";
+        else
+            rejection = hubOptions.ValidateClient?.Invoke(info);
+
+        if (rejection == null && peer.Client == null)
+        {
+            // registered and OnConnectedAsync completed before the ack goes out, so the client is never told it is in
+            // before the hub knows about it (and has had a chance to put it in groups)
+            var client = new HubConnectedClient(peer.Id, info.Name, info.AppVersion, info.Properties ?? new(), 0);
+            client.AcceptsClientCalls = info.ClientCalls;
+            configure?.Invoke(client);
+            rejection = this.AssignUser(peer, client);
+            if (rejection == null)
+                rejection = this.Register(peer, client, hubOptions.MaxClients);
+            if (rejection == null)
+                rejection = await this.Connected(peer, client).ConfigureAwait(false);
+        }
+        return rejection;
+    }
+
+
+    /// <summary>
+    /// Works out which user the client belongs to (<see cref="GetUserId"/>) - returns why it can't connect when that throws
+    /// </summary>
+    string? AssignUser(HostPeer peer, HubConnectedClient client)
+    {
+        // the transport's channel answers HubConnection.Get<T>() while the provider runs
+        client.Channel = peer.Channel;
+        try
+        {
+            var connection = HubConnection.From(client);
+            client.UserId = this.GetUserId is { } custom ? custom(connection) : DefaultUserId(connection);
+            return null;
+        }
+        catch (Exception ex)
+        {
+            this.logger?.LogWarning(ex, "GetUserId failed for {Client} on {Hub}", client, this.Name);
+            return ex.Message;
+        }
+    }
+
+
+    static string? DefaultUserId(HubConnection connection)
+        => connection.Get<System.Security.Claims.ClaimsPrincipal>()?.Identity is { IsAuthenticated: true, Name: { Length: > 0 } name } ? name : null;
+
+
+    /// <summary>
+    /// Takes a MaxClients slot and registers the client in one step, so two handshakes can't both take the last slot
+    /// </summary>
+    string? Register(HostPeer peer, HubConnectedClient client, int? maxClients)
+    {
+        lock (this.admitGate)
+        {
+            if (peer.IsGone)
+                return ClientLeft;
+
+            if (maxClients is { } max && this.ReadyPeers.Count() >= max)
+                return "Host is full";
+
+            peer.Client = client;
+            this.connections[peer.Id] = peer;
+            return null;
+        }
+    }
+
+
+    /// <summary>
+    /// Runs OnConnectedAsync and raises ClientConnected - unless the client left while it ran, which counts as a rejection
+    /// </summary>
+    async Task<string?> Connected(HostPeer peer, HubConnectedClient client)
+    {
+        try
+        {
+            await this.RunLifecycle(peer, client, hub => hub.OnConnectedAsync()).ConfigureAwait(false);
+        }
+        catch (Exception ex)
+        {
+            this.connections.TryRemove(new KeyValuePair<string, HostPeer>(peer.Id, peer));
+            peer.Client = null;
+            return ex.Message;
+        }
+
+        if (!peer.TryAnnounce())
+        {
+            // the link closed during OnConnectedAsync. End usually did the cleanup (with no ClientDisconnected, as there
+            // was no ClientConnected); when it ran before the client was registered, it's done here.
+            if (this.RemoveConnection(peer))
+                this.Forget(peer, client, new HubDisconnect(HubDisconnectReason.ClientTimeout, ClientLeft), false);
+
+            return ClientLeft;
+        }
+
+        this.logger?.LogInformation("Client {Client} connected to {Hub}", client, this.Name);
+        this.ClientConnected?.Invoke(this, client);
+        return null;
+    }
+
+
+    const string ClientLeft = "The client left while connecting";
+
+
+    /// <summary>
+    /// The rename rules every transport shares: ValidateClient sees the new name, then OnRenamedAsync runs. Returns null
+    /// when the client has its new name.
+    /// </summary>
+    async Task<string?> Rename(HostPeer peer, HubConnectedClient client, string? name)
+    {
+        // one rename at a time per client, so the previous name each hook sees is the one it replaced
+        await peer.RenameLock.WaitAsync().ConfigureAwait(false);
+        try
+        {
+            var previous = client.Name;
+            if (String.Equals(previous, name, StringComparison.Ordinal))
+                return null;
+
+            var info = new HandshakeInfo(FrameCodec.ProtocolVersion, name, client.AppVersion, new Dictionary<string, string>(client.Properties));
+            if (this.registration.Options.ValidateClient?.Invoke(info) is { } rejection)
+                return rejection;
+
+            client.Name = name;
+            try
+            {
+                await this.RunLifecycle(peer, client, hub => hub.OnRenamedAsync(previous)).ConfigureAwait(false);
+            }
+            catch (Exception ex)
+            {
+                client.Name = previous;
+                return ex.Message;
+            }
+
+            this.logger?.LogInformation("Client {Client} on {Hub} renamed from '{Previous}'", client, this.Name, previous);
+            this.ClientRenamed?.Invoke(this, new HubClientRenamedEventArgs(client, previous));
+            return null;
+        }
+        finally
+        {
+            peer.RenameLock.Release();
+        }
+    }
+
+
+    /// <summary>
+    /// The host has a new name - tell every connected client, over whichever transport it is on
+    /// </summary>
+    public async Task SetHostName(string? hostName, CancellationToken cancellationToken)
+    {
+        this.HostName = hostName;
+        var payload = ProtocolSerializer.Serialize(new RenameInfo(hostName));
+
+        // in order with pushes, and kept for a held client like one
+        var item = new QueuedSend(FrameKind.HostRenamed, null, payload);
+        await Task.WhenAll(this.ReadyPeers.ToList().Select(peer => this.Deliver(peer, item, cancellationToken))).ConfigureAwait(false);
+    }
+
+
+    // ---- media channels ----
+
+    public IHubMediaChannel? GetMediaChannel(string connectionId)
+        => this.connections.TryGetValue(connectionId, out var peer) && peer.Media is { IsOpen: true } media ? media : null;
+
+
+    /// <summary>
+    /// Gives a connected client its media channel - replacing (and closing) any it had - and raises MediaChannelOpened.
+    /// Returns false when the client isn't connected.
+    /// </summary>
+    public bool AttachMediaChannel(string connectionId, IHubMediaChannel channel)
+    {
+        if (!this.connections.TryGetValue(connectionId, out var peer) || peer.Client is not { } client || peer.IsHeld)
+            return false;
+
+        if (channel is FramedMediaChannel framed)
+            framed.ConnectionId = peer.Id;
+
+        var previous = peer.SetMedia(channel);
+        if (previous != null && !ReferenceEquals(previous, channel))
+            _ = previous.DisposeAsync().AsTask();
+
+        // the client may have left between the lookup and SetMedia - OnPeerGone either saw the channel or we see it gone
+        if (!this.connections.TryGetValue(connectionId, out var current) || !ReferenceEquals(current, peer) || peer.IsHeld)
+        {
+            peer.CloseMedia();
+            return false;
+        }
+
+        _ = channel.Completion.ContinueWith(_ => peer.ClearMedia(channel), TaskScheduler.Default);
+        this.logger?.LogInformation("Client {Client} opened a media channel on {Hub}", client, this.Name);
+        try
+        {
+            this.MediaChannelOpened?.Invoke(this, new HubMediaChannelEventArgs(client, channel));
+        }
+        catch (Exception ex)
+        {
+            this.logger?.LogError(ex, "MediaChannelOpened handler failed for {Client}", client);
+        }
+        return true;
+    }
+
+
+    bool IHubEndpoint.MediaChannelOpened(string connectionId, IHubMediaChannel channel)
+        => this.AttachMediaChannel(connectionId, channel);
+
+
+    // ---- IHubEndpoint: clients connected through another transport ----
+
+    public HubMethodKind GetMethodKind(string method) => this.dispatcher.GetMethodKind(method);
+
+
+    public Task<string?> Connect(string connectionId, HandshakeInfo info, IHubPeerChannel channel, CancellationToken cancellationToken)
+        => this.Connect(connectionId, info, channel, null);
+
+
+    /// <summary>
+    /// <paramref name="configure"/> fills in what the transport knows about the client (its link) before the hub hears of it
+    /// </summary>
+    public async Task<string?> Connect(string connectionId, HandshakeInfo info, IHubPeerChannel channel, Action<HubConnectedClient>? configure)
+    {
+        if (this.connections.ContainsKey(connectionId))
+            return "Connection id is already in use";
+
+        var peer = this.peers.GetOrAdd(connectionId, id => new HostPeer(id));
+        if (peer.Channel != null && !ReferenceEquals(peer.Channel, channel))
+            return "Connection id is already in use";
+
+        peer.Channel = channel;
+
+        var rejection = await this.Admit(peer, info, configure).ConfigureAwait(false);
+        if (rejection != null)
+        {
+            this.logger?.LogInformation("Rejected client {Peer}: {Reason}", peer.Id, rejection);
+            // only this attempt's peer - a newer link may already use the id
+            this.peers.TryRemove(new KeyValuePair<string, HostPeer>(peer.Id, peer));
+        }
+        return rejection;
+    }
+
+
+    public async Task<HubInvocationResult> Invoke(string connectionId, string method, ReadOnlyMemory<byte> arguments, CancellationToken cancellationToken)
+    {
+        var (peer, client) = this.GetExternal(connectionId);
+        using var cts = CancellationTokenSource.CreateLinkedTokenSource(this.lifetime.Token, peer.Aborted, cancellationToken);
+        string? abortReason = null;
+        var abortRequested = false;
+
+        await using var scope = this.services.CreateAsyncScope();
+        var hub = this.CreateHub(scope.ServiceProvider, peer, client, reason =>
+        {
+            // the transport sends the reply first, then disconnects
+            abortRequested = true;
+            abortReason = reason;
+        });
+        var result = await this.dispatcher
+            .Invoke(hub, method, new HubArgumentReader(this.Serializer, arguments), this.Serializer, cts.Token)
+            .ConfigureAwait(false);
+
+        return new HubInvocationResult(result, abortRequested, abortReason);
+    }
+
+
+    /// <summary>
+    /// For a transport that doesn't use <see cref="StartStream"/>: the abort takes effect once the stream is over, however
+    /// it ended - before the transport's StreamEnd, which only <see cref="StartStream"/> can avoid
+    /// </summary>
+    public async IAsyncEnumerable<byte[]> Stream(string connectionId, string method, ReadOnlyMemory<byte> arguments, [EnumeratorCancellation] CancellationToken cancellationToken)
+    {
+        var stream = this.StartStream(connectionId, method, arguments, cancellationToken);
+        try
+        {
+            await foreach (var item in stream.Items.WithCancellation(cancellationToken).ConfigureAwait(false))
+                yield return item;
+        }
+        finally
+        {
+            if (stream.AbortRequested)
+                await this.Disconnect(connectionId, new HubDisconnect(HubDisconnectReason.ServerDisconnect, stream.AbortReason)).ConfigureAwait(false);
+        }
+    }
+
+
+    public HubStreamInvocation StartStream(string connectionId, string method, ReadOnlyMemory<byte> arguments, CancellationToken cancellationToken)
+        => new(stream => this.RunStream(stream, connectionId, method, arguments, cancellationToken));
+
+
+    async IAsyncEnumerable<byte[]> RunStream(HubStreamInvocation stream, string connectionId, string method, ReadOnlyMemory<byte> arguments, [EnumeratorCancellation] CancellationToken cancellationToken)
+    {
+        var (peer, client) = this.GetExternal(connectionId);
+        using var cts = CancellationTokenSource.CreateLinkedTokenSource(this.lifetime.Token, peer.Aborted, cancellationToken);
+
+        await using var scope = this.services.CreateAsyncScope();
+        // the transport sends StreamEnd (or the error) first, then disconnects
+        var hub = this.CreateHub(scope.ServiceProvider, peer, client, stream.RequestAbort);
+        var items = this.dispatcher.Stream(hub, method, new HubArgumentReader(this.Serializer, arguments), this.Serializer, cts.Token);
+        await foreach (var item in items.WithCancellation(cts.Token).ConfigureAwait(false))
+            yield return item;
+    }
+
+
+    /// <summary>
+    /// Takes this peer out of the connections - only when it is still the one there, never a newer connection on its id
+    /// </summary>
+    bool RemoveConnection(HostPeer peer)
+    {
+        var entry = new KeyValuePair<string, HostPeer>(peer.Id, peer);
+        return this.connections.TryRemove(entry);
+    }
+
+
+    public void Disconnected(string connectionId, HubDisconnect disconnect) => this.OnPeerGone(connectionId, disconnect);
+
+
+    public void Disconnected(string connectionId, IHubPeerChannel channel, HubDisconnect disconnect)
+    {
+        // a link the client already replaced by resuming somewhere else
+        if (this.peers.TryGetValue(connectionId, out var peer) && ReferenceEquals(peer.Channel, channel))
+            this.OnPeerGone(connectionId, disconnect);
+    }
+
+
+    public string? EnableResume(string connectionId)
+    {
+        if (this.ResumeWindow <= TimeSpan.Zero || !this.connections.TryGetValue(connectionId, out var peer) || peer.Client == null)
+            return null;
+
+        return peer.ResumeToken ??= NewToken();
+    }
+
+
+    public Task<string?> Resume(string resumeToken, string connectionIdPrefix, IHubPeerChannel channel, Func<string, Task> accepted, CancellationToken cancellationToken)
+        // like Connect, the transport checks whether it is running - IsRunning is BLE's
+        => this.Resume(resumeToken, connectionIdPrefix, null, channel, accepted);
+
+
+    /// <summary>
+    /// Resumes a connection made through the calling transport: its id starts with <paramref name="connectionIdPrefix"/>
+    /// and, when given, <paramref name="ownChannel"/> recognizes its last channel
+    /// </summary>
+    public async Task<string?> Resume(string resumeToken, string connectionIdPrefix, Func<IHubPeerChannel, bool>? ownChannel, IHubPeerChannel channel, Func<string, Task> accepted)
+    {
+        var peer = this.FindResumable(resumeToken, x =>
+            x.Channel != null
+            && x.Id.StartsWith(connectionIdPrefix, StringComparison.Ordinal)
+            && (ownChannel == null || ownChannel(x.Channel)));
+        if (peer == null)
+            return NotResumable;
+
+        var resumed = await this.Reattach(
+            peer,
+            () =>
+            {
+                peer.Channel = channel;
+                this.peers[peer.Id] = peer;
+            },
+            () => accepted(peer.Id)
+        ).ConfigureAwait(false);
+
+        return resumed ? null : NotResumable;
+    }
+
+
+    public Task<string?> Rename(string connectionId, string? name, CancellationToken cancellationToken)
+    {
+        var (peer, client) = this.GetExternal(connectionId);
+        return this.Rename(peer, client, name);
+    }
+
+
+    (HostPeer Peer, HubConnectedClient Client) GetExternal(string connectionId)
+    {
+        if (!this.peers.TryGetValue(connectionId, out var peer) || peer.Channel == null || peer.Client is not { } client)
+            throw new HubProtocolException("Handshake required");
+
+        return (peer, client);
+    }
+
+
+    object CreateHub(IServiceProvider scope, HostPeer peer, HubConnectedClient client, Action<string?>? abort = null)
+    {
+        // a handler hub has no class to resolve - it stands in for one
+        var hub = this.createHub?.Invoke() ?? scope.GetRequiredService(this.registration.HubType);
+        abort ??= reason => _ = this.Disconnect(peer.Id, new HubDisconnect(HubDisconnectReason.ServerDisconnect, reason));
+        ((IHubInternal)hub).Initialize(new HubCallerContext(client, abort, peer.Aborted), this);
+        return hub;
+    }
+
+
+    async Task RunLifecycle(HostPeer peer, HubConnectedClient client, Func<IHubInternal, Task> action)
+    {
+        await using var scope = this.services.CreateAsyncScope();
+        var hub = (IHubInternal)this.CreateHub(scope.ServiceProvider, peer, client);
+        try
+        {
+            await action(hub).ConfigureAwait(false);
+        }
+        catch (Exception ex)
+        {
+            this.logger?.LogError(ex, "{Hub} lifecycle hook failed for {Client}", this.Name, client);
+            throw;
+        }
+    }
+}
+
+
+/// <summary>
+/// A push or host rename on its way to a client - kept while the client is held for resume
+/// </summary>
+internal sealed record QueuedSend(FrameKind Kind, string? Name, byte[] Payload);
+
+
+internal enum HoldBuffer
+{
+    NotHeld,
+    Buffered,
+    Overflow
+}
+
+
+internal enum ResumeClaim
+{
+    Refused,
+    WasHeld,
+    WasAttached
+}
+
+
+internal sealed class HostPeer(string id)
+{
+    readonly CancellationTokenSource aborted = new();
+    readonly object holdGate = new();
+    List<QueuedSend>? held;
+    HubDisconnect? holdReason;
+    HoldState state = HoldState.Attached;
+    int generation;
+    bool announced;
+
+    /// <summary>
+    /// The connection id - stays the same when the client resumes on a new link
+    /// </summary>
+    public string Id { get; } = id;
+
+    /// <summary>
+    /// Issued when the host holds dropped clients - the client proves who it is with it when it comes back
+    /// </summary>
+    public string? ResumeToken { get; set; }
+
+    /// <summary>
+    /// The link dropped and the client hasn't resumed (or been let go) yet
+    /// </summary>
+    public bool IsHeld
+    {
+        get
+        {
+            lock (this.holdGate)
+                return this.state is HoldState.Held or HoldState.Resuming;
+        }
+    }
+
+    /// <summary>
+    /// More was pushed while held than the buffer keeps
+    /// </summary>
+    public bool Overflowed { get; private set; }
+
+
+    /// <summary>
+    /// Starts holding - returns this hold's generation, or null when the peer isn't attached
+    /// </summary>
+    public int? BeginHold(HubDisconnect reason)
+    {
+        lock (this.holdGate)
+        {
+            if (this.state != HoldState.Attached)
+                return null;
+
+            this.state = HoldState.Held;
+            this.held = new();
+            this.holdReason = reason;
+            this.Overflowed = false;
+            return ++this.generation;
+        }
+    }
+
+
+    /// <summary>
+    /// Keeps <paramref name="item"/> for the resume when held. Call under the send lock.
+    /// </summary>
+    public HoldBuffer TryBuffer(QueuedSend item, int max)
+    {
+        lock (this.holdGate)
+        {
+            if (this.held == null || this.state is HoldState.Attached or HoldState.Gone)
+                return HoldBuffer.NotHeld;
+
+            if (this.held.Count >= max)
+            {
+                this.Overflowed = true;
+                return HoldBuffer.Overflow;
+            }
+            this.held.Add(item);
+            return HoldBuffer.Buffered;
+        }
+    }
+
+
+    /// <summary>
+    /// The hold ends without a resume - returns why the link dropped, or null when it isn't held (resumed, resuming or
+    /// gone). With <paramref name="generation"/>, only that hold - a timer from an earlier hold leaves a later one alone.
+    /// </summary>
+    public HubDisconnect? TryExpireHold(int? generation = null)
+    {
+        lock (this.holdGate)
+        {
+            if (this.state != HoldState.Held || (generation != null && generation != this.generation))
+                return null;
+
+            this.state = HoldState.Gone;
+            this.held = null;
+            return this.holdReason ?? new HubDisconnect(HubDisconnectReason.ClientTimeout);
+        }
+    }
+
+
+    public (ResumeClaim Claim, int Generation) ClaimForResume()
+    {
+        lock (this.holdGate)
+        {
+            switch (this.state)
+            {
+                case HoldState.Held:
+                    this.state = HoldState.Resuming;
+                    return (ResumeClaim.WasHeld, this.generation);
+
+                case HoldState.Attached:
+                    this.state = HoldState.Resuming;
+                    this.held = new();
+                    this.holdReason = new HubDisconnect(HubDisconnectReason.ClientTimeout);
+                    this.Overflowed = false;
+                    return (ResumeClaim.WasAttached, ++this.generation);
+
+                default:
+                    return (ResumeClaim.Refused, this.generation);
+            }
+        }
+    }
+
+
+    public List<QueuedSend> TakeBuffered()
+    {
+        lock (this.holdGate)
+        {
+            var items = this.held ?? new();
+            this.held = new();
+            return items;
+        }
+    }
+
+
+    public void FinishResume()
+    {
+        lock (this.holdGate)
+        {
+            if (this.state == HoldState.Resuming)
+                this.state = HoldState.Attached;
+            this.held = null;
+        }
+    }
+
+
+    /// <summary>
+    /// The new link failed during the resume - back to held, so the client can try again inside the window
+    /// </summary>
+    public void FailResume(IEnumerable<QueuedSend> undelivered)
+    {
+        lock (this.holdGate)
+        {
+            if (this.state == HoldState.Resuming)
+            {
+                this.state = HoldState.Held;
+                var kept = undelivered.ToList();
+                kept.AddRange(this.held ?? []);
+                this.held = kept;
+            }
+        }
+    }
+
+
+    /// <summary>
+    /// The client is gone for good - returns whether ClientConnected was raised for it
+    /// </summary>
+    public bool MarkGone()
+    {
+        lock (this.holdGate)
+        {
+            this.state = HoldState.Gone;
+            this.held = null;
+            return this.announced;
+        }
+    }
+
+
+    public bool IsGone
+    {
+        get
+        {
+            lock (this.holdGate)
+                return this.state == HoldState.Gone;
+        }
+    }
+
+
+    /// <summary>
+    /// Marks the client as one ClientConnected is raised for - false when it is gone already
+    /// </summary>
+    public bool TryAnnounce()
+    {
+        lock (this.holdGate)
+        {
+            if (this.state == HoldState.Gone)
+                return false;
+
+            this.announced = true;
+            return true;
+        }
+    }
+
+
+    enum HoldState
+    {
+        Attached,
+        Held,
+        Resuming,
+        Gone
+    }
+    public SemaphoreSlim SendLock { get; } = new(1, 1);
+    public SemaphoreSlim RenameLock { get; } = new(1, 1);
+    public HubConnectedClient? Client
+    {
+        get => this.client;
+        set
+        {
+            this.client = value;
+            if (value != null)
+                value.Channel = this.channel;
+        }
+    }
+    HubConnectedClient? client;
+
+    IHubMediaChannel? media;
+    public IHubMediaChannel? Media => Volatile.Read(ref this.media);
+    public IHubMediaChannel? SetMedia(IHubMediaChannel channel) => Interlocked.Exchange(ref this.media, channel);
+    public void ClearMedia(IHubMediaChannel channel) => Interlocked.CompareExchange(ref this.media, null, channel);
+
+    public void CloseMedia()
+    {
+        if (Interlocked.Exchange(ref this.media, null) is { } channel)
+            _ = channel.DisposeAsync().AsTask();
+    }
+
+    /// <summary>
+    /// How the hub reaches the client - set by the transport it is connected through
+    /// </summary>
+    public IHubPeerChannel? Channel
+    {
+        get => this.channel;
+        set
+        {
+            this.channel = value;
+            // a client that resumes on another transport's channel reports that transport from then on
+            if (this.client != null && value != null)
+                this.client.Channel = value;
+        }
+    }
+    IHubPeerChannel? channel;
+    public CancellationToken Aborted => this.aborted.Token;
+
+
+    public void Abort() => TryCancel(this.aborted);
+
+    static void TryCancel(CancellationTokenSource cts)
+    {
+        try { cts.Cancel(); }
+        catch (ObjectDisposedException) { }
+    }
+}
+
+
+/// <summary>
+/// A client left a hub
+/// </summary>
+/// <param name="Client">Who left</param>
+/// <param name="Disconnect">Why</param>
+public sealed record HubClientDisconnectedEventArgs(HubConnectedClient Client, HubDisconnect Disconnect)
+{
+    /// <summary>
+    /// <see cref="HubDisconnect.Description"/>
+    /// </summary>
+    public string Reason => this.Disconnect.Description;
+}
+
+
+/// <summary>
+/// A connected client changed its name
+/// </summary>
+/// <param name="Client">Who renamed - <see cref="HubConnectedClient.Name"/> is the new name</param>
+/// <param name="PreviousName">The name it had before</param>
+public sealed record HubClientRenamedEventArgs(HubConnectedClient Client, string? PreviousName);
