@@ -41,3 +41,12 @@ release.
 
 Follow [.agents/blog-posts.md](../blog-posts.md). Use `<NugetBadge name="Shiny.Speech" />` for this library.
 
+
+## Blazor sample embedded in the docs ("Try It In Blazor")
+
+The docs site (`docs/`, shinylib.net) hosts pages of `samples/BlazorSample` live inside documentation pages. The sample is deployed to `https://www.shinylib.net/samples/speech/` (`.github/workflows/speech-deploy-blazor-sample.yml` at the repo root); the docs load a page in an iframe with `<BlazorSample app="speech" route="<route>" />` (`docs/src/components/BlazorSample.astro`, sample URLs in `BLAZOR_SAMPLES` in `docs/src/consts.ts`). Pages embedded today: Speech, Chat, Aura and Settings (Agent is left out: CI builds without it).
+
+- **`?embed=1`** makes `App.razor` swap `MainLayout` for `Layout/EmbedLayout.razor` (detected once by `Layout/EmbedMode.cs`, so in-app links stay embedded). EmbedLayout drops the sample's navigation and hides a page's first `<h1>` (the docs page has the title). Anything a page needs from `MainLayout` (a service host, a startup call) must be in EmbedLayout too.
+- **`wwwroot/js/embed.js`** talks to the docs page over `postMessage`: it sends `shiny-embed:ready` and `{ type: 'shiny-embed:size', height, fill }`, and accepts `{ type: 'shiny-embed:theme', mode }` (put on `<html data-theme>`) and `{ type: 'shiny-embed:navigate', route }` (a sample route only) from shinylib.net / localhost. `?theme=` sets the starting scheme. The same protocol is used by every shinyorg sample — change it in all of them and in the docs component together.
+- **Sizing:** The pages are a phone-style app screen, so EmbedLayout wraps them in `.page-content.demo-fill`: the docs keeps the frame at a fixed height and the screen scrolls inside it. It also restores saved cloud-provider credentials, as MainLayout does — keep the two in step. The app is dark-only, so its background is not made transparent. A page that scrolls itself marks its root `.demo-fill` and the docs keeps the frame at its fixed height instead.
+- **Routes are a public contract.** The docs link these routes; renaming or removing a page breaks a docs page, so update `docs/` in the same change.
