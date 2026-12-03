@@ -12,21 +12,6 @@
         <PackageReleaseNotes>https://shinylib.net/release-notes</PackageReleaseNotes>
         <PackageTags>sqlite mysql sqlserver postgresql document documentdb shiny aot</PackageTags>
 
-        <!-- local / CI builds only - release.yml stamps the real version from the v* tag with -p:Version -->
-        <Version Condition="'$(Version)' == ''">0.0.0-dev</Version>
-
-        <CI Condition="'$(GITHUB_ACTIONS)' == 'true'">true</CI>
-        <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
     </PropertyGroup>
 
-    <ItemGroup>
-        <None Include="$(MSBuildThisFileDirectory)nuget.png" Pack="true" PackagePath="icon.png"/>
-        <None Include="$(MSBuildThisFileDirectory)nuget.txt" Pack="true" PackagePath="readme.txt"/>
-        <None Include="$(MSBuildThisFileDirectory)readme.md" Pack="true" PackagePath="\"/>
-    </ItemGroup>
-
-  <!-- moved from the library's former Directory.Packages.props -->
-  <PropertyGroup>
-    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
-  </PropertyGroup>
 </Project>

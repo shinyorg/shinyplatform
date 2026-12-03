@@ -13,18 +13,13 @@
 
     <PropertyGroup>
         <BaseTargetFramework>net11.0</BaseTargetFramework>
-        <Authors>Allan Ritchie</Authors>
         <DisableExtraReferences>False</DisableExtraReferences>
         <EnableDefaultCompileItems>true</EnableDefaultCompileItems>
         <Description>Shiny</Description>
         <Product>$(AssemblyName) ($(TargetFramework))</Product>
         <PackageReleaseNotes>https://shinylib.net/client/release-notes</PackageReleaseNotes>
         <PackageTags>ios android ble bluetooth bluetoothle push notifications sensors geofences gps location background jobs settings speech sensors</PackageTags>
-        <!-- local / CI builds only - release.yml stamps the real version from the v* tag with -p:Version -->
-        <Version Condition="'$(Version)' == ''">0.0.0-dev</Version>
         
-        <CI Condition="'$(GITHUB_ACTIONS)' == 'true'">true</CI>
-        <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
 
         <!--
             Platform targets are dropped on hosts that cannot build them, the same way the Windows
@@ -109,7 +104,6 @@
 
   <!-- moved from the library's former Directory.Packages.props -->
   <PropertyGroup>
-    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
     <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
     <MauiVersion>11.0.10</MauiVersion>
   </PropertyGroup>

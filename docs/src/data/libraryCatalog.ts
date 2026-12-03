@@ -157,6 +157,19 @@ export const categories: CategoryCopy[] = [
                 packages: ['Shiny.Extensions.Localization.Generator'],
                 frameworks: ['dotnet'],
             },
+            {
+                label: 'Conversions',
+                tagline: 'Convert documents, images and movies inside your app',
+                summary: 'Three independent packages that convert files in-process, with no external services: Word, Excel, CSV, HTML, PDF and Markdown documents; JPEG, PNG, WebP, HEIC and AVIF images with resizing and EXIF metadata; and MP4, MOV, MKV and WebM movies through AVFoundation or ffmpeg.',
+                highlights: [
+                    'Any document format in, any out, through one Document model',
+                    'Resize, recompress and rewrite EXIF without touching the pixels',
+                    'Hardware transcoding on Apple, ffmpeg everywhere else',
+                    'One registration call per package',
+                ],
+                packages: ['Shiny.DocumentConvert', 'Shiny.ImageConvert', 'Shiny.MovieConvert'],
+                frameworks: ['dotnet', 'maui'],
+            },
         ],
     },
     {

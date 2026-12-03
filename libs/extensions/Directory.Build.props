@@ -2,11 +2,6 @@
   <!-- shared defaults for every library (repo root Directory.Build.props); everything below overrides them -->
   <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
 
-  <PropertyGroup>
-    <!-- local / CI builds only - extensions-release.yml stamps the real version from the extensions/v* tag with -p:Version -->
-    <Version Condition="'$(Version)' == ''">0.0.0-dev</Version>
-  </PropertyGroup>
-
   <!-- root defaults this library doesn't use (left unset, as before) -->
   <PropertyGroup>
     <LangVersion></LangVersion>
@@ -48,8 +43,4 @@
         <IsAotCompatible>true</IsAotCompatible>
     </PropertyGroup>
 
-  <!-- moved from the library's former Directory.Packages.props -->
-  <PropertyGroup>
-    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
-  </PropertyGroup>
 </Project>

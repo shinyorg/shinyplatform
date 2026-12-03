@@ -12,20 +12,14 @@
         <BaseTargetFramework>net11.0</BaseTargetFramework>
         <!-- every other library also keeps a net10 build -->
         <LibraryTargetFrameworks>net10.0;$(BaseTargetFramework)</LibraryTargetFrameworks>
-        <Authors>Allan Ritchie</Authors>
         <DisableExtraReferences>False</DisableExtraReferences>
         <EnableDefaultCompileItems>true</EnableDefaultCompileItems>
         
-        <!-- local / CI builds only - release.yml stamps the real version from the v* tag with -p:Version -->
-        <Version Condition="'$(Version)' == ''">0.0.0-dev</Version>
         <Description>Shiny Mediator - A mediator pattern for all .NET Apps</Description>
         <PackageProjectUrl>https://shinylib.net/mediator</PackageProjectUrl>
         <PackageReleaseNotes>https://shinylib.net/release-notes/mediator</PackageReleaseNotes>
         <PackageTags>mediator shiny aspnet maui blazor</PackageTags>
-        <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
         
-        <CI Condition="'$(GITHUB_ACTIONS)' == 'true'">true</CI>
-        <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
     </PropertyGroup>
     
     <PropertyGroup Condition="$(TargetFramework) != 'netstandard2.0'">
@@ -33,11 +27,6 @@
         <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
         <EnableSingleFileAnalyzer>true</EnableSingleFileAnalyzer>
     </PropertyGroup>
-
-    <ItemGroup>
-        <None Include="$(MSBuildThisFileDirectory)nuget.png" Pack="true" PackagePath="icon.png" />
-        <None Include="$(MSBuildThisFileDirectory)readme.md" Pack="true" PackagePath="\" />
-    </ItemGroup>
 
   <!-- moved from the library's former Directory.Packages.props -->
   <PropertyGroup>

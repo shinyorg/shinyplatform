@@ -1,0 +1,10 @@
+{
+  "solution": {
+    "path": "shinyplatform.slnx",
+    "projects": [
+      "libs\\conversions\\src\\Shiny.DocumentConvert\\Shiny.DocumentConvert.csproj",
+      "libs\\conversions\\src\\Shiny.ImageConvert\\Shiny.ImageConvert.csproj",
+      "libs\\conversions\\src\\Shiny.MovieConvert\\Shiny.MovieConvert.csproj"
+    ]
+  }
+}

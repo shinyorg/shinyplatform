@@ -16,6 +16,7 @@ has its own readme in its folder, and versions and releases on its own.
 | Aspire (Orleans, Gluetun, tunnels) | [`libs/aspire`](libs/aspire) | [docs](https://www.shinylib.net/aspire/orleans/) |
 | ASP.NET | [`libs/aspnet`](libs/aspnet) | [docs](https://www.shinylib.net/aspnet/) |
 | Controls (MAUI + Blazor) | [`libs/controls`](libs/controls) | [docs](https://www.shinylib.net/controls/) |
+| Conversions (documents, images, movies) | [`libs/conversions`](libs/conversions) | [docs](https://www.shinylib.net/conversions/) |
 | DocumentDb | [`libs/documentdb`](libs/documentdb) | [docs](https://www.shinylib.net/documentdb/) |
 | EF Core extensions | [`libs/efcore`](libs/efcore) | [docs](https://www.shinylib.net/efcore/) |
 | Extensions (DI, reflector, serialization, stores) | [`libs/extensions`](libs/extensions) | [DI](https://www.shinylib.net/di/) · [reflector](https://www.shinylib.net/reflector/) · [serialization](https://www.shinylib.net/serialization/) · [stores](https://www.shinylib.net/stores/) |

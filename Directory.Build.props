@@ -1,21 +1,27 @@
 <Project>
   <!--
     Shared by every library. Each libs/<library>/Directory.Build.props imports this file first, so anything set here is
-    a default that a library overrides just by setting it again. Libraries with no props file of their own (health,
-    localizegen, msbuildpermissions) get this file directly.
-
-    These are the values most libraries share. A library that doesn't want one resets it in its own props (an empty
-    value restores the SDK default). Anything genuinely library-specific (versions, target frameworks, MAUI versions,
-    package tags, the icon/readme files themselves) belongs in the library's own props.
+    a default that a library overrides just by setting it again (an empty value restores the SDK default). Anything
+    genuinely library-specific (target frameworks, MAUI versions, package tags) belongs in the library's own props.
   -->
 
   <PropertyGroup Label="Library">
     <!-- the libs/<library> folder this project lives in; Directory.Packages.props scopes its exceptions with it -->
     <ShinyLibrary Condition="'$(ShinyLibrary)' == ''">$([System.Text.RegularExpressions.Regex]::Replace('$(MSBuildProjectDirectory)', '^.*[\\/]libs[\\/]([^\\/]+).*$', '$1'))</ShinyLibrary>
+    <ShinyLibraryDirectory>$(MSBuildThisFileDirectory)libs/$(ShinyLibrary)/</ShinyLibraryDirectory>
+  </PropertyGroup>
+
+  <PropertyGroup Label="Version and CI">
+    <!-- local and CI builds only: <library>-release.yml stamps the real version from the <library>/v* tag with -p:Version -->
+    <Version Condition="'$(Version)' == ''">0.0.0-dev</Version>
+    <CI Condition="'$(GITHUB_ACTIONS)' == 'true'">true</CI>
+    <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
+    <!-- every package version comes from the root Directory.Packages.props -->
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
 
   <PropertyGroup Label="Package metadata">
-    <Authors>aritchie;ShinyLib</Authors>
+    <Authors>Allan Ritchie;shinylib</Authors>
     <Owners>aritchie;shinylib</Owners>
     <Copyright>Copyright (c) $([System.DateTime]::Now.Year) Allan Ritchie</Copyright>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
@@ -30,11 +36,25 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 
+  <!--
+    Every package gets the repo's nuget.png as its icon, and as its readme the README.md in its own project folder, or
+    the library's readme when the project has none. A project or library can point ShinyPackageReadme at another file.
+    A library's nuget.txt, when it has one, packs as readme.txt (the text shown after install).
+  -->
   <PropertyGroup Label="Package files">
-    <!-- each library packs its own icon and readme under these names -->
     <PackageIcon>icon.png</PackageIcon>
     <PackageReadmeFile>readme.md</PackageReadmeFile>
+    <ShinyPackageReadme Condition="'$(ShinyPackageReadme)' == '' And Exists('$(MSBuildProjectDirectory)/README.md')">$(MSBuildProjectDirectory)/README.md</ShinyPackageReadme>
+    <ShinyPackageReadme Condition="'$(ShinyPackageReadme)' == '' And Exists('$(MSBuildProjectDirectory)/readme.md')">$(MSBuildProjectDirectory)/readme.md</ShinyPackageReadme>
+    <ShinyPackageReadme Condition="'$(ShinyPackageReadme)' == '' And Exists('$(ShinyLibraryDirectory)README.md')">$(ShinyLibraryDirectory)README.md</ShinyPackageReadme>
+    <ShinyPackageReadme Condition="'$(ShinyPackageReadme)' == '' And Exists('$(ShinyLibraryDirectory)readme.md')">$(ShinyLibraryDirectory)readme.md</ShinyPackageReadme>
   </PropertyGroup>
+
+  <ItemGroup Label="Package files">
+    <None Include="$(MSBuildThisFileDirectory)nuget.png" Pack="true" PackagePath="icon.png" Visible="false" Condition="'$(PackageIcon)' == 'icon.png'" />
+    <None Include="$(ShinyPackageReadme)" Pack="true" PackagePath="readme.md" Visible="false" Condition="'$(PackageReadmeFile)' == 'readme.md' And '$(ShinyPackageReadme)' != ''" />
+    <None Include="$(ShinyLibraryDirectory)nuget.txt" Pack="true" PackagePath="readme.txt" Visible="false" Condition="Exists('$(ShinyLibraryDirectory)nuget.txt')" />
+  </ItemGroup>
 
   <PropertyGroup Label="Release packaging" Condition="'$(Configuration)' == 'Release'">
     <GeneratePackageOnBuild>true</GeneratePackageOnBuild>

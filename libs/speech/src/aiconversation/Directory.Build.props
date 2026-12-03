@@ -7,7 +7,8 @@
         <PackageReleaseNotes>https://github.com/shinyorg/speech/releases</PackageReleaseNotes>
     </PropertyGroup>
 
-    <ItemGroup>
-        <None Include="$(MSBuildThisFileDirectory)readme.md" Pack="true" PackagePath="\" />
-    </ItemGroup>
+    <PropertyGroup>
+        <!-- every package in this folder packs this folder's readme (the root props pack it as readme.md) -->
+        <ShinyPackageReadme>$(MSBuildThisFileDirectory)readme.md</ShinyPackageReadme>
+    </PropertyGroup>
 </Project>

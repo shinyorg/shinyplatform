@@ -4,19 +4,7 @@
     <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
 
     <PropertyGroup>
-        <Authors>Allan Ritchie</Authors>
-        <Owners>aritchie;shinylib</Owners>
-
-        <PackageLicenseExpression>MIT</PackageLicenseExpression>
-        <Copyright>Copyright (c) $([System.DateTime]::Now.Year) Allan Ritchie</Copyright>
-        <PackageProjectUrl>https://shinylib.net</PackageProjectUrl>
-        <PackageIcon>icon.png</PackageIcon>
-        <PackageReadmeFile>readme.md</PackageReadmeFile>
         <PackageReleaseNotes>https://shinylib.net</PackageReleaseNotes>
-        <RepositoryUrl>https://github.com/shinyorg/shinyplatform</RepositoryUrl>
-        <RepositoryType>git</RepositoryType>
-        <CI Condition="'$(GITHUB_ACTIONS)' == 'true'">true</CI>
-        <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
 
         <DisableExtraReferences>False</DisableExtraReferences>
         <EnableDefaultCompileItems>true</EnableDefaultCompileItems>
@@ -43,10 +31,4 @@
         <EmbedUntrackedSources>True</EmbedUntrackedSources>
     </PropertyGroup>
 
-    <ItemGroup>
-
-        <!-- One shared package icon (repo-root nuget.png) for every Shiny.* package.
-             The readme is per-package and packed from each package's own Directory.Build.props. -->
-        <None Include="$(MSBuildThisFileDirectory)..\nuget.png" Pack="true" PackagePath="icon.png" Visible="false" />
-    </ItemGroup>
 </Project>

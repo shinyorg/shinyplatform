@@ -1,0 +1,29 @@
+<Project>
+  <!-- shared defaults for every library (repo root Directory.Build.props); everything below overrides them -->
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
+
+    <!--
+      Shiny.DocumentConvert, Shiny.ImageConvert and Shiny.MovieConvert. Copied from ShinyNotch, which took them from
+      shinyorg/conversions without its Android code. Every package targets net11.0; the Apple slices (ImageIO for
+      HEIC/AVIF, AVFoundation for movies) build only on a Mac, so the release workflow runs on macOS.
+    -->
+    <PropertyGroup>
+        <BaseTargetFramework>net11.0</BaseTargetFramework>
+        <TargetFrameworks>$(BaseTargetFramework)</TargetFrameworks>
+        <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('OSX'))">$(TargetFrameworks);$(BaseTargetFramework)-ios;$(BaseTargetFramework)-maccatalyst;$(BaseTargetFramework)-macos</TargetFrameworks>
+        <PackageReleaseNotes>https://github.com/shinyorg/shinyplatform/releases</PackageReleaseNotes>
+        <!-- the readmes document the API; not every public member (or parameter) has an XML comment yet -->
+        <NoWarn>$(NoWarn);CS1591;CS1573</NoWarn>
+    </PropertyGroup>
+
+    <PropertyGroup>
+        <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">15.0</SupportedOSPlatformVersion>
+        <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'maccatalyst'">17.0</SupportedOSPlatformVersion>
+        <SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'macos'">14.0</SupportedOSPlatformVersion>
+    </PropertyGroup>
+
+    <PropertyGroup Condition="'$([MSBuild]::GetTargetPlatformIdentifier($(TargetFramework)))' == 'ios' Or '$([MSBuild]::GetTargetPlatformIdentifier($(TargetFramework)))' == 'maccatalyst' Or '$([MSBuild]::GetTargetPlatformIdentifier($(TargetFramework)))' == 'macos'">
+        <DefineConstants>$(DefineConstants);APPLE;PLATFORM</DefineConstants>
+    </PropertyGroup>
+
+</Project>

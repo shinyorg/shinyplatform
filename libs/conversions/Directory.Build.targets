@@ -1,0 +1,9 @@
+<Project>
+    <!-- Platform code lives in Platforms/Apple and compiles only for the Apple targets. A targets file, because the
+         SDK adds its default Compile items after the props files run. -->
+    <ItemGroup>
+        <Compile Remove="Platforms\**\*.cs" />
+        <None Include="Platforms\**\*.cs" />
+        <Compile Include="Platforms\Apple\**\*.cs" Condition="$(DefineConstants.Contains('APPLE'))" />
+    </ItemGroup>
+</Project>

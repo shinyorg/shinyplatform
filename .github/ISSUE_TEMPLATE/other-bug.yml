@@ -18,6 +18,7 @@ body:
         - Actors (Shiny.Actors)
         - AppDeviceBridge (Shiny.AppDeviceBridge)
         - Aspire (Shiny.Aspire.*)
+        - Conversions (Shiny.DocumentConvert, Shiny.ImageConvert, Shiny.MovieConvert)
         - Firebase (Shiny.Push.FirebaseMessaging, Shiny.DocumentDb.Firestore.Mobile)
         - Localization generator (Shiny.Extensions.Localization.Generator)
         - MAUI platforms - tvOS / web (Platform.Maui.*)

@@ -10,6 +10,7 @@
   <Folder Name="/.repo/">
     <File Path="AGENTS.md" />
     <File Path="README.md" />
+    <File Path="nuget.png" />
     <File Path="RELEASING.md" />
     <File Path="LICENSE" />
     <File Path="Directory.Build.props" />
@@ -31,8 +32,6 @@
   <Folder Name="/actors/.Solution/">
     <File Path="actors.build.slnf" />
     <File Path="libs/actors/Directory.Build.props" />
-    <File Path="libs/actors/Directory.Packages.props" />
-    <File Path="libs/actors/global.json" />
     <File Path="libs/actors/nuget.config" />
     <File Path="libs/actors/README.md" />
   </Folder>
@@ -142,10 +141,7 @@
   <Folder Name="/appdevicebridge/.Solution/">
     <File Path="appdevicebridge.build.slnf" />
     <File Path="libs/appdevicebridge/Directory.Build.props" />
-    <File Path="libs/appdevicebridge/Directory.Packages.props" />
-    <File Path="libs/appdevicebridge/global.json" />
     <File Path="libs/appdevicebridge/nuget.config" />
-    <File Path="libs/appdevicebridge/nuget.png" />
     <File Path="libs/appdevicebridge/nuget.txt" />
     <File Path="libs/appdevicebridge/readme.md" />
   </Folder>
@@ -181,8 +177,6 @@
   <Folder Name="/aspire/Solution/">
     <File Path="aspire.build.slnf" />
     <File Path="libs/aspire/Directory.Build.props" />
-    <File Path="libs/aspire/Directory.Build.targets" />
-    <File Path="libs/aspire/Directory.Packages.props" />
     <File Path="libs/aspire/nuget.txt" />
     <File Path="libs/aspire/README.md" />
   </Folder>
@@ -205,12 +199,9 @@
     <Project Path="libs/aspnet/src/Shiny.AspNet.Webhooks/Shiny.AspNet.Webhooks.csproj" />
   </Folder>
   <Folder Name="/aspnet/Solution/">
-    <File Path="libs/aspnet/nuget.png" />
     <File Path="aspnet.build.slnf" />
     <File Path="libs/aspnet/Directory.Build.props" />
-    <File Path="libs/aspnet/global.json" />
     <File Path="libs/aspnet/nuget.txt" />
-    <File Path="libs/aspnet/Directory.Packages.props" />
     <File Path="libs/aspnet/readme.md" />
     <File Path="libs/aspnet/nuget.config" />
     <File Path="libs/aspnet/src/Shared/LocalServerEndpoint.cs" />
@@ -335,8 +326,6 @@
     <File Path="controls.build.slnf" />
     <File Path="libs/controls/Directory.Build.props" />
     <File Path="libs/controls/Directory.Build.targets" />
-    <File Path="libs/controls/Directory.Packages.props" />
-    <File Path="libs/controls/nuget.png" />
     <File Path="libs/controls/README.md" />
   </Folder>
   <Folder Name="/controls/Tests/">
@@ -346,6 +335,19 @@
     <Project Path="libs/controls/samples/Sample.Linux/Sample.Linux.csproj" />
     <Project Path="libs/controls/tests/Sample.UITests/Sample.UITests.csproj" />
     <Project Path="libs/controls/tests/Sample.Blazor.UITests/Sample.Blazor.UITests.csproj" />
+  </Folder>
+  <Folder Name="/conversions/">
+    <Project Path="libs/conversions/src/Shiny.DocumentConvert/Shiny.DocumentConvert.csproj" />
+    <Project Path="libs/conversions/src/Shiny.ImageConvert/Shiny.ImageConvert.csproj" />
+    <Project Path="libs/conversions/src/Shiny.MovieConvert/Shiny.MovieConvert.csproj" />
+  </Folder>
+  <Folder Name="/conversions/Solution/">
+    <File Path="libs/conversions/.gitignore" />
+    <File Path="conversions.slnf" />
+    <File Path="libs/conversions/Directory.Build.props" />
+    <File Path="libs/conversions/Directory.Build.targets" />
+    <File Path="libs/conversions/nuget.config" />
+    <File Path="libs/conversions/README.md" />
   </Folder>
   <Folder Name="/documentdb/">
     <Project Path="libs/documentdb/src/Shiny.DocumentDb/Shiny.DocumentDb.csproj" />
@@ -410,8 +412,6 @@
     <File Path="libs/documentdb/.editorconfig" />
     <File Path="documentdb.build.slnf" />
     <File Path="libs/documentdb/Directory.Build.props" />
-    <File Path="libs/documentdb/Directory.Packages.props" />
-    <File Path="libs/documentdb/global.json" />
     <File Path="libs/documentdb/nuget.config" />
     <File Path="libs/documentdb/nuget.txt" />
     <File Path="libs/documentdb/readme.md" />
@@ -459,10 +459,7 @@
   </Folder>
   <Folder Name="/efcore/.Solution/">
     <File Path="libs/efcore/Directory.Build.props" />
-    <File Path="libs/efcore/Directory.Packages.props" />
-    <File Path="libs/efcore/global.json" />
     <File Path="libs/efcore/nuget.config" />
-    <File Path="libs/efcore/nuget.png" />
     <File Path="libs/efcore/nuget.txt" />
     <File Path="libs/efcore/readme.md" />
   </Folder>
@@ -477,10 +474,8 @@
     <Project Path="libs/extensions/src/Shiny.Extensions.Stores/Shiny.Extensions.Stores.csproj" />
   </Folder>
   <Folder Name="/extensions/Solution/">
-    <File Path="libs/extensions/nuget.png" />
     <File Path="extensions.build.slnf" />
     <File Path="libs/extensions/Directory.Build.props" />
-    <File Path="libs/extensions/Directory.Packages.props" />
     <File Path="libs/extensions/readme.md" />
     <File Path="libs/extensions/nuget.config" />
   </Folder>
@@ -506,9 +501,7 @@
   <Folder Name="/firebase/Solution/">
     <File Path="libs/firebase/Directory.Build.props" />
     <File Path="libs/firebase/Directory.Build.targets" />
-    <File Path="libs/firebase/Directory.Packages.props" />
     <File Path="libs/firebase/firebase_ios/Firebase-ios.targets" />
-    <File Path="libs/firebase/nuget.png" />
     <File Path="libs/firebase/nuget.txt" />
     <File Path="libs/firebase/readme.md" />
   </Folder>
@@ -518,8 +511,6 @@
     <Project Path="libs/health/Shiny.Health/Shiny.Health.csproj" />
   </Folder>
   <Folder Name="/health/Solution Items/">
-    <File Path="libs/health/Directory.Packages.props" />
-    <File Path="libs/health/nuget.png" />
     <File Path="libs/health/readme.md" />
   </Folder>
   <Folder Name="/httpserver/">
@@ -557,7 +548,6 @@
   <Folder Name="/httpserver/.Solution/">
     <File Path="httpserver.build.slnf" />
     <File Path="libs/httpserver/Directory.Build.props" />
-    <File Path="libs/httpserver/Directory.Packages.props" />
     <File Path="libs/httpserver/readme.md" />
   </Folder>
   <Folder Name="/httpserver/Samples/">
@@ -588,8 +578,6 @@
   <Folder Name="/hubs/.Solution/">
     <File Path="hubs.build.slnf" />
     <File Path="libs/hubs/Directory.Build.props" />
-    <File Path="libs/hubs/Directory.Build.targets" />
-    <File Path="libs/hubs/Directory.Packages.props" />
     <File Path="libs/hubs/nuget.config" />
     <File Path="libs/hubs/README.md" />
   </Folder>
@@ -600,7 +588,6 @@
   </Folder>
   <Folder Name="/localizegen/Solution Items/">
     <File Path="libs/localizegen/Nuget.config" />
-    <File Path="libs/localizegen/nuget.png" />
     <File Path="libs/localizegen/README.md" />
   </Folder>
   <Folder Name="/mauiplatforms/">
@@ -625,7 +612,6 @@
   <Folder Name="/mauiplatforms/Solution/">
     <File Path="libs/mauiplatforms/Directory.Build.props" />
     <File Path="libs/mauiplatforms/maui_appletv.mp4" />
-    <File Path="libs/mauiplatforms/nuget.png" />
     <File Path="libs/mauiplatforms/readme.md" />
   </Folder>
   <Folder Name="/mauishell/">
@@ -640,9 +626,7 @@
   <Folder Name="/mauishell/Solution/">
     <File Path="libs/mauishell/readme.md" />
     <File Path="libs/mauishell/Directory.Build.props" />
-    <File Path="libs/mauishell/Directory.Build.targets" />
     <File Path="mauishell.build.slnf" />
-    <File Path="libs/mauishell/Directory.Packages.props" />
   </Folder>
   <Folder Name="/mediator/">
     <Project Path="libs/mediator/src/Shiny.Mediator.AppFunctions/Shiny.Mediator.AppFunctions.csproj" />
@@ -675,7 +659,6 @@
     <File Path="libs/mediator/readme.md" />
     <File Path="libs/mediator/.editorconfig" />
     <File Path="libs/mediator/Directory.Build.props" />
-    <File Path="libs/mediator/Directory.Packages.props" />
     <File Path="mediator.build.slnf" />
     <File Path="libs/mediator/nuget.config" />
   </Folder>
@@ -691,7 +674,6 @@
   </Folder>
   <Folder Name="/msbuildpermissions/Solution/">
     <File Path="msbuildpermissions.build.slnf" />
-    <File Path="libs/msbuildpermissions/nuget.png" />
     <File Path="libs/msbuildpermissions/nuget.txt" />
     <File Path="libs/msbuildpermissions/readme.md" />
   </Folder>
@@ -707,9 +689,6 @@
   <Folder Name="/music/Solution/">
     <File Path="music.build.slnf" />
     <File Path="libs/music/Directory.Build.props" />
-    <File Path="libs/music/Directory.Packages.props" />
-    <File Path="libs/music/global.json" />
-    <File Path="libs/music/nuget.png" />
     <File Path="libs/music/nuget.txt" />
     <File Path="libs/music/README.md" />
   </Folder>
@@ -729,7 +708,6 @@
     <File Path="libs/obd/.editorconfig" />
     <File Path="obd.build.slnf" />
     <File Path="libs/obd/Directory.Build.props" />
-    <File Path="libs/obd/Directory.Packages.props" />
     <File Path="libs/obd/nuget.config" />
     <File Path="libs/obd/nuget.txt" />
     <File Path="libs/obd/readme.md" />
@@ -743,7 +721,6 @@
   </Folder>
   <Folder Name="/pushextensions/Solution/">
     <File Path="libs/pushextensions/Directory.Build.props" />
-    <File Path="libs/pushextensions/Directory.Packages.props" />
     <File Path="libs/pushextensions/NuGet.config" />
     <File Path="libs/pushextensions/README.md" />
   </Folder>
@@ -771,8 +748,6 @@
   <Folder Name="/recogintelligence/Solution/">
     <File Path="recogintelligence.build.slnf" />
     <File Path="libs/recogintelligence/Directory.Build.props" />
-    <File Path="libs/recogintelligence/Directory.Packages.props" />
-    <File Path="libs/recogintelligence/global.json" />
     <File Path="libs/recogintelligence/nuget.config" />
     <File Path="libs/recogintelligence/nuget.txt" />
     <File Path="libs/recogintelligence/README.md" />
@@ -907,8 +882,6 @@
     <File Path="libs/shiny/nuget.config" />
     <File Path="libs/shiny/Directory.Build.props" />
     <File Path="libs/shiny/Directory.Build.targets" />
-    <File Path="libs/shiny/Directory.Packages.props" />
-    <File Path="libs/shiny/nuget.png" />
     <File Path="libs/shiny/nuget.txt" />
   </Folder>
   <Folder Name="/speech/">
@@ -919,8 +892,6 @@
   </Folder>
   <Folder Name="/speech/.Solution/">
     <File Path="speech.build.slnf" />
-    <File Path="libs/speech/Directory.Packages.props" />
-    <File Path="libs/speech/nuget.png" />
     <File Path="libs/speech/README.md" />
   </Folder>
   <Folder Name="/speech/Speech/">

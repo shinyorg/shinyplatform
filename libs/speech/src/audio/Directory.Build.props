@@ -6,7 +6,8 @@
         <PackageTags>maui audio recording playback microphone pcm shiny</PackageTags>
     </PropertyGroup>
 
-    <ItemGroup>
-        <None Include="$(MSBuildThisFileDirectory)readme.md" Pack="true" PackagePath="\" />
-    </ItemGroup>
+    <PropertyGroup>
+        <!-- every package in this folder packs this folder's readme (the root props pack it as readme.md) -->
+        <ShinyPackageReadme>$(MSBuildThisFileDirectory)readme.md</ShinyPackageReadme>
+    </PropertyGroup>
 </Project>

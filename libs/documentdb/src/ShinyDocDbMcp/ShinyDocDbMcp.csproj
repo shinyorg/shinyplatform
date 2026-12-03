@@ -12,7 +12,6 @@
         <ToolCommandName>shiny-documentdb-mcp</ToolCommandName>
         <PackageId>ShinyDocDbMcp</PackageId>
         <IsPackable>true</IsPackable>
-        <PackageReadmeFile>readme.md</PackageReadmeFile>
 
         <!-- Same call as the admin tools: ADO.NET provider clients are reflection-heavy. This is an app. -->
         <IsAotCompatible>false</IsAotCompatible>
@@ -37,10 +36,4 @@
         <PackageReference Include="Microsoft.Extensions.Configuration"/>
         <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables"/>
     </ItemGroup>
-
-    <ItemGroup>
-        <None Remove="..\..\readme.md"/>
-        <None Include="readme.md" Pack="true" PackagePath="\"/>
-    </ItemGroup>
-
 </Project>

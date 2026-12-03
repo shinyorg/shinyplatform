@@ -7,18 +7,8 @@
         <SupportedOSPlatformVersion Condition="$(TargetFramework.Contains('ios'))">15.0</SupportedOSPlatformVersion>
         <Nullable>enable</Nullable>
         <LangVersion>latest</LangVersion>
-        <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
-        <Authors>Allan Ritchie</Authors>
-        <Owners>aritchie; shinylib</Owners>
-        <PackageLicenseExpression>MIT</PackageLicenseExpression>
-        <Copyright>Copyright (c) $([System.DateTime]::Now.Year) Allan Ritchie</Copyright>
-        <PackageIcon>icon.png</PackageIcon>
-        <PackageProjectUrl>https://shinylib.net</PackageProjectUrl>
         <PackageReleaseNotes>https://shinylib.net/release-notes</PackageReleaseNotes>
         <PackageTags>shiny applehealth healthconnect healthkit</PackageTags>
-        <PackageReadmeFile>readme.md</PackageReadmeFile>
-        <RepositoryUrl>https://github.com/shinyorg/shinyplatform</RepositoryUrl>
-        <RepositoryType>git</RepositoryType>
     </PropertyGroup>
 
     <PropertyGroup Condition=" '$(Configuration)' == 'Release' ">
@@ -30,11 +20,6 @@
         <PublishRepositoryUrl>True</PublishRepositoryUrl>
         <EmbedUntrackedSources>True</EmbedUntrackedSources>
     </PropertyGroup>
-
-    <ItemGroup>
-        <None Include="..\nuget.png" Pack="true" PackagePath="icon.png" />
-        <None Include="..\readme.md" Pack="true" PackagePath="\" />
-    </ItemGroup>
 
     <PropertyGroup Condition="$(TargetFramework.Contains('android'))">
         <DefineConstants>$(DefineConstants);ANDROID</DefineConstants>

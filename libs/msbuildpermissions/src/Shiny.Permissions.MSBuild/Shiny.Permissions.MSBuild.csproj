@@ -7,16 +7,8 @@
         <RootNamespace>Shiny.Permissions.MSBuild</RootNamespace>
 
         <Description>Android Manifest Permissions and Features - iOS PList Values - MAUI Collective Permissions - but from your CSPROJ</Description>
-        <Authors>aritchie;ShinyLib</Authors>
-        <PackageLicenseExpression>MIT</PackageLicenseExpression>
-        <PackageProjectUrl>https://github.com/shinyorg/shinyplatform/tree/main/libs/msbuildpermissions</PackageProjectUrl>
-        <RepositoryUrl>https://github.com/shinyorg/shinyplatform</RepositoryUrl>
-        <RepositoryType>git</RepositoryType>
 
-        <PackageIcon>icon.png</PackageIcon>
-        <PackageReadmeFile>readme.md</PackageReadmeFile>
         <PackageReleaseNotes>https://shinylib.net/client/music/release-notes</PackageReleaseNotes>
-        <PackageProjectUrl>https://shinylib.net</PackageProjectUrl>
         <PackageTags>permissions maui android ios shiny</PackageTags>
     </PropertyGroup>
 
@@ -30,14 +22,11 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="Microsoft.Build.Framework" Version="18.4.0" ExcludeAssets="runtime"/>
-        <PackageReference Include="Microsoft.Build.Utilities.Core" Version="18.4.0" ExcludeAssets="runtime"/>
+        <PackageReference Include="Microsoft.Build.Framework" ExcludeAssets="runtime"/>
+        <PackageReference Include="Microsoft.Build.Utilities.Core" ExcludeAssets="runtime"/>
     </ItemGroup>
 
     <ItemGroup>
         <None Include="build\**" Pack="true" PackagePath="build\"/>
-        <None Include="..\..\nuget.png" Pack="true" PackagePath="icon.png"/>
-        <None Include="..\..\nuget.txt" Pack="true" PackagePath="readme.txt"/>
-        <None Include="..\..\readme.md" Pack="true" PackagePath="\"/>
     </ItemGroup>
 </Project>

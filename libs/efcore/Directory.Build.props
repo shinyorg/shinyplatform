@@ -2,11 +2,6 @@
   <!-- shared defaults for every library (repo root Directory.Build.props); everything below overrides them -->
   <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
 
-  <PropertyGroup>
-    <!-- local / CI builds only - efcore-release.yml stamps the real version from the efcore/v* tag with -p:Version -->
-    <Version Condition="'$(Version)' == ''">0.0.0-dev</Version>
-  </PropertyGroup>
-
     <PropertyGroup>
         <BaseTargetFramework>net11.0</BaseTargetFramework>
 
@@ -15,14 +10,4 @@
         <PackageTags>efcore entityframeworkcore entity-framework shiny</PackageTags>
     </PropertyGroup>
 
-    <ItemGroup>
-        <None Include="$(MSBuildThisFileDirectory)nuget.png" Pack="true" PackagePath="icon.png"/>
-        <None Include="$(MSBuildThisFileDirectory)nuget.txt" Pack="true" PackagePath="readme.txt"/>
-        <None Include="$(MSBuildThisFileDirectory)readme.md" Pack="true" PackagePath="\"/>
-    </ItemGroup>
-
-  <!-- moved from the library's former Directory.Packages.props -->
-  <PropertyGroup>
-    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
-  </PropertyGroup>
 </Project>

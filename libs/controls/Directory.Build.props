@@ -3,7 +3,6 @@
   <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
 
     <PropertyGroup>
-        <Authors>Allan Ritchie</Authors>
 
         <BaseTargetFramework>net11.0</BaseTargetFramework>
         <MauiVersion>11.0.10</MauiVersion>
@@ -17,19 +16,7 @@
         <PackageProjectUrl>https://shinylib.net/controls/</PackageProjectUrl>
         <PackageReleaseNotes>https://shinylib.net/controls/release-notes/</PackageReleaseNotes>
         <PackageTags>maui blazor shiny scheduler agenda calendar pill fab securitypin markdown imagezoom</PackageTags>
-        <CI Condition="'$(GITHUB_ACTIONS)' == 'true'">true</CI>
-        <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
         <!-- releases stamp the version from the git tag (release.yml passes -p:Version); everything else is a dev build -->
-        <Version Condition="'$(Version)' == ''">0.0.0-dev</Version>
     </PropertyGroup>
 
-    <ItemGroup>
-        <None Include="$(MSBuildThisFileDirectory)nuget.png" Pack="true" PackagePath="icon.png" />
-        <None Include="$(MSBuildThisFileDirectory)README.md" Pack="true" PackagePath="readme.md" />
-    </ItemGroup>
-
-  <!-- moved from the library's former Directory.Packages.props -->
-  <PropertyGroup>
-    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
-  </PropertyGroup>
 </Project>

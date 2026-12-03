@@ -31,7 +31,7 @@ Conventions every library workflow follows (keep them when editing or adding one
 ### Every library is tag-driven
 
 Nothing reaches NuGet from a push to `main`: a library ships only when its `<library>/vX.Y.Z` tag is pushed. The tag is the version. Nothing gets bumped in the repo: untagged builds
-are `0.0.0-dev` (`Version` in the library's `Directory.Build.props`), and the release workflow stamps `-p:Version`
+are `0.0.0-dev` (`Version` in the root `Directory.Build.props`), and the release workflow stamps `-p:Version`
 from the tag.
 
 ```bash
@@ -103,7 +103,7 @@ The repo serves one GitHub Pages site from the `gh-pages` branch:
 ## Adding a library
 
 1. `libs/<library>/` with its own `nuget.config` and a `Directory.Build.props` that starts by importing the root one
-   (copy the `<Import>` line and the `0.0.0-dev` version block from any library). Put only what differs from the root
+   (copy the `<Import>` line from any library; version, authors, icon and readme come from the root). Put only what differs from the root
    in it. Package versions go in the root `Directory.Packages.props`; no `global.json`, no library package file. Notes go in `.agents/libraries/<library>.md`, skills in
    `skills/plugins/shiny/skills/<skill>/`.
 2. Add its projects to `shinyplatform.slnx` under a `/<library>/` solution folder, and write

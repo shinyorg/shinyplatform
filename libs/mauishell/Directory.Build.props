@@ -4,26 +4,12 @@
 
     <PropertyGroup>
         <BaseTargetFramework>net11.0</BaseTargetFramework>
-        <Authors>Allan Ritchie</Authors>
         <DisableExtraReferences>False</DisableExtraReferences>
         <EnableDefaultCompileItems>true</EnableDefaultCompileItems>
-        <!-- local builds only - CI stamps the real version from the v* tag (see .github/workflows/release.yml) -->
-        <Version>0.0.1-local</Version>
         <Description>Shiny MAUI Shell - Make .NET MAUI shell a pleasant experience</Description>
         <PackageProjectUrl>https://shinylib.net/maui/shell</PackageProjectUrl>
         <PackageReleaseNotes>https://shinylib.net/maui/shell/release-notes/</PackageReleaseNotes>
         <PackageTags>maui shell shiny navigation</PackageTags>
-        <CI Condition="'$(GITHUB_ACTIONS)' == 'true'">true</CI>
-        <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
     </PropertyGroup>
 
-    <ItemGroup>
-        <None Include="$(MSBuildThisFileDirectory)nuget.png" Pack="true" PackagePath="icon.png" />
-        <None Include="$(MSBuildThisFileDirectory)readme.md" Pack="true" PackagePath="\" />
-    </ItemGroup>
-
-  <!-- moved from the library's former Directory.Packages.props -->
-  <PropertyGroup>
-    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
-  </PropertyGroup>
 </Project>

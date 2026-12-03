@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Convert images between JPEG, PNG, WebP, GIF, BMP, ICO, HEIC and AVIF, resize them, set compression quality, and read and write EXIF metadata</Description>
+        <PackageTags>shiny image convert resize jpeg png webp heic avif exif metadata</PackageTags>
+    </PropertyGroup>
+    <ItemGroup>
+        <PackageReference Include="SkiaSharp" />
+        <PackageReference Include="MetadataExtractor" />
+    </ItemGroup>
+</Project>

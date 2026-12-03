@@ -6,7 +6,7 @@ published, and nothing ever publishes from a push to `main`.
 
 ## The tag is the version
 
-There is no version number in the repo to bump. Each library's `Directory.Build.props` sets `0.0.0-dev` for local and
+There is no version number in the repo to bump. The root `Directory.Build.props` sets `0.0.0-dev` for local and
 CI builds; the release workflow reads the version from the tag and passes `-p:Version=<version>` to every build and
 pack step.
 
@@ -17,7 +17,7 @@ pack step.
 | `firebase/vX.Y.Z` | Firebase push line (push + Firebase/Firestore bindings) |
 | `firebase/firestore-vX.Y.Z` | Firebase Firestore line (`Shiny.DocumentDb.Firestore.Mobile`); needs a `firebase/v*` tag behind it, so release the push line first if the bindings changed |
 
-`<library>` is the folder name under `libs/`: actors, appdevicebridge, aspire, aspnet, controls, documentdb, efcore,
+`<library>` is the folder name under `libs/`: actors, appdevicebridge, aspire, aspnet, controls, conversions, documentdb, efcore,
 extensions, firebase, health, httpserver, hubs, localizegen, mauiplatforms, mauishell, mediator, msbuildpermissions,
 music, obd, pushextensions, recogintelligence, shiny, speech.
 

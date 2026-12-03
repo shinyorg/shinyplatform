@@ -118,7 +118,7 @@ Key design points when extending:
 - **`recogintelligence.build.slnf` is the shipping surface** — the 11 `src/` projects, nothing else. The Sample never builds in CI (it needs the gitignored ONNX models), and neither do the tests. **Add a new package to `recogintelligence.build.slnf` or it is silently never published.**
 - **Versioning: the release tag is the version.** Push `recogintelligence/vX.Y.Z` (or `recogintelligence/vX.Y.Z-beta.1`) (running `recogintelligence: Release` by hand is a dry run); `recogintelligence-release.yml` builds at that version, pushes to NuGet and creates the GitHub release. Untagged builds are `0.0.0-dev`; nothing is bumped in the repo, and pushes to `main` never publish.
 - **Packing happens on build, not via `dotnet pack`**: `Directory.Build.props` sets `GeneratePackageOnBuild` + `PackageOutputPath=artifacts/` for `Configuration=Release` only, so every package (and `.snupkg`) lands in one folder the workflow uploads and pushes. Debug builds pack nothing.
-- Shared package metadata (authors, MIT, icon, readme, repo url) lives in `Directory.Build.props`; each csproj supplies only its own `<Description>`. `nuget.png`/`nuget.txt` are the standard Shiny package assets. Tests and the Sample carry `IsPackable=false`.
+- Shared package metadata (authors, MIT, icon, readme, repo url) lives in the root and library `Directory.Build.props`; each csproj supplies only its own `<Description>`. The icon is the repo-root `nuget.png`; the library's `nuget.txt` packs as `readme.txt`. Tests and the Sample carry `IsPackable=false`.
 
 ## Documentation site
 

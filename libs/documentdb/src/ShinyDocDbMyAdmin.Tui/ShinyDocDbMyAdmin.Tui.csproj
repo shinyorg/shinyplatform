@@ -12,7 +12,6 @@
         <ToolCommandName>shinydocdb</ToolCommandName>
         <PackageId>ShinyDocDbMyAdmin.Tui</PackageId>
         <IsPackable>true</IsPackable>
-        <PackageReadmeFile>readme.md</PackageReadmeFile>
 
         <!--
           The ADO.NET provider clients and the AI clients are reflection-heavy, so the repo-wide AOT/trim
@@ -47,15 +46,4 @@
         <PackageReference Include="Microsoft.Extensions.Logging"/>
         <PackageReference Include="Microsoft.Extensions.Logging.Configuration"/>
     </ItemGroup>
-
-    <!--
-      This project's own readme. Directory.Build.props packs the repo-root readme.md into every package
-      because every other package here is the library; drop it for this one or two files land at the
-      package root under the same name.
-    -->
-    <ItemGroup>
-        <None Remove="..\..\readme.md"/>
-        <None Include="readme.md" Pack="true" PackagePath="\"/>
-    </ItemGroup>
-
 </Project>

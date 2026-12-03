@@ -8,15 +8,12 @@
   </PropertyGroup>
 
     <PropertyGroup>
-        <Authors>Allan Ritchie</Authors>
         <DisableExtraReferences>False</DisableExtraReferences>
         <EnableDefaultCompileItems>true</EnableDefaultCompileItems>
         <Product>$(AssemblyName) ($(TargetFramework))</Product>
         <PackageReleaseNotes>https://shinylib.net</PackageReleaseNotes>
         <PackageTags>firebase shiny fcm firebase firestore ios android maui</PackageTags>
 
-        <CI Condition="'$(GITHUB_ACTIONS)' == 'true'">true</CI>
-        <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
     </PropertyGroup>
     
     <!--
@@ -53,8 +50,4 @@
         <DefineConstants>$(DefineConstants);APPLE;PLATFORM</DefineConstants>
     </PropertyGroup>
 
-  <!-- moved from the library's former Directory.Packages.props -->
-  <PropertyGroup>
-    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
-  </PropertyGroup>
 </Project>

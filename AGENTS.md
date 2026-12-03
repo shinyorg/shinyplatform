@@ -42,14 +42,18 @@ skills/                  the `shiny` plugin, the ONLY copy of every skill (skill
   without a `global.json` opt-in `dotnet test` uses VSTest mode, and MTP 2 has no VSTest bridge.
   `.github/scripts/run-tests.sh <folder|project>...` runs several and fails if any failed.
 - **Build properties are layered.** The root `Directory.Build.props` holds the defaults every library shares
-  (package metadata, `Nullable`, `LangVersion=latest`, `ImplicitUsings`, icon/readme names, the Release packaging
-  set, and `ShinyLibrary`: the `libs/<library>` folder a project lives in). Each `libs/<library>/Directory.Build.props`
-  imports it first, then holds only what's genuinely that library's: target frameworks, MAUI version, the
-  `0.0.0-dev` default version, central package management on/off, and explicit resets (an empty value) of any root
-  default the library doesn't use. Change a root default only after checking it changes no library's effective
+  (authors and package metadata, the `0.0.0-dev` default version, `CI`/`ContinuousIntegrationBuild`, central package
+  management, `Nullable`, `LangVersion=latest`, `ImplicitUsings`, the Release packaging set, and `ShinyLibrary`: the
+  `libs/<library>` folder a project lives in). It also packs every package's icon and readme: the root `nuget.png` as
+  `icon.png`, and the `README.md` in the project's own folder (else the library's readme) as `readme.md`; a project can
+  point `ShinyPackageReadme` at another file, and a library's `nuget.txt` packs as `readme.txt`. Each
+  `libs/<library>/Directory.Build.props` imports it first, then holds only what's genuinely that library's: target
+  frameworks, MAUI version, package tags, and explicit resets (an empty value) of any root default the library doesn't
+  use. Change a root default only after checking it changes no library's effective
   value, by comparing evaluated properties before and after.
 - **Package versions live in one file.** The root `Directory.Packages.props` pins every package once, at the
-  newest version any library needs. The few exceptions sit at its bottom as `PackageVersion Update` items scoped to
+  newest version any library needs (mauiplatforms alone opts out of central package management: its projects pin
+  MAUI/SkiaSharp/Controls through its props, and its web SDK ships a versioned implicit reference). The few exceptions sit at its bottom as `PackageVersion Update` items scoped to
   one library (`Condition="'$(ShinyLibrary)' == '…'"`), sometimes also to a net10.0 slice; each says why. Prefer
   moving a library forward over adding an exception. shiny and httpserver use
   `CentralPackageTransitivePinningEnabled`, so every pin also applies to their transitive dependencies: after
@@ -75,6 +79,7 @@ skills/                  the `shiny` plugin, the ONLY copy of every skill (skill
 | Aspire | [`libs/aspire`](libs/aspire) | — | `aspire/` | shiny-aspire-orleans | tag | tag `aspire/vX.Y.Z` |
 | ASP.NET | [`libs/aspnet`](libs/aspnet) | [notes](.agents/libraries/aspnet.md) | `aspnet/` | shiny-aspnet, shiny-web-hosting | tag | tag `aspnet/vX.Y.Z` |
 | Controls (MAUI + Blazor) | [`libs/controls`](libs/controls) | [notes](.agents/libraries/controls.md) | `controls/` | shiny-controls | tag | tag `controls/vX.Y.Z` |
+| Conversions (documents, images, movies) | [`libs/conversions`](libs/conversions) | [notes](.agents/libraries/conversions.md) | `conversions/` | — | tag | tag `conversions/vX.Y.Z` |
 | DocumentDb | [`libs/documentdb`](libs/documentdb) | [notes](.agents/libraries/documentdb.md) | `documentdb/` | shiny-documentdb | tag | tag `documentdb/vX.Y.Z` |
 | EF Core extensions | [`libs/efcore`](libs/efcore) | [notes](.agents/libraries/efcore.md) | `efcore/` | shiny-efcore | tag | tag `efcore/vX.Y.Z` |
 | Extensions (DI, reflector, serialization, stores) | [`libs/extensions`](libs/extensions) | [notes](.agents/libraries/extensions.md) | `di/`, `reflector/`, `serialization/`, `stores/` | shiny-di, shiny-reflector, shiny-serialization, shiny-stores | tag | tag `extensions/vX.Y.Z` |
@@ -93,7 +98,7 @@ skills/                  the `shiny` plugin, the ONLY copy of every skill (skill
 | Recognition intelligence | [`libs/recogintelligence`](libs/recogintelligence) | [notes](.agents/libraries/recogintelligence.md) | `faceintelligence/`, `voiceintelligence/`, `documentintelligence/` | — | tag | tag `recogintelligence/vX.Y.Z` |
 | Speech, AI conversation, audio | [`libs/speech`](libs/speech) | [notes](.agents/libraries/speech.md) | `speech/`, `aiconversation/`, `audio/` | shiny-speech, shiny-aiconversation | tag | tag `speech/vX.Y.Z` |
 
-"tag" means the version is the git tag: `Directory.Build.props` defaults to `0.0.0-dev` and the release workflow
+"tag" means the version is the git tag: the root `Directory.Build.props` defaults to `0.0.0-dev` and the release workflow
 stamps `-p:Version` from the tag, so **there is no version to bump in the repo**. See
 [.agents/ci-and-releases.md](.agents/ci-and-releases.md) for how each kind releases.
 

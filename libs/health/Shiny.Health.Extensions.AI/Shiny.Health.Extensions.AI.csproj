@@ -7,18 +7,8 @@
         <LangVersion>latest</LangVersion>
         <ImplicitUsings>enable</ImplicitUsings>
         <IsAotCompatible>true</IsAotCompatible>
-        <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
-        <Authors>Allan Ritchie</Authors>
-        <Owners>aritchie; shinylib</Owners>
-        <PackageLicenseExpression>MIT</PackageLicenseExpression>
-        <Copyright>Copyright (c) $([System.DateTime]::Now.Year) Allan Ritchie</Copyright>
-        <PackageIcon>icon.png</PackageIcon>
-        <PackageProjectUrl>https://shinylib.net</PackageProjectUrl>
         <PackageReleaseNotes>https://shinylib.net/release-notes</PackageReleaseNotes>
         <PackageTags>shiny health ai aifunction mcp healthkit healthconnect aot</PackageTags>
-        <PackageReadmeFile>readme.md</PackageReadmeFile>
-        <RepositoryUrl>https://github.com/shinyorg/shinyplatform</RepositoryUrl>
-        <RepositoryType>git</RepositoryType>
     </PropertyGroup>
 
     <PropertyGroup Condition=" '$(Configuration)' == 'Release' ">
@@ -32,8 +22,6 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <None Include="..\nuget.png" Pack="true" PackagePath="icon.png" />
-        <None Include="..\readme.md" Pack="true" PackagePath="\" />
         <PackageReference Include="Microsoft.Extensions.AI.Abstractions" />
         <ProjectReference Include="..\Shiny.Health\Shiny.Health.csproj" />
     </ItemGroup>

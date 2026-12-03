@@ -209,7 +209,7 @@ doesn't".
   runner and toolchain pins (.NET SDK, Xcode) match `release.yml`: bump them together. **The samples are not built in
   CI**, so build them locally after API changes (`-f net11.0-ios`, `-f net11.0-android`, and `Sample.MacOS`). Every
   package the libraries and tests use must be on nuget.org, or restore fails.
-- **Package icon**: `nuget.png` packs as `icon.png` for every package.
+- **Package icon**: the repo-root `nuget.png` packs as `icon.png` for every package (root `Directory.Build.props`).
 - Skills live in the repo-root `skills/plugins/shiny/skills/` - edit them there. Merging to `main` publishes them
   (users install the plugin from this repo); there is no per-release skills sync.
 

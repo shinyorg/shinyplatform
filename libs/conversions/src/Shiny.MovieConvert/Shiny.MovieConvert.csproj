@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Transcode movies between MP4, MOV, M4V, MKV, AVI and WebM and read their metadata - AVFoundation on Apple platforms, an installed ffmpeg elsewhere</Description>
+        <PackageTags>shiny movie video convert transcode mp4 mov mkv webm ffmpeg avfoundation</PackageTags>
+    </PropertyGroup>
+    <!-- iOS and Mac Catalyst can't start processes, so only AVFoundation runs there (MovieConverter leaves ffmpeg out);
+         FfmpegOptions stays, since AddMovieConvert takes it everywhere -->
+    <ItemGroup Condition="'$([MSBuild]::GetTargetPlatformIdentifier($(TargetFramework)))' == 'ios' Or '$([MSBuild]::GetTargetPlatformIdentifier($(TargetFramework)))' == 'maccatalyst'">
+        <Compile Remove="Ffmpeg\FfmpegEngine.cs;Ffmpeg\FfmpegLocator.cs;Ffmpeg\FfmpegArguments.cs" />
+    </ItemGroup>
+</Project>

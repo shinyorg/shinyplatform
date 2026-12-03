@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <Description>Convert documents between Word, Excel, CSV, HTML, PDF, Markdown and plain text, and read their metadata - pure .NET, no Office or native tools</Description>
+        <PackageTags>shiny document convert word docx excel xlsx csv html pdf markdown</PackageTags>
+    </PropertyGroup>
+    <ItemGroup>
+        <PackageReference Include="DocumentFormat.OpenXml" />
+        <PackageReference Include="PdfPig" />
+        <PackageReference Include="PeachPDF" />
+        <PackageReference Include="AngleSharp" />
+    </ItemGroup>
+</Project>

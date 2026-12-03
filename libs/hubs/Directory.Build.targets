@@ -1,6 +1,0 @@
-<Project>
-    <ItemGroup Condition="'$(IsPackable)' != 'false'">
-        <None Include="$(MSBuildThisFileDirectory)nuget.png" Pack="true" PackagePath="icon.png" Visible="false" />
-        <None Include="$(MSBuildThisFileDirectory)$(PackageReadmeSource)" Pack="true" PackagePath="README.md" Visible="false" />
-    </ItemGroup>
-</Project>

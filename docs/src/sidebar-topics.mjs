@@ -212,6 +212,14 @@ export const sidebarTopics = [
           { label: 'Release Notes', link: 'localizegen/release-notes', dateCreated: '2026-02-26', dateUpdated: '2026-02-26' }
         ]
       },
+      {
+        label: 'Conversions',
+        jumpTo: true,
+        items:[
+          { label: 'Getting Started', link: 'conversions/', dateCreated: '2026-12-02', dateUpdated: '2026-12-02' },
+          { label: 'Release Notes', link: 'conversions/release-notes', dateCreated: '2026-12-02', dateUpdated: '2026-12-02' }
+        ]
+      },
       { label: 'AI Skills', link: 'foundation/ai-skills', dateCreated: '2026-04-22', dateUpdated: '2026-04-22' },
       { label: 'Apps & Samples Built with Shiny', link: 'foundation/apps', dateCreated: '2026-06-11', dateUpdated: '2026-06-11' },
       { label: 'NuGets', link: 'foundation/nugets', dateCreated: '2026-09-23', dateUpdated: '2026-09-23' },

@@ -9,6 +9,9 @@
 
     <PropertyGroup>
         <BaseTargetFramework>net11.0</BaseTargetFramework>
+        <!-- The one library outside central package management: its projects pin MAUI, SkiaSharp and Shiny Controls through
+             the properties below, and its Platform.Maui.Web SDK ships a versioned implicit PackageReference to consumers. -->
+        <ManagePackageVersionsCentrally>false</ManagePackageVersionsCentrally>
         <!-- Web apps and libraries: the SDK's browser platform (BROWSER constants, browser asset selection in NuGet). -->
         <WebTargetFramework>$(BaseTargetFramework)-browser</WebTargetFramework>
         <MauiVersion>11.0.10</MauiVersion>
@@ -26,6 +29,8 @@
         <PlatformsPackageVersion Condition="'$(ReleaseVersion)' != ''">$(ReleaseVersion)</PlatformsPackageVersion>
         <PlatformsPackageVersion Condition="'$(ReleaseVersion)' == ''">$(NextVersion)-$(PreviewLabel)</PlatformsPackageVersion>
         <PackageVersion>$(PlatformsPackageVersion)</PackageVersion>
+        <!-- assemblies carry the package version (the root default is 0.0.0-dev, which these packages don't use) -->
+        <Version>$(PlatformsPackageVersion)</Version>
         <TvOSPackageVersion>$(PlatformsPackageVersion)</TvOSPackageVersion>
         <WebPackageVersion>$(PlatformsPackageVersion)</WebPackageVersion>
         <Description>MAUI Platforms</Description>
@@ -34,16 +39,10 @@
         <PackageTags>shiny maui platforms essentials tvos web</PackageTags>
         <Authors>aritchie;redth</Authors>
 
-        <CI Condition="'$(GITHUB_ACTIONS)' == 'true'">true</CI>
-        <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
     </PropertyGroup>
 
     <PropertyGroup Condition="'$(Configuration)' == 'Release'">
         <PackageOutputPath>$(MSBuildThisFileDirectory)artifacts/nuget</PackageOutputPath>
     </PropertyGroup>
 
-    <ItemGroup>
-        <None Include="$(MSBuildThisFileDirectory)nuget.png" Pack="true" PackagePath="icon.png" />
-        <None Include="$(MSBuildThisFileDirectory)readme.md" Pack="true" PackagePath="\" />
-    </ItemGroup>
 </Project>
