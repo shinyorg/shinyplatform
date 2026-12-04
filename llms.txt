@@ -13,6 +13,8 @@ This file lists the available documentation pages so language models can quickly
 - [Accessory Setup | Getting Started](https://www.shinylib.net/client/accessorysetup/): The system's own accessory pairing sheet for your BLE device in .NET - AccessorySetupKit on iOS 18+ and CompanionDeviceManager on Android, with no MFi and no location or general Bluetooth prompt. Picked accessories open as Shiny.BluetoothLE peripherals.
 - [Accessory Setup | Platform Setup](https://www.shinylib.net/client/accessorysetup/platform/): Info.plist and AndroidManifest entries for Shiny.BluetoothLE.AccessorySetup, and how to fall back to a normal BLE scan where the system picker isn't available
 - [Age Signals](https://www.shinylib.net/client/agesignals/): Read the user's age range as the app store shares it - Apple Declared Age Range and Google Play Age Signals - for app store accountability laws like Texas SB 2420
+- [AirPlay | Getting Started](https://www.shinylib.net/client/airplay/): Discover AirPlay devices, stream audio to AirPlay speakers, Apple TV, HomePod and Macs, stream the whole device's audio, and make an app an AirPlay speaker from .NET on iOS, Android, Mac Catalyst, macOS, Windows and Linux
+- [AirPlay | Platform Setup](https://www.shinylib.net/client/airplay/platform/): Info.plist entries, entitlements, Android manifest permissions and Linux packages Shiny.AirPlay needs on iOS, Mac Catalyst, macOS, Android, Windows and Linux, and how each platform plays and captures audio
 - [App Functions](https://www.shinylib.net/client/appfunctions/): Declare your app's functions once in C# and expose them to Siri, Spotlight, Shortcuts and Apple Intelligence (App Intents) and to Gemini (Android AppFunctions)
 - [AI Tools](https://www.shinylib.net/client/appfunctions/ai-tools/): Hand the app functions Siri and Gemini call to your own in-app LLM as Microsoft.Extensions.AI tools
 - [Delegates & In-App Calls](https://www.shinylib.net/client/appfunctions/delegates/): Gate and observe every App Function call with delegates, and call functions in-process through the dispatcher
@@ -619,6 +621,8 @@ This file lists the available documentation pages so language models can quickly
 - [Playback & Volume](https://www.shinylib.net/audio/playback/): Play overlapping audio clips with IAudioPlayer, stop each one on its own, meter the output and read or set the system volume.
 - [Recording](https://www.shinylib.net/audio/recording/): Record the microphone to a 16 kHz mono WAV file with IAudioRecorder, keep a raw and a processed take, and read or write WAV yourself.
 - [Audio | Try It In Blazor](https://www.shinylib.net/audio/try-blazor/): Run the live Audio demo from the Shiny Speech Blazor sample, right in the page
+- [Conversions](https://www.shinylib.net/conversions/): Convert documents, images and movies in-process - Word, Excel, CSV, HTML, PDF, Markdown, JPEG, PNG, WebP, HEIC, AVIF, MP4, MOV, MKV and WebM
+- [Conversions Release Notes](https://www.shinylib.net/conversions/release-notes/)
 - [Dependency Injection](https://www.shinylib.net/di/)
 - [Advanced Registration](https://www.shinylib.net/di/advanced/)
 - [AI Tools](https://www.shinylib.net/di/ai-tools/)
@@ -896,7 +900,7 @@ This file lists the available documentation pages so language models can quickly
 - [Speech Releases](https://www.shinylib.net/speech/release-notes/)
 - [Speech | Try It In Blazor](https://www.shinylib.net/speech/try-blazor/): Run the live Speech demos from the Shiny Speech Blazor sample, right in the page
 - [Typecast](https://www.shinylib.net/speech/typecast/)
-- [Whisper (Linux, On-Device)](https://www.shinylib.net/speech/whisper/)
+- [Whisper (On-Device)](https://www.shinylib.net/speech/whisper/)
 - [Stores](https://www.shinylib.net/stores/)
 - [Persistent Properties](https://www.shinylib.net/stores/persistent-services/)
 - [Stores Release Notes](https://www.shinylib.net/stores/release-notes/)

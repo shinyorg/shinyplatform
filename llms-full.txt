@@ -17291,6 +17291,444 @@ It returns `false` where the platform has no such sheet. On Google Play, declare
 
 ---
 
+# AirPlay | Getting Started
+
+Source: https://www.shinylib.net/client/airplay/
+
+> Discover AirPlay devices, stream audio to AirPlay speakers, Apple TV, HomePod and Macs, stream the whole device's audio, and make an app an AirPlay speaker from .NET on iOS, Android, Mac Catalyst, macOS, Windows and Linux
+
+Send your app's audio, or everything the device is playing, to AirPlay speakers, Apple TV, HomePod and
+Macs, and turn an Android tablet, Mac, Windows PC or Raspberry Pi into an AirPlay speaker. The protocol
+is implemented in managed code and shared by every platform, so an Android phone or a Linux box streams
+to a HomePod the same way an iPhone does. Built on `Shiny.Core`, so it runs in any Shiny host: MAUI,
+console, service, or daemon.
+
+| | |
+|---------|---------|
+| GitHub |  |
+| Downloads |  |
+
+## Read this first
+
+- **Audio only.** Screen mirroring, video and photos need Apple's FairPlay keys, which Apple licenses
+  only to hardware makers, so they aren't possible on any platform.
+  `AirPlaySenderCapabilities.ScreenMirroring` and `AirPlayReceiverCapabilities.VideoReceiving` exist only
+  to say so and are never set.
+- **iOS can send but not receive.** Mac Catalyst can do both.
+- **The receiver is an AirPlay 1 (RAOP) speaker.** Senders can stream to it, but can't group it into
+  AirPlay 2 multi-room playback.
+- **iOS suspends the app in the background** unless it is playing audio itself, which stops a stream.
+
+## Two protocols, picked per device
+
+| | AirPlay 1 (RAOP) | AirPlay 2 realtime audio |
+|---|---|---|
+| Devices | Third-party speakers and AV receivers, AirPort Express, shairport-sync | Apple TV, HomePod, the macOS AirPlay Receiver |
+| Pairing | None (RSA/AES where the device asks for it) | HomeKit: transient automatically, or a one-time PIN |
+| Remote buttons (DACP) | ✅ | ❌ |
+
+`Connect` chooses for you; `session.Protocol` says which one it used. Set
+`AirPlayConnectOptions.Protocol` to force one.
+
+## What each platform can do
+
+Every sender and receiver publishes a `Capabilities` flags property. Read it at runtime and branch on it;
+anything missing throws `AirPlayNotSupportedException`.
+
+| | iOS | Mac Catalyst | macOS | Android | Windows | Linux |
+|---|---|---|---|---|---|---|
+| Discover + stream PCM | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Stream system audio | ❌ | ❌ | ✅ 13+ | ✅ 10+ | ✅ | ✅ |
+| Pairing (Apple TV / HomePod / Mac) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| System route picker | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ |
+| Receive audio | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Receiver plays to the speakers itself | — | ✅ | ✅ | ✅ | ✅ | ✅ with `libpulse-simple` |
+| Screen mirroring / video | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
+
+Linux and other plain .NET hosts use the `net11.0` build. A macOS or Windows console app on `net11.0` can
+stream and receive in `Manual` mode, but has no speaker output or system audio capture: use the
+platform target framework for those.
+
+## Setup
+
+```bash
+dotnet add package Shiny.AirPlay
+```
+
+```csharp
+using Shiny;
+
+builder.Services.AddAirPlaySender();     // IAirPlaySender
+builder.Services.AddAirPlayReceiver();   // IAirPlayReceiver
+```
+
+Both register `Shiny.Net.Discovery`'s mDNS browser if it isn't registered yet. Each platform needs a
+little setup: Bonjour services and the local network prompt on Apple, manifest permissions on Android.
+See [Platform Setup](/client/airplay/platform/).
+
+## Find a device
+
+```csharp
+using Shiny.AirPlay;
+
+public class SpeakerFinder(IAirPlaySender sender)
+{
+    public async Task<AirPlayDevice?> Find(string name, CancellationToken ct)
+    {
+        await sender.RequestAccess(ct: ct);   // the local network prompt on iOS / Mac Catalyst
+
+        using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        cts.CancelAfter(TimeSpan.FromSeconds(8));
+        try
+        {
+            await foreach (var change in sender.Discover(cts.Token))
+            {
+                if (change.Type != AirPlayDeviceChangeType.Disappeared &&
+                    change.Device.SupportsAudio &&
+                    change.Device.Name.Contains(name, StringComparison.OrdinalIgnoreCase))
+                    return change.Device;
+            }
+        }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested) { }
+        return null;
+    }
+}
+```
+
+`Discover` runs until you cancel it. Apple devices advertise both `_raop._tcp` and `_airplay._tcp`; the two
+are merged into one `AirPlayDevice`, so a device is often reported as `Appeared` from one advertisement and
+then `Updated` when the other arrives.
+
+| `AirPlayDevice` | |
+|---|---|
+| `Name`, `Model`, `HostName`, `Addresses` | What the device advertises |
+| `RaopPort`, `AirPlayPort` | The ports of each advertisement (0 until it arrives) |
+| `Features` | The device's AirPlay feature flags |
+| `SupportsAudio` | False for video-only, FairPlay-only devices |
+| `Pairing` | `None`, `Transient` or `Pin` |
+| `RequiresPassword` | Pass `AirPlayConnectOptions.Password` |
+
+## Stream audio
+
+```csharp
+public async Task Play(AirPlayDevice device, Stream pcm, CancellationToken ct)
+{
+    // pcm: signed 16-bit little-endian, 44.1 kHz, stereo, interleaved (session.Format)
+    await using var session = await sender.Connect(device, new AirPlayConnectOptions { Volume = 0.5 }, ct);
+    await session.SetMetadata(new AirPlayMetadata { Title = "My Track", Artist = "Me" }, ct);
+
+    await session.CopyFrom(pcm, ct);          // Write() paces itself in real time
+    await Task.Delay(session.Latency, ct);    // let the device play out its buffer before disposing
+}
+```
+
+- **Only 44.1 kHz, 16-bit, stereo PCM.** The library doesn't decode MP3 or AAC: decode and resample first.
+- `Write` waits while its 500 ms buffer is full, so a loop of `Write` calls streams in real time. When the
+  app stops writing, silence is sent so the device's clock keeps running.
+- `Latency` (about two seconds) is how far behind the device plays. Wait that long before disposing, or the
+  end is cut off.
+- You can hold several sessions at once, one per speaker. They aren't sample-synchronized with each other.
+
+### Control the session
+
+```csharp
+await session.SetVolume(0.3);                       // 0 (mute) to 1
+await session.SetProgress(position, duration);      // the device's progress bar
+await session.SetMetadata(new AirPlayMetadata
+{
+    Title = "My Track",
+    Artwork = jpegBytes,
+    ArtworkMimeType = "image/jpeg"
+});
+
+await session.Pause();     // stops sending and drops the device's buffer
+await session.Resume();
+await session.Flush();     // after a seek or skip
+
+session.RemoteCommand += (_, command) =>
+{
+    // Play, Pause, Next, Previous, VolumeUp... from the speaker's own buttons (AirPlay 1 devices)
+};
+
+session.StateChanged += (_, state) =>
+{
+    // Connecting, Streaming, Paused, Disconnected, Faulted - the device can drop the session at any time
+};
+```
+
+Both events are raised on a background thread.
+
+## Stream the whole device's audio
+
+On Android 10+, macOS 13+, Windows and Linux, a session can send everything the device is playing instead
+of what you write:
+
+```csharp
+if (sender.Capabilities.HasFlag(AirPlaySenderCapabilities.SystemAudioCapture))
+{
+    await sender.RequestAccess(systemAudio: true);
+
+    await using var session = await sender.Connect(device);
+    await session.StartSystemAudio();   // Android shows the MediaProjection consent dialog here, every time
+
+    // ...
+    await session.StopSystemAudio();    // the session stays open for Write()
+}
+```
+
+| Platform | Captured with |
+|---|---|
+| Android 10+ | MediaProjection playback capture. Apps that opt out of capture are silent. |
+| macOS 13+ | ScreenCaptureKit, behind the Screen & System Audio Recording permission |
+| Windows | WASAPI loopback on the default output device |
+| Linux | The PulseAudio / PipeWire monitor of the default sink |
+
+The audio still plays locally, so mute the local output if you don't want to hear it twice. `Write` throws
+`InvalidOperationException` while system audio is running, and `StartSystemAudio` throws
+`AirPlayPermissionException` when the user declines.
+
+## Pairing
+
+`Connect` pairs transiently on its own with devices that allow it (`Pairing == Transient`: HomePod, most
+Apple TVs, the macOS receiver). An Apple TV set to require a code needs a one-time PIN pairing:
+
+```csharp
+IAirPlayAudioSession session;
+try
+{
+    session = await sender.Connect(device);
+}
+catch (AirPlayPairingRequiredException)
+{
+    // the device shows a PIN; return what the user typed, or null to cancel
+    await sender.Pair(device, async ct => await ShowPinPrompt(ct));
+    session = await sender.Connect(device);
+}
+```
+
+`IsPaired(device)` checks for a stored pairing and `Unpair(device)` forgets it.
+
+A Mac's AirPlay Receiver defaults to *Allow AirPlay for: Current User* (the same Apple ID only), and an
+Apple TV can be limited to people in its home. Those refusals throw `AirPlayAccessDeniedException`, and
+pairing won't fix them: the user has to change the device's AirPlay access setting, for a Mac to *Anyone
+on the same network*.
+
+### Where the keys are kept
+
+Pairings and this app's own Ed25519 identity go through `IAirPlayCredentialStore`. The default store writes
+a JSON file under the app's data directory, which holds the app's private signing key. To keep it in the
+keychain or keystore instead, register your own store **before** `AddAirPlaySender()`:
+
+```csharp
+builder.Services.AddSingleton<IAirPlayCredentialStore, MySecureAirPlayStore>();
+builder.Services.AddAirPlaySender();
+```
+
+## System route picker (iOS, Mac Catalyst, macOS)
+
+```csharp
+if (sender.Capabilities.HasFlag(AirPlaySenderCapabilities.SystemRoutePicker))
+    await sender.ShowSystemRoutePicker();   // AVRoutePickerView
+
+var onAirPlay = sender.IsSystemRouteAirPlay;
+```
+
+The picker routes the app's own `AVAudioSession` / `AVPlayer` output (on macOS, the machine's output) and has
+nothing to do with `Connect` sessions. The OS never tells the app which device was picked.
+
+## Receive audio
+
+```csharp
+public class SpeakerHost(IAirPlayReceiver receiver)
+{
+    IAirPlayReceiverHost? host;
+
+    public async Task Start()
+    {
+        if (!receiver.Capabilities.HasFlag(AirPlayReceiverCapabilities.AudioReceiving))
+            return;   // iOS
+
+        await receiver.RequestAccess();   // Android 13+: the foreground service notification
+        this.host = await receiver.Start(new AirPlayReceiverOptions("Kitchen")
+        {
+            Playback = receiver.Capabilities.HasFlag(AirPlayReceiverCapabilities.AutomaticPlayback)
+                ? AirPlayPlaybackMode.Automatic
+                : AirPlayPlaybackMode.Manual,
+            Password = null,                          // or require one
+            WhenBusy = AirPlaySessionPolicy.Replace   // or Reject a second sender
+        });
+
+        this.host.SessionStarted += (_, session) =>
+        {
+            session.MetadataChanged += (_, m) => Console.WriteLine($"{m.Title} - {m.Artist}");
+            session.VolumeChanged += (_, v) => Console.WriteLine($"volume {v:P0}");
+        };
+    }
+
+    public ValueTask Stop() => this.host?.DisposeAsync() ?? ValueTask.CompletedTask;
+}
+```
+
+- One receiver per app: `Start` throws while one is running. Dispose the host to stop advertising.
+- `host.Name` can differ from the name you asked for when the network already has one (mDNS renames it).
+- `session.SendCommand(AirPlayRemoteCommand.Next)` controls the sender (DACP) when `CanSendCommands` is true.
+
+| `AirPlayReceiverOptions` | |
+|---|---|
+| `Name` | The name senders see |
+| `Password` | Require a password from senders |
+| `Playback` | `Automatic` plays to the device's output; `Manual` hands decoded PCM to the app |
+| `WhenBusy` | `Replace` the current sender with a new one, or `Reject` the new one |
+| `BufferLatency` | How much audio to buffer before playing (2 seconds) |
+| `Port` | The TCP port to listen on (0 picks one) |
+
+### Manual playback
+
+With `AirPlayPlaybackMode.Manual`, read the audio yourself, for a headless box, your own mixer or a
+recording:
+
+```csharp
+await foreach (var frame in session.ReadAudio(ct))
+{
+    // s16le PCM, yielded when it should be heard: ordered, de-jittered, gaps filled with silence.
+    // The sender's volume is not applied - read session.Volume.
+}
+```
+
+`ReadAudio` throws in `Automatic` mode.
+
+## Exceptions
+
+| Exception | Meaning |
+|---|---|
+| `AirPlayNotSupportedException` | Not possible on this platform or device (receiving on iOS, no system audio, a FairPlay-only device) |
+| `AirPlayPermissionException` | A permission or consent is missing or was declined (system audio) |
+| `AirPlayPairingRequiredException` | Call `Pair` with the device's PIN first |
+| `AirPlayAccessDeniedException` | The device's AirPlay access setting refuses this sender; pairing won't help |
+| `AirPlayAuthenticationException` | Wrong password or PIN |
+| `AirPlayException` | Base type: the device couldn't be reached or refused the session, a receiver is already running |
+
+Read on: [Platform Setup](/client/airplay/platform/)
+
+---
+
+# AirPlay | Platform Setup
+
+Source: https://www.shinylib.net/client/airplay/platform/
+
+> Info.plist entries, entitlements, Android manifest permissions and Linux packages Shiny.AirPlay needs on iOS, Mac Catalyst, macOS, Android, Windows and Linux, and how each platform plays and captures audio
+
+The AirPlay protocols, pairing and crypto are managed code shared by every platform. Each platform only
+supplies speaker output, system audio capture, the route picker and keeping the app alive while it streams.
+
+## iOS and Mac Catalyst
+
+Discovery goes through Bonjour, so `Info.plist` needs the local network prompt text and the services:
+
+```xml
+<key>NSLocalNetworkUsageDescription</key>
+<string>Find AirPlay speakers on your network</string>
+<key>NSBonjourServices</key>
+<array>
+    <string>_raop._tcp</string>
+    <string>_airplay._tcp</string>
+    <!-- the remote-control service AirPlay 1 speakers call back on -->
+    <string>_dacp._tcp</string>
+</array>
+```
+
+`IAirPlaySender.RequestAccess()` triggers the local network prompt. iOS has no API to read the answer, so
+it reports `AccessState.Unknown` until a device is found.
+
+- iOS suspends the app in the background unless it is playing audio itself, which stops the stream. Add
+  `UIBackgroundModes` → `audio` only if the app really plays its own audio in the background.
+- A sandboxed Mac Catalyst app needs `com.apple.security.network.client` and
+  `com.apple.security.network.server` in `Entitlements.plist`.
+- iOS can't receive; Mac Catalyst can, and plays through `AVAudioEngine`.
+- Neither can stream system audio.
+
+## macOS
+
+A sandboxed app needs both network entitlements: the receiver, the remote-control endpoint and the RTP
+timing and control ports are servers.
+
+```xml
+<key>com.apple.security.network.client</key>
+<true/>
+<key>com.apple.security.network.server</key>
+<true/>
+```
+
+Add the same `NSLocalNetworkUsageDescription` and `NSBonjourServices` entries as iOS to `Info.plist`.
+
+`StartSystemAudio` captures through ScreenCaptureKit (macOS 13+), which sits behind the **Screen & System
+Audio Recording** permission. `RequestAccess(systemAudio: true)` asks for it, but macOS only applies a new
+grant after the app is relaunched, so the first run after approving it still reports it missing.
+
+The receiver plays through `AVAudioEngine`. macOS's own AirPlay Receiver (in Control Center) already
+uses ports 5000 and 7000 on the Mac; Shiny's receiver picks a free port, so the two can run side by side.
+
+## Android
+
+```xml
+<uses-permission android:name="android.permission.INTERNET" />
+<uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+<uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
+<uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+<uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+<uses-permission android:name="android.permission.WAKE_LOCK" />
+<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+<!-- only to stream system audio -->
+<uses-permission android:name="android.permission.RECORD_AUDIO" />
+<uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
+```
+
+- Streaming and receiving run in a `mediaPlayback` foreground service that holds a Wi-Fi and wake lock.
+  The service and the MediaProjection consent activity come from the package and merge into the manifest
+  on their own.
+- Start a stream or the receiver while the app is in the foreground: Android 12+ won't let a background app
+  start a foreground service.
+- `IAirPlayReceiver.RequestAccess()` asks for the notification permission on Android 13+, for the
+  foreground service notification.
+- `StartSystemAudio` (Android 10+) shows the MediaProjection consent dialog every time, and
+  `RequestAccess(systemAudio: true)` asks for `RECORD_AUDIO`. Apps that opt out of playback capture are
+  silent.
+- The receiver plays through `AudioTrack`.
+
+## Windows
+
+The first session or receiver opens ports, so Windows shows a firewall prompt. The receiver plays through
+WASAPI, and `StartSystemAudio` uses WASAPI loopback on the default output device.
+
+## Linux
+
+Use the `net11.0` build. Automatic receiver playback and `StartSystemAudio` go through
+`libpulse-simple.so.0`, which PulseAudio and PipeWire (with pipewire-pulse) both serve, so every mainstream
+desktop has it:
+
+```bash
+sudo apt install libpulse0        # Debian, Ubuntu, Raspberry Pi OS
+sudo dnf install pulseaudio-libs  # Fedora
+```
+
+System audio records the monitor of the default sink. On a headless box without it, start the receiver with
+`AirPlayPlaybackMode.Manual` and read the PCM yourself: `Automatic` throws when the library is missing.
+
+## Testing against real devices
+
+| Device | Protocol | Notes |
+|---|---|---|
+| Third-party speakers, AV receivers, AirPort Express | AirPlay 1 | Unpaired |
+| [shairport-sync](https://github.com/mikebrady/shairport-sync) | AirPlay 1 | The classic build is an easy test speaker. Its AirPlay 2 build only proves pairing: it rejects realtime (NTP) audio streams |
+| Apple TV, HomePod | AirPlay 2 | Transient pairing, or a PIN when the Apple TV requires one |
+| A Mac's AirPlay Receiver | AirPlay 2 | Set *Allow AirPlay for* to *Anyone on the same network*, or it refuses other Apple IDs with `AirPlayAccessDeniedException` |
+
+To test the receiver from a computer without an Apple device, [pyatv](https://pyatv.dev)'s
+`atvremote --manual ... --protocol raop stream_file=` is a handy AirPlay 1 sender.
+
+---
+
 # App Functions
 
 Source: https://www.shinylib.net/client/appfunctions/
@@ -29285,7 +29723,7 @@ Source: https://www.shinylib.net/client/inapppurchases/
 | Downloads |  |
 | Server |  |
 
-Shiny.Mobile.InAppPurchases is cross-platform **in-app purchases** for .NET MAUI — consumables, non-consumables and auto-renewable subscriptions — built on the current generation of each store's API: **StoreKit 2** on iOS and **Google Play Billing Library 9** on Android. The companion `Shiny.Mobile.InAppPurchases.Server` package is the other half: an ASP.NET Core backend that verifies purchases and receives the stores' server-to-server notifications (renewals, refunds, cancellations, billing problems).
+Shiny.Mobile.InAppPurchases is cross-platform **in-app purchases** for .NET MAUI — consumables, non-consumables and auto-renewable subscriptions — built on the current generation of each store's API: **StoreKit 2** on iOS and tvOS and **Google Play Billing Library 9** on Android. The companion `Shiny.Mobile.InAppPurchases.Server` package is the other half: an ASP.NET Core backend that verifies purchases and receives the stores' server-to-server notifications (renewals, refunds, cancellations, billing problems).
 
 :::note[In-app purchases, not card payments]
 This library sells digital goods through the App Store and Google Play. Apple Pay and Google Pay card payments for physical goods are a different thing — those are charged and reported by a payment processor such as Stripe, not by Apple or Google.
@@ -29453,6 +29891,10 @@ var restored = await purchases.RestorePurchasesAsync();
 // Platform subscription management UI
 await purchases.ShowManageSubscriptionsAsync();
 ```
+
+:::note[tvOS]
+tvOS runs the same StoreKit 2 code as iOS (tvOS 17+, `net11.0-tvos`), with one exception: StoreKit has no subscription management sheet on Apple TV, so `ShowManageSubscriptionsAsync` throws `PlatformNotSupportedException`. Point users to **Settings › Users and Accounts** instead.
+:::
 
 ## The Purchase record
 
@@ -36439,9 +36881,19 @@ Source: https://www.shinylib.net/client/release-notes/
 
 > Release notes for every package in the Shiny client monorepo
 
-Every package in the [Shiny client repository](https://github.com/shinyorg/shinyplatform) ships together under one version number, so they share one set of release notes. Each release is broken down by component: Core & Hosting, App Store, Age Signals, Biometrics, BluetoothLE, BluetoothLE Hosting, Accessory Setup, Classic Bluetooth, Beacons, Locations, Network Discovery, Wi-Fi, VPN, Screen Recording, Gamepads, Game Center, NFC, Printing, Contact Store, Calendar Store, Call Directory, Jobs, Local Notifications, Push Notifications, Live Activities, In-App Purchases, App Functions, HTTP Transfers, Data Sync, Wearables, Configuration.
+Every package in the [Shiny client repository](https://github.com/shinyorg/shinyplatform) ships together under one version number, so they share one set of release notes. Each release is broken down by component: Core & Hosting, App Store, Age Signals, Biometrics, BluetoothLE, BluetoothLE Hosting, Accessory Setup, Classic Bluetooth, Beacons, Locations, Network Discovery, Wi-Fi, VPN, AirPlay, Screen Recording, Gamepads, Game Center, NFC, Printing, Contact Store, Calendar Store, Call Directory, Jobs, Local Notifications, Push Notifications, Live Activities, In-App Purchases, App Functions, HTTP Transfers, Data Sync, Wearables, Configuration.
 
 ## v7
+
+### 7.3.0 - TBD
+
+#### AirPlay
+
+**New `Shiny.AirPlay` - AirPlay audio, sending and receiving.** `IAirPlaySender` discovers AirPlay devices and streams 44.1 kHz PCM to them over AirPlay 1 (RAOP: third-party speakers, AirPort Express, shairport-sync) or AirPlay 2 realtime audio with HomeKit pairing (Apple TV, HomePod, a Mac's receiver - transient automatically, or a one-time PIN with `Pair`), with volume, now-playing metadata and artwork, progress, pause/flush and the speaker's remote buttons. `StartSystemAudio` streams everything the device plays on Android 10+, macOS 13+, Windows and Linux. `IAirPlayReceiver` makes Android, Mac Catalyst, macOS, Windows and Linux an AirPlay 1 speaker that plays to the device's output or hands the app decoded PCM. Audio only: mirroring and video need Apple's FairPlay keys. See [AirPlay](/client/airplay/)
+
+#### In-App Purchases
+
+**In-app purchases on tvOS.** `Shiny.Mobile.InAppPurchases` now ships a `net11.0-tvos` target (tvOS 17+) running the same StoreKit 2 bridge as iOS - products, purchases, entitlements, restore and out-of-band updates through `IPurchaseDelegate`. StoreKit has no subscription management sheet on Apple TV, so `ShowManageSubscriptionsAsync` throws `PlatformNotSupportedException` there
 
 ### 7.2.2 - November 29, 2026
 
@@ -79479,6 +79931,137 @@ Until it is resolved, give a MAUI `ZoomPanView` room around it, or keep `MaxZoom
 
 ---
 
+# Conversions
+
+Source: https://www.shinylib.net/conversions/
+
+> Convert documents, images and movies in-process - Word, Excel, CSV, HTML, PDF, Markdown, JPEG, PNG, WebP, HEIC, AVIF, MP4, MOV, MKV and WebM
+
+Three independent packages that convert files inside your app, with no external services. Each one registers with a
+single call and is used through an interface you inject.
+
+| Package | Converts |
+|---|---|
+| `Shiny.DocumentConvert` | Word, Excel, CSV, HTML, PDF, Markdown and plain text, plus document properties |
+| `Shiny.ImageConvert` | JPEG, PNG, WebP, GIF, BMP, ICO, HEIC and AVIF, resizing and quality, plus EXIF metadata |
+| `Shiny.MovieConvert` | MP4, MOV, M4V, MKV, AVI and WebM transcoding, plus movie metadata |
+
+Every package targets `net11.0`, and also ships iOS, Mac Catalyst and macOS builds, where HEIC/AVIF images and movie
+transcoding use the platform's own codecs.
+
+## Documents
+
+```bash
+dotnet add package Shiny.DocumentConvert
+```
+
+Convert between Word (docx), Excel (xlsx), CSV, HTML, PDF, Markdown and plain text, and read/write document properties. Pure managed code on MIT/Apache/BSD-licensed libraries (Open XML SDK, PdfPig, PeachPDF, AngleSharp), so it runs anywhere .NET runs.
+
+```csharp
+services.AddDocumentConvert();
+
+// IDocumentConverter converter
+await converter.ConvertFileAsync("report.docx", "report.pdf", new DocumentConvertOptions
+{
+    PageSize = PageSize.Letter,
+    MetadataOverrides = new DocumentMetadata { Author = "Finance" }
+});
+
+await converter.ConvertFileAsync("data.csv", "data.xlsx");          // numbers/dates become typed cells
+var doc = await converter.ReadFileAsync("page.html");               // format-neutral Document model
+await converter.WriteFileAsync(doc, "page.md");
+
+var props = await converter.GetMetadataAsync("report.docx");        // title, author, dates, page count...
+await converter.WriteMetadataAsync("report.pdf", new DocumentMetadata { Title = "Q3" });
+```
+
+Every reader produces a `Document` (headings, paragraphs with bold/italic/links, lists, tables, images, page breaks) and every writer consumes one, so any input converts to any output. You can also build a `Document` in code.
+
+PDF output is rendered by [PeachPDF](https://github.com/jhaygood86/PeachPDF), a pure .NET HTML/CSS layout engine: the document is turned into the same HTML the HTML writer produces and laid out with CSS paged media (page size, margins, headers repeating across pages, bookmarks from headings, XMP metadata). System fonts are discovered automatically; add your own with `PdfFonts.Add(bytes)` / `PdfFonts.MapFamily("Arial", "Roboto")` - recommended on iOS.
+
+PDF metadata updates are appended as a standard PDF incremental update: the original bytes are never rewritten, so forms, bookmarks, tagging and signatures' covered ranges stay intact. Encrypted PDFs are refused.
+
+Fidelity notes: PDF input is text-based - structure is inferred from the layout: headings from font size, lists from bullets / numbers (nested by indentation), tables from rows of aligned single-line cells, and reading order from the page geometry (columns one after another). Multi-line table cells, inline bold/italic and scanned pages (no OCR) don't come through. Word and HTML input also recognise hand-made structure (big bold text without a heading style, paragraphs starting with "•" or "1", "2", ...). Word/PDF output uses clean built-in styles rather than reproducing the source layout pixel for pixel.
+
+## Images
+
+```bash
+dotnet add package Shiny.ImageConvert
+```
+
+Convert images between JPEG, PNG, WebP, BMP, ICO and HEIC, resize them, set compression quality, and read/write EXIF metadata. Runs on .NET 11 (Windows/macOS/Linux), iOS, Mac Catalyst and macOS.
+
+```csharp
+services.AddImageConvert();
+
+// IImageConverter converter
+await converter.ConvertFileAsync("photo.heic", "photo.jpg", new ImageConvertOptions
+{
+    Width = 1600,                                  // fit inside 1600x1200, aspect kept
+    Height = 1200,
+    Quality = 80,
+    Metadata = MetadataMode.PreserveExceptLocation // keep camera/date, drop GPS
+});
+
+var exif = await converter.GetMetadataAsync(stream);   // camera, date taken, GPS, every tag
+await converter.WriteMetadataAsync(input, output, new ImageMetadata { Copyright = "(c) Me" }); // pixels untouched
+```
+
+| Format | Read | Write |
+|---|---|---|
+| JPEG, PNG, WebP, BMP, ICO | all | all |
+| GIF | all (first frame) | - |
+| HEIC | iOS/macOS | iOS/macOS |
+| AVIF | iOS 16+/macOS | - |
+
+EXIF writing is supported for JPEG, PNG and WebP everywhere, and HEIC on Apple. JPEG / PNG / WebP metadata is
+rewritten in place without touching the pixels; HEIC is re-encoded at full quality, because ImageIO's lossless copy can
+only merge XMP and silently drops changes to existing EXIF tags.
+
+## Movies
+
+```bash
+dotnet add package Shiny.MovieConvert
+```
+
+Convert between MP4, MOV, M4V, MKV, AVI and WebM; change resolution, bitrate/quality, frame rate and codec; trim; and read/write movie metadata.
+
+```csharp
+services.AddMovieConvert(ffmpeg => ffmpeg.Preset = "fast");
+
+// IMovieConverter converter
+var info = await converter.ConvertAsync("clip.mov", "clip.mp4", new MovieConvertOptions
+{
+    Width = 1280,                    // fit, aspect kept, never upscaled
+    Quality = VideoQuality.Medium,   // or VideoBitrate = 2_000_000
+    VideoCodec = VideoCodec.Hevc,
+    FrameRate = 30
+}, new Progress<double>(p => Console.WriteLine($"{p:P0}")));
+
+var tags = await converter.GetMetadataAsync("clip.mp4");               // title, date, location, make/model...
+await converter.WriteMetadataAsync("clip.mp4", "clip.mp4", new MovieMetadata { Title = "Holiday", RemoveLocation = true });
+```
+
+| Platform | Engine | Input | Output |
+|---|---|---|---|
+| iOS, Mac Catalyst | AVFoundation (hardware H.264/HEVC + AAC) | MP4, MOV, M4V | MP4, MOV, M4V |
+| macOS | AVFoundation, then ffmpeg if installed | all (with ffmpeg) | all (with ffmpeg) |
+| Windows / Linux | ffmpeg (installed separately) | all | all |
+
+MP4/MOV/M4V info and metadata are handled in managed code on every platform - tags are rewritten in place without re-encoding. ffmpeg is looked up from `FfmpegOptions.FfmpegPath`, `FFMPEG_PATH`, the `PATH` and common install folders.
+
+---
+
+# Conversions Release Notes
+
+Source: https://www.shinylib.net/conversions/release-notes/
+
+## 1.0.0 - TBD
+
+**First release.** `Shiny.DocumentConvert` (Word, Excel, CSV, HTML, PDF, Markdown and plain text), `Shiny.ImageConvert` (JPEG, PNG, WebP, GIF, BMP, ICO, HEIC and AVIF, with resizing and EXIF metadata) and `Shiny.MovieConvert` (MP4, MOV, M4V, MKV, AVI and WebM, with AVFoundation on Apple platforms and an installed ffmpeg elsewhere), for `net11.0`, iOS, Mac Catalyst and macOS.
+
+---
+
 # Dependency Injection
 
 Source: https://www.shinylib.net/di/
@@ -102697,6 +103280,7 @@ Cross-platform framework for iOS, Android, Windows, MacOS, Linux, and Web.
 | [shiny-nfc](https://github.com/shinyorg/shinyplatform/blob/main/skills/plugins/shiny/skills/shiny-nfc/SKILL.md) | [NFC](/client/nfc/) | Reading & writing NDEF tags on Android, iOS, PC/SC readers and Web NFC |
 | [shiny-wifi](https://github.com/shinyorg/shinyplatform/blob/main/skills/plugins/shiny/skills/shiny-wifi/SKILL.md) | [Wi-Fi](/client/wifi/) | Scanning, connecting, saved networks, current network monitoring, hotspots |
 | [shiny-vpn](https://github.com/shinyorg/shinyplatform/blob/main/skills/plugins/shiny/skills/shiny-vpn/SKILL.md) | [VPN](/client/vpn/) | IKEv2 VPN profiles in the OS client: save, connect, disconnect, status |
+| [shiny-airplay](https://github.com/shinyorg/shinyplatform/blob/main/skills/plugins/shiny/skills/shiny-airplay/SKILL.md) | [AirPlay](/client/airplay/) | AirPlay audio: discovery, streaming app or system audio to speakers / Apple TV / HomePod, pairing, receiving, the system route picker |
 | [shiny-httpserver](https://github.com/shinyorg/shinyplatform/blob/main/skills/plugins/shiny/skills/shiny-httpserver/SKILL.md) | [HTTP Server](/httpserver/) | Routing, middleware, WebSockets, SSE, gRPC, OpenAPI, TLS |
 | [shiny-obd](https://github.com/shinyorg/shinyplatform/blob/main/skills/plugins/shiny/skills/shiny-obd/SKILL.md) | [OBD](/obd/) | OBD-II commands, adapter discovery, BLE/WiFi/serial transports |
 | [shiny-printing](https://github.com/shinyorg/shinyplatform/blob/main/skills/plugins/shiny/skills/shiny-printing/SKILL.md) | [Printing](/client/printing/) | ESC/POS & TSPL receipt printing over BLE, Wi-Fi & the browser, plus OS-native printing |
@@ -134299,14 +134883,14 @@ Source: https://www.shinylib.net/speech/
 | ElevenLabs |  |
 | Typecast |  |
 | Microsoft.Extensions.AI |  |
-| Whisper (Linux) |  |
+| Whisper |  |
 
 Shiny.Speech provides a unified API for **speech-to-text**, **text-to-speech**, **audio capture**, and **audio playback** across Android, iOS, Windows, Browser (Blazor WebAssembly), and Linux — with pluggable cloud providers for Azure AI Speech, OpenAI, ElevenLabs, and Typecast.
 
 :::note[Linux]
 Linux audio ships in the separate **`Shiny.Audio.Linux`** package (PulseAudio/PipeWire with an ALSA
 fallback) — register it with `AddLinuxAudio()` **before** the other `Add*` calls. There is no native
-Linux speech engine, so pair it with a cloud provider. See [Audio on Linux](/audio/linux) for details.
+Linux speech engine, so pair it with a cloud provider or on-device [Whisper](/speech/whisper). See [Audio on Linux](/audio/linux) for details.
 :::
 
 ## Features
@@ -134321,7 +134905,7 @@ Linux speech engine, so pair it with a cloud provider. See [Audio on Linux](/aud
 * OpenAI integration (STT + TTS) powered by Whisper and GPT-4o models
 * ElevenLabs integration — Scribe speech-to-text and multilingual text-to-speech
 * Typecast integration — AI voice text-to-speech (TTS only) via the `typecast-csharp` SDK
-* On-device Whisper speech-to-text on Linux (incl. Raspberry Pi) — fully offline, no cloud account or network
+* On-device [Whisper](/speech/whisper) speech-to-text and audio-file transcription on macOS, Windows, Linux (incl. Raspberry Pi), iOS and Android — fully offline, no cloud account, no OS recognizer, with a model catalog and downloader
 * Microsoft.Extensions.AI adapter — expose providers as `ISpeechToTextClient` / `ITextToSpeechClient`
 * Runtime credential changes — provider config objects are mutable singletons; rotate API keys / region / model without re-registration
 * State tracking — `IsListening` (STT), `IsSpeaking` (TTS), `IsPlaying` (audio)
@@ -134342,7 +134926,7 @@ Linux speech engine, so pair it with a cloud provider. See [Audio on Linux](/aud
 | `Shiny.Speech.ElevenLabs` | ElevenLabs provider — Scribe STT + TTS |
 | `Shiny.Speech.Typecast` | Typecast provider (TTS only) — AI voice via the `typecast-csharp` SDK |
 | `Shiny.Speech.MicrosoftAI` | Microsoft.Extensions.AI adapter — `ISpeechToTextClient` / `ITextToSpeechClient` |
-| `Shiny.Speech.Linux.Whisper` | On-device offline STT on Linux via Whisper/whisper.cpp (STT only) |
+| `Shiny.Speech.Whisper` | On-device offline STT and file transcription via Whisper/whisper.cpp on macOS, Windows, Linux, iOS and Android (STT only) |
 
 ## Setup
 
@@ -135957,13 +136541,23 @@ builder.Services.AddOpenAiSpeech("key", speechToText: false, textToSpeech: true)
 
 Source: https://www.shinylib.net/speech/release-notes/
 
-## v3
+## v4
 
-### 3.1 - TBD
+### 4.0 - December 3, 2026
+
+**Whisper on every OS: `Shiny.Speech.Whisper`.** On-device, offline speech-to-text with Whisper (whisper.cpp through Whisper.net) now runs on macOS (Apple silicon with Metal, and Intel), Windows, Linux (incl. Raspberry Pi), iOS and Android, without the OS recognizer, so it works on a Mac with Dictation and Siri turned off. `services.AddWhisperSpeechToText(config)` registers live recognition as a normal `ISpeechToTextService`; `services.AddWhisperTranscriber(config)` registers `IWhisperTranscriber`, which transcribes recorded WAV files of any sample rate and channel count (`TranscribeFileAsync`) with language, translate-to-English, initial prompt, progress, cancellation and timestamped segments. Live and file transcription share one loaded model per process (`WhisperFactoryCache`). See [Whisper (On-Device)](/speech/whisper)
+
+**Whisper model catalog and downloads.** `WhisperModels.All` lists every model with its file name, direct download URL, exact size, SHA-256, English-only flag, relative speed and accuracy and a "good for" line, and `WhisperModels.GetRecommended()` picks a default per device (Base on desktops, Base Q5_1 on phones, Tiny Q5_1 on a Raspberry Pi). `IWhisperModelStore` downloads with byte progress and cancellation (temp file, then size and SHA-256 checks, then move), reports `IsDownloaded` / `GetFileState`, and deletes models. Apps with their own downloader download `model.DownloadUri` to `store.GetModelPath(model)`; a partial or wrong-size file reads as not downloaded and is never loaded. Models are cached per OS (`~/Library/Application Support` on macOS, `%LOCALAPPDATA%` on Windows, XDG on Linux). The docs include [user-facing guidance](/speech/whisper#guidance-for-your-users) on choosing, storing and removing models
+
+**Shiny.Speech.Whisper in macOS apps.** A `net*-macos` app (AppKit or MAUI) that referenced `Shiny.Speech.Whisper`, directly or through a class library, failed to build. `install_name_tool` choked on the Linux and Windows natives copied into the bundle, both macOS architectures were linked into the executable, and the macOS SDK asked the linker for Whisper.net's iOS-only `__Internal` symbols. The package now ships `buildTransitive` targets that give every app only its own natives: `macos-<arch>` copied into `Contents/MonoBundle/runtimes/` for macOS, Whisper.net's own libraries for iOS, Mac Catalyst and Android, `win-<arch>` for Windows, and the RID's natives (or all of them) for plain .NET apps. Opt out with `ShinyWhisperFilterNatives=false`. See [Which natives an app gets](/speech/whisper#which-natives-an-app-gets)
+
+**`Shiny.Speech.Linux.Whisper` has been removed; use `Shiny.Speech.Whisper`.** Replace `AddLinuxWhisperSpeechToText(...)` with `AddWhisperSpeechToText(...)` and `using Shiny.Speech.Linux;` with `using Shiny.Speech.Whisper;`. `WhisperConfig` keeps the same properties (`UseGpu` now defaults to `true`), `WhisperModelResolver` is replaced by `WhisperModels` and `IWhisperModelStore`, and `AddWhisperSpeechToText` registers on every OS rather than Linux only. Existing Linux model caches are reused. See [migrating](/speech/whisper#migrating-from-shinyspeechlinuxwhisper)
 
 **AG-UI for AI Conversation: `Shiny.AiConversation.AgUi`.** `session.RunAgUiAsync(input, ct)` runs a session as an AG-UI event stream, so the Shiny [AgentView](/controls/agent-view/) on MAUI or Blazor (or any AG-UI front end) renders it with `AgentSession.Create(session.SessionId, session.RunAgUiAsync)`. Replies stream as text messages, tool calls arrive with their results, `ask_user` questions end the run with an interrupt whose metadata carries the choices (resuming answers them), Stop interrupts the turn and failures become run errors. `opts.AddAgUiRenderTool()` adds a silent `render_ui` tool that lets the model draw interactive A2UI surfaces from the Shiny Controls catalog, and button presses come back as the next turn. `opts.AddAgUiChatClient(uri)` uses a remote AG-UI agent as the sessions' chat client. `AiChatView` is feature-frozen; use AgentView for new agent UIs. See [AG-UI & A2UI](/aiconversation/ag-ui)
 
 **Audio has its own documentation.** `Shiny.Audio` and `Shiny.Audio.Linux` now have a dedicated [Audio](/audio/) section covering [capture](/audio/capture), [playback & volume](/audio/playback), [recording](/audio/recording), [effects](/audio/effects), the [live monitor](/audio/monitor), [devices & routes](/audio/devices), [full-duplex calls](/audio/duplex) and [Linux](/audio/linux). The old `/speech/audio` and `/speech/audio-effects` pages redirect there.
+
+## v3
 
 ### 3.0 - October 30, 2026
 
@@ -136254,7 +136848,7 @@ the defaults for calls that don't set one.
 
 ---
 
-# Whisper (Linux, On-Device)
+# Whisper (On-Device)
 
 Source: https://www.shinylib.net/speech/whisper/
 
@@ -136264,197 +136858,393 @@ Source: https://www.shinylib.net/speech/whisper/
 
 ## Overview
 
-`Shiny.Speech.Linux.Whisper` runs OpenAI's **Whisper** locally through
+`Shiny.Speech.Whisper` runs OpenAI's **Whisper** locally through
 [whisper.cpp](https://github.com/ggerganov/whisper.cpp) (via
-[Whisper.net](https://github.com/sandrohanea/whisper.net)) — the closest thing Linux has to the
-native recognizers iOS, Android and Windows ship with.
+[Whisper.net](https://github.com/sandrohanea/whisper.net)) on macOS, Windows, Linux (including
+Raspberry Pi), iOS and Android.
 
-No cloud account. No API key. No network at runtime. No per-minute billing. It exists because Linux
-is the one platform in this library with **no OS speech engine to wrap**, so until now recognition
-there meant sending audio to somebody else's server.
+No cloud account. No API key. No network once the model is downloaded. No per-minute billing. And no
+dependency on the operating system's recognizer, so it works on a Mac with Dictation and Siri turned
+off, where Apple's recognizer refuses to start.
 
-Typical homes for it: Raspberry Pi voice appliances, kiosks, air-gapped machines, and anywhere
-privacy or connectivity rules out a cloud provider.
+One loaded model does two jobs:
 
-> **Speech-to-text only.** Whisper is a recognition model — there is no Whisper text-to-speech. Pair
-> it with a cloud TTS provider (Azure / OpenAI / ElevenLabs / Typecast) if you need speech output.
+- **Live recognition**: a normal `ISpeechToTextService`, so `ListenUntilSilence()`,
+  `StatementAfterKeyword()` and the rest of the library work unchanged.
+- **File transcription**: `IWhisperTranscriber` turns a recorded WAV file (voice notes, meetings)
+  into text with timestamped segments.
+
+> **Speech-to-text only.** Whisper is a recognition model; there is no Whisper text-to-speech. Pair
+> it with native or cloud TTS if you need speech output.
 
 ## Setup
 
 ```bash
-dotnet add package Shiny.Audio.Linux
-dotnet add package Shiny.Speech.Linux.Whisper
+dotnet add package Shiny.Speech.Whisper
+dotnet add package Shiny.Audio.Linux   # Linux only, for live recognition
 ```
 
 ```csharp
 using Shiny;
-using Shiny.Speech.Linux;
+using Shiny.Speech.Whisper;
 using Whisper.net.Ggml;
 
-// MUST come first — recognition consumes the mic through IAudioSource, and
-// Shiny.Audio registers no capture implementation on Linux.
+// Linux only: AddLinuxAudio() MUST come first. Live recognition reads the microphone through
+// IAudioSource; Shiny.Audio registers one on iOS, Mac Catalyst, macOS, Android and Windows,
+// but not on Linux.
 services.AddLinuxAudio();
 
-services.AddLinuxWhisperSpeechToText(GgmlType.BaseEn, QuantizationType.Q5_1);
-```
-
-Or with full control:
-
-```csharp
-services.AddLinuxWhisperSpeechToText(new WhisperConfig
+// Live ISpeechToTextService + file transcription
+services.AddWhisperSpeechToText(new WhisperConfig
 {
     ModelType = GgmlType.BaseEn,
-    Quantization = QuantizationType.Q5_1,
-    InitialPrompt = "Shiny, MAUI, Blazor",   // bias the decoder toward your vocabulary
-    SilenceRmsThreshold = 500                // VAD sensitivity
+    AutoDownloadModel = false,               // the app downloads the model from its own UI
+    InitialPrompt = "Shiny, MAUI, Blazor"    // bias the decoder toward your vocabulary
 });
 ```
 
-This registers a normal `ISpeechToTextService`, so everything else in the library works unchanged:
+If you only transcribe recordings, skip the microphone entirely:
+
+```csharp
+services.AddWhisperTranscriber(new WhisperConfig { ModelType = GgmlType.BaseEn });
+```
+
+Don't register both `AddSpeechToText()` (the OS recognizer) and `AddWhisperSpeechToText()`: both
+provide `ISpeechToTextService` and the last one registered wins.
+
+## Transcribing a file
+
+`TranscribeFileAsync` accepts WAV at **any sample rate and channel count**: 8, 16, 24 or 32-bit PCM
+and 32 or 64-bit float, including `WAVE_FORMAT_EXTENSIBLE`. It downmixes to mono and resamples to the
+16 kHz Whisper needs. Compressed audio (MP3, AAC) must be converted to WAV first.
+
+```csharp
+public class NotesViewModel(IWhisperTranscriber transcriber)
+{
+    public async Task Transcribe(string wavPath, CancellationToken ct)
+    {
+        var result = await transcriber.TranscribeFileAsync(wavPath, new WhisperTranscriptionOptions
+        {
+            Language = "auto",              // or "en", "de", ...
+            Translate = false,              // true: translate the speech to English
+            InitialPrompt = "Notcho, MAUI",
+            Progress = new Progress<double>(p => this.Progress = p),       // 0..1
+            SegmentReceived = segment => this.Partial += segment.Text + " " // text as it arrives
+        }, ct);
+
+        this.Text = result.Text;
+        foreach (var segment in result.Segments)
+            Console.WriteLine($"[{segment.Start:mm\\:ss} - {segment.End:mm\\:ss}] {segment.Text}");
+    }
+}
+```
+
+`WhisperTranscription` carries `Text`, `Segments` (start, end, text, probability), the `Language`
+Whisper used (detected when `"auto"`), the `AudioDuration` and the `ProcessingTime`. Cancelling the
+token stops decoding. `FilterNonSpeechAnnotations` (on by default) removes `[BLANK_AUDIO]` and
+`(music)` style annotations, exactly as live recognition does.
+
+Also available: `TranscribeAsync(Stream wav, ...)` and `TranscribeSamplesAsync(ReadOnlyMemory<float>)`
+for 16 kHz mono samples. `WhisperAudio.ReadWav`, `FromPcm16` and `Resample` do the conversion if you
+need it yourself.
+
+## Live recognition
 
 ```csharp
 var stt = provider.GetRequiredService<ISpeechToTextService>();
-
 var text = await stt.ListenUntilSilence();
-
-// keyword/wake-word helpers work too
 var command = await stt.StatementAfterKeyword(["computer"]);
 ```
 
-Registration is a **no-op off Linux**, so it is safe to leave in shared startup code.
+Whisper is a **batch model with a 30-second window**, not a streaming recognizer. The provider runs
+voice activity detection over the PCM mic stream and turns each speech→silence segment into one
+inference pass and one result, so **there are no partial results**: every `SpeechRecognitionResult`
+has `IsFinal = true`. Tune the segmentation with `SilenceRmsThreshold` (raise it in noisy rooms),
+`MinUtteranceDurationMs` and `MaxUtteranceDurationMs`.
 
-## Preloading the model
+## Models
 
-The ggml model is downloaded from Hugging Face on first use and cached in
-`~/.local/share/shiny.speech/whisper`. That first call costs a download (75 MB – 466 MB depending on
-size) plus several seconds of model load. Call `PrepareAsync()` at startup so the user's first
-utterance doesn't pay for it:
+Whisper needs a model file (a ggml `.bin`) on the device. `WhisperModels.All` is a catalog you can
+bind straight to a picker:
+
+| Property | |
+|---|---|
+| `DisplayName` | `"Base (English)"` |
+| `FileName` | `ggml-base.en.bin` |
+| `DownloadUri` | Direct Hugging Face URL of the file |
+| `SizeBytes` / `SizeDisplay` | Exact size (`147964211`) / `"148 MB"` |
+| `Sha256` | The file's SHA-256, as published by Hugging Face |
+| `IsEnglishOnly`, `IsQuantized` | |
+| `Speed`, `Accuracy` | Relative, 1 to 5 |
+| `GoodFor` | One line on where it fits |
 
 ```csharp
-var stt = (WhisperSpeechToTextProvider)host.Services.GetRequiredService<ISpeechToTextProvider>();
-await stt.PrepareAsync();
+var model = WhisperModels.GetRecommended(englishOnly: true); // for this device
+var exact = WhisperModels.Find(GgmlType.Small, QuantizationType.Q5_1);
 ```
 
-Set `AutoDownloadModel = false` to require a pre-provisioned model instead — a missing file then
-throws rather than pulling hundreds of megabytes. Set `HF_TOKEN` in the environment if you hit
-Hugging Face rate limiting.
+### The catalog
 
-## How recognition works
+| Model | Download | Good for |
+|---|---|---|
+| Tiny / Tiny (English) | 78 MB | Fastest; short commands, slow hardware |
+| Tiny, compact (Q5_1) | 32 MB | The smallest download; Raspberry Pi 3/4, phones short on storage |
+| **Base / Base (English)** | 148 MB | **The everyday default on a desktop or laptop**: voice notes and dictation |
+| Base, compact (Q5_1) | 60 MB | Base's accuracy at a phone-friendly size |
+| Small / Small (English) | 488 MB | Noticeably better accuracy and languages; a recent desktop |
+| Small, compact (Q5_1) | 190 MB | Small's accuracy at under half the download |
+| Medium / Medium (English) | 1.5 GB | High accuracy; a fast desktop or a GPU |
+| Medium, compact (Q5_0) | 539 MB | Medium at a third of the download |
+| Large v3 Turbo | 1.6 GB | Near-Large accuracy, several times faster than Large; Apple silicon or a GPU |
+| Large v3 Turbo, compact (Q5_0) | 574 MB | The best accuracy per megabyte |
+| Large v3 / compact (Q5_0) | 3.1 GB / 1.1 GB | The most accurate; workstations and servers |
 
-Whisper is a **batch model with a 30-second window**, not a streaming recognizer. The provider runs
-client-side voice activity detection over the PCM mic stream and turns each speech→silence segment
-into one inference pass and one result — the same shape as the ElevenLabs Scribe provider.
+The **English** variants (`TinyEn`, `BaseEn`, `SmallEn`, `MediumEn`) are more accurate than the
+multilingual model of the same size, but cannot transcribe other languages or translate. **Compact**
+(quantized) files are smaller and faster for a small accuracy cost. Any other `GgmlType` /
+`QuantizationType` pair can still be configured; it downloads from the Whisper.net repository without
+size or hash checks.
 
-That means **there are no partial results**: every `SpeechRecognitionResult` has `IsFinal = true`.
-The session runs continuously until you `Stop()`.
+### Recommendations
 
-Tune the segmentation with `SilenceRmsThreshold` (raise it in noisy rooms, lower it for quiet
-speakers), `MinUtteranceDurationMs` and `MaxUtteranceDurationMs`.
+`WhisperModels.GetRecommended(deviceClass, englishOnly)`:
 
-## Choosing a model
+| Device class | Recommended | Why |
+|---|---|---|
+| `Desktop` (Mac, Windows, Linux PC) | `Base` / `BaseEn`, 148 MB | Many times faster than realtime on any recent machine; good enough for voice notes |
+| `Mobile` (iOS, Android) | `Base` / `BaseEn` Q5_1, 60 MB | Base's accuracy at a phone-friendly download |
+| `SingleBoardComputer` (Raspberry Pi) | `Tiny` / `TinyEn` Q5_1, 32 MB | Comfortably faster than realtime on a Pi 4 |
 
-| Model | Size | Where it fits |
-|-------|------|---------------|
-| `Tiny` / `TinyEn` | ~75 MB | Comfortably faster than realtime on a Pi 4 |
-| `Base` / `BaseEn` | ~142 MB | The sweet spot on a Pi 4/5 for short commands |
-| `Small` / `SmallEn` | ~466 MB | Around or below realtime on a Pi 5; fine on x64 |
-| `Medium`, `LargeV3`, `LargeV3Turbo` | 1.5 GB+ | Desktop / server class only |
+`GetRecommended(englishOnly)` without a device class uses `WhisperModels.CurrentDeviceClass`: iOS and
+Android are mobile, Linux on ARM with four cores or fewer is a single-board computer, anything else is
+a desktop. Offer Small or Large v3 Turbo as an "accuracy" option on Apple silicon.
 
-The `*En` variants are English-only and noticeably more accurate than the multilingual model of the
-same size when you only need English. `Quantization` (e.g. `Q5_1`) makes models substantially smaller
-and faster for a modest accuracy cost — usually the right trade on ARM boards.
+## Downloading models
 
-On constrained hardware this suits **push-to-talk** and **wake-word-then-command** far better than
-continuous dictation.
+### Built-in download with progress
 
-## Configuration
+`IWhisperModelStore` (registered by both `Add...` calls) downloads into the model cache with progress
+and cancellation:
 
 ```csharp
-public record WhisperConfig
+public class ModelsViewModel(IWhisperModelStore store, WhisperFactoryCache models, WhisperConfig config)
 {
-    // Model
-    public GgmlType ModelType { get; set; } = GgmlType.Base;
-    public QuantizationType Quantization { get; set; } = QuantizationType.NoQuantization;
-    public string? ModelPath { get; set; }
-    public string? ModelDirectory { get; set; }
-    public bool AutoDownloadModel { get; set; } = true;
+    public async Task Download(WhisperModelInfo model, CancellationToken ct)
+    {
+        await store.DownloadAsync(model, new Progress<WhisperDownloadProgress>(p =>
+        {
+            this.Fraction = p.Fraction ?? 0;                                   // 0..1
+            this.Status = $"{p.BytesDownloaded / 1_000_000} of {p.TotalBytes / 1_000_000} MB";
+        }), ct);
 
-    // Inference
-    public int? Threads { get; set; }
-    public bool UseGpu { get; set; }
-    public string Language { get; set; } = "auto";
-    public bool Translate { get; set; }
-    public string? InitialPrompt { get; set; }
-    public bool CarryContextBetweenUtterances { get; set; }
-    public float NoSpeechThreshold { get; set; } = 0.6f;
-    public bool FilterNonSpeechAnnotations { get; set; } = true;
+        config.ModelType = model.Type;          // make it the active model
+        config.Quantization = model.Quantization;
+        await models.PrepareAsync();            // load it now, not on the first transcription
+    }
 
-    // Voice activity detection
-    public int SilenceRmsThreshold { get; set; } = 500;
-    public int MinUtteranceDurationMs { get; set; } = 300;
-    public int MaxUtteranceDurationMs { get; set; } = 30_000;
-    public TimeSpan TranscriptionTimeout { get; set; } = TimeSpan.FromMinutes(5);
+    public bool IsDownloaded(WhisperModelInfo model) => store.IsDownloaded(model);
+    public void Remove(WhisperModelInfo model) => store.Delete(model);
 }
 ```
+
+The file is written to a temporary name and moved into place only after its **size and SHA-256** check
+out, so a cancelled or failed download never leaves a file that looks complete. Set `HF_TOKEN` in the
+environment if you hit Hugging Face rate limits, or `WhisperConfig.ModelDownloadBaseUri` to download
+from your own mirror.
+
+With `AutoDownloadModel = true` (the default) a missing model downloads silently on first use. Apps
+with UI should set it to `false` and download from a screen like the one above; a missing model then
+throws `FileNotFoundException` with a clear message.
+
+### Bring your own downloader
+
+Apps that already have a downloader (resumable or background transfers such as Shiny's HTTP
+transfers) only need the URL and the destination:
+
+```csharp
+var model = WhisperModels.GetRecommended(englishOnly: true);
+var path = store.GetModelPath(model);       // cache directory + model.FileName
+
+if (!store.IsDownloaded(model))
+{
+    // your downloader: GET model.DownloadUri -> path (write to a temp name, then move)
+    await myDownloader.DownloadAsync(model.DownloadUri, path, expectedBytes: model.SizeBytes);
+}
+
+// optional: full integrity check against model.Sha256 (reads the whole file)
+var ok = await store.VerifyAsync(model);
+
+config.ModelType = model.Type;
+config.Quantization = model.Quantization;
+await models.PrepareAsync();
+```
+
+`IsDownloaded` (and the loader) only accept a file with the catalog's **exact size** that starts with
+the **ggml header**. A partial download or a saved HTML error page reports `WrongSize` / `NotAModel`
+from `GetFileState(model)` and is never handed to native code. `WhisperConfig.ModelPath` can point at
+a file anywhere; a file named after a catalog model is held to its size, any other name (a fine-tuned
+model) only needs the header.
+
+## Where models are stored
+
+| OS | Default directory |
+|---|---|
+| macOS | `~/Library/Application Support/shiny.speech/whisper` (inside the app container when sandboxed) |
+| Windows | `%LOCALAPPDATA%\shiny.speech\whisper` |
+| Linux | `$XDG_DATA_HOME/shiny.speech/whisper`, usually `~/.local/share/shiny.speech/whisper` |
+| iOS, Mac Catalyst, Android | The app's private local data folder |
+
+Set `WhisperConfig.ModelDirectory` to use another folder. `WhisperModelStore.DefaultModelDirectory`
+returns the default.
+
+## Guidance for your users
+
+Text you can adapt for an app's model screen or help page:
+
+> **Offline speech recognition**
+>
+> Transcription runs entirely on this device using OpenAI's Whisper model. Your recordings are never
+> uploaded: audio stays on your device, and transcription works without an internet connection.
+>
+> **Pick a model.** The model is a one-time download. Bigger models are more accurate but slower and
+> take more space.
+>
+> - **Base** (148 MB): recommended. Fast and accurate enough for voice notes and dictation.
+> - **Tiny** (78 MB): fastest and smallest, less accurate. For older or slower computers.
+> - **Small** (488 MB): more accurate, especially with accents, names and other languages. Slower.
+> - **Large v3 Turbo** (1.6 GB): the most accurate here; best on Apple silicon Macs or computers with
+>   a graphics card.
+>
+> The **English** versions are more accurate if you only speak English. The standard versions
+> understand about 100 languages and can translate them to English.
+>
+> **Internet** is only needed to download a model. After that, everything works offline.
+>
+> **Storage.** Models are saved in `~/Library/Application Support/shiny.speech/whisper` on a Mac,
+> `%LOCALAPPDATA%\shiny.speech\whisper` on Windows and `~/.local/share/shiny.speech/whisper` on Linux.
+> Remove a model from this screen at any time to free the space; you can download it again later.
+>
+> **Licences.** The Whisper model and code are by OpenAI under the MIT licence. whisper.cpp
+> (Georgi Gerganov and contributors) and Whisper.net (Sandro Hanea) are also MIT licensed. Models are
+> downloaded from Hugging Face.
+
+Removing a model in code: `store.Delete(model)`, or delete the file from the directory above.
+`store.GetDownloadedModels()` lists the catalog models that are on disk.
+
+## Loading and performance
+
+`WhisperFactoryCache` keeps **one loaded model per process**, shared by live recognition and file
+transcription. It reads the model from `WhisperConfig` on every load, so changing `ModelType` /
+`Quantization` switches models at the next transcription. Call `PrepareAsync()` at startup or after
+the user picks a model so the first transcription doesn't pay for the load, and `Unload()` to free the
+memory.
+
+Measured on an Apple silicon Mac with the Tiny model and a 2.5 second clip: about 55 ms to transcribe
+with Metal and 120 ms on the CPU, after a model load of around 100 ms. The very first load on a
+machine takes several seconds while the Metal backend initializes.
+
+### Native runtimes
+
+The bundled `Whisper.net.Runtime` package carries natives for:
+
+| OS | Runtimes | Acceleration |
+|---|---|---|
+| macOS | `osx-arm64`, `osx-x64` | **Metal** on Apple silicon (built in), Accelerate |
+| Windows | `win-x64`, `win-x86`, `win-arm64` | CPU (AVX2) |
+| Linux | `linux-x64`, `linux-arm64`, `linux-arm` | CPU (AVX2 / NEON) |
+| iOS, Mac Catalyst | device and simulator (static libraries) | Metal on iOS devices, Accelerate |
+| Android | `arm64-v8a`, `x86`, `x86_64` | CPU |
+
+`UseGpu` is `true` by default; on Apple silicon that means Metal. For other accelerators add a runtime
+package to the **app** alongside this one, and Whisper.net's loader picks the best one present:
+
+| Package | Platform |
+|---|---|
+| `Whisper.net.Runtime.Cuda` / `.Cuda12` | NVIDIA GPUs on Windows x64 and Linux x64 |
+| `Whisper.net.Runtime.Vulkan` | Windows x64 |
+| `Whisper.net.Runtime.CoreML` | Apple Neural Engine (also needs the model's CoreML encoder next to the `.bin`) |
+| `Whisper.net.Runtime.OpenVino` | Intel CPUs and GPUs on Windows x64 and Linux x64 |
+| `Whisper.net.Runtime.NoAvx` | x86/x64 CPUs without AVX, AVX2, FMA and F16C |
+
+`WhisperFactoryCache.LoadedRuntime` (`Cpu`, `Cuda`, `CoreML`...) and `RuntimeInfo` (for example
+`MTL : EMBED_LIBRARY = 1 | CPU : NEON = 1 ...`) show what loaded.
+
+### Which natives an app gets
+
+Whisper.net ships natives for every platform, so the package includes `buildTransitive` targets
+that give each consuming project only what it can load. This also applies when the app gets the
+package through a class library (for example a `net10.0` core project shared by MAUI heads):
+
+| Consuming project | Natives in the output |
+|---|---|
+| `net*-macos` app | `macos-<arch>` for the `RuntimeIdentifier` (both architectures for a universal build), copied as plain files into `Contents/MonoBundle/runtimes/macos-<arch>/`, where Whisper.net's loader looks. They aren't linked into the executable or re-identified with `install_name_tool`. |
+| `net*-ios`, `net*-maccatalyst` | None from `runtimes/`; Whisper.net links its static libraries |
+| `net*-android` | None from `runtimes/`; Whisper.net packages its per-ABI `.so` files |
+| `net*-windows` | `win-<arch>` for the `RuntimeIdentifier`, or every `win-*` |
+| Plain `net*` app | The `RuntimeIdentifier`'s natives, or every RID when none is set |
+
+On macOS the targets also leave out `ggml-metal.metal` (the macOS natives embed the Metal library,
+and a file in the bundle root breaks codesign), and stop the macOS SDK from asking the native linker
+for Whisper.net's iOS-only `__Internal` symbols. No app changes are needed. To turn the filtering off,
+set `false` in the app project.
+
+### Requirements
+
+- **Linux:** `libstdc++6` and glibc 2.31+ (Debian 11+, Ubuntu 20.04+, Raspberry Pi OS Bullseye+).
+- **Windows:** Windows 11 or Server 2022+, and the Visual C++ 2022 redistributable.
+- **x86/x64:** the CPU must support AVX, AVX2, FMA and F16C, or add `Whisper.net.Runtime.NoAvx`.
+- Publishing with an explicit RID (`dotnet publish -r osx-arm64`) copies only the natives you need.
+
+## Configuration
 
 | Property | Description | Default |
 |----------|-------------|---------|
 | `ModelType` | Which ggml model to run | `Base` |
-| `Quantization` | Quantization of the downloaded model | `NoQuantization` |
+| `Quantization` | Quantization of the model file | `NoQuantization` |
 | `ModelPath` | Explicit path to a `.bin` model file | *(cache path)* |
-| `ModelDirectory` | Model cache directory | `~/.local/share/shiny.speech/whisper` |
-| `AutoDownloadModel` | Download from Hugging Face when missing | `true` |
+| `ModelDirectory` | Model cache directory | *(per OS, above)* |
+| `AutoDownloadModel` | Download on first use when missing | `true` |
+| `ModelDownloadBaseUri` | Mirror serving the same file names | `null` (Hugging Face) |
 | `Threads` | Inference threads | `min(ProcessorCount - 1, 4)` |
-| `UseGpu` | Request a GPU runtime (needs a GPU runtime package) | `false` |
-| `Language` | BCP-47 code, or `"auto"` to detect | `"auto"` |
+| `UseGpu` | Use a GPU backend when the runtime has one (Metal on Apple silicon) | `true` |
+| `Language` | Language code, or `"auto"` to detect | `"auto"` |
 | `Translate` | Translate to English rather than transcribe | `false` |
 | `InitialPrompt` | Bias the decoder toward domain vocabulary | `null` |
-| `CarryContextBetweenUtterances` | Feed the previous utterance in as context | `false` |
+| `CarryContextBetweenUtterances` | Live: feed the previous utterance in as context | `false` |
 | `NoSpeechThreshold` | Drop segments Whisper marks as non-speech | `0.6` |
 | `FilterNonSpeechAnnotations` | Strip `[BLANK_AUDIO]` / `(wind blowing)` / `♪` | `true` |
-| `SilenceRmsThreshold` | VAD energy threshold (0–32767) | `500` |
-| `MinUtteranceDurationMs` | Ignore speech shorter than this | `300` |
-| `MaxUtteranceDurationMs` | Force-flush a non-stop speaker | `30000` |
-| `TranscriptionTimeout` | Ceiling on one inference pass | `5 min` |
+| `SilenceRmsThreshold` | Live VAD energy threshold (0–32767) | `500` |
+| `MinUtteranceDurationMs` | Live: ignore speech shorter than this | `300` |
+| `MaxUtteranceDurationMs` | Live: force-flush a non-stop speaker | `30000` |
+| `TranscriptionTimeout` | Live: ceiling on one inference pass | `5 min` |
 
-`SpeechRecognitionOptions.Culture` overrides `Language` per session.
+`SpeechRecognitionOptions.Culture` overrides `Language` for a live session;
+`WhisperTranscriptionOptions` overrides `Language`, `Translate`, `InitialPrompt` and
+`FilterNonSpeechAnnotations` per file.
 
-### Hallucination guards
+## Migrating from Shiny.Speech.Linux.Whisper
 
-Whisper famously invents text for silence and background noise, emitting annotations like
-`[BLANK_AUDIO]` or `(wind blowing)`. Two defaults handle this:
-
-- `FilterNonSpeechAnnotations` strips bracketed annotations and discards results that filter down to
-  nothing — without it, an open mic in a quiet room periodically "recognizes" `[BLANK_AUDIO]`.
-- `CarryContextBetweenUtterances` is **off**, so one bad transcription can't poison everything after
-  it via Whisper's well-known repetition loops. Turn it on for dictation continuity if you want it.
-
-## Requirements
-
-Supported on **all mainstream Linux, not just Raspberry Pi** — `linux-x64`, `linux-arm64` and
-`linux-arm` natives all ship.
-
-- `libstdc++6` and **glibc 2.31+** — Debian 11+, Ubuntu 20.04+, Raspberry Pi OS Bullseye+
-- On **x86/x64 the CPU must support AVX, AVX2, FMA and F16C**. Older CPUs need an added
-  `Whisper.net.Runtime.NoAvx` package reference; Whisper.net's native loader picks it up
-  automatically. ARM has no such requirement.
-- Publishing with an explicit RID (`dotnet publish -r linux-arm64`) copies only the natives you need,
-  instead of every platform Whisper.net supports.
-
-### GPU
-
-GPU acceleration is opt-in. Add `Whisper.net.Runtime.Cuda` (or `.Vulkan`) alongside this package and
-set `UseGpu = true` — the CPU runtime bundled here ignores the flag.
-
-## Adding text-to-speech
-
-Whisper is recognition only. For a full voice loop on Linux, pair it with a cloud TTS provider:
+`Shiny.Speech.Linux.Whisper` has been **removed**; this package replaces it on Linux and everywhere
+else. Swap the package reference, the namespace and the registration call:
 
 ```csharp
-services.AddLinuxAudio();
-services.AddLinuxWhisperSpeechToText(GgmlType.BaseEn);      // offline STT
-services.AddCloudTextToSpeech<AzureTextToSpeechProvider>(); // cloud TTS
+// before (Shiny.Speech.Linux.Whisper)
+using Shiny.Speech.Linux;
+services.AddLinuxWhisperSpeechToText(GgmlType.BaseEn, QuantizationType.Q5_1);
+
+// after (Shiny.Speech.Whisper)
+using Shiny.Speech.Whisper;
+services.AddWhisperSpeechToText(GgmlType.BaseEn, QuantizationType.Q5_1);
 ```
+
+- `WhisperConfig` has the same properties, plus `ModelDownloadBaseUri`. `UseGpu` now defaults to
+  `true` (it only matters with a GPU runtime on Linux).
+- `AddLinuxWhisperSpeechToText` did nothing off Linux; `AddWhisperSpeechToText` registers on every
+  OS, so guard it with `OperatingSystem.IsLinux()` if you relied on that.
+- `WhisperModelResolver` is replaced by `WhisperModels.GetFileName` and `IWhisperModelStore`
+  (`ResolveAsync`, `DownloadAsync`, `Delete`).
+- Model caches are compatible: on Linux both use `~/.local/share/shiny.speech/whisper`, so nothing is
+  downloaded again.
 
 ---
 
