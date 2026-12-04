@@ -102,7 +102,7 @@ namespace Microsoft.Maui.Controls
 }
 namespace Shiny.Controls.Analysis
 {
-    public record OverlayBox(RectF Bounds, Color? Color, string Text, Color? CaptionColor);
+    public record OverlayBox(RectF Rect, Color? StrokeColor = null, string? Text = null, Color? TextColor = null);
 }
 namespace Shiny.Maui.Controls.Analysis
 {

@@ -390,4 +390,10 @@
     <PackageVersion Update="Xamarin.AndroidX.Fragment" Version="1.8.9.3" />
     <PackageVersion Update="Xamarin.AndroidX.Fragment.Ktx" Version="1.8.9.4" />
   </ItemGroup>
+  <!-- recogintelligence: ported to the Shiny controls 3.1 camera API (VideoFrame, Shiny.Maui.Controls.Analysis);
+       appdevicebridge and speech still build against 3.0.x. Drop once the root pin moves to 3.1. -->
+  <ItemGroup Condition="'$(ShinyLibrary)' == 'recogintelligence'">
+    <PackageVersion Update="Shiny.Maui.Controls" Version="3.1.0" />
+    <PackageVersion Update="Shiny.Maui.Controls.Camera" Version="3.1.0" />
+  </ItemGroup>
 </Project>

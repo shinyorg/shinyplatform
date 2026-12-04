@@ -1,9 +1,7 @@
 #if WINDOWS
 using System.Runtime.InteropServices;
 using Shiny.Controls.Analysis;
-using Shiny.Controls.Camera;
 using Shiny.Maui.Controls.Analysis;
-using Shiny.Maui.Controls.Camera;
 using SkiaSharp;
 
 namespace Shiny.FaceIntelligence.Maui;

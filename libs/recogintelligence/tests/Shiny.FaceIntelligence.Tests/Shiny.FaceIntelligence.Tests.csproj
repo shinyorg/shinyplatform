@@ -23,7 +23,7 @@
 
     <ItemGroup>
         <!-- Linked .Maui sources that need no Controls/platform: the analyzer (camera base class stubbed in
-             FaceRecognitionContinuityTests.cs — keep that stub in step with Shiny.Maui.Controls.Camera), the
+             FaceRecognitionContinuityTests.cs — keep that stub in step with Shiny.Maui.Controls.Analysis), the
              enrollment run, bitmap conversion and guide geometry. -->
         <Compile Include="../../src/Shiny.FaceIntelligence.Maui/FaceFrameObservation.cs" Link="Camera/FaceFrameObservation.cs" />
         <Compile Include="../../src/Shiny.FaceIntelligence.Maui/FaceRecognitionAnalyzer.cs" Link="Camera/FaceRecognitionAnalyzer.cs" />

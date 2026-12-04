@@ -1,4 +1,5 @@
 using Shiny.Controls.Analysis;
+using Shiny.Maui.Controls.Analysis;
 using SkiaSharp;
 
 namespace Shiny.FaceIntelligence.Maui;
