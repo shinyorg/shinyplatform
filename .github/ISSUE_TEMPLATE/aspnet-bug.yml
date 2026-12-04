@@ -1,7 +1,7 @@
 name: "🐛 Shiny ASP.NET: Bug report"
 description: You have found something wrong with Shiny AspNet
 title: "[aspnet] [Bug]: "
-labels: ["bug", "unverified", "lib:aspnet"]
+labels: ["bug"]
 body:
   - type: markdown
     attributes:

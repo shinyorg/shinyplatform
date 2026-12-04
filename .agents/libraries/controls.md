@@ -56,7 +56,7 @@ With each fix and each new feature, update all of the following so they stay in 
 
 9. Add it to the solution (`controls.slnf`) and to `controls.build.slnf`.
 10. Add a NuGet badge to `README.md` — the badge block sits directly under the summary paragraph — and mention the package in the summary paragraph itself.
-11. Add it to the **`Package` dropdown** in `.github/ISSUE_TEMPLATE/bug_report.yml` and to the **`Target Package`** dropdown in `.github/ISSUE_TEMPLATE/feature_request.yml`. Both dropdowns mirror `src/` exactly, so a removed or renamed package must come out of them too.
+11. Add it to the **`Package` dropdown** in `.github/ISSUE_TEMPLATE/controls-bug.yml`. The dropdown mirrors `src/` exactly, so a removed or renamed package must come out of it too. (Feature requests use the shared `feature-request.yml`, which only picks the library.)
 12. Update the **Repo layout** bullet at the top of this file.
 
 ## Jon Dick Nitpick checklist (new controls)

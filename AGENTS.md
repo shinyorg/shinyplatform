@@ -26,7 +26,8 @@ skills/                  the `shiny` plugin, the ONLY copy of every skill (skill
                          users install it from this repo (marketplace manifests in the root .claude-plugin/ and .github/plugin/)
 .claude/skills/          Claude Code skills for working on the repo itself (MAUI DevFlow debugging, run-appdevicebridge)
 .github/                 CI (workflows/<library>-*.yml, docs.yml, shared _*.yml), scripts/,
-                         issue forms (one bug + feature form per library), PR template, FUNDING, CODE_OF_CONDUCT
+                         issue forms (a bug form per library, one per area for the Shiny client, one shared feature
+                         form; workflows/issue-labels.yml adds lib:/area: labels), PR template, FUNDING, CODE_OF_CONDUCT
 .agents/                 reference docs this file links to; libraries/<library>.md holds each library's notes
 ```
 
@@ -139,6 +140,9 @@ changes how every package is versioned and is a repo-wide decision.
   updating the docs page that embeds it in the same change. The embed protocol (`?embed=1`, `wwwroot/js/embed.js`,
   `docs/src/components/BlazorSample.astro`) is shared, so change it everywhere at once. Details:
   [.agents/docs.md](.agents/docs.md) and the library's notes.
+- **A new, renamed or removed package goes into its library's bug form** (`.github/ISSUE_TEMPLATE/<library>-bug.yml`,
+  or the `shiny-<area>-bug.yml` that covers it) in the same change: the `Package` dropdown lists every package a user
+  can file against.
 - **Docs-only facts come from the source.** When writing docs, verify the API against `libs/` rather than inventing it.
 - **Generated files** in `docs/` (`dist/`, `.astro/`, `src/data/skills.json`, …) are never edited by hand. See
   [.agents/docs.md](.agents/docs.md).

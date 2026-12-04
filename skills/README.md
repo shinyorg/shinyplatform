@@ -44,6 +44,7 @@ Each skill is a self-contained `SKILL.md` with trigger conditions, code generati
 | `shiny-httpserver` | Embedded HTTP/1.1, HTTP/2 & HTTP/3 server where ASP.NET Core cannot run — reverse proxy, gRPC, WebDAV, MCP, tunnelling |
 | `shiny-wifi` | Wi-Fi scanning, connect/disconnect, saved networks, current network, hotspot |
 | `shiny-discovery` | Local network discovery — mDNS/DNS-SD, SSDP/UPnP, WS-Discovery |
+| `shiny-airplay` | AirPlay audio — stream app or system audio to speakers, Apple TV and HomePod, pairing, act as an AirPlay speaker |
 | `shiny-nfc` | Read and write NDEF NFC tags on Android, iOS, PC/SC readers and Web NFC |
 | `shiny-obd` | OBD-II commands, adapter auto-detection, BLE/WiFi/serial transports |
 | `shiny-music` | Music library permissions, querying, playback, lyrics, album art |

@@ -1,7 +1,7 @@
 name: "🐛 Shiny Health: Bug report"
 description: You have found something wrong with Shiny.Health
 title: "[health] [Bug]: "
-labels: ["bug", "unverified", "lib:health"]
+labels: ["bug"]
 body:
   - type: markdown
     attributes:

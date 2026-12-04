@@ -1,0 +1,120 @@
+name: "🐛 Shiny Client - Bluetooth (BLE, Hosting, Beacons, Classic, MCUmgr): Bug report"
+description: "BluetoothLE client & hosting, beacons, classic Bluetooth (RFCOMM), MCUmgr firmware updates, accessory setup"
+title: "[shiny/bluetooth] [Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for filing an issue against **Shiny Client - Bluetooth**. Please file against the latest stable or beta version from NuGet (alphas aren't accepted).
+
+        - Documentation: https://shinylib.net/client/ble/
+        - Questions belong in [GitHub Discussions](https://github.com/shinyorg/shinyplatform/discussions)
+        - Search [existing issues](https://github.com/shinyorg/shinyplatform/issues?q=is%3Aissue+label%3Alib%3Ashiny) first
+
+        Linux add-on packages (e.g. `Shiny.BluetoothLE.Linux`) and the `*.Extensions.AI` tools belong to their feature: pick the feature and select Linux below.
+
+        > ⭐ **Finding this library useful? Please give the repository a [Star](https://github.com/shinyorg/shinyplatform) - it's free and it's how the project gets seen.**
+  - type: dropdown
+    id: package
+    attributes:
+      label: "Package"
+      description: "The package you are filing against"
+      options:
+        - "BluetoothLE client (Shiny.BluetoothLE)"
+        - "BluetoothLE hosting / peripheral (Shiny.BluetoothLE.Hosting)"
+        - "Beacons (Shiny.Beacons)"
+        - "Classic Bluetooth / RFCOMM (Shiny.Bluetooth)"
+        - "MCUmgr firmware updates (Shiny.BluetoothLE.McuMgr)"
+        - "Accessory setup sheet - AccessorySetupKit / CompanionDeviceManager (Shiny.BluetoothLE.AccessorySetup)"
+        - "Not sure / other"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: "Package version"
+      description: "From your project file, e.g. 7.2.2"
+    validations:
+      required: true
+  - type: dropdown
+    id: appstate
+    attributes:
+      label: "Where was the app when it failed?"
+      description: "Background behaviour differs a lot from foreground behaviour on every platform"
+      multiple: true
+      options:
+        - "Foreground"
+        - "Background"
+        - "Terminated / swiped away"
+        - "After a device reboot"
+        - "Not sure"
+    validations:
+      required: true
+  - type: dropdown
+    id: platforms
+    attributes:
+      label: "Affected platform(s)"
+      description: "Select every one you can reproduce it on"
+      multiple: true
+      options:
+        - "iOS"
+        - "Mac Catalyst"
+        - "macOS"
+        - "Android"
+        - "Windows"
+        - "Linux"
+        - "Blazor WebAssembly"
+        - ".NET console / service"
+        - "Other"
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: "Environment"
+      description: "OS version(s), device or emulator model(s), .NET SDK version and IDE"
+      placeholder: |
+        iOS 26.1 on an iPhone 16 (physical device)
+        Android 16 on a Pixel 9 emulator
+        .NET SDK 11.0.100, Visual Studio 2026
+    validations:
+      required: true
+  - type: input
+    id: peripheral
+    attributes:
+      label: "Peripheral / remote device"
+      description: "What the app talks to: make, model and firmware, or the other phone / computer when both sides run Shiny"
+  - type: textarea
+    id: steps
+    attributes:
+      label: "Steps to reproduce"
+      placeholder: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: "Expected behavior"
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: "Actual behavior"
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: "Exception or log output"
+      description: "The full exception with its stack trace, and any relevant log output"
+      render: shell
+  - type: textarea
+    id: repro
+    attributes:
+      label: "Reproduction"
+      description: "A link to a GitHub repo with a minimal sample that reproduces it gets fixed fastest. Otherwise paste the smallest code that shows the problem"

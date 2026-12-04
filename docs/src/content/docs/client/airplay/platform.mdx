@@ -1,0 +1,113 @@
+---
+title: AirPlay | Platform Setup
+description: Info.plist entries, entitlements, Android manifest permissions and Linux packages Shiny.AirPlay needs on iOS, Mac Catalyst, macOS, Android, Windows and Linux, and how each platform plays and captures audio
+---
+
+The AirPlay protocols, pairing and crypto are managed code shared by every platform. Each platform only
+supplies speaker output, system audio capture, the route picker and keeping the app alive while it streams.
+
+## iOS and Mac Catalyst
+
+Discovery goes through Bonjour, so `Info.plist` needs the local network prompt text and the services:
+
+```xml
+<key>NSLocalNetworkUsageDescription</key>
+<string>Find AirPlay speakers on your network</string>
+<key>NSBonjourServices</key>
+<array>
+    <string>_raop._tcp</string>
+    <string>_airplay._tcp</string>
+    <!-- the remote-control service AirPlay 1 speakers call back on -->
+    <string>_dacp._tcp</string>
+</array>
+```
+
+`IAirPlaySender.RequestAccess()` triggers the local network prompt. iOS has no API to read the answer, so
+it reports `AccessState.Unknown` until a device is found.
+
+- iOS suspends the app in the background unless it is playing audio itself, which stops the stream. Add
+  `UIBackgroundModes` → `audio` only if the app really plays its own audio in the background.
+- A sandboxed Mac Catalyst app needs `com.apple.security.network.client` and
+  `com.apple.security.network.server` in `Entitlements.plist`.
+- iOS can't receive; Mac Catalyst can, and plays through `AVAudioEngine`.
+- Neither can stream system audio.
+
+## macOS
+
+A sandboxed app needs both network entitlements: the receiver, the remote-control endpoint and the RTP
+timing and control ports are servers.
+
+```xml
+<key>com.apple.security.network.client</key>
+<true/>
+<key>com.apple.security.network.server</key>
+<true/>
+```
+
+Add the same `NSLocalNetworkUsageDescription` and `NSBonjourServices` entries as iOS to `Info.plist`.
+
+`StartSystemAudio` captures through ScreenCaptureKit (macOS 13+), which sits behind the **Screen & System
+Audio Recording** permission. `RequestAccess(systemAudio: true)` asks for it, but macOS only applies a new
+grant after the app is relaunched, so the first run after approving it still reports it missing.
+
+The receiver plays through `AVAudioEngine`. macOS's own AirPlay Receiver (in Control Center) already
+uses ports 5000 and 7000 on the Mac; Shiny's receiver picks a free port, so the two can run side by side.
+
+## Android
+
+```xml
+<uses-permission android:name="android.permission.INTERNET" />
+<uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+<uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
+<uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+<uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+<uses-permission android:name="android.permission.WAKE_LOCK" />
+<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+<!-- only to stream system audio -->
+<uses-permission android:name="android.permission.RECORD_AUDIO" />
+<uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
+```
+
+- Streaming and receiving run in a `mediaPlayback` foreground service that holds a Wi-Fi and wake lock.
+  The service and the MediaProjection consent activity come from the package and merge into the manifest
+  on their own.
+- Start a stream or the receiver while the app is in the foreground: Android 12+ won't let a background app
+  start a foreground service.
+- `IAirPlayReceiver.RequestAccess()` asks for the notification permission on Android 13+, for the
+  foreground service notification.
+- `StartSystemAudio` (Android 10+) shows the MediaProjection consent dialog every time, and
+  `RequestAccess(systemAudio: true)` asks for `RECORD_AUDIO`. Apps that opt out of playback capture are
+  silent.
+- The receiver plays through `AudioTrack`.
+
+## Windows
+
+The first session or receiver opens ports, so Windows shows a firewall prompt. The receiver plays through
+WASAPI, and `StartSystemAudio` uses WASAPI loopback on the default output device.
+
+## Linux
+
+Use the `net11.0` build. Automatic receiver playback and `StartSystemAudio` go through
+`libpulse-simple.so.0`, which PulseAudio and PipeWire (with pipewire-pulse) both serve, so every mainstream
+desktop has it:
+
+```bash
+sudo apt install libpulse0        # Debian, Ubuntu, Raspberry Pi OS
+sudo dnf install pulseaudio-libs  # Fedora
+```
+
+System audio records the monitor of the default sink. On a headless box without it, start the receiver with
+`AirPlayPlaybackMode.Manual` and read the PCM yourself: `Automatic` throws when the library is missing.
+
+## Testing against real devices
+
+| Device | Protocol | Notes |
+|---|---|---|
+| Third-party speakers, AV receivers, AirPort Express | AirPlay 1 | Unpaired |
+| [shairport-sync](https://github.com/mikebrady/shairport-sync) | AirPlay 1 | The classic build is an easy test speaker. Its AirPlay 2 build only proves pairing: it rejects realtime (NTP) audio streams |
+| Apple TV, HomePod | AirPlay 2 | Transient pairing, or a PIN when the Apple TV requires one |
+| A Mac's AirPlay Receiver | AirPlay 2 | Set *Allow AirPlay for* to *Anyone on the same network*, or it refuses other Apple IDs with `AirPlayAccessDeniedException` |
+
+To test the receiver from a computer without an Apple device, [pyatv](https://pyatv.dev)'s
+`atvremote --manual ... --protocol raop stream_file=` is a handy AirPlay 1 sender.

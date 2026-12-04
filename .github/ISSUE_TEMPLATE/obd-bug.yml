@@ -1,7 +1,7 @@
 name: "🐛 Shiny OBD: Bug report"
 description: You have found something wrong with Shiny.Obd
 title: "[obd] [Bug]: "
-labels: ["bug", "lib:obd"]
+labels: ["bug"]
 body:
   - type: markdown
     attributes:

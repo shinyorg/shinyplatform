@@ -1,0 +1,118 @@
+name: "🐛 Shiny AppDeviceBridge: Bug report"
+description: "Web apps hosted inside a MAUI app, over-the-air updates and device bridges (Shiny.AppDeviceBridge)"
+title: "[appdevicebridge] [Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for filing an issue against **Shiny AppDeviceBridge**. Please file against the latest stable or beta version from NuGet (alphas aren't accepted).
+
+        - Documentation: https://shinylib.net/appdevicebridge/
+        - Questions belong in [GitHub Discussions](https://github.com/shinyorg/shinyplatform/discussions)
+        - Search [existing issues](https://github.com/shinyorg/shinyplatform/issues?q=is%3Aissue+label%3Alib%3Aappdevicebridge) first
+
+        > ⭐ **Finding this library useful? Please give the repository a [Star](https://github.com/shinyorg/shinyplatform) - it's free and it's how the project gets seen.**
+  - type: dropdown
+    id: package
+    attributes:
+      label: "Package"
+      description: "The package you are filing against"
+      options:
+        - "Host - loopback server & MAUI integration (Shiny.AppDeviceBridge, .Core, .Maui)"
+        - "C# / TypeScript client (Shiny.AppDeviceBridge.Client)"
+        - "Blazor (Shiny.AppDeviceBridge.Blazor)"
+        - "Updates & release server (Shiny.AppDeviceBridge.AutoUpdate, .AspNetCore)"
+        - "Desktop - tray icon & quick entry (Shiny.AppDeviceBridge.Desktop)"
+        - "WebView (Shiny.AppDeviceBridge.WebView)"
+        - "Simulator (Shiny.AppDeviceBridge.Simulator)"
+        - "Tunnel (Shiny.AppDeviceBridge.Tunnel)"
+        - "A device bridge (Shiny.AppDeviceBridge.<Bridge>) - name it below"
+        - "Not sure / other"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: "Package version"
+      description: "From your project file, e.g. 7.2.2"
+    validations:
+      required: true
+  - type: dropdown
+    id: webapp
+    attributes:
+      label: "Web app"
+      options:
+        - "Blazor WebAssembly"
+        - "React"
+        - "Vue"
+        - "Angular"
+        - "Svelte"
+        - "Other static build"
+    validations:
+      required: true
+  - type: input
+    id: bridge
+    attributes:
+      label: "Bridge(s) involved"
+      description: "e.g. BluetoothLE, Camera, Push - leave empty if none"
+  - type: dropdown
+    id: platforms
+    attributes:
+      label: "Affected platform(s)"
+      description: "Select every one you can reproduce it on"
+      multiple: true
+      options:
+        - "Android"
+        - "iOS"
+        - "Mac Catalyst"
+        - "Windows"
+        - "macOS (AppKit head)"
+        - "Linux (GTK head)"
+        - "Other"
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: "Environment"
+      description: "OS version(s), device or emulator model(s), .NET SDK version and IDE"
+      placeholder: |
+        iOS 26.1 on an iPhone 16 (physical device)
+        Android 16 on a Pixel 9 emulator
+        .NET SDK 11.0.100, Visual Studio 2026
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: "Steps to reproduce"
+      placeholder: |
+        1.
+        2.
+        3.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: "Expected behavior"
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: "Actual behavior"
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: "Exception or log output"
+      description: "The full exception with its stack trace, and any relevant log output"
+      render: shell
+  - type: textarea
+    id: repro
+    attributes:
+      label: "Reproduction"
+      description: "A link to a GitHub repo with a minimal sample that reproduces it gets fixed fastest. Otherwise paste the smallest code that shows the problem"

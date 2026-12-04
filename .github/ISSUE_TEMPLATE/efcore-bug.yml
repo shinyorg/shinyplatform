@@ -1,7 +1,7 @@
 name: "🐛 Shiny EF Core: Bug report"
 description: You have found something wrong with Shiny EF Core Extensions
 title: "[efcore] [Bug]: "
-labels: ["bug", "unverified", "lib:efcore"]
+labels: ["bug"]
 body:
   - type: markdown
     attributes:

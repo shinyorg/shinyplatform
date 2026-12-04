@@ -1,0 +1,325 @@
+---
+title: AirPlay | Getting Started
+description: Discover AirPlay devices, stream audio to AirPlay speakers, Apple TV, HomePod and Macs, stream the whole device's audio, and make an app an AirPlay speaker from .NET on iOS, Android, Mac Catalyst, macOS, Windows and Linux
+---
+import GitHubStars from '/src/components/GitHubStars.astro';
+import NugetDownloads from '/src/components/NugetDownloads.astro';
+import PlatformSupport from '/src/components/PlatformSupport.astro';
+import AiSkill from '/src/components/AiSkill.astro';
+
+Send your app's audio, or everything the device is playing, to AirPlay speakers, Apple TV, HomePod and
+Macs, and turn an Android tablet, Mac, Windows PC or Raspberry Pi into an AirPlay speaker. The protocol
+is implemented in managed code and shared by every platform, so an Android phone or a Linux box streams
+to a HomePod the same way an iPhone does. Built on `Shiny.Core`, so it runs in any Shiny host: MAUI,
+console, service, or daemon.
+
+| | |
+|---------|---------|
+| GitHub | <GitHubStars org="shinyorg" repo="shiny" /> |
+| Downloads | <NugetDownloads name="Shiny.AirPlay" /> |
+
+<PlatformSupport frameworks={["maui", "dotnet"]} os={["android", "ios", "macos", "windows", "linux"]} />
+
+## Read this first
+
+- **Audio only.** Screen mirroring, video and photos need Apple's FairPlay keys, which Apple licenses
+  only to hardware makers, so they aren't possible on any platform.
+  `AirPlaySenderCapabilities.ScreenMirroring` and `AirPlayReceiverCapabilities.VideoReceiving` exist only
+  to say so and are never set.
+- **iOS can send but not receive.** Mac Catalyst can do both.
+- **The receiver is an AirPlay 1 (RAOP) speaker.** Senders can stream to it, but can't group it into
+  AirPlay 2 multi-room playback.
+- **iOS suspends the app in the background** unless it is playing audio itself, which stops a stream.
+
+## Two protocols, picked per device
+
+| | AirPlay 1 (RAOP) | AirPlay 2 realtime audio |
+|---|---|---|
+| Devices | Third-party speakers and AV receivers, AirPort Express, shairport-sync | Apple TV, HomePod, the macOS AirPlay Receiver |
+| Pairing | None (RSA/AES where the device asks for it) | HomeKit: transient automatically, or a one-time PIN |
+| Remote buttons (DACP) | ✅ | ❌ |
+
+`Connect` chooses for you; `session.Protocol` says which one it used. Set
+`AirPlayConnectOptions.Protocol` to force one.
+
+## What each platform can do
+
+Every sender and receiver publishes a `Capabilities` flags property. Read it at runtime and branch on it;
+anything missing throws `AirPlayNotSupportedException`.
+
+| | iOS | Mac Catalyst | macOS | Android | Windows | Linux |
+|---|---|---|---|---|---|---|
+| Discover + stream PCM | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Stream system audio | ❌ | ❌ | ✅ 13+ | ✅ 10+ | ✅ | ✅ |
+| Pairing (Apple TV / HomePod / Mac) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| System route picker | ✅ | ✅ | ✅ | ❌ | ❌ | ❌ |
+| Receive audio | ❌ | ✅ | ✅ | ✅ | ✅ | ✅ |
+| Receiver plays to the speakers itself | — | ✅ | ✅ | ✅ | ✅ | ✅ with `libpulse-simple` |
+| Screen mirroring / video | ❌ | ❌ | ❌ | ❌ | ❌ | ❌ |
+
+Linux and other plain .NET hosts use the `net11.0` build. A macOS or Windows console app on `net11.0` can
+stream and receive in `Manual` mode, but has no speaker output or system audio capture: use the
+platform target framework for those.
+
+<AiSkill skillName="shiny-airplay" />
+
+## Setup
+
+```bash
+dotnet add package Shiny.AirPlay
+```
+
+```csharp
+using Shiny;
+
+builder.Services.AddAirPlaySender();     // IAirPlaySender
+builder.Services.AddAirPlayReceiver();   // IAirPlayReceiver
+```
+
+Both register `Shiny.Net.Discovery`'s mDNS browser if it isn't registered yet. Each platform needs a
+little setup: Bonjour services and the local network prompt on Apple, manifest permissions on Android.
+See [Platform Setup](/client/airplay/platform/).
+
+## Find a device
+
+```csharp
+using Shiny.AirPlay;
+
+public class SpeakerFinder(IAirPlaySender sender)
+{
+    public async Task<AirPlayDevice?> Find(string name, CancellationToken ct)
+    {
+        await sender.RequestAccess(ct: ct);   // the local network prompt on iOS / Mac Catalyst
+
+        using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        cts.CancelAfter(TimeSpan.FromSeconds(8));
+        try
+        {
+            await foreach (var change in sender.Discover(cts.Token))
+            {
+                if (change.Type != AirPlayDeviceChangeType.Disappeared &&
+                    change.Device.SupportsAudio &&
+                    change.Device.Name.Contains(name, StringComparison.OrdinalIgnoreCase))
+                    return change.Device;
+            }
+        }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested) { }
+        return null;
+    }
+}
+```
+
+`Discover` runs until you cancel it. Apple devices advertise both `_raop._tcp` and `_airplay._tcp`; the two
+are merged into one `AirPlayDevice`, so a device is often reported as `Appeared` from one advertisement and
+then `Updated` when the other arrives.
+
+| `AirPlayDevice` | |
+|---|---|
+| `Name`, `Model`, `HostName`, `Addresses` | What the device advertises |
+| `RaopPort`, `AirPlayPort` | The ports of each advertisement (0 until it arrives) |
+| `Features` | The device's AirPlay feature flags |
+| `SupportsAudio` | False for video-only, FairPlay-only devices |
+| `Pairing` | `None`, `Transient` or `Pin` |
+| `RequiresPassword` | Pass `AirPlayConnectOptions.Password` |
+
+## Stream audio
+
+```csharp
+public async Task Play(AirPlayDevice device, Stream pcm, CancellationToken ct)
+{
+    // pcm: signed 16-bit little-endian, 44.1 kHz, stereo, interleaved (session.Format)
+    await using var session = await sender.Connect(device, new AirPlayConnectOptions { Volume = 0.5 }, ct);
+    await session.SetMetadata(new AirPlayMetadata { Title = "My Track", Artist = "Me" }, ct);
+
+    await session.CopyFrom(pcm, ct);          // Write() paces itself in real time
+    await Task.Delay(session.Latency, ct);    // let the device play out its buffer before disposing
+}
+```
+
+- **Only 44.1 kHz, 16-bit, stereo PCM.** The library doesn't decode MP3 or AAC: decode and resample first.
+- `Write` waits while its 500 ms buffer is full, so a loop of `Write` calls streams in real time. When the
+  app stops writing, silence is sent so the device's clock keeps running.
+- `Latency` (about two seconds) is how far behind the device plays. Wait that long before disposing, or the
+  end is cut off.
+- You can hold several sessions at once, one per speaker. They aren't sample-synchronized with each other.
+
+### Control the session
+
+```csharp
+await session.SetVolume(0.3);                       // 0 (mute) to 1
+await session.SetProgress(position, duration);      // the device's progress bar
+await session.SetMetadata(new AirPlayMetadata
+{
+    Title = "My Track",
+    Artwork = jpegBytes,
+    ArtworkMimeType = "image/jpeg"
+});
+
+await session.Pause();     // stops sending and drops the device's buffer
+await session.Resume();
+await session.Flush();     // after a seek or skip
+
+session.RemoteCommand += (_, command) =>
+{
+    // Play, Pause, Next, Previous, VolumeUp... from the speaker's own buttons (AirPlay 1 devices)
+};
+
+session.StateChanged += (_, state) =>
+{
+    // Connecting, Streaming, Paused, Disconnected, Faulted - the device can drop the session at any time
+};
+```
+
+Both events are raised on a background thread.
+
+## Stream the whole device's audio
+
+On Android 10+, macOS 13+, Windows and Linux, a session can send everything the device is playing instead
+of what you write:
+
+```csharp
+if (sender.Capabilities.HasFlag(AirPlaySenderCapabilities.SystemAudioCapture))
+{
+    await sender.RequestAccess(systemAudio: true);
+
+    await using var session = await sender.Connect(device);
+    await session.StartSystemAudio();   // Android shows the MediaProjection consent dialog here, every time
+
+    // ...
+    await session.StopSystemAudio();    // the session stays open for Write()
+}
+```
+
+| Platform | Captured with |
+|---|---|
+| Android 10+ | MediaProjection playback capture. Apps that opt out of capture are silent. |
+| macOS 13+ | ScreenCaptureKit, behind the Screen & System Audio Recording permission |
+| Windows | WASAPI loopback on the default output device |
+| Linux | The PulseAudio / PipeWire monitor of the default sink |
+
+The audio still plays locally, so mute the local output if you don't want to hear it twice. `Write` throws
+`InvalidOperationException` while system audio is running, and `StartSystemAudio` throws
+`AirPlayPermissionException` when the user declines.
+
+## Pairing
+
+`Connect` pairs transiently on its own with devices that allow it (`Pairing == Transient`: HomePod, most
+Apple TVs, the macOS receiver). An Apple TV set to require a code needs a one-time PIN pairing:
+
+```csharp
+IAirPlayAudioSession session;
+try
+{
+    session = await sender.Connect(device);
+}
+catch (AirPlayPairingRequiredException)
+{
+    // the device shows a PIN; return what the user typed, or null to cancel
+    await sender.Pair(device, async ct => await ShowPinPrompt(ct));
+    session = await sender.Connect(device);
+}
+```
+
+`IsPaired(device)` checks for a stored pairing and `Unpair(device)` forgets it.
+
+A Mac's AirPlay Receiver defaults to *Allow AirPlay for: Current User* (the same Apple ID only), and an
+Apple TV can be limited to people in its home. Those refusals throw `AirPlayAccessDeniedException`, and
+pairing won't fix them: the user has to change the device's AirPlay access setting, for a Mac to *Anyone
+on the same network*.
+
+### Where the keys are kept
+
+Pairings and this app's own Ed25519 identity go through `IAirPlayCredentialStore`. The default store writes
+a JSON file under the app's data directory, which holds the app's private signing key. To keep it in the
+keychain or keystore instead, register your own store **before** `AddAirPlaySender()`:
+
+```csharp
+builder.Services.AddSingleton<IAirPlayCredentialStore, MySecureAirPlayStore>();
+builder.Services.AddAirPlaySender();
+```
+
+## System route picker (iOS, Mac Catalyst, macOS)
+
+```csharp
+if (sender.Capabilities.HasFlag(AirPlaySenderCapabilities.SystemRoutePicker))
+    await sender.ShowSystemRoutePicker();   // AVRoutePickerView
+
+var onAirPlay = sender.IsSystemRouteAirPlay;
+```
+
+The picker routes the app's own `AVAudioSession` / `AVPlayer` output (on macOS, the machine's output) and has
+nothing to do with `Connect` sessions. The OS never tells the app which device was picked.
+
+## Receive audio
+
+```csharp
+public class SpeakerHost(IAirPlayReceiver receiver)
+{
+    IAirPlayReceiverHost? host;
+
+    public async Task Start()
+    {
+        if (!receiver.Capabilities.HasFlag(AirPlayReceiverCapabilities.AudioReceiving))
+            return;   // iOS
+
+        await receiver.RequestAccess();   // Android 13+: the foreground service notification
+        this.host = await receiver.Start(new AirPlayReceiverOptions("Kitchen")
+        {
+            Playback = receiver.Capabilities.HasFlag(AirPlayReceiverCapabilities.AutomaticPlayback)
+                ? AirPlayPlaybackMode.Automatic
+                : AirPlayPlaybackMode.Manual,
+            Password = null,                          // or require one
+            WhenBusy = AirPlaySessionPolicy.Replace   // or Reject a second sender
+        });
+
+        this.host.SessionStarted += (_, session) =>
+        {
+            session.MetadataChanged += (_, m) => Console.WriteLine($"{m.Title} - {m.Artist}");
+            session.VolumeChanged += (_, v) => Console.WriteLine($"volume {v:P0}");
+        };
+    }
+
+    public ValueTask Stop() => this.host?.DisposeAsync() ?? ValueTask.CompletedTask;
+}
+```
+
+- One receiver per app: `Start` throws while one is running. Dispose the host to stop advertising.
+- `host.Name` can differ from the name you asked for when the network already has one (mDNS renames it).
+- `session.SendCommand(AirPlayRemoteCommand.Next)` controls the sender (DACP) when `CanSendCommands` is true.
+
+| `AirPlayReceiverOptions` | |
+|---|---|
+| `Name` | The name senders see |
+| `Password` | Require a password from senders |
+| `Playback` | `Automatic` plays to the device's output; `Manual` hands decoded PCM to the app |
+| `WhenBusy` | `Replace` the current sender with a new one, or `Reject` the new one |
+| `BufferLatency` | How much audio to buffer before playing (2 seconds) |
+| `Port` | The TCP port to listen on (0 picks one) |
+
+### Manual playback
+
+With `AirPlayPlaybackMode.Manual`, read the audio yourself, for a headless box, your own mixer or a
+recording:
+
+```csharp
+await foreach (var frame in session.ReadAudio(ct))
+{
+    // s16le PCM, yielded when it should be heard: ordered, de-jittered, gaps filled with silence.
+    // The sender's volume is not applied - read session.Volume.
+}
+```
+
+`ReadAudio` throws in `Automatic` mode.
+
+## Exceptions
+
+| Exception | Meaning |
+|---|---|
+| `AirPlayNotSupportedException` | Not possible on this platform or device (receiving on iOS, no system audio, a FairPlay-only device) |
+| `AirPlayPermissionException` | A permission or consent is missing or was declined (system audio) |
+| `AirPlayPairingRequiredException` | Call `Pair` with the device's PIN first |
+| `AirPlayAccessDeniedException` | The device's AirPlay access setting refuses this sender; pairing won't help |
+| `AirPlayAuthenticationException` | Wrong password or PIN |
+| `AirPlayException` | Base type: the device couldn't be reached or refused the session, a receiver is already running |
+
+Read on: [Platform Setup](/client/airplay/platform/)

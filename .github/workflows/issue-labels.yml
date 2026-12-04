@@ -1,0 +1,80 @@
+# Labels new issues with the library (lib:<library>) and, for the Shiny client, the area (area:<area>).
+# Issue forms can only apply labels that already exist and can't label from an answer, so this does it:
+#   - bug forms: from the title prefix every form sets, e.g. "[actors] [Bug]: " or "[shiny/bluetooth] [Bug]: "
+#   - the feature form: from its "Library" dropdown. Keep the case list below in step with the
+#     options in .github/ISSUE_TEMPLATE/feature-request.yml.
+# Missing labels are created on first use.
+name: Issue labels
+
+on:
+  issues:
+    types: [opened]
+
+permissions:
+  issues: write
+
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Label from the form
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          NUMBER: ${{ github.event.issue.number }}
+          TITLE: ${{ github.event.issue.title }}
+          BODY: ${{ github.event.issue.body }}
+        run: |
+          labels=""
+          if [[ "$TITLE" =~ ^\[([a-z]+)(/([a-z]+))?\]\ \[Bug\] ]]; then
+            labels="lib:${BASH_REMATCH[1]}"
+            if [[ -n "${BASH_REMATCH[3]}" ]]; then
+              labels="$labels area:${BASH_REMATCH[3]}"
+            fi
+          else
+            # the line after the "### Library" heading in the feature form's body
+            library=$(printf '%s\n' "$BODY" | tr -d '\r' | awk '/^### Library$/ { found = 1; next } found && NF { print; exit }')
+            case "$library" in
+              "Shiny Client - Core, Hosting & Configuration") labels="lib:shiny area:core" ;;
+              "Shiny Client - Bluetooth") labels="lib:shiny area:bluetooth" ;;
+              "Shiny Client - Location") labels="lib:shiny area:location" ;;
+              "Shiny Client - Notifications, Push, Jobs & Transfers") labels="lib:shiny area:background" ;;
+              "Shiny Client - Networking") labels="lib:shiny area:networking" ;;
+              "Shiny Client - Devices, Personal Data & Store") labels="lib:shiny area:devices" ;;
+              "Actors") labels="lib:actors" ;;
+              "AppDeviceBridge") labels="lib:appdevicebridge" ;;
+              "ASP.NET") labels="lib:aspnet" ;;
+              "Aspire") labels="lib:aspire" ;;
+              "Controls (MAUI & Blazor)") labels="lib:controls" ;;
+              "Conversions (documents, images, movies)") labels="lib:conversions" ;;
+              "DocumentDb") labels="lib:documentdb" ;;
+              "EF Core extensions") labels="lib:efcore" ;;
+              "Extensions (DI, Reflector, Serialization, Stores)") labels="lib:extensions" ;;
+              "Firebase") labels="lib:firebase" ;;
+              "Health") labels="lib:health" ;;
+              "HTTP Server") labels="lib:httpserver" ;;
+              "Hubs (BLE & Universal Hubs)") labels="lib:hubs" ;;
+              "Localization generator") labels="lib:localizegen" ;;
+              "MAUI Platforms (tvOS, Web)") labels="lib:mauiplatforms" ;;
+              "MAUI Shell") labels="lib:mauishell" ;;
+              "Mediator") labels="lib:mediator" ;;
+              "MSBuild permissions") labels="lib:msbuildpermissions" ;;
+              "Music") labels="lib:music" ;;
+              "OBD") labels="lib:obd" ;;
+              "Push extensions (server)") labels="lib:pushextensions" ;;
+              "Recognition intelligence (face, voice, document)") labels="lib:recogintelligence" ;;
+              "Speech, AI conversation & audio") labels="lib:speech" ;;
+              "Documentation / AI skills") labels="lib:docs" ;;
+            esac
+          fi
+
+          if [[ -z "$labels" ]]; then
+            echo "No library found in the title or body - leaving the issue unlabelled"
+            exit 0
+          fi
+
+          for label in $labels; do
+            # creates the label the first time; an existing one is left as it is
+            gh label create "$label" --color ededed 2>/dev/null || true
+            gh issue edit "$NUMBER" --add-label "$label"
+          done

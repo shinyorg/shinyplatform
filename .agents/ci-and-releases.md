@@ -113,5 +113,7 @@ The repo serves one GitHub Pages site from the `gh-pages` branch:
    rename every `httpserver` to the new library.
 4. Register the NuGet trusted publishing policy for the new release workflow file.
 5. Add the library to the index in [AGENTS.md](../AGENTS.md), give it a docs section in
-   `docs/src/content/docs/<section>/`, and give it issue forms (`.github/ISSUE_TEMPLATE/<library>-bug.yml` and
-   `-feature.yml`, labelled `lib:<library>`), or add it to the dropdown in `other-bug.yml` / `other-feature.yml`.
+   `docs/src/content/docs/<section>/`, and give it a bug form (`.github/ISSUE_TEMPLATE/<library>-bug.yml`, copied from
+   a similar library's, with the title prefix `[<library>] [Bug]: `). Add the library to the `Library` dropdown in
+   `feature-request.yml` and to the matching `case` list in `.github/workflows/issue-labels.yml`, which labels issues
+   `lib:<library>` from the title prefix or that dropdown.

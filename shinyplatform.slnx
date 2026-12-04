@@ -796,6 +796,7 @@
     <Project Path="libs/shiny/src/Shiny.Push/Shiny.Push.csproj" />
     <Project Path="libs/shiny/src/Shiny.ScreenRecorder/Shiny.ScreenRecorder.csproj" />
     <Project Path="libs/shiny/src/Shiny.ScreenRecorder.Linux/Shiny.ScreenRecorder.Linux.csproj" />
+    <Project Path="libs/shiny/src/Shiny.AirPlay/Shiny.AirPlay.csproj" />
     <Project Path="libs/shiny/src/Shiny.Gamepad/Shiny.Gamepad.csproj" />
     <Project Path="libs/shiny/src/Shiny.Nfc/Shiny.Nfc.csproj" />
     <Project Path="libs/shiny/src/Shiny.AppStore/Shiny.AppStore.csproj" />
@@ -839,6 +840,7 @@
     <Project Path="libs/shiny/tests/Shiny.Net.Vpn.Tests/Shiny.Net.Vpn.Tests.csproj" />
     <Project Path="libs/shiny/tests/Shiny.Wearables.Tests/Shiny.Wearables.Tests.csproj" />
     <Project Path="libs/shiny/tests/Shiny.ScreenRecorder.Tests/Shiny.ScreenRecorder.Tests.csproj" />
+    <Project Path="libs/shiny/tests/Shiny.AirPlay.Tests/Shiny.AirPlay.Tests.csproj" />
     <Project Path="libs/shiny/tests/Shiny.Gamepad.Tests/Shiny.Gamepad.Tests.csproj" />
     <Project Path="libs/shiny/tests/Shiny.Nfc.Tests/Shiny.Nfc.Tests.csproj" />
     <Project Path="libs/shiny/tests/Shiny.AppStore.Tests/Shiny.AppStore.Tests.csproj" />

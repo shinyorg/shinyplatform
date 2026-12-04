@@ -1,0 +1,89 @@
+name: "💡 Feature request"
+description: An idea or enhancement for any Shiny library, the docs or the AI skills
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Pick the library below. Please [search existing issues](https://github.com/shinyorg/shinyplatform/issues?q=is%3Aissue+label%3Aenhancement) first, and use [Discussions](https://github.com/shinyorg/shinyplatform/discussions) for questions.
+
+        > ⭐ **Finding these libraries useful? Please give the repository a [Star](https://github.com/shinyorg/shinyplatform) - it's free and it's how the project gets seen.**
+  - type: dropdown
+    id: library
+    attributes:
+      label: "Library"
+      options:
+        - "Shiny Client - Core, Hosting & Configuration"
+        - "Shiny Client - Bluetooth"
+        - "Shiny Client - Location"
+        - "Shiny Client - Notifications, Push, Jobs & Transfers"
+        - "Shiny Client - Networking"
+        - "Shiny Client - Devices, Personal Data & Store"
+        - "Actors"
+        - "AppDeviceBridge"
+        - "ASP.NET"
+        - "Aspire"
+        - "Controls (MAUI & Blazor)"
+        - "Conversions (documents, images, movies)"
+        - "DocumentDb"
+        - "EF Core extensions"
+        - "Extensions (DI, Reflector, Serialization, Stores)"
+        - "Firebase"
+        - "Health"
+        - "HTTP Server"
+        - "Hubs (BLE & Universal Hubs)"
+        - "Localization generator"
+        - "MAUI Platforms (tvOS, Web)"
+        - "MAUI Shell"
+        - "Mediator"
+        - "MSBuild permissions"
+        - "Music"
+        - "OBD"
+        - "Push extensions (server)"
+        - "Recognition intelligence (face, voice, document)"
+        - "Speech, AI conversation & audio"
+        - "Documentation / AI skills"
+        - "A new library"
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: "What would you like?"
+      description: "The feature, and the problem it solves for you"
+    validations:
+      required: true
+  - type: textarea
+    id: usecase
+    attributes:
+      label: "Intended use case"
+      description: "What you're building, and where this fits"
+    validations:
+      required: true
+  - type: textarea
+    id: api
+    attributes:
+      label: "Proposed API or usage"
+      description: "Optional - a code sketch of how you'd use it"
+      render: csharp
+  - type: dropdown
+    id: platforms
+    attributes:
+      label: "Platform(s) it matters on"
+      multiple: true
+      options:
+        - "iOS"
+        - "Mac Catalyst"
+        - "macOS"
+        - "tvOS"
+        - "Android"
+        - "Windows"
+        - "Linux"
+        - "Blazor WebAssembly"
+        - "ASP.NET Core / server"
+        - "All of them"
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: "Alternatives you've considered"

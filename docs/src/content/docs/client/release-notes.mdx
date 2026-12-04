@@ -6,11 +6,15 @@ tableOfContents: true
 
 import RN from '/src/components/ReleaseNote.astro';
 
-Every package in the [Shiny client repository](https://github.com/shinyorg/shinyplatform) ships together under one version number, so they share one set of release notes. Each release is broken down by component: Core & Hosting, App Store, Age Signals, Biometrics, BluetoothLE, BluetoothLE Hosting, Accessory Setup, Classic Bluetooth, Beacons, Locations, Network Discovery, Wi-Fi, VPN, Screen Recording, Gamepads, Game Center, NFC, Printing, Contact Store, Calendar Store, Call Directory, Jobs, Local Notifications, Push Notifications, Live Activities, In-App Purchases, App Functions, HTTP Transfers, Data Sync, Wearables, Configuration.
+Every package in the [Shiny client repository](https://github.com/shinyorg/shinyplatform) ships together under one version number, so they share one set of release notes. Each release is broken down by component: Core & Hosting, App Store, Age Signals, Biometrics, BluetoothLE, BluetoothLE Hosting, Accessory Setup, Classic Bluetooth, Beacons, Locations, Network Discovery, Wi-Fi, VPN, AirPlay, Screen Recording, Gamepads, Game Center, NFC, Printing, Contact Store, Calendar Store, Call Directory, Jobs, Local Notifications, Push Notifications, Live Activities, In-App Purchases, App Functions, HTTP Transfers, Data Sync, Wearables, Configuration.
 
 ## v7
 
 ### 7.3.0 - TBD
+
+#### AirPlay
+
+<RN type="feature" platform="iOS, Android, Mac Catalyst, macOS, Windows, Linux">**New `Shiny.AirPlay` - AirPlay audio, sending and receiving.** `IAirPlaySender` discovers AirPlay devices and streams 44.1 kHz PCM to them over AirPlay 1 (RAOP: third-party speakers, AirPort Express, shairport-sync) or AirPlay 2 realtime audio with HomeKit pairing (Apple TV, HomePod, a Mac's receiver - transient automatically, or a one-time PIN with `Pair`), with volume, now-playing metadata and artwork, progress, pause/flush and the speaker's remote buttons. `StartSystemAudio` streams everything the device plays on Android 10+, macOS 13+, Windows and Linux. `IAirPlayReceiver` makes Android, Mac Catalyst, macOS, Windows and Linux an AirPlay 1 speaker that plays to the device's output or hands the app decoded PCM. Audio only: mirroring and video need Apple's FairPlay keys. See [AirPlay](/client/airplay/)</RN>
 
 #### In-App Purchases
 
