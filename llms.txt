@@ -898,6 +898,7 @@ This file lists the available documentation pages so language models can quickly
 - [Emotion & Tone](https://www.shinylib.net/speech/emotion/)
 - [Microsoft.Extensions.AI](https://www.shinylib.net/speech/microsoft-ai/)
 - [OpenAI](https://www.shinylib.net/speech/openai/)
+- [Parakeet (On-Device)](https://www.shinylib.net/speech/parakeet/)
 - [Speech Releases](https://www.shinylib.net/speech/release-notes/)
 - [Speech | Try It In Blazor](https://www.shinylib.net/speech/try-blazor/): Run the live Speech demos from the Shiny Speech Blazor sample, right in the page
 - [Typecast](https://www.shinylib.net/speech/typecast/)
