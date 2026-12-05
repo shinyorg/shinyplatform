@@ -35,7 +35,7 @@ merge, by patch or by hand.
 | `libs/recogintelligence` | [shinyorg/recogintelligence](https://github.com/shinyorg/recogintelligence) | `main` | `8ce66845d40ae312027b7a3dae57eecc797116a2` | 2026-12-04 | Target .NET 11 and update to the latest packages |
 | `libs/shiny` | [shinyorg/shiny](https://github.com/shinyorg/shiny) | `main` | `4a3b1dbd8cb49e0ed001aaa9f4229907f6820847` | 2026-12-03 | InAppPurchases: serialize the StoreKit bridge build across iOS and tvOS |
 | `libs/speech` | [shinyorg/speech](https://github.com/shinyorg/speech) | `main` | `8f0ad8925fcf321c1d93275b74f78f31fef1b985` | 2026-12-04 | Add offline Parakeet speech recognition |
-| `docs` | [shinyorg/documentation](https://github.com/shinyorg/documentation) | `main` | `96c77edaa3b130b339fdb6bd33bad90d6c184226` | 2026-12-04 | Updates |
+| `docs` | [shinyorg/documentation](https://github.com/shinyorg/documentation) | `main` | `054e93b4065a376666fdb18ce0bd00afd4a3d5ae` | 2026-12-04 | Speech release notes: fold 4.1 into unreleased 4.0 |
 | `skills` | [shinyorg/skills](https://github.com/shinyorg/skills) | `main` | `4baed51b9c38786ca493969f48f273e63e0c1293` | 2026-12-04 | Merge pull request #533 from shinyorg/update-skills-controls-main |
 
 Notes:
