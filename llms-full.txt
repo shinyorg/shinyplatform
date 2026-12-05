@@ -52119,6 +52119,36 @@ table layered on top.
 This note covers every Office view, the [Spreadsheet](/controls/spreadsheet/) and
 [Slide Viewer](/controls/slide-viewer/) included.
 
+### Hindi, Chinese, Japanese, Thai and other scripts
+
+A run's font often has no glyph for some of its characters: Calibri, and the Carlito that stands in for
+it, have no Devanagari, Chinese, Japanese or Thai. Those characters fall back one by one to a font that
+has them, first a face registered in `OfficeFontRegistry`, then the platform's own fonts. Each piece is
+then shaped with HarfBuzz, so Devanagari vowel signs move into place and consonant clusters join into
+conjuncts, Thai marks stack, and Arabic letters join. Measuring uses the same shaped text, so lines
+wrap where the drawn text actually ends. Text made only of Latin characters skips all of this.
+
+On **MAUI** the platform fonts cover these scripts, so there's nothing to set up. A **browser** has no
+system fonts, so a Blazor app registers a font for each script its documents use. You don't say which
+family it stands in for, because fallback finds it by what it covers:
+
+```csharp
+OfficeFonts.Register(await http.GetByteArrayAsync("fonts/NotoSansDevanagari-Regular.ttf"));
+OfficeFonts.Register(await http.GetByteArrayAsync("fonts/NotoSansSC-Regular.ttf"));
+OfficeFonts.Register(await http.GetByteArrayAsync("fonts/NotoSansThai-Regular.ttf"));
+```
+
+To replace a family outright, add a substitute. It is tried before the built-in ones:
+
+```csharp
+OfficeFontRegistry.Default.AddSubstitute("Calibri", "Noto Sans");
+// Blazor: OfficeFonts.AddSubstitute("Calibri", "Noto Sans");
+```
+
+Not done yet: right-to-left paragraph layout. An Arabic or Hebrew run is shaped and joined, but the
+line is still laid out left to right. Text without spaces, such as Chinese, Japanese and Thai, also
+only wraps at spaces for now.
+
 ## Reflow, not pagination
 
 ```csharp
@@ -56024,7 +56054,7 @@ A dial gauge, such as a speedometer, tachometer, fuel or temperature gauge, or a
 </shiny:Gauge>
 ```
 
-The MAUI gauge is a `GraphicsView` drawn with Microsoft.Maui.Graphics, so it is the same control on iOS, Android, Mac Catalyst, macOS, Windows and Linux. `GaugeRange` items inherit the gauge's `BindingContext`, so `Start="{Binding Redline}"` works.
+The MAUI gauge is a `GraphicsView` drawn with Microsoft.Maui.Graphics, so it is the same control on iOS, Android, Mac Catalyst, macOS, Windows and Linux. `GaugeRange` items inherit the gauge's `BindingContext` and resources, so `Start="{Binding Redline}"` and `Color="{DynamicResource Warning}"` work, and a band redraws when the theme changes.
 
 ### Blazor
 
@@ -56895,6 +56925,12 @@ The drag runs on a `PanGestureRecognizer` on every platform, not on `DragGesture
 platform recognizers are broken on Mac Catalyst and missing entirely from the AppKit and GTK4 hosts,
 and even where they work the event carries no pointer position — which on a board would mean knowing
 a card was dropped on a column but not *where* in it.
+
+While a card is dragged, a lifted copy of it (tilted, with a shadow) follows the pointer above every
+column, and the card itself stays faded in its slot until the drop. The copy is drawn in the board's
+overlay layer because a column is a `Border`, which clips its content on every platform, so a card moved
+inside its own column was cut off at the column's edge. If you use a `CardTemplate`, the copy is built
+from it too, so it should not depend on being inside a column.
 
 ## Blazor
 
@@ -59423,7 +59459,7 @@ Keep the template to visuals. On MAUI, a `Button` inside it takes the tap for it
 
 Source: https://www.shinylib.net/controls/mediaelement/
 
-> Cross-platform .NET MAUI & Blazor audio/video playback with a themed, per-element-toggleable transport bar, background audio with OS lock-screen controls, and Picture-in-Picture
+> Cross-platform .NET MAUI & Blazor audio/video playback with a themed, per-element-toggleable transport bar, background audio with OS lock-screen controls, Picture-in-Picture, and AirPlay / casting
 
 `Shiny.Maui.Controls.MediaElement` plays **local and remote audio and video** on iOS, Android, Windows, Mac Catalyst and macOS AppKit, with a companion `Shiny.Maui.Controls.MediaElement.Linux` for the GTK4 head and `Shiny.Blazor.Controls.MediaElement` for the web. One API across all six; each sits on the platform's real player — AVPlayer, Media3/ExoPlayer, `Windows.Media.Playback`, `GtkMediaFile`, and HTML5 media.
 
@@ -59435,6 +59471,7 @@ Two decisions shape the whole control.
 
 - [Transport Bar](/controls/mediaelement/transport-bar/) — showing and hiding each control, styling, commands
 - [Background Playback & PiP](/controls/mediaelement/background-playback/) — lock-screen audio, Picture-in-Picture, and the manifest opt-ins your app must make
+- [AirPlay & Casting](/controls/mediaelement/airplay-casting/) — send playback to an Apple TV, a cast receiver or a Chromecast
 - [Blazor Usage](/controls/mediaelement/blazor/) — the WebAssembly specifics
 
 **MAUI**
@@ -59604,6 +59641,71 @@ MediaPlayerBackends.Factory = () => new MyBackend();
 ```
 
 Implement `IMediaPlayerBackend` to plug in your own player, or a fake so the control's own logic can be tested with no device attached.
+
+---
+
+# AirPlay & Casting
+
+Source: https://www.shinylib.net/controls/mediaelement/airplay-casting/
+
+> Send MediaElement playback to an Apple TV, an AirPlay speaker, a Windows cast receiver or a Chromecast, with the system AirPlay button on Apple and a cast button on Windows and Blazor
+
+`MediaElement` can send what it plays to another device. Turn on the transport bar's cast button, or place a `CastButton` anywhere else:
+
+```xml
+<media:MediaElement x:Name="Player"
+                    Source="https://example.com/clip.mp4"
+                    ShowCastButton="True" />
+
+<!-- the same button in a toolbar, or under an audio player of your own -->
+<media:CastButton Player="{x:Reference Player}"
+                  Color="White"
+                  ActiveColor="DodgerBlue" />
+```
+
+```razor
+
+```
+
+## What each platform does
+
+| Host | The button | Sends to |
+| --- | --- | --- |
+| iOS, Mac Catalyst | The system `AVRoutePickerView` | AirPlay: Apple TV, AirPlay TVs and speakers |
+| macOS (AppKit) | The system `AVRoutePickerView`, routing this player | AirPlay |
+| Windows | A Shiny cast button that opens `CastingDevicePicker` | Miracast, DLNA and other cast receivers |
+| Blazor | A Shiny cast button | Safari: AirPlay. Chrome and Edge: Chromecast, through the Remote Playback API. Firefox: none |
+| Android, Linux | Nothing: `CastButton` takes no space | Not supported yet |
+
+`Capabilities` includes `MediaPlaybackCapabilities.ExternalPlayback` where casting works, and the transport bar shows the button only there. On Blazor, `CanCast` also waits until the browser has found a device.
+
+Apple opens the AirPlay picker only from its own route button. There is no public API to open it from a button of ours, so on Apple `CastButton` hosts the system `AVRoutePickerView`: the icon is the AirPlay icon, and only `Color`, `ActiveColor` and (on iOS) `PrioritizesVideoDevices` can be set. For the same reason `TryShowExternalPlaybackPickerAsync()` returns `false` on Apple. It opens the picker from code on Windows, and on Blazor from a click.
+
+## Knowing where playback is
+
+| Member | Notes |
+| --- | --- |
+| `IsExternalPlaybackActive` | `true` while the media plays on another device |
+| `ExternalPlaybackDeviceName` | The receiver's name on iOS, Mac Catalyst and Windows. `null` on macOS and Blazor, which don't report one |
+| `ExternalPlaybackChanged` / `OnExternalPlaybackChanged` | Raised when playback moves to another device or comes back |
+| `AllowsExternalPlayback` | Default `true`. Turn it off to keep playback on this device. It hides the button, and brings back playback that is already elsewhere |
+| `StopExternalPlaybackAsync()` | MAUI. Ends a cast on Windows |
+
+While playback is elsewhere, the player shows "Playing on ‹device›" over the empty picture and the cast button takes its active colour.
+
+"Elsewhere" means the media is playing on the other device. Sending only the sound of a video to a HomePod while the picture stays on screen doesn't count, any more than headphones do. An audio-only source sent to an AirPlay speaker does count.
+
+## Platform notes
+
+- **iOS routes the whole app.** On iOS and Mac Catalyst, AirPlay changes the app's audio route. Every `AVPlayer` that allows external playback (every `MediaElement`, unless `AllowsExternalPlayback="False"`) then sends its video to an Apple TV. With screen mirroring on, the video itself goes to the TV rather than a mirrored copy. `CastButton` works without `Player` there, but set it so the button follows the player's state.
+- **macOS routes one player.** The AppKit picker routes the `AVPlayer` it is given, so set `Player`.
+- **Ending a cast.** On Windows, `StopExternalPlaybackAsync()` or a tap on the cast button while casting ends it. Apple has no API to end AirPlay from code: the user ends it from the AirPlay button or Control Center. In the browser, the user stops from the same picker.
+- **Windows** uses `CastingDevicePicker`, attached to the app window with `InitializeWithWindow` as desktop apps must. This has been compile-verified but not yet tried on cast hardware.
+- **Chromecast fetches the media itself**, so the source has to be a URL the receiver can reach. A blob URL or a `MediaSource` stream can't be cast.
+- **Analysis pauses.** While the video plays on another device, frame analyzers get no frames.
+- **Custom backends** opt in through `IsExternalPlaybackActive`, `ExternalPlaybackDeviceName`, `ExternalPlaybackChanged`, `SetAllowsExternalPlayback`, `TryShowExternalPlaybackPickerAsync` and `StopExternalPlaybackAsync` on `IMediaPlayerBackend`. All have default implementations, so existing backends still compile.
+
+Android support through Google Cast is planned.
 
 ---
 
@@ -65763,7 +65865,31 @@ Source: https://www.shinylib.net/controls/release-notes/
 
 ## Unreleased
 
+ **MediaElement: AirPlay and casting.** `ShowCastButton="True"` adds a cast button to the transport bar, and the new `CastButton` puts the same button anywhere else. On iOS, Mac Catalyst and macOS it is the system AirPlay button (`AVRoutePickerView`), the only way Apple allows the AirPlay picker to be opened. On Windows it opens the cast device picker for Miracast and DLNA receivers. On Blazor it opens Safari's AirPlay picker, or the Chromecast dialog in Chrome and Edge. `IsExternalPlaybackActive`, `ExternalPlaybackDeviceName` and `ExternalPlaybackChanged` report where playback is, the player shows "Playing on ‹device›" while it's elsewhere, and `AllowsExternalPlayback="False"` keeps playback on the device. `Capabilities` gains `ExternalPlayback`, and `IMediaPlayerBackend` gains matching members with default implementations, so custom backends still compile. Android (Google Cast) and Linux are not supported yet. See [AirPlay & Casting](/controls/mediaelement/airplay-casting/).
+
+## 3.1.1 - December 4, 2026
+
+ **MediaPickerButton, ChatView attachments and the Office pickers: picked files open on every head.** On a host that runs MAUI's plain `net11.0` build, such as the browser through Platform.Maui.Web, adding a photo did nothing: `FileResult.OpenReadAsync` isn't implemented in that build, and the failure was swallowed. A picked file is now read from its `FullPath` when `OpenReadAsync` can't open it, and `MediaPickerButton` logs a failed add instead of hiding it. Picked photos are also decoded and re-encoded through the app's registered `IImageLoadingService` / `IBitmapExportService` when it has them, falling back to `PlatformImage` as before, and the ImageEditor loads and saves the same way: it now draws its image and saves on those hosts, where it showed a black canvas and saved an empty stream. Images are read into memory before decoding, because a decoder reads synchronously and Skia does it from native code, which crashed the WebAssembly runtime on a stream that waits on I/O (an HTTP response body). See [Media Picker Button](/controls/media-picker-button/).
+
+ **KanbanView (MAUI): a dragged card stays in front of the columns.** Dragging a card toward another column cut it off at the edge of its own column, so it looked as if it slid behind the column you were dropping it on. The card was moved inside its column, and a column is a `Border`, which clips what it holds. A lifted copy of the card (tilted, with a shadow) now follows the pointer above the whole board, and the card stays faded in its slot until you drop it. The drop line and the drop itself work as before. See [Kanban](/controls/kanban/).
+
+## 3.1.0 - December 4, 2026
+
+ **Office viewers: Hindi, Chinese, Japanese and Thai draw, and Devanagari is shaped.** Text in these scripts drew as empty boxes in the document, spreadsheet and slide views ([#78](https://github.com/shinyorg/controls/issues/78)). Each run was drawn with the one font it named, and Calibri (or Carlito) has no glyphs for them. Characters a run's font is missing now fall back one by one to a font that has them, first a face registered in `OfficeFontRegistry`, then the platform's fonts. The text is then shaped with HarfBuzz, so Devanagari vowel signs reorder and conjuncts join (कुत्ते no longer shows a stray virama), Thai marks stack and Arabic letters join. Measuring and drawing share the shaped text, so lines still wrap where the text ends, and Latin-only text takes the same path as before. On MAUI nothing needs setting up. On Blazor, register a font for each script with `OfficeFonts.Register`. The new `OfficeFontRegistry.AddSubstitute` (and `OfficeFonts.AddSubstitute`) replaces a family without reflection. Office now depends on `SkiaSharp.HarfBuzz`, which adds the HarfBuzz native library (about 2–3 MB per platform). Right-to-left line layout is not part of this fix. See [Fonts](/controls/document-viewer/#hindi-chinese-japanese-thai-and-other-scripts).
+
  **ShinyTabBar (Blazor): hide the bar on demand or while scrolling.** Bind `IsVisible` and the bar slides or fades away and back (`HideAnimation`: `Slide`, `Fade`, `None`; `HideAnimationDuration`, 250 ms by default). A hidden bar is `inert`. `ScrollBehavior` (`None`, `Slide`, `Fade`) hides the bar while the content scrolls down and brings it back on the way up, after `ScrollThreshold` pixels (24). It follows the scroller named by `ScrollTarget`, or by default the nearest scrolling ancestor or the window. Scrolling never writes `IsVisible`, so a bar hidden on purpose stays hidden. This matches `TabBarIsVisible` and `ShinyTabs.HideOnScroll` on the MAUI `ShinyTabbedPage`. See [Hiding the bar](/controls/toolbar-tabbar/tabbar/#hiding-the-bar).
+
+ **SpreadsheetView (MAUI): a double tap opens the cell for editing.** The MAUI grid never passed a double-click on to the sheet, so a cell could only be edited by typing on it or through the formula bar. A second press on the same cell within 400 ms now opens the in-cell editor, and a double tap on a column divider fits the column, as in Excel and the Blazor `SpreadsheetView`. See [Spreadsheet](/controls/spreadsheet/).
+
+ **Document, slide and notebook editors (MAUI): the caret blinks.** The editors paint their own caret, which stood solid for as long as the editor had focus. It now blinks every 530 ms like a platform text field, and stays solid while you type or move it.
+
+ **Office editors (MAUI): the document, slide and notebook editors open in the browser.** On a MAUI head that runs the package's `net11.0` build, such as the web through Platform.Maui.Web, building an editor's ribbon threw a `TypeInitializationException`: the picture picker kept a MAUI `FilePickerFileType` in a static field, and MAUI's `net11.0` build can't create one. The filter is now built only when a picker opens, and on the browser the Picture, Open and Insert Video pickers show every file instead. A picked file is still checked against the formats the editor can store. See [Document Editor](/controls/document-editor/).
+
+ **DateRangeCalendar (Blazor): the day numbers sit in the middle of their circles.** The day button relied on the browser's default button centring, so if your app's stylesheet makes every `button` a flex box (a common reset, and what the sample app does), each number moved to the left edge of its circle and no longer lined up under its weekday ([#84](https://github.com/shinyorg/controls/issues/84)). The day now centres its own content. This affects `DateRangeCalendar`, `DateRangePicker` and `DateTimeRangePicker`.
+
+ **Gauge: `{DynamicResource}` works on a band's colour.** A `GaugeRange` was a plain `BindableObject` outside the logical tree, so `Color="{DynamicResource Warning}"` never got a value and every band drew in the default red. `GaugeRange` is now an `Element` that the gauge adopts as a logical child, so bands inherit the gauge's resources and redraw when the theme changes. Clearing `Ranges` now also releases the old bands. Thanks to [@FullDevStudio](https://github.com/FullDevStudio) for the diagnosis, the tests and the fix. See [Gauge](/controls/gauge/).
+
+ **DateRangePicker, DateTimeRangePicker (Android): the popup card fits its content.** On a phone the popup card grew to nearly the full screen height, with the calendar and buttons in the top part and empty card below. On Android a vertical `ScrollView` measures to the full height it is offered rather than its content's height, so the card's scroller filled the page. The scroller now reports its content's height when that is smaller. On a screen too short for the content, the card still scrolls as before. Thanks to [@FullDevStudio](https://github.com/FullDevStudio) for the measurements and the fix. See [Range Pickers](/controls/range-pickers/).
 
 ## 3.0.1 - November 27, 2026
 
@@ -98634,7 +98760,7 @@ public class ExpenseService(IDocumentScanner scanner, IDocumentExtractor extract
 | iOS / Mac Catalyst | VisionKit document camera | Apple Vision | Apple Vision | `NSDataDetector` |
 | Android | ML Kit document scanner (can emit PDF) | ML Kit | ML Kit | — |
 | macOS (AppKit) | File picker + Vision deskew | Apple Vision | Apple Vision | `NSDataDetector` |
-| Windows / bare `net10.0` | throws | throws | throws | inert |
+| Windows / bare `net11.0` | throws | throws | throws | inert |
 
 Gate your UI on `IsSupported` rather than on a platform check — it also covers OS-version floors (the iOS
 document camera needs iOS 13+).
@@ -98800,7 +98926,7 @@ foreach (var e in doc.Entities)   // DetectedEntityKind.Date | Address | PhoneNu
 
 Enrichment is strictly **additive**: it populates `Entities`, and fills a `Receipt.Date` / `Invoice.InvoiceDate`
 the type parser *missed*, but never overwrites a parsed value. A platform without a detector therefore produces
-a strict subset of the same result, not a different one. It is inert on Android and bare `net10.0`.
+a strict subset of the same result, not a different one. It is inert on Android and bare `net11.0`.
 
 ## The seams
 
@@ -98837,6 +98963,7 @@ Worth knowing before you rely on a field:
 Source: https://www.shinylib.net/documentintelligence/release-notes/
 
 ## 1.0 TBD
+**Targets .NET 11.** `Shiny.DocumentIntelligence` now targets `net11.0`, `net11.0-android`, `net11.0-ios`, `net11.0-maccatalyst` and `net11.0-macos`, the Android minimum is API 24, and `Microsoft.Extensions.DependencyInjection.Abstractions` is no longer a package dependency because it ships with the net11.0 shared framework.
 Initial release — `IDocumentScanner` over each platform's native document camera: VisionKit on iOS and Mac Catalyst, ML Kit on Android (with optional PDF output), and Vision document segmentation plus perspective correction on macOS AppKit. No MAUI dependency; platform context is obtained natively.
 `IDocumentExtractor` — on-device extraction of receipts, invoices, driver's licenses (AAMVA PDF417), passports (ICAO 9303 MRZ with check-digit validation) and payment cards (Luhn-validated PAN, network, expiry, cardholder).
 OCR geometry preserved end to end — recognized fragments carry normalized top-left bounds, are ordered into reading order and regrouped into visual rows before parsing, so keyword-anchored parsers see `TOTAL` and its amount on one line. Recognizers that report no geometry pass through unchanged.
@@ -98937,7 +99064,7 @@ different acquisition step.
 Note that MAUI on Mac targets **Catalyst**, which uses the VisionKit path — the AppKit implementation is for
 native macOS apps.
 
-### Windows and bare `net10.0`
+### Windows and bare `net11.0`
 
 `IsSupported` is `false` and `ScanAsync` throws `PlatformNotSupportedException`. The registration still succeeds,
 so DI resolves and your UI can degrade gracefully.
@@ -102494,10 +102621,10 @@ Source: https://www.shinylib.net/faceintelligence/controls/
 
 > FaceRecognitionView and FaceEnrollmentView — live recognition and a guided multi-shot enrollment wizard.
 
-`Shiny.FaceIntelligence.Maui` targets `net10.0-android`, `net10.0-ios` and `net10.0-maccatalyst` — the camera
+`Shiny.FaceIntelligence.Maui` targets `net11.0-android`, `net11.0-ios` and `net11.0-maccatalyst` — the camera
 frame arrives as a native buffer, so this is the one package with per-platform code.
 
-When built **on a Windows machine** the project also targets `net10.0-windows10.0.19041.0`, with a converter
+When built **on a Windows machine** the project also targets `net11.0-windows10.0.19041.0`, with a converter
 for `WindowsVideoFrame`. The published NuGet package is built on macOS and does not include that target yet,
 and the Windows path has not been verified against a physical camera.
 
@@ -103129,17 +103256,19 @@ In rough order of impact:
 Source: https://www.shinylib.net/faceintelligence/release-notes/
 
 ## 1.0 TBD
+**Targets .NET 11.** Every package now targets `net11.0` (the `.Maui` controls `net11.0-android`/`-ios`/`-maccatalyst`), the Android minimum is API 24, and `Shiny.FaceIntelligence.Maui` is built on `Shiny.Maui.Controls.Camera` 3.x and MAUI 11. The frame converter consumes the camera library's new `VideoFrame` (`AppleVideoFrame`, `AndroidVideoFrame`, `WindowsVideoFrame`). A frame with no camera image behind it, such as a `MediaElement` readback, falls back to the frame's bitmap. `Microsoft.Extensions.DependencyInjection.Abstractions` is no longer a package dependency because it ships with the net11.0 shared framework.
 **`FrameObserved` reports every analyzed frame.** `FaceRecognitionAnalyzer` and `FaceRecognitionView` raise a `FaceFrameObservation` per frame, with a session/frame stamp, face count, bounds, confidence, quality (brightness and sharpness) and any conversion error. Recognition now runs in the background so a slow embed doesn't stall detection, `FaceRecognizedEventArgs.Stamp` names the frame a result came from, and results from a stopped session are never raised. Several faces still track the most confident one, and quality is measured only while observed and never blocks recognition. Thanks to Jos Menhart ([@Josbourne2](https://github.com/Josbourne2)) of [SoberCheck](https://www.sobercheck.nl) ([#9](https://github.com/shinyorg/recogintelligence/pull/9))
 **`FaceEnrollmentView` run lifecycle.** The identity and steps are fixed when a run starts. `CancelEnrollmentAsync()` and `StopAsync()` wait for a store already under way and return every stored `FaceEnrollmentCapture`, and `HasUncertainStorage` flags a store that threw. `ResumePreview()` restarts the camera, and a quick stop-then-start can no longer leave a black preview. Thanks to Jos Menhart ([@Josbourne2](https://github.com/Josbourne2)) of [SoberCheck](https://www.sobercheck.nl) ([#5](https://github.com/shinyorg/recogintelligence/pull/5))
 **Your own UI on top of `FaceEnrollmentView`.** `ShowGuide` and `ShowInstructionBanner` (or `ShowBuiltInOverlay` for both) can be switched off separately. New `CountdownChanged`, `GuideFeedbackChanged` and `CaptureAccepted` events, plus `AcceptedHoldDuration`, `CaptureEnabled` to pause capture, a zero `StepCountdown`, guide colours and an animated colour transition. Thanks to Jos Menhart ([@Josbourne2](https://github.com/Josbourne2)) of [SoberCheck](https://www.sobercheck.nl) ([#6](https://github.com/shinyorg/recogintelligence/pull/6), [#10](https://github.com/shinyorg/recogintelligence/pull/10))
 **`FaceRecognitionView` gets an optional guide and lifecycle control:** `Guide`/`ShowGuide` with `GuideFeedbackChanged` and `IsInsideGuide`, a bindable `IsActive` to pause the camera on the page, `DrainAsync`, and `AnalyzerReady`. Thanks to Jos Menhart ([@Josbourne2](https://github.com/Josbourne2)) of [SoberCheck](https://www.sobercheck.nl) ([#9](https://github.com/shinyorg/recogintelligence/pull/9), [#10](https://github.com/shinyorg/recogintelligence/pull/10))
-**Android front camera: frames are no longer upside down.** `FrameImageConverter` mirrored the frame before rotating it, but `CameraFrame` is defined as rotate first, then mirror. On a rotated, mirrored frame (Android front camera, rotation 270) the image came out upside down, so detection and recognition were working on a flipped face. iOS was never affected, because Apple frames always arrive with rotation 0. All eight rotation × mirror combinations are now covered by pixel-level tests. Thanks to Jos Menhart ([@Josbourne2](https://github.com/Josbourne2)) of [SoberCheck](https://www.sobercheck.nl) ([#3](https://github.com/shinyorg/recogintelligence/pull/3))
+**Android front camera: frames are no longer upside down.** `FrameImageConverter` mirrored the frame before rotating it, but `VideoFrame` is defined as rotate first, then mirror. On a rotated, mirrored frame (Android front camera, rotation 270) the image came out upside down, so detection and recognition were working on a flipped face. iOS was never affected, because Apple frames always arrive with rotation 0. All eight rotation × mirror combinations are now covered by pixel-level tests. Thanks to Jos Menhart ([@Josbourne2](https://github.com/Josbourne2)) of [SoberCheck](https://www.sobercheck.nl) ([#3](https://github.com/shinyorg/recogintelligence/pull/3))
 **Android: `MaxAnalysisWidth` now caps the upright frame.** The YUV conversion subsampled by an integer step worked out from the sensor width, so a frame could come out up to almost twice `MaxAnalysisWidth` wide, and wider again after rotation. The width limit now runs after orientation, as on iOS. A failed resize keeps the original bitmap instead of returning a disposed one. Thanks to Jos Menhart ([@Josbourne2](https://github.com/Josbourne2)) of [SoberCheck](https://www.sobercheck.nl) ([#2](https://github.com/shinyorg/recogintelligence/pull/2))
+**Face guides appear as soon as the preview does.** The enrollment oval (and `FaceRecognitionView.Guide`) used to stay hidden until the first face was detected, because projecting it needed the camera's image aspect. It is now drawn from the preview's size the moment a step starts or a guide is set, and stays in the same place when the real camera aspect arrives, so the target is visible before anyone is in frame. Thanks to Jos Menhart ([@Josbourne2](https://github.com/Josbourne2)) of [SoberCheck](https://www.sobercheck.nl) ([#12](https://github.com/shinyorg/recogintelligence/pull/12))
 **`FaceRecognitionView` and `FaceEnrollmentView` analyze frames again after navigating back.** Stopping a control detached its analyzer from the camera, but restarting it did not re-attach it, so on a second visit to the page the preview ran with nothing detecting, recognizing or enrolling. Thanks to Jos Menhart ([@Josbourne2](https://github.com/Josbourne2)) of [SoberCheck](https://www.sobercheck.nl) for the diagnosis ([#5](https://github.com/shinyorg/recogintelligence/pull/5))
 **`IFaceIntelligence.ForgetShots(personIdentifier, shotIds)` removes selected shots.** It deletes only the given `Person.Id` documents, and only where they belong to that identity, in one statement, so a single enrollment run can be redone without forgetting the person. Custom stores implement `IFaceStore.RemoveShots`. It has a default implementation that throws `NotSupportedException`, so existing stores still compile. Thanks to Jos Menhart ([@Josbourne2](https://github.com/Josbourne2)) of [SoberCheck](https://www.sobercheck.nl) ([#7](https://github.com/shinyorg/recogintelligence/pull/7))
 **`FaceEnrollmentResult.Captures` lists every stored shot of a guided run:** the step it came from (indices are never renumbered, so skipped steps show as gaps), the stored `ShotId` to pass to `ForgetShots`, and the analysis JPEG that was actually embedded, with its size. Thanks to Jos Menhart ([@Josbourne2](https://github.com/Josbourne2)) of [SoberCheck](https://www.sobercheck.nl) ([#4](https://github.com/shinyorg/recogintelligence/pull/4))
 **`FaceGuide.OvalAspectRatio` sets the shape of the enrollment oval.** The default is 0.78. The ratio is measured in view pixels, so the oval keeps its shape on any frame aspect. It changes only the drawing, not the alignment gate. Thanks to Jos Menhart ([@Josbourne2](https://github.com/Josbourne2)) of [SoberCheck](https://www.sobercheck.nl) ([#8](https://github.com/shinyorg/recogintelligence/pull/8))
-**Windows (build from source):** on a Windows host, `Shiny.FaceIntelligence.Maui` also targets `net10.0-windows10.0.19041.0`, with a `WindowsCameraFrame` converter that uses the same orientation and width pipeline. The published package is built on macOS and does not include the Windows target yet. The Sample also gets `fetch-models.ps1`, a PowerShell model downloader. Thanks to Jos Menhart ([@Josbourne2](https://github.com/Josbourne2)) of [SoberCheck](https://www.sobercheck.nl) ([#1](https://github.com/shinyorg/recogintelligence/pull/1)), ([#11](https://github.com/shinyorg/recogintelligence/pull/11))
+**Windows (build from source):** on a Windows host, `Shiny.FaceIntelligence.Maui` also targets `net11.0-windows10.0.19041.0`, with a `WindowsVideoFrame` converter that uses the same orientation and width pipeline. The published package is built on macOS and does not include the Windows target yet. The Sample also gets `fetch-models.ps1`, a PowerShell model downloader. Thanks to Jos Menhart ([@Josbourne2](https://github.com/Josbourne2)) of [SoberCheck](https://www.sobercheck.nl) ([#1](https://github.com/shinyorg/recogintelligence/pull/1)), ([#11](https://github.com/shinyorg/recogintelligence/pull/11))
 Initial release — on-device face enrollment and recognition split across a dependency-free core plus swappable embedder, detector and store packages, composed with `AddFaceIntelligence`.
 `IFaceIntelligence` — `Enroll` / `Recognize` (with or without a face box), `GetAll`, and `Forget`, keyed on a caller-chosen `PersonIdentifier`.
 `Shiny.FaceIntelligence.Onnx` — ArcFace embedder (`UseOnnxEmbedder`) and UltraFace detector (`UseOnnxDetector`), both loading their model lazily on first use so a missing model never breaks startup.
@@ -114693,6 +114822,10 @@ take. For the case this library exists for — one server on one device — per-
 # HTTP Server Releases
 
 Source: https://www.shinylib.net/httpserver/release-notes/
+
+## 3.2.1 - December 4, 2026
+
+**A listener stopped on purpose is no longer reported as a fault.** When the server was stopped and started again in quick succession, as an app does on resume, the stopped listener could be logged at error as one that died underneath a running server. Recovery was never affected; only the false error is gone. Thanks to [@Kebechet](https://github.com/Kebechet) for the report and fix.
 
 ## 3.2 - November 27, 2026
 
@@ -140327,7 +140460,7 @@ Source: https://www.shinylib.net/voiceintelligence/controls/
 dotnet add package Shiny.VoiceIntelligence.Maui
 ```
 
-When built on a Windows machine the project also targets `net10.0-windows10.0.19041.0`. The published NuGet
+When built on a Windows machine the project also targets `net11.0-windows10.0.19041.0`. The published NuGet
 package is built on macOS and does not include that target yet. Microphone capture stays with your app on
 every platform, Windows included.
 
@@ -140726,6 +140859,7 @@ one identifier are silently merged — mint a stable key per person rather than 
 Source: https://www.shinylib.net/voiceintelligence/release-notes/
 
 ## 1.0 TBD
+**Targets .NET 11.** Every package now targets `net11.0` (`Shiny.VoiceIntelligence.Maui`: `net11.0-android`/`-ios`/`-maccatalyst` on MAUI 11), the Android minimum is API 24, and the core package no longer references `Microsoft.Extensions.DependencyInjection.Abstractions`, which ships with the net11.0 shared framework.
 
 Initial Release
 
