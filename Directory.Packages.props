@@ -396,4 +396,11 @@
     <PackageVersion Update="Shiny.Maui.Controls" Version="3.1.0" />
     <PackageVersion Update="Shiny.Maui.Controls.Camera" Version="3.1.0" />
   </ItemGroup>
+  <!-- controls: SkiaSharp.HarfBuzz 4.151.1 asks for HarfBuzzSharp 14.2.1.1, whose WebAssembly build has no
+       emscripten 5.0.6 (net11) static library; 14.2.1.401 is the newest 14.2.1 with one. Scoped to controls
+       because shiny pins transitively and gets other HarfBuzzSharp lines through Uno (14.4) and Avalonia (8.3). -->
+  <ItemGroup Condition="'$(ShinyLibrary)' == 'controls'">
+    <PackageVersion Include="HarfBuzzSharp" Version="14.2.1.401" />
+    <PackageVersion Include="HarfBuzzSharp.NativeAssets.WebAssembly" Version="14.2.1.401" />
+  </ItemGroup>
 </Project>
