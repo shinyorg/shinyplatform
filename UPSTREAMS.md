@@ -58,13 +58,8 @@ Notes:
 
 ## Pending upstream (checked 2026-12-04)
 
-Upstream work not yet in the monorepo after the 2026-12-04 sync (speech and docs re-synced for Parakeet). Every other repo is fully synced.
-
-| Folder | What's left, and why |
-|---|---|
-| `libs/recogintelligence` | From `8ce6684`, the package bumps the monorepo didn't take: ORT 1.32.0, SkiaSharp 4.159, `Xamarin.GooglePlayServices.MLKit.Text.Recognition` 119.0.2 (the root pins are 1.31.1, 4.158 and 119.0.1.9, and moving them changes every library on them). Shiny camera/controls 3.1.0 is in, as a recogintelligence-scoped pin. |
-
-Rewrite this section whenever you check again.
+Nothing: every folder is synced through its row above. When you check again and find newer upstream commits, list
+here what's left and why.
 
 ## Syncing a library
 
