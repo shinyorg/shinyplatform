@@ -661,10 +661,11 @@ export const sidebarTopics = [
           { label: 'Typecast', link: 'speech/typecast', dateCreated: '2026-07-05', dateUpdated: '2026-07-05' },
           { label: 'Microsoft.Extensions.AI', link: 'speech/microsoft-ai', dateCreated: '2026-05-11', dateUpdated: '2026-05-11' },
           { label: 'Whisper (On-Device)', link: 'speech/whisper', showNew: true, dateCreated: '2026-07-30', dateUpdated: '2026-12-03' },
+          { label: 'Parakeet (On-Device)', link: 'speech/parakeet', showNew: true, dateCreated: '2026-12-05', dateUpdated: '2026-12-05' },
           { label: 'Custom Provider', link: 'speech/custom-provider', dateCreated: '2026-05-02', dateUpdated: '2026-05-02' },
           { label: 'Try It In Blazor', link: 'speech/try-blazor', dateCreated: '2026-11-18', platform: 'blazor' },
           { label: 'Blazor Playground', link: 'https://www.shinylib.net/samples/speech/', attrs: { target: '_blank' } },
-          { label: 'Release Notes', link: 'speech/release-notes', dateCreated: '2026-05-02', dateUpdated: '2026-12-03' }
+          { label: 'Release Notes', link: 'speech/release-notes', dateCreated: '2026-05-02', dateUpdated: '2026-12-05' }
         ]
       },
       {

@@ -21,6 +21,7 @@ body:
       options:
         - "Speech - on-device STT / TTS (Shiny.Speech)"
         - "Speech - Whisper (Shiny.Speech.Whisper)"
+        - "Speech - Parakeet (Shiny.Speech.Parakeet)"
         - "Speech - Azure (Shiny.Speech.Azure)"
         - "Speech - OpenAI (Shiny.Speech.OpenAI)"
         - "Speech - ElevenLabs (Shiny.Speech.ElevenLabs)"
