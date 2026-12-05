@@ -16,7 +16,9 @@
       "libs\\mauiplatforms\\src\\Platform.Maui.Web.Sdk\\Platform.Maui.Web.Sdk.csproj",
       "libs\\mauiplatforms\\templates\\Platform.Maui.Web.Templates\\Platform.Maui.Web.Templates.csproj",
       "libs\\mauiplatforms\\src\\Shiny.Maui.Controls.Camera.Web\\Shiny.Maui.Controls.Camera.Web.csproj",
-      "libs\\mauiplatforms\\src\\Shiny.Maui.Controls.MediaElement.Web\\Shiny.Maui.Controls.MediaElement.Web.csproj"
+      "libs\\mauiplatforms\\src\\Shiny.Maui.Controls.MediaElement.Web\\Shiny.Maui.Controls.MediaElement.Web.csproj",
+      "libs\\mauiplatforms\\src\\Shiny.Maui.Controls.Office.Web\\Shiny.Maui.Controls.Office.Web.csproj",
+      "libs\\mauiplatforms\\src\\Shiny.Maui.Controls.Web\\Shiny.Maui.Controls.Web.csproj"
     ]
   }
 }
