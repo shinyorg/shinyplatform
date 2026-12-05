@@ -20,6 +20,7 @@ Directory.Build.props    build defaults every library shares; each library's pro
 Directory.Packages.props every package version in the repo (central package management, one file)
 nuget.config             fallback package sources for projects with no nuget.config of their own
 LICENSE                  MIT, for everything in the repo
+UPSTREAMS.md             each folder's original repo and the upstream commit it's synced through
 libs/<library>/          one former repo each: src/, tests/, samples/, nuget.config, Directory.Build.props
 docs/                    shinylib.net (Astro + Starlight); notes: .agents/docs.md
 skills/                  the `shiny` plugin, the ONLY copy of every skill (skills/plugins/shiny/skills/<skill>/);
@@ -160,6 +161,14 @@ Full detail: [.agents/ci-and-releases.md](.agents/ci-and-releases.md).
 - Pages: one `gh-pages` branch. The docs are at the root and each web sample is under `samples/<library>/`. Each
   workflow replaces only its own folder.
 
+## Syncing from the original repos
+
+The original per-library repos (and shinyorg/documentation, shinyorg/skills) can still receive commits.
+[UPSTREAMS.md](UPSTREAMS.md) lists, for every folder, its upstream repo, branch and the last upstream commit already
+in the monorepo, plus a recipe for bringing newer commits in (`git format-patch | git am --directory=libs/<library>`)
+and which upstream paths move where. **Whenever you pull upstream changes in, update that folder's row in the same
+change**, and refresh its "Pending upstream" section when you check for updates.
+
 ## Reading library notes written before the monorepo
 
 The library notes describe the library as if it were its own repo. Read them like this:
@@ -187,6 +196,7 @@ The library notes describe the library as if it were its own repo. Read them lik
 ## References
 
 - [RELEASING.md](RELEASING.md): how to release a library (tags, versions, dry runs)
+- [UPSTREAMS.md](UPSTREAMS.md): each folder's original repo, the commit it's synced through, and how to sync
 - [.agents/libraries/](.agents/libraries/): each library's notes
 - [.agents/ci-and-releases.md](.agents/ci-and-releases.md): workflows, releasing each kind of library, the skills
   mirror, Pages, the secrets and repo settings the workflows need, adding a new library
