@@ -986,6 +986,7 @@ export const sidebarTopics = [
           { label: 'Getting Started', link: 'controls/mediaelement/', dateCreated: '2026-08-12', dateUpdated: '2026-08-12' },
           { label: 'Transport Bar', link: 'controls/mediaelement/transport-bar', dateCreated: '2026-08-12', dateUpdated: '2026-08-12' },
           { label: 'Background Playback & PiP', link: 'controls/mediaelement/background-playback', dateCreated: '2026-08-12', dateUpdated: '2026-08-12' },
+          { label: 'AirPlay & Casting', link: 'controls/mediaelement/airplay-casting', dateCreated: '2026-12-04', dateUpdated: '2026-12-04' },
           { label: 'Analyzers & Captions', link: 'controls/mediaelement/analysis', dateCreated: '2026-11-13', dateUpdated: '2026-11-13' },
           { label: 'Blazor Usage', link: 'controls/mediaelement/blazor', dateCreated: '2026-08-12', dateUpdated: '2026-08-12' },
           { label: 'Try It In Blazor', link: 'controls/mediaelement/try-blazor', dateCreated: '2026-11-18', platform: 'blazor' },
