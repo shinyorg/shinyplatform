@@ -2,10 +2,11 @@
 
 Status: **M0 (S1, S3 partly, S5), M1, M2 and most of M3 are done on the web; M4 and most of M5 are done on macOS,
 and MediaElement, VideoText and CameraView run on iOS through the same shared AVFoundation code; on Android,
-MediaElement and VideoText play through `MediaPlayer` into a GL external texture** (see
-[Progress](#progress-2026-12-07), [Apple hosts](#apple-hosts-macos-and-ios-2026-12-07) and
-[Android host](#android-host-2026-12-07-mediaelement-and-videotext) for what was built, spike results, deviations and
-what remains). Scope: the Shiny `MediaElement` / `MediaSurface` / `VideoText` (package
+MediaElement and VideoText play through `MediaPlayer` and CameraView runs on Camera2, both into a GL external texture;
+M6's frame analysis (barcodes) runs on every host** (see [Progress](#progress-2026-12-07),
+[Apple hosts](#apple-hosts-macos-and-ios-2026-12-07), [Android host](#android-host-2026-12-07-mediaelement-and-videotext),
+[Android camera](#android-camera-and-frame-analysis-2026-12-07) and [Frame analysis](#frame-analysis-and-barcodes-every-host-2026-12-07)
+for what was built, spike results, deviations and what remains). Scope: the Shiny `MediaElement` / `MediaSurface` / `VideoText` (package
 `Shiny.Maui.Controls.MediaElement` 3.1.1) and `CameraView` (`Shiny.Maui.Controls.Camera` 3.1.1, with the
 `Shiny.Maui.Controls.Analysis[.Barcode]` add-ons) on `Platform.Maui.Skia`. Web (WASM, WebGPU first) and macOS now;
 iOS, Android, Windows and Linux later through the same seams.
@@ -82,8 +83,8 @@ iOS, Android, Windows and Linux later through the same seams.
 
 ### Next steps
 
-1. Camera: frame analysis runner + luminance `VideoFrame` (barcode, S6), AGSL/draw effects, `IMediaService` with
-   factories, a real-camera pass (Chrome fake-device flags or hardware).
+1. Camera: AGSL/draw effects, `IMediaService` with factories, a real-camera pass on hardware (frame analysis is done:
+   [Frame analysis](#frame-analysis-and-barcodes-every-host-2026-12-07)).
 2. CPU renderer frame cap; PiP/Media Session checks; Safari/Firefox pass.
 3. Apple hosts: see the [Apple hosts](#apple-hosts-macos-and-ios-2026-12-07) section's own next steps.
 4. Scene tests on `Snapshot()` with a fake frame source.
@@ -103,10 +104,73 @@ players through the letters (overlay, marquee, no-overlay); `SKIA_TOUR` opens ev
 | Core | One additive enum value: `SkiaExternalTextureKind.GlExternal`. |
 | Packages | `Shiny.Maui.Controls.MediaElement`, `.Camera` and `.Analysis` joined the Android host's `SkiaPortablePackage` list (their `net11.0-android` builds bring native Media3/CameraX handlers). |
 
-Not done on Android: CameraView (`Camera` is null, the page says no camera; Camera2 into the same SurfaceTexture path
-is the natural next step), now-playing/MediaSession and picture-in-picture (not claimed in `Features`), rotated videos
-(the SurfaceTexture transform's rotation and crop are ignored; only its flip is used), snapshots (`SKIA_TOUR`'s CPU
-PNGs show no video: an external texture can't be read on a CPU canvas).
+Not done on Android: now-playing/MediaSession and picture-in-picture (not claimed in `Features`), the SurfaceTexture
+transform's crop (decoders' padding rows), snapshots (`SKIA_TOUR`'s CPU PNGs show no video: an external texture can't
+be read on a CPU canvas). CameraView and rotated videos: see the next section.
+
+### Android camera and frame analysis (2026-12-07)
+
+Verified on the API 37 arm64 emulator (`hw.camera.back=emulated`, one back camera, sensor orientation 90):
+
+| Piece | How it works | Verified |
+|---|---|---|
+| Engine | `Platform.Maui.Skia.Android/Media/AndroidCamera.cs`: `AndroidCamera : ISkiaCamera` (`AndroidMediaPlatform.Camera`) and `AndroidCameraSession` on **Camera2** (platform APIs only, as the player: no CameraX). Discovery from `CameraManager` (`LENS_FACING` → facing), selection by id, else facing, else the first camera; permissions through MAUI Essentials (`Permissions.Camera` / `Microphone`; the manifest declares `CAMERA`, `RECORD_AUDIO`). Device and session callbacks on the main looper; the readers on a `HandlerThread`. The capture session is rebuilt whenever its outputs change (preview surface made or replaced, analysis reader added or resized, recording started or stopped). | Camera list, open/close on page navigation, restart on `Facing` change |
+| Preview | The same `AndroidVideoSource` as the player (now constructed with a surface callback instead of a player): the camera renders into its SurfaceTexture at the largest `PRIVATE` size up to 1080p (16:9 preferred; 1280×720 here). **The SurfaceTexture transform is now decomposed in full** (`ReadTransform`): for output coordinates the texture is sampled at `[[a,-b],[c,-d]]·(X,Y)`, so the picture reaches the screen through its transpose: a turn in 90° steps, plus a mirror when its determinant is negative; the texture is wrapped top-down. The camera's transform carries the sensor's turn (90° here); the session adds `-displayRotation` (`ExtraRotation`) so it stays right when the interface rotates. Front cameras are flagged mirrored (XORed with any mirror the transform already applies). | Upright and unmirrored against the system Camera app's view of the same scene, in portrait and landscape (`user_rotation 1`); fill/crop in the drawn view; overlays drawn over it |
+| Players too | The decomposition replaced the old "flip only" rule, so **rotated videos play upright**: MediaPlayer reports a rotated video's size already swapped, so the source un-swaps it for its natural `FrameSize` (`SizeIsUpright`) while `VideoSize` keeps the shown size. | The flower clip still upright (compared with an ffmpeg frame of the file); a portrait camera recording (1280×720 with a −90° display matrix) plays portrait in the MediaElement |
+| Stills | A `JPEG` `ImageReader` at the largest JPEG size; a `TEMPLATE_STILL_CAPTURE` request with the quality; no `JPEG_ORIENTATION` (devices differ in rotating vs tagging), the pixels are turned upright in managed code (`SkiaCameraFrames.RotateJpeg`, after any EXIF orientation). Not available while recording (the session then holds the recorder surface instead). | Portrait, upright, unmirrored still shown in the page's Image |
+| Recordings | `MediaRecorder` with a surface source: H.264 in `.mp4` at the preview size (5–10 Mbit/s, 30 fps), AAC 44.1 kHz from `CAMCORDER` when audio is asked for and granted, `setOrientationHint` with the upright turn; `TEMPLATE_RECORD` while recording. | 3 s clip: `ffprobe` shows h264 1280×720 + aac, display-matrix rotation −90; plays back in the page's MediaElement. (The emulator's encoder writes washed-out colours; the pixels never pass through our code, so that's the emulator.) |
+| Zoom / torch | `CONTROL_ZOOM_RATIO` (range from `CONTROL_ZOOM_RATIO_RANGE`, API 30+) or a centred `SCALER_CROP_REGION` below; `FLASH_MODE_TORCH` when `FLASH_INFO_AVAILABLE`. Continuous AF (picture / video) when the lens can focus. | Zoom range 1–10 reported and applied (slider zooms the preview); the emulator has no flash, so the torch switch stays off |
+| Analysis | `RequestLuminance(maxSide)` adds (or resizes) a `YUV_420_888` reader at the preview's aspect, longest side ≤ `maxSide` (640×360 for `AnalysisResolution.Default`); the next image's Y plane is copied (direct-buffer address + `Marshal.Copy`, row/pixel stride honoured, block-averaged further only if the reader is bigger), with `Rotation` = sensor ∓ display (front: +) and `Mirrored` = front facing. | 640×360 frames at rotation 90, ~15 analyses/s with the barcode analyzer |
+
+Not done: focus/flash/tap-to-focus (not in the seam yet), stills during a recording, choosing among several back
+lenses beyond the camera id, `CameraView.Orientation` pinning (the device orientation is always followed), an
+end-to-end QR read through the lens (the shared emulator's camera is `emulated`; switching it to `virtualscene` with a
+QR poster needs an emulator restart).
+
+### Frame analysis and barcodes (every host, 2026-12-07)
+
+M6's frame side is in: `Shiny.Maui.Controls.Camera.Skia/SkiaFrameAnalysisRunner.cs` stands in for the package's internal
+`FrameAnalysisPipeline`, fed by a new per-host seam on `ISkiaCameraSession`:
+
+```csharp
+bool RequestLuminance(int maxSide);                 // the next frame, longer side <= maxSide; false = can't
+event EventHandler<SkiaLumaFrame>? LuminanceReady;  // any thread
+public sealed record SkiaLumaFrame(byte[] Data, int Width, int Height, int Rotation, bool Mirrored, TimeSpan Timestamp);
+```
+
+- **Runner**: on each preview `FrameAvailable` (UI thread), if the view's analyzer is enabled, no pass is in flight
+  (or a request went unanswered for a second) and `WantsFrame()` says yes, it asks the host for luminance at
+  `AnalysisResolution` (Default 640, Hd 1280, FullHd 1920 on the longer side). The frame arrives as a
+  `SkiaLumaVideoFrame : VideoFrame` (`Grayscale8`, `MaterializeLuminance()` returns the plane, `IsMirrored` = the
+  preview's mirroring so boxes line up with it) and `AnalyzeAsync` runs on the thread pool; its boxes go to
+  `CameraView.OnOverlaysChanged(boxes, ScanWindow, uprightW, uprightH)` on the view's dispatcher, where a
+  `CameraOverlayView` draws them over the preview (it's drawn by the backend like any GraphicsView).
+  `OnAttached`/`OnDetached` alternate (attached while the handler is connected and the analyzer enabled, a detach
+  during a pass deferred to its end, a re-attach cancelling it), `OnDiscontinuity` runs before the first frame of each
+  camera session or analyzer, `IsEnabled`/`ScanWindow` changes are followed, and `FrameAnalyzer`'s typed events are
+  raised on the UI thread through its internal `SetDispatcher` (an `UnsafeAccessor`).
+- **Hosts**: web: `cameraLuma` draws the stream's `<video>` onto an `OffscreenCanvas` at the target size and converts
+  `getImageData` to Y = (77R+150G+29B)>>8 (synchronous: the browser has one thread). Apple: the capture queue converts
+  the next BGRA `CVPixelBuffer` (block averages, `SkiaCameraFrames.LuminanceFromColor`); rotation 0 since the
+  connection already orients frames. Android: the YUV reader above.
+- **Barcodes**: `Shiny.Maui.Controls.Analysis.Barcode` joined every native host's `SkiaPortablePackage` list (its
+  native builds use ML Kit / Vision); its portable build reads with ZXing.Net, which those packages' Android/iOS/macOS
+  dependency groups don't list, so the camera adapter references `ZXing.Net` 0.16.11 (trimmed away when unused). The
+  gallery's CameraView page wires it as the Shiny gallery does: a `CameraOverlayView` over the camera in one grid
+  cell, a "Scanner" switch assigning `CameraView.Analyzer` and calling `Scan()`, and `OnDetected` returning true to
+  keep scanning.
+
+| Host | Verified |
+|---|---|
+| Android emulator | Real camera frames read back (640×360, rotation 90); with a temporary hook substituting a generated QR code into the read-back plane, the page's label showed `QrCode: hello-android-qr` and the box was drawn centred over the preview (screenshot) |
+| macOS (built-in camera) | Logs only (no screenshots of the preview): 640×360 planes from 1920×1080 BGRA, mean luma 56–64 and min/max 0/185 from the real camera, ~7 analyses/s; with the same temporary QR substitution, `QrCode: hello-mac-qr` and 100+ box results in 15 s |
+| Web (Chrome, trimmed Release publish) | `getUserMedia` replaced (scratch copy of the page only) by a `canvas.captureStream()` showing a real QR code, so the whole browser path was exercised without the webcam: `cameraLuma` read 640×360 planes, ZXing decoded `hello-web-qr` (`QrCode: hello-web-qr` in the label), ~10 analyses/s on WASM. Logs only |
+| iOS | Built (the same Apple code path as macOS); no simulator camera |
+
+The temporary hooks (QR substitution, auto-enabling the scanner, environment variables for the web head) were removed
+afterwards. Not done: the camera's `AudioAnalyzer` (microphone PCM), `AnalyzerSeesEffects`, analysis of a playing
+`MediaElement` (`SetAnalysisSink`), the built-in detection overlay when no `CameraOverlayView` is placed (the native
+Android handler doesn't draw one either), long-range barcode mode's zoom steering is untested.
 
 ## Apple hosts (macOS and iOS, 2026-12-07)
 
@@ -120,28 +184,13 @@ the two adapters and the gallery pages needed no change.
 |---|---|
 | `AppleMetalFrame.cs` | The hosts' `ISkiaGpuFrame` (Ganesh Metal). `SkiaMetalView` (mac) and `SkiaMetalUIView` (iOS) draw inside `SkiaGpuFrame.Enter(frame)` and call `frame.Commit(presentBuffer)` before committing it; `Wrap` makes a `GRBackendTexture(GRMtlTextureInfo)` and `SKImage.FromTexture` on the view's context; `OnCompleted` releases run on the main thread after that command buffer completes. |
 | `AppleVideoSource.cs` | `ISkiaVideoFrameSource` over BGRA `CVPixelBuffer`s. On a Metal frame: `CVMetalTextureCache.TextureFromImage` (zero-copy over the buffer's IOSurface) → `Wrap`; the image is reused while the buffer is unchanged (paused video costs nothing), and the previous texture and buffer are released through `OnCompleted`. With no GPU frame (`Snapshot()`, `SKIA_SNAPSHOT`, `SKIA_TOUR`): lock and `SKImage.FromPixelCopy`. Always readable, so no overlay fallback. |
-| `AppleMediaPlayer.cs` | `AppleMediaPlatform` and the AVPlayer engine. `AVPlayerItemVideoOutput` (BGRA, Metal-compatible) is checked at every refresh of a display link while an item is loaded (`ApplePlayerPresentation.cs`) (`GetItemTime(CACurrentMediaTime())` → `HasNewPixelBufferForItemTime` → `CopyPixelBuffer`), KVO on `timeControlStatus`, `status`, `duration`, `presentationSize`, `loadedTimeRanges`, the end / failed-to-end notifications (looping is done here). URL, app-package (bundle) and file sources; bytes go to a temp file. |
-| `ApplePlayerPresentation.cs` | **Frame pacing**: `AppleDisplayLink`, a `CADisplayLink` in common modes (macOS: `NSView.GetDisplayLink` on the host view the video was last drawn in, so it follows the window to another screen and its refresh rate; before the first draw the key window's view or the main screen; iOS: `CADisplayLink.Create`). `AppleDrawnVideoSource` is what nodes get as the player's `Video`: the same `AppleVideoSource`, noting which host view (`AppleMetalFrame.View`) draws it. **Picture-in-picture**: `ApplePictureInPicture`, an `AVPlayerLayer` on the same `AVPlayer`, added as a 1 pt, 1 % opacity sublayer of the host's Metal view (AVKit refuses a hidden or fully transparent layer), and an `AVPictureInPictureController(playerLayer)` with a delegate: start/stop → `PictureInPicture` events, failure logged, the restore callback brings the window forward (macOS) and completes. The layer and the item's video output share the decoder, so the in-scene texture keeps drawing (zero-copy path untouched). Reported in `Features` only where `AVPictureInPictureController.IsPictureInPictureSupported`. `EnterPictureInPictureAsync` waits up to 3 s for `pictureInPicturePossible` (KVO), then for `DidStart`/`FailedToStart`. |
+| `AppleMediaPlayer.cs` | `AppleMediaPlatform` and the AVPlayer engine. `AVPlayerItemVideoOutput` (BGRA, Metal-compatible) is checked by a 60 Hz `NSTimer` in common modes while an item is loaded (`GetItemTime(CACurrentMediaTime())` → `HasNewPixelBufferForItemTime` → `CopyPixelBuffer`), KVO on `timeControlStatus`, `status`, `duration`, `presentationSize`, `loadedTimeRanges`, the end / failed-to-end notifications (looping is done here). URL, app-package (bundle) and file sources; bytes go to a temp file. |
 | `AppleMediaSystem.cs` | iOS audio session (Playback, non-mixable), keep-screen-on (`IdleTimerDisabled` on iOS, an `IdleDisplaySleepDisabled` activity on macOS) while playing, now-playing info and remote commands (`MPNowPlayingInfoCenter`, `MPRemoteCommandCenter`: play, pause, stop, toggle, seek; artwork loaded from the metadata URL). |
 | `AppleCamera.cs` | `AVCaptureSession` (preset High) with an `AVCaptureVideoDataOutput` (BGRA, Metal-compatible) on a serial queue: the newest buffer is handed to the main thread (coalesced) and goes through the same `AppleVideoSource`. Discovery (`AVCaptureDeviceDiscoverySession`: built-in, external and Continuity cameras on the Mac; wide, ultra-wide, telephoto, external on iOS), selection by id or facing, permission requests, stills with `AVCapturePhotoOutput` (JPEG at the requested quality; EXIF orientation applied to the pixels), recordings with an `AVAssetWriter` fed from the same buffers (H.264 `.mov`, optional AAC from an `AVCaptureAudioDataOutput`; a movie file output can't run beside a video data output on iOS), zoom and torch on iOS, runtime-error / interruption → `Failed`. Async calls resume on the main thread (`AppleMain.Switch()`), since AVFoundation completes on its own queues. Front cameras and Mac webcams are mirrored in the preview only. |
 
-**Window fullscreen** (core seam `ISkiaFullScreenWindowHost` in `Platform/ISkiaWindowHost.cs`: `IsFullScreen`,
-`SetFullScreen(bool)`, `FullScreenChanged`): macOS `MacSkiaWindowHost` uses `NSWindow.ToggleFullScreen` (the window
-gets `FullScreenPrimary`; the delegate's will/did enter/exit/fail callbacks settle the state, and a toggle during a
-transition is ignored); iOS `IosSkiaWindowHost` hides the status bar and home indicator (`PrefersStatusBarHidden`,
-`PrefersHomeIndicatorAutoHidden`) and paints the strips around the safe area black instead of the theme background;
-the web `WebSkiaWindowHost` uses the Fullscreen API on the page's host element (`requestFullscreen` /
-`webkitRequestFullscreen`, `fullscreenchange` → `SkiaWebExports.OnFullScreen`; a refusal, e.g. without a recent user
-gesture, is logged to the console). The adapter's `SkiaMediaElementHandler` (MediaElement's handler on Skia, a
-`ContentViewHandler`) listens to `MediaElement.FullScreenChanged`: entering the drawn modal page also makes the window
-fullscreen, leaving it restores the window; a window that was already fullscreen is left alone, and leaving the
-window's fullscreen from the system's UI (Esc, the green button, the browser's bar) closes the modal page.
-
 Other changes: the iOS host's `SkiaPortablePackage` list gained Shiny.Maui.Controls.Camera / .MediaElement / .Analysis
 (as macOS had); both sample heads' Info.plists declare `NSCameraUsageDescription` and `NSMicrophoneUsageDescription`
-(required: without them the system ends the app when access is asked for); the iOS head's Info.plist has
-`UIBackgroundModes` `audio` (picture-in-picture and background audio); the gallery's MediaElement shows the transport
-bar's picture-in-picture button (`ShowPictureInPictureButton`).
+(required: without them the system ends the app when access is asked for).
 
 ### Verified
 
@@ -152,26 +201,22 @@ bar's picture-in-picture button (`ShowPictureInPictureButton`).
 | macOS | CameraView (built-in MacBook Pro camera): preview drawn as a zero-copy texture and mirrored; camera list; 1920×1080 JPEG; Sepia baked into a still; 3 s recording without audio written as a valid 3.0 s `.mov`; stop and restart; continuations on the main thread | Same kind of temporary script; camera access was already granted to the launching process (no TCC prompt) |
 | macOS | `SKIA_TOUR`: 156 pages, no backend errors; the CPU snapshots of the media pages show the video (pixel-copy path) | `SKIA_TOUR` |
 | iOS 27.2 simulator (iPhone 18 Pro) | VideoText looping and drawn; MediaElement playing (2.66 s in, state Playing) | `SKIA_PAGE` + `xcrun simctl io <udid> screenshot` |
-| macOS | Picture-in-picture: `TryEnterPictureInPictureAsync` → true, `PictureInPictureChanged` true, the system's "Picture in Picture" window playing the clip (captured by its window id) while the in-scene texture keeps drawing; exit → false. Capabilities include PictureInPicture; the transport bar shows the button | Temporary in-process script (removed) + window shots; PiP window by id (`screencapture -l`) |
-| macOS | Window fullscreen: `IsFullScreen = true` → the window enters its full-screen space with the modal page; false → back; the window leaving fullscreen on its own (as from the green button) closes the modal page (`IsFullScreen` false) | Same script, window shots, `FullScreenChanged` logs |
-| macOS, iOS | Frame pacing: display link, 59-60 frames in 2 s for the 30 fps clip (as with the timer) | Same script, counting `FrameAvailable` |
-| iOS simulator | Fullscreen: status bar and home indicator hidden, black strips around the safe area, back to normal on exit; the system-exit path closes the page. PiP: `IsPictureInPictureSupported` is false on the simulator, so `Features` (and the transport bar's button) leave it out and the call returns false | Same script, `simctl io screenshot` |
 
 ### Not done / open
 
-- **Picture-in-picture on iOS**: implemented (same code as macOS) but not exercised: the simulator reports it
-  unsupported. Check on a device (the `audio` background mode is in the sample's Info.plist). Every player that draws
-  in a window gets the 1 pt layer and a controller, VideoText's muted players included (cheap, but could be skipped
-  for players that never offer PiP). `CanStartPictureInPictureAutomaticallyFromInline` is not set.
-- **Web fullscreen** is wired to the same seam but not exercised in a browser (it needs a real user gesture); iPhone
-  Safari has no element fullscreen, so it stays the drawn page there.
-- **iOS camera**: compiled and shares the macOS path, but untested (the simulator has no camera). Frames are oriented
-  for portrait only (`AVCaptureConnection.VideoOrientation`); landscape needs rotation following the interface.
+- **Picture-in-picture**: not reported in `Features` (the transport bar hides it). It needs an `AVPlayerLayer`
+  (or a sample-buffer display layer) in the view hierarchy for `AVPictureInPictureController`.
+- **Window fullscreen**: fullscreen is MediaElement's drawn modal page (as on the web); `NSWindow.ToggleFullScreen`
+  through an optional host seam is not wired.
+- **iOS camera**: compiled and shares the macOS path, but untested (the simulator has no camera). Frames follow the
+  interface orientation (portrait, upside down, both landscapes): the foreground window scene's
+  `interfaceOrientation` is checked on each delivered frame and the video and photo connections'
+  `VideoOrientation` updated on the capture queue when it changes (held while recording, so a clip keeps one size).
 - Recording with audio, now-playing / remote commands and keep-screen-on are implemented but not exercised.
 - No macOS zoom/torch (AVCaptureDevice has none on the Mac); focus and flash not in the seam yet (as on the web).
-- Frame pacing: the display link runs while an item is loaded, also while paused (as the timer did); it could stop
-  while paused and run briefly after a seek. iOS uses the main screen's link (no external-display following).
-- Frame analysis (barcodes) is still M6 for every host.
+- Frame pacing uses a 60 Hz timer per loaded player, not a display link tied to the window's screen.
+- Frame analysis (barcodes): done, see [Frame analysis](#frame-analysis-and-barcodes-every-host-2026-12-07). Stills
+  use the shared `SkiaCameraFrames.UprightJpeg` (moved from `AppleJpeg` into the core).
 
 ## Decisions at a glance
 
@@ -436,8 +481,8 @@ public interface ISkiaMediaPlayer : IDisposable
 | **File** | read from the in-memory wasm FS → `Blob` → object URL (revoked on next open) | file URL | Large files cost memory on web. Accepted, as in the DOM backend |
 | **Stream** | not in the Shiny API | | Out of scope until the package adds a source type |
 | **Subtitles/captions** | no track API; captions = `CaptionView` fed by `AudioAnalyzer` → needs audio analysis (M6) | same | WebVTT `<track>` rendering is not planned: we'd draw cues ourselves via `CaptionView` anyway |
-| **Fullscreen** | `MediaFullScreenPage` modal (drawn) re-targets `SetOutput`; also the Fullscreen API on the host element | modal page + `NSWindow.ToggleFullScreen` | Done: `ISkiaFullScreenWindowHost { IsFullScreen; SetFullScreen(bool); FullScreenChanged }` on the macOS, iOS and web hosts; the adapter's `SkiaMediaElementHandler` calls it when the modal opens/closes |
-| **Picture-in-picture** | `video.requestPictureInPicture()` on the parked element (the browser shows its own PiP window, so the parked element is fine); `enter/leavepictureinpicture` → `PipChanged` | `AVPictureInPictureController(playerLayer)` with an `AVPlayerLayer` on the same player in the Metal view's layer tree (1 pt, 1 % opacity: a zero-alpha layer isn't accepted) | Done on macOS (iOS: same code, untested). Reported only when supported |
+| **Fullscreen** | `MediaFullScreenPage` modal (drawn) re-targets `SetOutput`; optionally also `canvas.requestFullscreen()` | modal page + optional `NSWindow.ToggleFullScreen` | Add an optional `ISkiaFullScreenWindowHost { bool IsFullScreen; void SetFullScreen(bool) }` to hosts; the backend calls it when the modal opens/closes (M2/M4, small) |
+| **Picture-in-picture** | `video.requestPictureInPicture()` on the parked element (the browser shows its own PiP window, so the parked element is fine); `enter/leavepictureinpicture` → `PipChanged` | `AVPictureInPictureController(contentSource: playerLayer)` needs an `AVPlayerLayer` in a window: add a zero-size layer to the MTKView's layer tree for the duration | Spike S3 (web) / M4 (mac). Report `PictureInPicture` only when supported |
 | **Background audio / now playing** | tabs keep playing; Media Session metadata and action handlers → `RemoteCommandReceived` (port of the DOM code) | `MPNowPlayingInfoCenter.DefaultCenter.NowPlaying` + `MPRemoteCommandCenter` (play/pause/toggle/seek: media keys and Control Center) | `BackgroundAudio` capability on both |
 | **Keep screen on** | Screen Wake Lock while playing (port) | `IOPMAssertionCreateWithName(kIOPMAssertionTypeNoDisplaySleep)` while playing | |
 | **Frame analysis** (`SetAnalysisSink`) | when `WantsFrame()`, a CPU luminance frame from the analysis canvas at ≤ 640 px (§3) | `AVPlayerItemVideoOutput` buffer → Y plane / BGRA → luminance | `FrameAnalysis` capability, M6 |
