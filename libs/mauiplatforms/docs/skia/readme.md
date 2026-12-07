@@ -8,8 +8,8 @@ token-driven theme (`SkiaTheme`), MAUI's own cross-platform layout.
 | `src/Platform.Maui.Skia` (`net11.0`) | The core: scene tree (`SkiaView`, `SkiaRoot`), input routing and focus, text layout, drawn controls, handlers, dialogs |
 | `src/Platform.Maui.Skia.MacOS` (`net11.0-macos`) | AppKit host: `NSWindow` + `MTKView`, Skia Ganesh on Metal, `NSTextInputClient` for the input method |
 | `src/Platform.Maui.Skia.Web` (`net11.0-browser`) | Browser host: one `<canvas>`, Skia **Graphite on WebGPU** (Dawn's emdawnwebgpu), falling back to WebGL2, then the CPU |
-| `src/Platform.Maui.Skia.iOS` (`net11.0-ios`) | UIKit host: a `UIWindowScene` per window, `MTKView` with Ganesh Metal, touch, `UIKeyInput`, MAUI's own iOS Essentials ([ios-android.md](ios-android.md)) |
-| `src/Platform.Maui.Skia.Android` (`net11.0-android`) | Android host: `SkiaActivity`, a `SurfaceView` with Ganesh GL (EGL), touch, `InputConnection`, MAUI's own Android Essentials ([ios-android.md](ios-android.md)) |
+| `src/Platform.Maui.Skia.iOS` (`net11.0-ios`) | UIKit host: a `UIWindowScene` per window, `MTKView` with Ganesh Metal, touch, `UIKeyInput` and the edit menu, MAUI's own iOS Essentials ([ios-android.md](ios-android.md)) |
+| `src/Platform.Maui.Skia.Android` (`net11.0-android`) | Android host: `SkiaActivity`, a `SurfaceView` with Ganesh GL (EGL), touch, `InputConnection`, `MediaPlayer` video as GL textures, MAUI's own Android Essentials ([ios-android.md](ios-android.md)) |
 | `samples/SampleSkia` | One shared gallery (`SampleSkia.Shared`) with macOS, web, iOS and Android heads |
 
 ## Zero reflection (an absolute rule)
@@ -41,8 +41,6 @@ files rather than assembly resources, and app identity comes from the bundle (ma
 - **Text** (`Text/TextLayout.cs`): per-character font fallback, word/character wrapping, MaxLines, head/middle/tail
   truncation, alignment, line height, caret and hit testing. No shaping yet (HarfBuzz is the next step for ligatures
   and complex scripts; bidi text draws in logical order).
-- `OperatingSystem.IsSkia()` tells shared code it runs on this backend (true once a host's `UseMauiAppSkia...` has
-  run); combine it with `IsBrowser()`, `IsMacOS()` and so on for a particular host.
 - `SkiaRoot.Snapshot()` renders any window to a CPU bitmap: the scene doesn't depend on its host's GPU surface.
 
 ## Running the samples
@@ -75,6 +73,17 @@ The browser console logs which backend draws (`[maui-skia] Drawing with WebGpu.`
 `?maui-skia-backend=webgl` (or `raster`, `webgpu`) to the page URL to force a renderer. (`dotnet run`'s WebAssembly
 dev server served empty responses with this SDK build, hence publishing.)
 
+Caching across deploys: static hosts let browsers keep a script under the same URL for a while (GitHub Pages:
+10 minutes), and a cached old module beside a new build breaks things. So every script URL changes with its content:
+
+- The libraries' modules (`maui-skia-web.js`, `maui-skia-media.js`, the HybridWebView bridge, the Essentials and
+  Shiny controls modules) are imported with `?v=<hash of the library's wwwroot/*.js>`, generated at build time by
+  `src/Platform.Maui.Skia.Web/SkiaWebModuleVersion.targets` (`WebModuleVersion.Query`). This works in any app.
+- An app's own page should map the .NET runtime scripts to their hashed names and keep its bootstrap inline, as
+  `SampleSkia.Web` does: `<OverrideHtmlAssetPlaceholders>true</OverrideHtmlAssetPlaceholders>`, an empty
+  `<script type="importmap"></script>` in index.html (filled at build time), and an inline module that imports
+  `./_framework/dotnet.js` instead of a separate main.js.
+
 ## What works
 
 - **MAUI**: Application, Window (title, menu bar and keyboard accelerators, modals in full-window or dialog style,
@@ -87,7 +96,11 @@ dev server served empty responses with this SDK build, hence publishing.)
   BoxView and all Shapes, GraphicsView, WebView and HybridWebView (iframes over the canvas on the web), context menus
   and tooltips, drawn alert/action sheet/prompt dialogs, light/dark theme.
 - **Gestures**: tap, pan, swipe, pinch (two touches, or Ctrl+wheel for trackpads), drag and drop between views
-  (with a snapshot preview), pointer.
+  (with a snapshot preview), pointer. Nested recognizers arbitrate as on UIKit: a press on a view that only taps is
+  taken over by its nearest panning or swiping ancestor once it moves past the slop (the tap is canceled), ahead of
+  scroll views outside that ancestor (rules in [shiny-controls-handlers-plan.md](shiny-controls-handlers-plan.md)). On touch: momentum scrolling, nested scroll views (the inner one keeps the drag
+  until its edge), edge swipe to open and swipe to close the FlyoutPage and Shell flyouts, and the focused field is
+  scrolled above the on-screen keyboard.
 - **Accessibility**: every window's scene is read as a semantics tree (`SkiaAccessibility`); the web host mirrors it
   as transparent ARIA elements over the canvas, and a screen reader's activation taps the control.
 - **macOS host**: Metal-backed windows, the page's MenuBarItems in the system menu bar (accelerators as key
@@ -98,18 +111,21 @@ dev server served empty responses with this SDK build, hence publishing.)
   (`SkiaPortablePackage`, see the host's buildTransitive props).
 - **Integrations**: Maps (`Platform.Maui.Skia.Maps`, OpenStreetMap/Esri tiles), SkiaSharp's SKCanvasView
   (`Platform.Maui.Skia.SkiaSharp`), web Essentials (`Platform.Maui.Skia.Web.Essentials`).
-- **Shiny controls** (local to this repo, used by the gallery), with no custom handlers: `Shiny.Maui.Controls.Skia`
-  (the keyboard shortcut key source, borderless fields), `Shiny.Maui.Controls.Office.Skia` (registration order) and
-  `Shiny.Maui.Controls.Skia.Web` (browser file drop and the Office File menu). What needs handlers (StaggeredGrid,
-  VirtualizedGrid, CarouselGallery, the Office editors' and Spreadsheet's keyboard) is planned in
-  [shiny-controls-handlers-plan.md](shiny-controls-handlers-plan.md).
-- **Video and camera in the scene** (web, macOS, iOS): `SkiaVideoView` draws video frames as GPU textures inside the
-  frame (WebGPU/Graphite, WebGL2/Ganesh, zero-copy `CVMetalTextureCache` textures on Apple's Metal hosts, or CPU
-  pixels), so drawn content sits on top of them; on the web, sources the page can't read (cross-origin without CORS)
-  fall back to the `<video>` placed over the canvas. macOS and iOS share one AVFoundation implementation
-  (`src/Platform.Maui.Skia.Apple`: AVPlayer, AVCaptureSession). MediaElement and VideoText work on all three;
-  CameraView works on the web and macOS (iOS built, untested on the simulator, which has no camera). Apps need
-  `NSCameraUsageDescription` / `NSMicrophoneUsageDescription` in Info.plist for the camera. The Shiny MediaElement, VideoText
+- **Shiny controls** (local to this repo, used by the gallery, none packed to NuGet): `Shiny.Maui.Controls.Skia` (the
+  keyboard shortcut key source, borderless fields), `Shiny.Maui.Controls.Office.Skia` (registration order),
+  `Shiny.Maui.Controls.Skia.Web` (browser file drop and the Office File menu) and `Shiny.Maui.Controls.Skia.Handlers`
+  (`UseShinyControlsSkiaHandlers()`, portable `net11.0` for every head): StaggeredGrid, VirtualizedGrid and
+  CarouselGallery drawn with MAUI views, the Document/Slide/Notebook editors' keyboard, the Spreadsheet grid's keyboard,
+  FrostedGlassView's backdrop blur, the chat composer's frameless editor and Gantt bar dragging. DataGrid column drag-and-drop works
+  (backend gesture arbitration). What is left (touch drags inside scrollers) is in [shiny-controls-handlers-plan.md](shiny-controls-handlers-plan.md).
+- **Video and camera in the scene** (web, macOS, iOS, Android): `SkiaVideoView` draws video frames as GPU textures
+  inside the frame (WebGPU/Graphite, WebGL2/Ganesh, zero-copy `CVMetalTextureCache` textures on Apple's Metal hosts, an
+  Android `SurfaceTexture` as a GL external texture, or CPU pixels), so drawn content sits on top of them; on the web,
+  sources the page can't read (cross-origin without CORS) fall back to the `<video>` placed over the canvas. macOS and
+  iOS share one AVFoundation implementation (`src/Platform.Maui.Skia.Apple`: AVPlayer, AVCaptureSession); Android uses
+  the platform `MediaPlayer`. MediaElement and VideoText work on all four; CameraView works on the web and macOS (iOS
+  built, untested on the simulator, which has no camera; not yet on Android). Apps need `NSCameraUsageDescription` /
+  `NSMicrophoneUsageDescription` in Info.plist for the camera on Apple. The Shiny MediaElement, VideoText
   (`Shiny.Maui.Controls.MediaElement.Skia`) and CameraView (`Shiny.Maui.Controls.Camera.Skia`) use it through the
   host's `ISkiaMediaPlatform`. Status and remaining work: [media-camera-plan.md](media-camera-plan.md).
 
@@ -117,19 +133,22 @@ dev server served empty responses with this SDK build, hence publishing.)
   local-feed recipe, a page-by-page status and open issues are in [maui-gallery.md](maui-gallery.md). Apps list their
   `MauiImage`, `MauiFont` and `MauiAsset` items as in a MAUI single project; both hosts' build targets serve or bundle them.
 
-Package internals the backend needs (Shiny's keyboard and borderless hooks, MAUI's position-carrying drag event
-args) are reached with `UnsafeAccessor`, which binds at compile time: no reflection, trim and AOT safe.
+Package internals the backend needs (Shiny's keyboard and borderless hooks, its collection controls' item and event
+members, the chat composer's grid, MAUI's position-carrying drag event args) are reached with `UnsafeAccessor`, which
+binds at compile time: no reflection, trim and AOT safe. On the web's mono runtime `[UnsafeAccessorType]` works for a
+static member's declaring type, but a field accessor whose field type was named that way (an internal type) failed
+and took the whole page down with it, blank and with no console error, so field accessors use public field types.
 
 ## Next
 
-1. **iOS / Android**: done as a first pass (the asset swap, both hosts, both heads; see
-   [ios-android.md](ios-android.md)). Next there: exercising iOS input, `UITextInput`, multiple windows.
+1. **iOS / Android**: done as a first pass (the asset swap, both hosts, both heads; iOS input exercised with
+   XCUITest; see [ios-android.md](ios-android.md)). Next there: `UITextInput`, multiple windows, the camera on Android.
 2. **Linux** (GTK4 or SDL window, Vulkan/GL) and **Windows** (Win32 + D3D/ANGLE, TSF for the input method).
 3. **Accessibility bridges** for the native hosts (NSAccessibility, UIAccessibility, AccessibilityNodeProvider,
    AT-SPI, UIA) over the same `SkiaAccessibility` tree the web uses; slider adjustment and focus sync on the web.
-4. **Media**: picture-in-picture and window fullscreen on the Apple hosts, iOS camera on a device, camera
-   analysis/barcodes ([plan](media-camera-plan.md)); the Shiny handlers in
-   [shiny-controls-handlers-plan.md](shiny-controls-handlers-plan.md); ListView and TableView (MAUI's, still
+4. **Media**: picture-in-picture and window fullscreen on the Apple hosts, iOS camera on a device, the camera on
+   Android, camera analysis/barcodes ([plan](media-camera-plan.md)); the rest of the Shiny controls work in
+   [shiny-controls-handlers-plan.md](shiny-controls-handlers-plan.md) (touch drags inside scrollers); ListView and TableView (MAUI's, still
    unsupported); cross-origin images without CORS headers on the web (an `<img>` overlay fallback or a proxy).
 5. **Text**: HarfBuzz shaping and bidi; bundled emoji/CJK fallback fonts (the browser rasterizes glyphs Skia's fonts
    lack today).
