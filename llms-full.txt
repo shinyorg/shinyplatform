@@ -49973,6 +49973,103 @@ This is the real Blazor WebAssembly gallery page for DataGrid, running in your b
 
 ---
 
+# Desktop Walkthrough
+
+Source: https://www.shinylib.net/controls/desktop-walkthrough/
+
+> A guided tour across every window of a .NET MAUI desktop app (a notch, a settings window, a tray popup), drawn above everything with the card over the desktop, on macOS, Windows and Linux.
+
+- 
+
+A guided tour of a desktop app across **all of its windows**: the display dims, a spotlight cuts around one thing at a time (in a borderless notch, a settings window, a tray popup, or a rectangle that isn't a view at all) and a card beside it says what it does, over the desktop if that's where there's room.
+
+`Shiny.Maui.Controls.Desktop`. macOS (AppKit), Windows, and Linux under X11.
+
+{/* TODO: capture screenshots for desktop-walkthrough (macOS notch step, Windows, Linux X11) */}
+
+It's the desktop counterpart of [Walkthrough](/controls/walkthrough/), which draws inside one page. That's right for a phone and wrong for a desktop app built from small windows: a tour drawn inside a content-sized notch window is clipped to the notch. This one draws in its own window above every other, so one tour can step from the notch into Settings and back. Both run the same engine and the same card, so Back, Skip, Stop, queued starts, the counter, the four displays and `RememberRunKey` behave the same.
+
+```csharp
+var tour = new DesktopWalkthrough
+{
+    RememberRunKey = "getting-started-v1",
+    OverlayOpacity = 0.55,
+    RingColor = Colors.DodgerBlue,
+    RingThickness = 2
+};
+
+tour.Steps.Add(new DesktopWalkthroughStep { Title = "Welcome", Text = "A quick look around." });
+
+tour.Steps.Add(new DesktopWalkthroughStep
+{
+    Title = "The notch",
+    Text = "Move the pointer onto it to open it.",
+    Placement = TooltipPlacement.Bottom,
+    AllowTargetInteraction = true,
+    // Found when the step starts: the notch's content is rebuilt as it changes.
+    TargetResolver = () => notch.Content,
+    // Moves on by itself once the user opens it.
+    AdvanceWhen = async ct => { while (!panel.IsOpen) await Task.Delay(150, ct); }
+});
+
+tour.Steps.Add(new DesktopWalkthroughStep
+{
+    Text = "Settings lives here.",
+    Highlight = WalkthroughHighlight.Circle,
+    PrepareAsync = ct => { panel.Open(); return Task.CompletedTask; },
+    TargetResolver = () => panel.SettingsButton
+});
+
+var how = await tour.RunAsync();   // Completed, Skipped or Stopped
+```
+
+It isn't a view: build it in code and call `RunAsync`, which completes when the tour ends however it ends.
+
+## Steps
+
+`DesktopWalkthroughStep` is a `WalkthroughStep` (title, text, custom content, display, highlight, placement, animations, `Duration`, `AllowTargetInteraction`, `AdvanceOnTargetTap`, `IsVisible`, `Name`) plus:
+
+| Property | |
+|---|---|
+| `TargetResolver` | `Func<VisualElement?>`, asked when the step starts and again each time it's re-measured. Use it for anything that's rebuilt; `Target` still works for a view that outlives the tour. |
+| `ScreenTarget` | `Func<Rect?>`: a rectangle that isn't a view (a tray icon, the camera notch), in screen coordinates: points with a top-left origin on macOS, physical pixels on Windows, GDK logical pixels on Linux. |
+| `PrepareAsync` | Gets the app ready before the target is looked for: open a panel, switch a tab, show a window. Runs again on Back, so make it idempotent. Capped by `PrepareTimeout` (3 s); a failed prepare still shows the step. |
+| `AdvanceWhen` | Completes when the step should move on by itself. Next, Back and Skip still work; whichever comes first wins. |
+| `LeaveAsync` | Runs as the step is left, in any direction. |
+
+A target that isn't on screen when the step starts, or whose resolver returns null, makes the step **targetless**: the card shows centred, and a `Debug.WriteLine` names the step. A tour never stalls on a missing view.
+
+## Following the target
+
+When a step starts it measures until two samples agree, so a window still opening (a notch morphing out) is pointed at where it lands. While the step shows, it re-measures every 80 ms and moves the spotlight and the card with the target, which covers windows that move or resize. The card is re-placed if its own size changes.
+
+## The overlay
+
+| | macOS | Windows | Linux (X11) |
+|---|---|---|---|
+| Dim and spotlight | Transparent borderless window at screen-saver level (above the notch and the menu bar) | GDI+ into a layered window (WinUI has no per-pixel alpha) | Undecorated transparent GTK window, kept above |
+| Card | In the overlay window | Its own small borderless window, clipped to its corners; **no tail** | In the overlay window |
+| Clicks through the hole | The window ignores the mouse while the pointer is over the hole, checked 60 times a second | Pixels at alpha 0 are left out of hit testing by the system; a blocking hole is painted at alpha 1 | Input region minus the hole |
+| Keys | Local key monitor | The card window's key events | GTK key controller |
+
+Only the display the step is on is dimmed. Under Wayland the compositor won't let a client place a window over other apps or say where its own windows are, so `DesktopWalkthrough.IsSupported` is false and `RunAsync` ends at once as `Stopped`.
+
+## Keyboard and focus
+
+Right or Enter moves on, Left goes back, Escape skips (`KeyboardNavigation`). Typing into a text field (a step with `AllowTargetInteraction` on an entry) keeps its own arrows and Return.
+
+`TakeFocus` (on by default) brings the app forward when the tour starts and hands focus back to whatever had it when it ends. Turn it off for a tour that appears by itself, such as what's new after an update: it then takes focus only once its card is clicked.
+
+## Remembering
+
+`RememberRunKey` is recorded in `Walkthrough.Store`, the same `IWalkthroughStore` as the page walkthrough, when the tour completes (or is skipped, with `RememberOnSkip`). `HasRun` and `Reset()` read and clear it. `RunAsync` doesn't check it, so a "show me again" button just calls `RunAsync`; check `HasRun` before running a tour automatically.
+
+## Settings
+
+The same names and defaults as the page walkthrough: `UseOverlay`, `OverlayColor`, `OverlayOpacity` (0.6), `Highlight`, `HighlightPadding`, `HighlightCornerRadius`, `RingColor`, `RingThickness`, `SpotlightMoveDuration`, `ShowNavigation`, `ShowStepCounter`, `ShowSkip`, `ShowBack`, `NextText`/`BackText`/`SkipText`/`FinishText`, `AdvanceOnBackdropTap`, `CalloutColor`, `CalloutTextColor`, `CalloutCornerRadius`, `MaxCalloutWidth`, `CalloutOffset`, `ScreenMargin`. Events: `Started`, `StepChanged`, `Ended`. Control: `Next()`, `Back()`, `Skip()`, `Stop()`, `GoTo(name)`.
+
+---
+
 # Diagram
 
 Source: https://www.shinylib.net/controls/diagram/
@@ -52973,7 +53070,7 @@ objects** rather than child components.
 
 | Parameter | Type | Default | Description |
 |---|---|---|---|
-| `Icon` | `string?` | `null` | Emoji, inline SVG, or image URL |
+| `Icon` | `string?` | `null` | Emoji, inline SVG, or image URL; a glyph or emoji is sized to `IconSize` |
 | `Text` | `string?` | `null` | Optional label; with no label the Fab is a perfect circle |
 | `FabBackgroundColor` | `string` | `var(--shiny-color-primary, #2196F3)` | Fill |
 | `TextColor` | `string` | `var(--shiny-color-on-primary, #FFFFFF)` | Label color |
@@ -52991,8 +53088,8 @@ Anything starting with `http` or `/`, or ending in `.png` / `.jpg` / `.svg` / `.
 ## FabMenu
 
 Items are data, not components — build a `List<FabMenuItem>` and hand it to `Items`. Each item renders as a
-**pill**: the label lives inside one capsule with a tinted circular icon chip on the edge nearest the main
-FAB, and every chip is inset so its centre lands on the main FAB's vertical axis. An item with no `Text`
+**pill**: one filled capsule (`FabBackgroundColor`) holding the label and the icon, with the icon on the edge
+nearest the main FAB and inset so its centre lands on the main FAB's vertical axis. An item with no `Text`
 collapses to a plain circle of `Size`.
 
 ```razor
@@ -53031,7 +53128,7 @@ collapses to a plain circle of `Size`.
 | `BorderColor` / `BorderThickness` | `string?` / `double` | `null` / `0` | Main FAB outline |
 | `FabSize` | `double` | `56` | Main FAB size |
 | `HasShadow` | `bool` | `true` | Drop shadow on the main FAB |
-| `MenuAlignment` | `string` | `"end"` | `"start"` grows the menu from the left and flips the chip to the leading edge |
+| `MenuAlignment` | `string` | `"end"` | `"start"` grows the menu from the left and flips the icon to the leading edge |
 | `IconRotation` | `double` | `45` | Degrees the main FAB rotates while open ("+" → "×"). `0` disables it; skipped when `Text` is set |
 | `HasBackdrop` | `bool` | `true` | Dim + 2px-blur backdrop while open |
 | `BackdropColor` | `string` | `var(--shiny-color-scrim, #000000)` | Backdrop color |
@@ -53048,17 +53145,16 @@ A plain class, not a component:
 
 | Property | Type | Default | Description |
 |---|---|---|---|
-| `Icon` | `string?` | `null` | Emoji, inline SVG, or image URL |
+| `Icon` | `string?` | `null` | Emoji, inline SVG, or image URL; a glyph or emoji is sized to `IconSize` |
 | `Text` | `string?` | `null` | Label inside the pill; when null the item is a plain circle |
 | `Tag` | `object?` | `null` | Your own identifier, read back in `ItemTapped` |
-| `FabBackgroundColor` | `string` | `var(--shiny-color-primary, #2196F3)` | Icon chip fill — and the pill's fill when there is no `Text` |
-| `TextColor` | `string` | `var(--shiny-color-on-surface, #1F2937)` | Label color |
-| `LabelBackgroundColor` | `string` | `var(--shiny-color-surface-container-high, #FFFFFF)` | Pill body fill |
+| `FabBackgroundColor` | `string` | `var(--shiny-color-primary, #0055D9)` | Pill fill |
+| `TextColor` | `string?` | `null` | Label colour. Unset: theme on-primary over the default fill, white over a fill of your own |
 | `BorderColor` | `string?` | `null` (theme outline-variant) | Pill outline |
-| `BorderThickness` | `double` | `1` | Pill outline thickness (`0` for borderless) |
+| `BorderThickness` | `double` | `0` | Pill outline thickness (no outline by default) |
 | `Size` | `double` | `44` | Pill height (diameter when there is no `Text`) |
 | `IconSize` | `double` | `20` | Icon size |
-| `FontSize` | `double` | `13` | Label font size |
+| `FontSize` | `double` | `14` | Label font size |
 | `HasShadow` | `bool` | `true` | Drop shadow on the pill |
 
 ## Placement
@@ -53075,8 +53171,7 @@ The backdrop is `position: fixed; inset: 0`, so it covers the viewport regardles
 
 :::note
 Colors are CSS strings and default to the theme variables (`--shiny-color-primary`,
-`--shiny-color-surface-container-high`, `--shiny-color-on-surface`, `--shiny-color-outline-variant`), so
-leaving them alone is usually right. All motion honors `prefers-reduced-motion`.
+`--shiny-color-on-primary`, `--shiny-color-outline-variant`). `LabelBackgroundColor` is obsolete and ignored. All motion honors `prefers-reduced-motion`.
 :::
 
 ---
@@ -53152,10 +53247,9 @@ Source: https://www.shinylib.net/controls/fab/fabmenu/
 
 A main Fab plus one or more `FabMenuItem` children that animate up (staggered) when the menu opens. `IsOpen` is two-way bindable.
 
-Each item renders as a **pill**: the label lives inside one capsule with a tinted circular icon chip on the
-edge nearest the main FAB, so the whole row is a single tap target rather than a detached label chip plus a
-circle. Every chip is inset so its centre lands on the main FAB's vertical axis, which is what makes the
-items read as one column. An item with no `Text` collapses to a plain circle of `Size`.
+Each item renders as a **pill**: one filled capsule (`FabBackgroundColor`) holding the label and the icon,
+with the icon on the edge nearest the main FAB, so the whole row is a single tap target. Every icon is inset
+so its centre lands on the main FAB's vertical axis, which is what makes the items read as one column. An item with no `Text` collapses to a plain circle of `Size`.
 
 ```xml
 <shiny:FabMenu IsOpen="{Binding IsMenuOpen}"
@@ -53206,30 +53300,30 @@ Methods: `Open()`, `Close()`, `Toggle()`.
 
 ## FabMenuItem
 
-An action inside the menu — one pill holding the label and a tinted icon chip.
+An action inside the menu — one filled pill holding the label and the icon.
 
 ### FabMenuItem Properties
 
 | Property | Type | Default | Description |
 |---|---|---|---|
-| `Icon` | `ImageSource?` | `null` | Icon rendered in the circular chip |
+| `Icon` | `ImageSource?` | `null` | Icon inside the pill, on the edge nearest the main FAB |
 | `Text` | `string?` | `null` | Label inside the pill; when null the item collapses to a plain circle |
 | `Command` | `ICommand?` | `null` | Invoked on tap |
 | `CommandParameter` | `object?` | `null` | Parameter forwarded to the Command |
-| `FabBackgroundColor` | `Color` | theme `Primary` | Icon chip fill — and the whole pill's fill when the item has no `Text` |
+| `FabBackgroundColor` | `Color` | theme `Primary` | Pill fill |
 | `BorderColor` | `Color?` | theme `OutlineVariant` | Pill outline stroke |
-| `BorderThickness` | `double` | `1` | Pill outline thickness (`0` for a borderless pill) |
-| `TextColor` | `Color` | theme `OnSurface` | Label text color |
-| `LabelBackgroundColor` | `Color` | theme `SurfaceContainerHigh` | Pill body fill behind the label |
-| `FontSize` | `double` | `13` | Label font size |
-| `FontAttributes` | `FontAttributes` | `None` | Label font attributes |
+| `BorderThickness` | `double` | `0` | Pill outline thickness (no outline by default) |
+| `TextColor` | `Color?` | theme `OnPrimary` / white | Label colour. Unset: theme on-primary over the theme fill, white over a `FabBackgroundColor` of your own |
+| `FontSize` | `double` | theme `LabelLarge` (14) | Label font size |
+| `FontAttributes` | `FontAttributes` | `Bold` | Label font attributes |
 | `Size` | `double` | `44` | Pill height (diameter when the item has no `Text`) |
 | `IconSize` | `double` | `20` | Icon image size |
 | `HasShadow` | `bool` | `true` | Drop shadow on the pill |
 | `UseFeedback` | `bool` | `true` | Haptic click on tap |
 
-Leave the colours alone and the pill picks up the theme; set only `FabBackgroundColor` per item to tint its
-chip. Keep every item's `Size` the same so the pills read as one column.
+Set `FabBackgroundColor` per item and leave `TextColor` unset: the label goes white over a colour of your
+own and theme on-primary over the theme primary. `LabelBackgroundColor` is obsolete and ignored. Keep every
+item's `Size` the same so the pills read as one column.
 
 Events: `Clicked`.
 
@@ -65863,7 +65957,19 @@ inside. `ThumbCornerRadius` turns the default pill into any other shape.
 
 Source: https://www.shinylib.net/controls/release-notes/
 
-## Unreleased
+## 3.1.4 - TBD
+
+ **FabMenu: each item is one coloured pill.** A menu item drew a grey capsule for its label with a second coloured circle inside it for the icon, two shapes for one action. It is now a single pill filled with the item's `FabBackgroundColor`, holding the label and the icon, with the icon still on the main FAB's axis. The pill has no outline by default (`BorderThickness` is now `0`), the label is bold, and an unset `TextColor` is the theme on-primary over the theme primary and white over a colour of your own. `LabelBackgroundColor` is obsolete and ignored. On Blazor a glyph or emoji icon (`Icon="+"`, `"📝"`) is now drawn at `IconSize` instead of at the label's font size, on both `Fab` and the menu items. On MAUI the backdrop now covers the whole host when the menu is placed with a `Margin`; before, a strip as wide as the margin stayed undimmed. See [Fab Menu](/controls/fab/fabmenu/).
+
+## 3.1.3 - December 6, 2026
+
+ **DesktopWalkthrough, Walkthrough and Tooltip: the card fits its text, and Skip, Back and Next can be clicked.** On the macOS AppKit head a card whose text wrapped kept the height of a single line, so its last row (the step counter with Skip, Back and Next) fell below the card. That row was cut off, and on the desktop walkthrough it was also outside the area that takes clicks, so a click there went to whatever was behind and only Esc and Enter moved the tour on. The card's width cap only limited the size it reported, not the width its text was measured at: centred, above or below a target the text was measured against the whole display, and beside a target with no width limit at all. The card now measures its content at its capped width, so wrapped text gets its real height, wherever the card is placed. See [Desktop Walkthrough](/controls/desktop-walkthrough/).
+
+## 3.1.2 - December 6, 2026
+
+ **DesktopWalkthrough: a guided tour across every window of a desktop app.** The new desktop counterpart of Walkthrough draws in its own window above everything, so one tour can point into a borderless notch, a settings window and a tray popup, with the card over the desktop. Steps find their target when they start (`TargetResolver`, for views that rebuild), can get the app ready first (`PrepareAsync`) and move on by themselves (`AdvanceWhen`), and the spotlight follows a window that moves or morphs. Clicks reach the target through the spotlight, the keyboard moves through the tour, and `TakeFocus` hands focus back when it ends. macOS, Windows and Linux under X11. See [Desktop Walkthrough](/controls/desktop-walkthrough/).
+
+ **Walkthrough: one engine for the page and desktop tours.** The walkthrough's run (moving between steps, Back on the first step, Stop while starting, a Start while the last run is still closing) and its card now live apart from where they're drawn, so the page and desktop walkthroughs behave the same. No change to the page walkthrough's API or behaviour.
 
  **MediaElement: AirPlay and casting.** `ShowCastButton="True"` adds a cast button to the transport bar, and the new `CastButton` puts the same button anywhere else. On iOS, Mac Catalyst and macOS it is the system AirPlay button (`AVRoutePickerView`), the only way Apple allows the AirPlay picker to be opened. On Windows it opens the cast device picker for Miracast and DLNA receivers. On Blazor it opens Safari's AirPlay picker, or the Chromecast dialog in Chrome and Edge. `IsExternalPlaybackActive`, `ExternalPlaybackDeviceName` and `ExternalPlaybackChanged` report where playback is, the player shows "Playing on ‹device›" while it's elsewhere, and `AllowsExternalPlayback="False"` keeps playback on the device. `Capabilities` gains `ExternalPlayback`, and `IMediaPlayerBackend` gains matching members with default implementations, so custom backends still compile. Android (Google Cast) and Linux are not supported yet. See [AirPlay & Casting](/controls/mediaelement/airplay-casting/).
 
@@ -119806,7 +119912,7 @@ Each generated `*Localized` class matches the visibility of its paired class: a 
 
 Source: https://www.shinylib.net/mauiplatforms/
 
-> .NET MAUI backends for platforms MAUI doesn't officially support - the web (WebAssembly) and Apple TV (tvOS), plus where the macOS (AppKit) backend went
+> .NET MAUI backends for platforms MAUI doesn't officially support - the web (WebAssembly) and Apple TV (tvOS), a Skia-drawn backend for macOS, iOS, Android and the web, plus where the macOS (AppKit) backend went
 
 Custom .NET MAUI backends for platforms that MAUI doesn't officially support. You write a normal MAUI app (XAML or C#
 pages, `Shell`, bindings, styles), and the backend supplies the handlers that turn each control into the platform's own UI.
@@ -119816,13 +119922,15 @@ pages, `Shell`, bindings, styles), and the backend supplies the handlers that tu
 | GitHub |  |
 | Web |  |
 | Apple TV |  |
+| Skia |  |
 
-## The three backends
+## The backends
 
 | Backend | Renders with | Packages | Status |
 |---|---|---|---|
 | [Web (WebAssembly)](/mauiplatforms/web/) | Real DOM elements (`<button>`, `<input>`, `<dialog>`, SVG, canvas). No Blazor | `Platform.Maui.Web`, `Platform.Maui.Web.Essentials`, the `Platform.Maui.Web.Sdk` MSBuild SDK and `Platform.Maui.Web.Templates`, plus [`Platform.Maui.Web.SkiaSharp`](/mauiplatforms/web/#skiasharp) and [`Platform.Maui.Web.Maps`](/mauiplatforms/web/#maps) | Preview |
 | [Apple TV (tvOS)](/mauiplatforms/tvos/) | Native UIKit views, driven by the Siri Remote and the tvOS focus engine | `Platform.Maui.TvOS`, `Platform.Maui.Essentials.TvOS` | Preview |
+| [Skia (macOS, iOS, Android, web)](/mauiplatforms/skia/) | Drawn by Skia: one GPU surface per window (Metal, OpenGL ES, WebGPU), the same pixels everywhere | `Platform.Maui.Skia` plus a host: `Platform.Maui.Skia.MacOS`, `.iOS`, `.Android` or `.Web`; Essentials for macOS and the web, `Platform.Maui.Skia.Maps`, `Platform.Maui.Skia.SkiaSharp` | Beta |
 | macOS (AppKit) | Native AppKit views | — | **Moved to [dotnet/maui-labs](https://github.com/dotnet/maui-labs)** |
 
 :::note[macOS has moved]
@@ -119834,23 +119942,346 @@ The original code has been removed from this repository; it's in the git history
 
 ## How it works
 
-Both backends use the platform-agnostic MAUI NuGet packages (the `net11.0` fallback assemblies) and register their own
+Every backend uses the platform-agnostic MAUI NuGet packages (the `net11.0` fallback assemblies) and registers its own
 handler for every control, page and layout. MAUI's own cross-platform layout engine measures and arranges everything;
-the backend positions the native views where MAUI says they go.
+the web and tvOS backends position native views where MAUI says they go, and the Skia backend draws each control there.
 
-- Instead of `UseMauiApp<App>()`, you call `UseMauiAppWeb<App>()` (web) or `UseTvOSMauiApp<App>()` (tvOS).
+- Instead of `UseMauiApp<App>()`, you call `UseMauiAppWeb<App>()` (web), `UseTvOSMauiApp<App>()` (tvOS) or the Skia
+  host's `UseMauiAppSkiaMacOS`, `UseMauiAppSkiaIos`, `UseMauiAppSkiaAndroid` or `UseMauiAppSkiaWeb` (`_ => new App()`).
 - Essentials (AppInfo, DeviceInfo, Preferences, Connectivity, …) come from each platform's Essentials package.
-- Both backends build against .NET MAUI 11 and need the [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0).
+- All backends build against .NET MAUI 11 and need the [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0).
 - Apps target `net11.0-browser` (web, from 0.8.0; earlier versions used plain `net11.0`) or `net11.0-tvos` (Apple TV).
   A MAUI single project can add `net11.0-browser` to its `TargetFrameworks` with the
   [`Platform.Maui.Web.Sdk`](/mauiplatforms/web/#single-project-the-browser-as-another-target-framework) MSBuild SDK, or
   start from the [`maui-browser` template](/mauiplatforms/web/#quick-start-the-template).
-- The packages are prereleases and share one version number.
+- The packages are prereleases. The web and tvOS packages share one version number; the Skia packages have their own.
 
 ## Try it
 
 - **[shinylib.net/samples/mauiplatforms](https://www.shinylib.net/samples/mauiplatforms/)**: the MAUI gallery plus a Shiny Controls tab, running entirely in your browser.
+- **[shinylib.net/samples/mauiplatforms/skia](https://www.shinylib.net/samples/mauiplatforms/skia/)**: the same gallery drawn by Skia on WebGPU.
 - **[.NET MAUI Gallery](https://gallery.dotnetmaui.com/)** ([source](https://github.com/jfversluis/maui-gallery)): the MAUI control gallery, with a web head built on `Platform.Maui.Web`.
+
+---
+
+# Skia (macOS, iOS, Android, web)
+
+Source: https://www.shinylib.net/mauiplatforms/skia/
+
+> Run a .NET MAUI app drawn entirely by Skia with Platform.Maui.Skia - one GPU surface per window and the same pixels on macOS, iOS, Android and the web
+
+`Platform.Maui.Skia` draws a MAUI app itself instead of using native controls. Each window is one GPU surface, and
+Skia draws the whole UI into it, so you get the same pixels on every platform from MAUI's own layout and your existing
+pages. One portable core runs on four hosts.
+
+:::caution[Beta]
+The Skia packages are a beta (0.1.0-beta.1) with their own version, apart from the web and tvOS packages. Expect gaps
+and changes between versions.
+:::
+
+| Host | Package | Draws with | |
+|---|---|---|---|
+| macOS (AppKit) | `Platform.Maui.Skia.MacOS` | Metal |  |
+| iOS (UIKit) | `Platform.Maui.Skia.iOS` | Metal |  |
+| Android | `Platform.Maui.Skia.Android` | OpenGL ES |  |
+| Web (WebAssembly) | `Platform.Maui.Skia.Web` | WebGPU, falling back to WebGL2 and then the CPU |  |
+
+Add-ons: `Platform.Maui.Skia.MacOS.Essentials` and `Platform.Maui.Skia.Web.Essentials` (iOS and Android use MAUI's
+own Essentials, so they need nothing extra), `Platform.Maui.Skia.Maps` (MAUI's `Map` drawn by Skia, with OpenStreetMap
+and Esri tiles) and `Platform.Maui.Skia.SkiaSharp` (SkiaSharp's `SKCanvasView` drawing straight into the scene).
+
+**Try it live:** [shinylib.net/samples/mauiplatforms/skia](https://www.shinylib.net/samples/mauiplatforms/skia/) is the MAUI
+web sample's gallery drawn by Skia. The DOM | Skia switch at the top right flips between the two web backends.
+
+## Requirements
+
+- the [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0)
+- the workload for each host you build: `dotnet workload install macos ios android wasm-tools` (`wasm-tools` is for
+  the web host: Skia's native code links into `dotnet.native.wasm`)
+- Xcode for macOS and iOS, and the Android SDK for Android
+
+The MAUI workload isn't needed: don't set `UseMaui`, the packages bring in MAUI's libraries.
+
+## Setup
+
+Every host follows the same pattern: a small platform project references the host package, and a class derived from
+the host's application type builds MAUI with `UseMauiAppSkia...`. Your pages, `App` and services are ordinary MAUI
+code, so put them in a shared project (or shared files) and reference it from each host project.
+
+### 1. Shared code (`App.cs`, `MauiProgram.cs`)
+
+```csharp
+using Microsoft.Maui.Controls;
+using Microsoft.Maui.Hosting;
+
+namespace MyApp;
+
+public class App : Application
+{
+    protected override Window CreateWindow(Microsoft.Maui.IActivationState? activationState)
+        => new(new MainPage());   // XAML or C# pages, Shell, bindings: everything MAUI
+}
+
+public static class MauiProgram
+{
+    // Each host calls its UseMauiAppSkia... first; the rest of the setup is shared.
+    public static MauiAppBuilder ConfigureApp(this MauiAppBuilder builder)
+    {
+        builder.ConfigureFonts(fonts => fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular"));
+        return builder;
+    }
+}
+```
+
+A shared library targets plain `net11.0` and references `Microsoft.Maui.Controls` (which also compiles its `*.xaml`
+files). Shared code can check `OperatingSystem.IsSkia()` to tell it's running on this backend.
+
+### 2a. macOS
+
+```xml title="MyApp.MacOS.csproj"
+
+  <PropertyGroup>
+    <TargetFramework>net11.0-macos</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <SupportedOSPlatformVersion>14.0</SupportedOSPlatformVersion>
+    <ApplicationTitle>My App</ApplicationTitle>
+    <ApplicationId>com.example.myapp</ApplicationId>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    
+    
+    
+    
+  </ItemGroup>
+
+```
+
+```csharp title="Program.cs"
+using Microsoft.Maui.Essentials.Skia.MacOS;
+using Microsoft.Maui.Hosting;
+using Microsoft.Maui.Platform.Skia.MacOS;
+
+namespace MyApp;
+
+public class MyMacApp : MacSkiaApplication
+{
+    protected override MauiApp CreateMauiApp() => MauiApp.CreateBuilder()
+        .UseMauiAppSkiaMacOS(_ => new App())
+        .UseSkiaMacOSEssentials()
+        .ConfigureApp()
+        .Build();
+
+    public static void Main(string[] args) => MacSkiaApplication.Run<MyMacApp>(args);
+}
+```
+
+Run it with `dotnet run`. No `Info.plist` is needed (add one for usage descriptions such as `NSCameraUsageDescription`).
+
+### 2b. iOS
+
+```xml title="MyApp.iOS.csproj"
+
+  <PropertyGroup>
+    <TargetFramework>net11.0-ios</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <SupportedOSPlatformVersion>15.0</SupportedOSPlatformVersion>
+    <ApplicationTitle>My App</ApplicationTitle>
+    <ApplicationId>com.example.myapp</ApplicationId>
+    <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+    <ApplicationVersion>1</ApplicationVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    
+    <!-- Images, fonts and raw files by name, at the bundle's root. -->
+    
+  </ItemGroup>
+
+```
+
+```csharp title="Program.cs"
+using Microsoft.Maui.Hosting;
+using Microsoft.Maui.Platform.Skia.iOS;
+
+namespace MyApp;
+
+public class MyIosApp : IosSkiaApplication
+{
+    protected override MauiApp CreateMauiApp() => MauiApp.CreateBuilder()
+        .UseMauiAppSkiaIos(_ => new App())
+        .ConfigureApp()
+        .Build();
+}
+
+public static class Program
+{
+    public static void Main(string[] args) => IosSkiaApplication.Run<MyIosApp>(args);
+}
+```
+
+The package adds the scene manifest UIKit requires to the app's `Info.plist`, so an `Info.plist` is only needed for
+your own keys (usage descriptions, orientations, background modes). Run with `dotnet run` on a simulator or device.
+
+### 2c. Android
+
+```xml title="MyApp.Android.csproj"
+
+  <PropertyGroup>
+    <TargetFramework>net11.0-android</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <SupportedOSPlatformVersion>26.0</SupportedOSPlatformVersion>
+    <ApplicationTitle>My App</ApplicationTitle>
+    <ApplicationId>com.example.myapp</ApplicationId>
+    <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+    <ApplicationVersion>1</ApplicationVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    
+    <!-- Images, fonts and raw files by name, as Android assets. -->
+    
+  </ItemGroup>
+
+```
+
+```csharp title="MainActivity.cs"
+using Android.App;
+using Microsoft.Maui.Hosting;
+using Microsoft.Maui.Platform.Skia.Android;
+
+namespace MyApp;
+
+[Activity(MainLauncher = true, Exported = true, Theme = "@android:style/Theme.DeviceDefault.NoActionBar",
+    ConfigurationChanges = HandledConfigurationChanges)]
+public class MainActivity : SkiaActivity
+{
+    protected override MauiApp CreateMauiApp() => MauiApp.CreateBuilder()
+        .UseMauiAppSkiaAndroid(_ => new App())
+        .ConfigureApp()
+        .Build();
+}
+```
+
+```xml title="AndroidManifest.xml"
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <application android:label="My App" android:supportsRtl="true"></application>
+  <uses-permission android:name="android.permission.INTERNET" />
+</manifest>
+```
+
+Run with `dotnet build -t:Run` on an emulator or device.
+
+### 2d. Web
+
+```xml title="MyApp.Web.csproj"
+
+  <PropertyGroup>
+    <TargetFramework>net11.0-browser</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ApplicationTitle>My App</ApplicationTitle>
+    <ApplicationId>com.example.myapp</ApplicationId>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Content-hashed .NET runtime script names through index.html's import map. -->
+    <OverrideHtmlAssetPlaceholders>true</OverrideHtmlAssetPlaceholders>
+  </PropertyGroup>
+  <ItemGroup>
+    
+    
+    
+    
+  </ItemGroup>
+
+```
+
+```csharp title="Program.cs"
+using Microsoft.Maui.Essentials.Skia.Web;
+using Microsoft.Maui.Hosting;
+using Microsoft.Maui.Platform.Skia.Web;
+
+namespace MyApp;
+
+public class MyWebApp : WebSkiaApplication
+{
+    protected override MauiApp CreateMauiApp() => MauiApp.CreateBuilder()
+        .UseMauiAppSkiaWeb(_ => new App())
+        .UseSkiaWebEssentials()
+        .ConfigureApp()
+        .Build();
+}
+
+public static class Program
+{
+    public static Task Main() => new MyWebApp().RunAsync();
+}
+```
+
+```html title="wwwroot/index.html"
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>My App</title>
+    <style>html, body { margin: 0; height: 100%; }</style>
+    <!-- Filled at build time with the runtime scripts' hashed names, so a deploy never mixes cached old scripts. -->
+    <script type="importmap"></script>
+    <script type="module">
+
+        const { runMain } = await dotnet.create();
+        await runMain();
+    </script>
+</head>
+<body></body>
+</html>
+```
+
+The web host needs the `wasm-tools` workload, since Skia's native code links into `dotnet.native.wasm`. Publish with
+`dotnet publish -c Release` and serve the `wwwroot` folder from any static host. Leave `RunAOTCompilation` off for now:
+.NET 11's AOT compiler crashes on SkiaSharp 4.159. The browser console logs which renderer draws
+(`[maui-skia] Drawing with WebGpu.`); add `?maui-skia-backend=webgl` (or `raster`) to the URL to force one.
+
+### 3. Optional add-ons
+
+```csharp
+builder
+    .UseMauiAppSkiaWeb(_ => new App())   // or another host
+    .UseMauiMapsSkia()                   // Platform.Maui.Skia.Maps, instead of UseMauiMaps()
+    .UseSkiaSharpSkia();                 // Platform.Maui.Skia.SkiaSharp, instead of UseSkiaSharp()
+```
+
+Resources: on macOS and the web, list `MauiImage`, `MauiFont` and `MauiAsset` items as in a MAUI single project; the
+hosts bundle or serve them and load them by name (`"logo.png"` finds `logo.svg`, and SVGs are drawn as vectors, not
+rasterized). On iOS and Android, add the same files as `BundleResource` and `AndroidAsset` items, as above.
+
+[`samples/SampleSkia`](https://github.com/shinyorg/shinyplatform/tree/main/libs/mauiplatforms/samples/SampleSkia) is the full gallery (MAUI controls plus the Shiny controls) with all four
+hosts sharing one project; its heads reference the source projects rather than the packages.
+
+## What's supported
+
+- **MAUI:** every page type (`ContentPage`, `NavigationPage`, `TabbedPage`, `FlyoutPage`, `Shell` with flyout, tabs and
+  query navigation), every layout, `Border`/`Frame`, `ScrollView`, a virtualized `CollectionView` (grouping, selection,
+  headers and footers), `CarouselView` and `IndicatorView`, `RefreshView`, `SwipeView`, text input with the platform's
+  keyboard and input method, the pickers as drawn popups, `Image` (files, URIs, streams, font glyphs and SVG), shapes,
+  `GraphicsView`, `WebView` and `HybridWebView` (native web views, or iframes on the web, placed over the canvas), menus, tooltips, drawn
+  alerts, action sheets and prompts, and light/dark themes.
+- **Gestures:** tap, pan, swipe, pinch (two touches, or Ctrl+wheel on a trackpad), drag and drop, and pointer. A pan
+  or swipe on a parent takes over a press that started on a tap-only child once it moves, as on iOS.
+- **Windows:** several real windows on macOS, framed windows inside the page on the web, the system menu bar and key
+  equivalents on macOS.
+- **Accessibility:** the scene is read as a semantics tree; the web host mirrors it as ARIA elements for screen
+  readers. Native accessibility bridges for macOS, iOS and Android are next.
+- **Media:** the Shiny `MediaElement`, `VideoText` and `CameraView` draw video as GPU textures inside the scene on every
+  host, with barcode scanning through Shiny's `BarcodeAnalyzer`.
+
+Text has per-character font fallback, wrapping and truncation, but no complex shaping yet (HarfBuzz is planned), and
+the web host isn't AOT compiled yet. The [design and status notes](https://github.com/shinyorg/shinyplatform/tree/main/libs/mauiplatforms/docs/skia)
+list everything that works and what's left, host by host.
 
 ---
 

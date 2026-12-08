@@ -269,6 +269,7 @@ This file lists the available documentation pages so language models can quickly
 - [DataGrid | Grouping & Summary Rows](https://www.shinylib.net/controls/datagrid/grouping/): Group by any number of columns and total them — summary rows under the grid and inside every group, with a label in one column and the number in the next
 - [TreeDataGrid](https://www.shinylib.net/controls/datagrid/tree-data-grid/): The DataGrid in hierarchy mode — nested rows from a ChildrenSelector, lazy loading per level, and how sorting, filtering and paging treat a tree
 - [DataGrid | Try It In Blazor](https://www.shinylib.net/controls/datagrid/try-blazor/): Run the live DataGrid demo from the Shiny Controls Blazor gallery, right in the page
+- [Desktop Walkthrough](https://www.shinylib.net/controls/desktop-walkthrough/): A guided tour across every window of a .NET MAUI desktop app (a notch, a settings window, a tray popup), drawn above everything with the card over the desktop, on macOS, Windows and Linux.
 - [Diagram](https://www.shinylib.net/controls/diagram/): An interactive diagram for .NET MAUI and Blazor — a bindable graph of shapes and connections with tidy tree, layered, mindmap, radial and force-directed auto-layout, connectors that anchor to real shape outlines, pan, zoom, marquee selection, node dragging, connection authoring and undo
 - [Diagram Editing & Undo](https://www.shinylib.net/controls/diagram/editing/): How a Shiny DiagramView turns a gesture into a cancellable, revertable DiagramEditPlan — selection, node dragging, connection authoring, deletion, and why undo is a stack of plans and nothing else
 - [Diagram Layouts](https://www.shinylib.net/controls/diagram/layouts/): The five auto-layouts a Shiny DiagramView can arrange a graph with — tidy tree, layered (Sugiyama), mindmap, radial and force-directed — what each one is for, and why every one of them is deterministic
@@ -843,7 +844,8 @@ This file lists the available documentation pages so language models can quickly
 - [Localization Generator](https://www.shinylib.net/localizegen/)
 - [Localization Generator Release Notes](https://www.shinylib.net/localizegen/release-notes/)
 - [Usage Examples](https://www.shinylib.net/localizegen/usage/)
-- [MAUI Platforms](https://www.shinylib.net/mauiplatforms/): .NET MAUI backends for platforms MAUI doesn't officially support - the web (WebAssembly) and Apple TV (tvOS), plus where the macOS (AppKit) backend went
+- [MAUI Platforms](https://www.shinylib.net/mauiplatforms/): .NET MAUI backends for platforms MAUI doesn't officially support - the web (WebAssembly) and Apple TV (tvOS), a Skia-drawn backend for macOS, iOS, Android and the web, plus where the macOS (AppKit) backend went
+- [Skia (macOS, iOS, Android, web)](https://www.shinylib.net/mauiplatforms/skia/): Run a .NET MAUI app drawn entirely by Skia with Platform.Maui.Skia - one GPU surface per window and the same pixels on macOS, iOS, Android and the web
 - [Apple TV (tvOS)](https://www.shinylib.net/mauiplatforms/tvos/): Run a .NET MAUI app on Apple TV with Platform.Maui.TvOS - native UIKit views driven by the Siri Remote
 - [Web (WebAssembly)](https://www.shinylib.net/mauiplatforms/web/): Run a .NET MAUI app in the browser on WebAssembly with Platform.Maui.Web - real DOM elements, no Blazor
 - [Shell | Getting Started](https://www.shinylib.net/mauishell/): ViewModel lifecycle management, navigation, and source generation for .NET MAUI Shell
