@@ -115,6 +115,9 @@ public class SkiaRefreshView : SkiaView
 		}
 	}
 
+	// The pull indicator (a 20-unit circle with its shadow) hangs above the top edge while it slides in.
+	protected override Rect PaintBounds => _pull > 0 || _isRefreshing ? new Rect(-PaintMargin, -64, Width + PaintMargin * 2, Height + 64 + PaintMargin) : base.PaintBounds;
+
 	protected override void OnDrawOverlay(SKCanvas canvas)
 	{
 		if (_pull <= 0 && !_isRefreshing)
@@ -259,6 +262,26 @@ public class SkiaSwipeView : SkiaView
 	double LeftWidth => LeftItems.Sum(i => i.Width);
 	double RightWidth => RightItems.Sum(i => i.Width);
 
+	// Assistive technology can't swipe a row open: its items are the row's custom actions instead (VoiceOver's
+	// Actions rotor, TalkBack's actions menu), and the row reads as one item with its content's texts.
+
+	IReadOnlyList<Item> AllItems => [.. LeftItems, .. RightItems];
+
+	protected internal override bool SemanticMergesDescendants => LeftItems.Count + RightItems.Count > 0;
+
+	protected internal override void AddSemanticCustomActions(List<SkiaSemanticCustomAction> actions)
+		=> actions.AddRange(AllItems.Select((item, i) => new SkiaSemanticCustomAction(i, item.Text)));
+
+	protected internal override bool OnSemanticCustomAction(int id)
+	{
+		var items = AllItems;
+		if (id < 0 || id >= items.Count)
+			return false;
+		Close(animated: false);
+		items[id].Invoke();
+		return true;
+	}
+
 	public void Open(bool left, bool animated = true) => AnimateTo(left ? LeftWidth : -RightWidth, animated);
 
 	public void Close(bool animated = true) => AnimateTo(0, animated);
@@ -266,7 +289,7 @@ public class SkiaSwipeView : SkiaView
 	void AnimateTo(double target, bool animated)
 	{
 		var wasOpen = _offset != 0;
-		if (!animated || Root is null)
+		if (!animated || Root is null || SkiaAccessibilitySettings.ReduceMotion)
 		{
 			Offset = target;
 			NotifyOpen(wasOpen);

@@ -95,7 +95,8 @@ public class SkiaView
 			if (_zIndex == value)
 				return;
 			_zIndex = value;
-			Parent?.Invalidate();
+			// The new order only shows where this node overlaps its siblings: inside its own painted area.
+			Invalidate();
 		}
 	}
 
@@ -146,6 +147,8 @@ public class SkiaView
 	/// <summary>A stable id for the view in the accessibility tree.</summary>
 	internal int SemanticId => _semanticId != 0 ? _semanticId : _semanticId = Interlocked.Increment(ref s_nextSemanticId);
 
+	internal bool HasSemanticId(int id) => _semanticId != 0 && _semanticId == id;
+
 	/// <summary>
 	/// Whether the node acts on the pointer itself (a canvas raising touches, a text field, a scroll view): MAUI
 	/// recognizers that only watch a press (pinch, drag) then leave it to the node instead of taking it.
@@ -163,10 +166,88 @@ public class SkiaView
 
 	protected internal virtual string? SemanticPlaceholder => null;
 
+	/// <summary>
+	/// A host bridge asks for <paramref name="action"/> (VoiceOver's press or increment, ...). Return true when handled;
+	/// otherwise <see cref="SkiaAccessibility.Perform"/> falls back to a tap, arrow keys, focus or scrolling.
+	/// </summary>
+	protected internal virtual bool OnSemanticAction(SkiaSemanticAction action) => false;
+
+	internal bool HasContextMenu => Semantics.HasContextMenu;
+
 	/// <summary>Parts of one drawn view that read as items of their own (a tab bar's tabs). Activating one taps its center.</summary>
 	protected internal virtual void AddVirtualSemantics(List<SkiaVirtualSemantic> items)
 	{
 	}
+
+	// Optional semantics that bridges with richer models (TalkBack, VoiceOver, UIA) read and act on; see SkiaSemanticActions.
+
+	/// <summary>A slider's or progress bar's range and position (TalkBack RangeInfo, VoiceOver adjustable).</summary>
+	protected internal virtual SkiaSemanticRange? SemanticRange => null;
+
+	/// <summary>Sets the value a screen reader asked for (clamped by the view); false when the view isn't adjustable.</summary>
+	protected internal virtual bool SemanticSetValue(double value) => false;
+
+	/// <summary>An editable field's selection (caret when the length is 0), in UTF-16 units of <see cref="SemanticValue"/>.</summary>
+	protected internal virtual SkiaTextSelection? SemanticTextSelection => null;
+
+	/// <summary>Replaces an editable field's text, as an edit by the user; false when it isn't editable.</summary>
+	protected internal virtual bool SemanticSetText(string text) => false;
+
+	/// <summary>Selects text in an editable field (caret when the length is 0); false when it isn't editable.</summary>
+	protected internal virtual bool SemanticSetTextSelection(int start, int length) => false;
+
+	/// <summary>True for a password field: bridges announce it as one and never read its text.</summary>
+	protected internal virtual bool SemanticIsPassword => false;
+
+	/// <summary>
+	/// The ways the view can scroll right now. A view that returns anything but <see cref="SkiaSemanticScroll.None"/>
+	/// for <see cref="SkiaSemanticScroll.Container"/> is a scroll container: SkiaAccessibility.Collect emits it when asked to.
+	/// </summary>
+	protected internal virtual SkiaSemanticScroll SemanticScroll => SkiaSemanticScroll.None;
+
+	/// <summary>Scrolls about a page forward (down / right) or backward; false when it can't move that way.</summary>
+	protected internal virtual bool SemanticScrollPage(bool forward) => false;
+
+	/// <summary>
+	/// True while the view covers and blocks what's drawn beneath it (a flyout's scrim): the accessibility tree then
+	/// skips its earlier siblings, as a screen reader can't reach them by touch either.
+	/// </summary>
+	protected internal virtual bool SemanticBlocksBelow => false;
+
+	/// <summary>For a list or grid: its size and selection mode, counted from the data (virtualized items included).</summary>
+	protected internal virtual SkiaSemanticCollection? SemanticCollection => null;
+
+	/// <summary>For an item of a list or grid: its position (index, row, column) among all the items, realized or not.</summary>
+	protected internal virtual SkiaSemanticCollectionItem? SemanticCollectionItem => null;
+
+	/// <summary>Expanded (true) or collapsed (false) for a control that opens something (a picker's popup, a flyout); null otherwise.</summary>
+	protected internal virtual bool? SemanticExpanded => null;
+
+	/// <summary>Selected state of the view itself (a list item); null when it isn't selectable.</summary>
+	protected internal virtual bool? SemanticSelected => null;
+
+	/// <summary>True while the view shows work in progress (a running activity indicator).</summary>
+	protected internal virtual bool SemanticIsBusy => false;
+
+	/// <summary>
+	/// The view reads as one item with the texts of everything inside it (a list item, a swipe row), unless something
+	/// inside it is interactive: then it stays a container of those items.
+	/// </summary>
+	protected internal virtual bool SemanticMergesDescendants => false;
+
+	/// <summary>Extra actions a screen reader offers on the item (SwipeView items); the ids are the view's own.</summary>
+	protected internal virtual void AddSemanticCustomActions(List<SkiaSemanticCustomAction> actions)
+	{
+	}
+
+	/// <summary>Runs one of the actions from <see cref="AddSemanticCustomActions"/>; false when it's gone.</summary>
+	protected internal virtual bool OnSemanticCustomAction(int id) => false;
+
+	/// <summary>For a text view (a field, a label): its text for reading by character, word or line; null for others.</summary>
+	protected internal virtual ISkiaSemanticText? SemanticTextContent => this as ISkiaSemanticText;
+
+	/// <summary>For a list: brings the item at a data index into view (realizing it); false when it can't.</summary>
+	protected internal virtual bool SemanticScrollToIndex(int index) => false;
 
 	/// <summary>The pointer cursor while the pointer is over this node (the nearest ancestor that sets one wins).</summary>
 	public SkiaCursor Cursor { get; set; }
@@ -174,10 +255,31 @@ public class SkiaView
 	/// <summary>Takes keyboard focus when clicked or tabbed to.</summary>
 	public bool IsFocusable { get; set; }
 
+	/// <summary>Whether Tab stops here (VisualElement.IsTabStop); the view can still take focus by click or from code.</summary>
+	public bool IsTabStop { get; set; } = true;
+
+	/// <summary>Tab order (VisualElement.TabIndex): lower first, ties in reading order.</summary>
+	public int TabIndex { get; set; }
+
+	/// <summary>
+	/// Whether the window draws the standard focus ring around this view while it has keyboard focus after keyboard use.
+	/// Controls that draw a ring of their own (a switch's thumb) or show focus otherwise (a text field's caret) say no.
+	/// </summary>
+	protected internal virtual bool DrawsDefaultFocusRing => true;
+
+	/// <summary>The corner radius of the standard focus ring.</summary>
+	protected internal virtual double FocusRingRadius => SkiaTheme.Current.CornerRadius;
+
 	public bool IsFocused => _root?.FocusedView == this;
 
 	/// <summary>True while the pointer is over this node or one of its children.</summary>
 	public bool IsPointerOver { get; internal set; }
+
+	/// <summary>
+	/// Whether the node's drawing depends on <see cref="IsPointerOver"/> or <see cref="IsPressed"/>: the window repaints
+	/// it when they change. Plain containers (layouts, borders, pages), which every hover enters and leaves, say no.
+	/// </summary>
+	protected internal virtual bool DrawsPointerState => true;
 
 	/// <summary>True while a press that started on this node is held.</summary>
 	public bool IsPressed { get; internal set; }
@@ -236,7 +338,9 @@ public class SkiaView
 		child.Parent = this;
 		if (_root is not null)
 			child.Attach(_root);
-		Invalidate();
+		// No damage for this node itself: the child has no painted area yet, so the next frame's paint pass damages
+		// wherever it lands.
+		_root?.RequestFrame();
 	}
 
 	public bool Remove(SkiaView child)
@@ -244,8 +348,9 @@ public class SkiaView
 		if (!_children.Remove(child))
 			return false;
 		child.Parent = null;
+		// Detach damages the area the child and its descendants painted last frame.
 		child.Detach();
-		Invalidate();
+		_root?.RequestFrame();
 		return true;
 	}
 
@@ -293,8 +398,11 @@ public class SkiaView
 	internal void Detach()
 	{
 		var root = _root;
+		root?.AddDamage(SubtreePaintRect);
 		foreach (var child in _children)
 			child.Detach();
+		PaintRect = SubtreePaintRect = SKRect.Empty;
+		PaintDirty = false;
 		_root = null;
 		root?.OnViewDetached(this);
 		OnDetached();
@@ -326,10 +434,19 @@ public class SkiaView
 
 	// ── Invalidation ────────────────────────────────────────────────────────
 
-	/// <summary>Asks the window to draw a new frame.</summary>
-	public void Invalidate() => _root?.InvalidateVisual();
+	/// <summary>
+	/// The node's drawing changed: the next frame repaints the area it (and its descendants) painted last frame and
+	/// the area it paints now. Moves and resizes need no call (the frame's paint pass compares every node's painted
+	/// area with the last frame's), but anything that changes what <see cref="OnDraw"/> or
+	/// <see cref="OnDrawOverlay"/> draws must call it.
+	/// </summary>
+	public void Invalidate() => _root?.InvalidateView(this);
 
-	/// <summary>Asks the window to run MAUI's layout before the next frame.</summary>
+	/// <summary>
+	/// Asks the window to run MAUI's layout before the next frame. It damages nothing by itself (MAUI invalidates the
+	/// measure of every ancestor up to the page): nodes the layout moves or resizes are repainted by the paint pass, and
+	/// a change to what a node draws calls <see cref="Invalidate"/>.
+	/// </summary>
 	public void InvalidateLayout() => _root?.InvalidateLayout();
 
 	/// <summary>Calls <paramref name="callback"/> before the next frame is drawn, with the frame time.</summary>
@@ -437,10 +554,19 @@ public class SkiaView
 		return recorder.EndRecording();
 	}
 
-	internal void Render(SKCanvas canvas)
+	internal void Render(SKCanvas canvas) => Render(canvas, null);
+
+	/// <summary>
+	/// Draws the node and its children. With <paramref name="cull"/> (window units), nodes whose painted area (from
+	/// the frame's paint pass) misses it are skipped: a partial frame draws only what intersects its damage.
+	/// </summary>
+	internal void Render(SKCanvas canvas, SKRect? cull)
 	{
 		if (!_isVisible || _opacity <= 0 || _frame.Width < 0 || _frame.Height < 0)
 			return;
+		if (cull is { } c && !SkiaDamage.Intersects(SubtreePaintRect, c))
+			return;
+		SkiaFrameStats.NodesDrawn++;
 
 		var save = canvas.Save();
 		canvas.Concat(LocalTransform);
@@ -470,11 +596,13 @@ public class SkiaView
 			if (_childrenOffset != Point.Zero)
 				canvas.Translate((float)-_childrenOffset.X, (float)-_childrenOffset.Y);
 			foreach (var child in ChildrenInDrawOrder())
-				child.Render(canvas);
+				child.Render(canvas, cull);
 			canvas.RestoreToCount(childSave);
 		}
 
 		OnDrawOverlay(canvas);
+		if (_root is { ShowFocusRings: true } root && root.FocusedView == this && DrawsDefaultFocusRing)
+			Controls.SkiaControlChrome.DrawFocusRing(canvas, Bounds, FocusRingRadius);
 		canvas.RestoreToCount(save);
 	}
 
@@ -483,6 +611,118 @@ public class SkiaView
 	{
 		if (_clipsToBounds)
 			canvas.ClipRect(Bounds.ToSKRect());
+	}
+
+	// ── Damage (dirty-region repaint) ───────────────────────────────────────
+
+	/// <summary>
+	/// What <see cref="ClipChildren"/> clips the children to, in local coordinates (null: nothing). Damage tracking
+	/// uses it to bound where the children can paint, so an override of <see cref="ClipChildren"/> that clips
+	/// differently overrides this too.
+	/// </summary>
+	protected virtual Rect? ChildClipBounds => _clipsToBounds ? Bounds : null;
+
+	/// <summary>
+	/// Where the node's own drawing (background, <see cref="OnDraw"/>, <see cref="OnDrawOverlay"/>) can reach, in
+	/// local coordinates: the bounds plus a margin for focus rings and antialiasing. A node that draws further outside
+	/// its bounds (a badge, a pull indicator, a glow) overrides it, or a partial frame would leave its old pixels behind.
+	/// </summary>
+	protected virtual Rect PaintBounds => Bounds.Inflate(PaintMargin, PaintMargin);
+
+	/// <summary>The margin around the bounds every node is assumed to paint into (focus rings reach 4.5 units out in high contrast).</summary>
+	public const double PaintMargin = 5;
+
+	/// <summary>
+	/// True for a node that samples what was drawn under it (a backdrop blur): when damage touches it, its whole area
+	/// is repainted, since it must not read back the pixels it drew over last frame.
+	/// </summary>
+	protected virtual bool ReadsBackdrop => false;
+
+	/// <summary>Window-unit area the node itself painted in the last frame (empty when hidden or not drawn yet).</summary>
+	internal SKRect PaintRect;
+
+	/// <summary>The union of <see cref="PaintRect"/> over this node and its descendants.</summary>
+	internal SKRect SubtreePaintRect;
+
+	/// <summary>Set by <see cref="Invalidate"/>: the next paint pass damages the old and new subtree areas.</summary>
+	internal bool PaintDirty;
+
+	/// <summary>
+	/// The frame's paint pass: works out where this node and its descendants paint now (window units, after
+	/// transforms, clips and shadow outsets), damages what changed, and returns the subtree's area.
+	/// </summary>
+	/// <param name="toWindow">Maps the parent's child coordinates (after its ChildrenOffset) to the window's.</param>
+	/// <param name="clip">Where the clips of the ancestors let anything show.</param>
+	/// <param name="shadowClip">With <paramref name="shadowOutset"/>: the clip outside the outermost ancestor casting a shadow.</param>
+	/// <param name="shadowOutset">How far the shadows of ancestors spread this node's pixels.</param>
+	internal SKRect UpdatePaint(SkiaDamage damage, SKMatrix toWindow, SKRect clip, SKRect shadowClip, float shadowOutset)
+	{
+		damage.NodeCount++;
+		if (!_isVisible || _opacity <= 0 || _frame.Width < 0 || _frame.Height < 0)
+		{
+			ClearPaint(damage);
+			return SKRect.Empty;
+		}
+
+		var m = toWindow.PreConcat(LocalTransform);
+		if (_shadow is not null)
+		{
+			var extent = SkiaDamage.ShadowExtent(_shadow);
+			if (extent > 0)
+			{
+				if (shadowOutset <= 0)
+					shadowClip = clip;
+				shadowOutset += extent * SkiaDamage.MaxScale(m);
+			}
+		}
+		if (_clip is not null)
+		{
+			using var path = SkiaPaints.ShapePath(_clip, Bounds);
+			if (path is not null)
+				clip = SkiaDamage.Intersect(clip, m.MapRect(path.Bounds));
+		}
+
+		var self = SkiaDamage.Clip(m.MapRect(PaintBounds.ToSKRect()), clip, shadowClip, shadowOutset);
+		// The old area first: the children's own changes inside it then add nothing.
+		if (PaintDirty)
+			damage.Add(SubtreePaintRect);
+		var subtree = self;
+		if (_children.Count > 0)
+		{
+			var childClip = ChildClipBounds is { } bounds ? SkiaDamage.Intersect(clip, m.MapRect(bounds.ToSKRect())) : clip;
+			var childMatrix = _childrenOffset == Point.Zero ? m : m.PreConcat(SKMatrix.CreateTranslation((float)-_childrenOffset.X, (float)-_childrenOffset.Y));
+			foreach (var child in _children)
+				subtree = SkiaDamage.Union(subtree, child.UpdatePaint(damage, childMatrix, childClip, shadowClip, shadowOutset));
+		}
+
+		if (PaintDirty)
+		{
+			damage.Trace?.Add($"{VirtualView?.ToString() ?? ToString()} {subtree}");
+			damage.Add(subtree);
+			PaintDirty = false;
+		}
+		else if (self != PaintRect)
+		{
+			damage.Add(PaintRect);
+			damage.Add(self);
+		}
+		PaintRect = self;
+		SubtreePaintRect = subtree;
+		if (ReadsBackdrop && !self.IsEmpty)
+			damage.AddBackdropReader(this);
+		return subtree;
+	}
+
+	/// <summary>The node (or an ancestor) is hidden: damage what it painted last and forget it.</summary>
+	void ClearPaint(SkiaDamage damage)
+	{
+		PaintDirty = false;
+		if (SubtreePaintRect.IsEmpty && PaintRect.IsEmpty)
+			return;
+		damage.Add(SubtreePaintRect);
+		PaintRect = SubtreePaintRect = SKRect.Empty;
+		foreach (var child in _children)
+			child.ClearPaint(damage);
 	}
 
 	/// <summary>Fills <see cref="Background"/> over the bounds. Controls with a shaped background override it.</summary>
@@ -615,6 +855,29 @@ public sealed class SkiaSemantics
 	public bool IsHidden { get; set; }
 	/// <summary>The view whose text names this one (AutomationProperties.LabeledBy), looked up when the tree is read.</summary>
 	public Func<SkiaView?>? LabeledBy { get; set; }
+	/// <summary>The view has a context menu (FlyoutBase.ContextFlyout): bridges offer "show menu".</summary>
+	public bool HasContextMenu { get; set; }
+	/// <summary>The context menu's entries, offered as custom actions too (each runs its menu item).</summary>
+	public IReadOnlyList<(string Label, Action Invoke)> ContextActions { get; set; } = [];
+	/// <summary>A role the app asked for (<see cref="SkiaSemanticProperties.RoleProperty"/>), winning over the control's own.</summary>
+	public SkiaSemanticRole? RoleOverride { get; set; }
+	/// <summary>Updates are spoken (a live region): polite waits for the screen reader to finish, assertive interrupts.</summary>
+	public SkiaLiveSetting LiveSetting { get; set; }
+	/// <summary>A landmark the view marks (navigation, main content, search), for landmark navigation.</summary>
+	public SkiaLandmark Landmark { get; set; }
+	/// <summary>Expanded / collapsed as the app reports it (<see cref="SkiaSemanticProperties.IsExpandedProperty"/>), winning over the control's own.</summary>
+	public bool? Expanded { get; set; }
+	/// <summary>A required field (<see cref="SkiaSemanticProperties.IsRequiredProperty"/>).</summary>
+	public bool IsRequired { get; set; }
+	/// <summary>An invalid value's error text (<see cref="SkiaSemanticProperties.ErrorTextProperty"/>); null while valid.</summary>
+	public string? ErrorText { get; set; }
+	/// <summary>
+	/// The view has a primary single-tap gesture (TapGestureRecognizer): with no role of its own it reads as a button,
+	/// merging the texts inside it, and takes keyboard focus (Enter and Space tap it). Set by the gesture manager.
+	/// </summary>
+	public bool ActivatesOnTap { get; set; }
+	/// <summary>Runs the view's tap gesture (keyboard activation, a screen reader's press); set with <see cref="ActivatesOnTap"/>.</summary>
+	public Func<bool>? Tap { get; set; }
 }
 
 public enum SkiaSemanticRole
@@ -635,6 +898,64 @@ public enum SkiaSemanticRole
 	RadioButton,
 	/// <summary>A described container (a Border or layout with a Description).</summary>
 	Group,
+	/// <summary>A scroll container; only emitted by <c>SkiaAccessibility.Collect(root, includeScrollContainers: true)</c>.</summary>
+	ScrollView,
+	/// <summary>A control that steps a value up and down (Stepper).</summary>
+	Stepper,
+	/// <summary>The drawn menu bar; its titles are <see cref="MenuItem"/> items.</summary>
+	MenuBar,
+	/// <summary>A menu bar title or an entry of a drawn menu.</summary>
+	MenuItem,
+	/// <summary>A dialog (an alert, an action sheet, a prompt): modal while it is up.</summary>
+	Dialog,
+	/// <summary>A dialog that needs a response (reserved: dialogs read as <see cref="Dialog"/>).</summary>
+	Alert,
+	/// <summary>An item of a <see cref="List"/> (CollectionView, CarouselView).</summary>
+	ListItem,
+	/// <summary>Items in rows and columns (a CollectionView grid layout, a calendar month).</summary>
+	Grid,
+	/// <summary>An item of a <see cref="Grid"/>.</summary>
+	Cell,
+	/// <summary>A field that opens a list or a popup to choose from (Picker, DatePicker, TimePicker).</summary>
+	ComboBox,
+	/// <summary>A drawn menu (a context menu, a menu bar menu); its entries are <see cref="MenuItem"/> items.</summary>
+	Menu,
+	/// <summary>A row of tabs; its items are <see cref="Tab"/> items.</summary>
+	TabList,
+	/// <summary>A bar of commands (the navigation bar).</summary>
+	Toolbar,
+	/// <summary>A set of radio buttons (a layout with RadioButtonGroup.GroupName).</summary>
+	RadioGroup,
+}
+
+/// <summary>How a live region's updates are spoken.</summary>
+public enum SkiaLiveSetting
+{
+	Off,
+	/// <summary>After the screen reader finishes what it is saying.</summary>
+	Polite,
+	/// <summary>At once, interrupting.</summary>
+	Assertive,
+}
+
+/// <summary>A region of the window screen readers can jump between.</summary>
+public enum SkiaLandmark
+{
+	None,
+	/// <summary>Navigation (a tab bar, a flyout, a side menu).</summary>
+	Navigation,
+	/// <summary>The page's main content.</summary>
+	Main,
+	/// <summary>A search field or area.</summary>
+	Search,
+	/// <summary>The top bar of the window or page.</summary>
+	Banner,
+	/// <summary>Supporting content beside the main content.</summary>
+	Complementary,
+	/// <summary>Information at the end of the page (a footer).</summary>
+	ContentInfo,
+	/// <summary>A named region of its own.</summary>
+	Region,
 }
 
 public enum SkiaCursor

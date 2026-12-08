@@ -276,6 +276,9 @@ public class RadioButtonHandler : SkiaViewHandler<IRadioButton, SkiaRadioButtonV
 /// <summary>A stepper: a pill with − and + halves.</summary>
 public class SkiaStepperView : SkiaView
 {
+	// It draws its own focus indicator.
+	protected internal override bool DrawsDefaultFocusRing => false;
+
 	int _pressedHalf;
 
 	public SkiaStepperView()
@@ -283,9 +286,32 @@ public class SkiaStepperView : SkiaView
 		HandlesInput = true;
 		IsFocusable = true;
 		Cursor = SkiaCursor.Hand;
+		Semantics.Role = SkiaSemanticRole.Stepper;
 	}
 
 	public event EventHandler<int>? Stepped;
+
+	/// <summary>The stepper's value as assistive technology reads it (the handler keeps it current).</summary>
+	public string? ValueText { get; set; }
+
+	/// <summary>The stepper's range, value and interval as assistive technology sees them (the handler keeps it current).</summary>
+	public SkiaSemanticRange? Range { get; set; }
+
+	protected internal override string? SemanticValue => ValueText;
+
+	protected internal override SkiaSemanticRange? SemanticRange => Range;
+
+	/// <summary>A screen reader's adjustment: one step toward the asked value.</summary>
+	protected internal override bool SemanticSetValue(double value)
+	{
+		if (Range is not { } range || value.Equals(range.Current))
+			return false;
+		var direction = value > range.Current ? 1 : -1;
+		if (direction > 0 ? !CanIncrement : !CanDecrement)
+			return false;
+		Stepped?.Invoke(this, direction);
+		return true;
+	}
 
 	public bool CanDecrement { get; set; } = true;
 	public bool CanIncrement { get; set; } = true;
@@ -417,6 +443,8 @@ public class StepperHandler : SkiaViewHandler<IStepper, SkiaStepperView>
 	{
 		handler.PlatformView.CanDecrement = view.Value > view.Minimum;
 		handler.PlatformView.CanIncrement = view.Value < view.Maximum;
+		handler.PlatformView.ValueText = view.Value.ToString("0.##", System.Globalization.CultureInfo.CurrentCulture);
+		handler.PlatformView.Range = new SkiaSemanticRange(view.Minimum, view.Maximum, view.Value, view.Interval);
 		handler.PlatformView.Invalidate();
 	}
 }
@@ -424,6 +452,9 @@ public class StepperHandler : SkiaViewHandler<IStepper, SkiaStepperView>
 /// <summary>ImageButton: an image with the button's press feedback, stroke, corner radius and padding.</summary>
 public class SkiaImageButtonView : SkiaImageView
 {
+	// It draws its own focus indicator.
+	protected internal override bool DrawsDefaultFocusRing => false;
+
 	public SkiaImageButtonView()
 	{
 		HandlesInput = true;
@@ -450,6 +481,8 @@ public class SkiaImageButtonView : SkiaImageView
 	protected override void ClipChildren(SKCanvas canvas)
 	{
 	}
+
+	protected override Rect? ChildClipBounds => null;
 
 	protected override void OnDraw(SKCanvas canvas)
 	{

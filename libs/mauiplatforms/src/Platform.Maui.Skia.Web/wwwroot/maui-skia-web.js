@@ -24,7 +24,8 @@ export async function init(hostSelector, api) {
         onFrame: E.OnFrame, onResize: E.OnResize, onPointer: E.OnPointer, onWheel: E.OnWheel, onKey: E.OnKey,
         onText: E.OnText, onComposition: E.OnComposition, onFocus: E.OnFocus, onTheme: E.OnTheme, onVisibility: E.OnVisibility,
         onFrameLoaded: E.OnFrameLoaded, onHybridMessage: E.OnHybridMessage, onHybridInvoke: E.OnHybridInvoke,
-        onSemanticActivate: E.OnSemanticActivate, onFullScreen: E.OnFullScreen,
+        onSemanticActivate: E.OnSemanticActivate, onSemanticAction: E.OnSemanticAction, onFullScreen: E.OnFullScreen,
+        onAccessibilityPreferences: E.OnAccessibilityPreferences,
     };
     host = (hostSelector && document.querySelector(hostSelector)) || document.body;
     if (host === document.body) {
@@ -50,6 +51,7 @@ export async function init(hostSelector, api) {
 
     const dark = matchMedia('(prefers-color-scheme: dark)');
     dark.addEventListener('change', () => callbacks.onTheme(dark.matches));
+    watchAccessibilityPreferences();
     document.addEventListener('visibilitychange', () => callbacks.onVisibility(document.visibilityState === 'visible'));
     const fullScreenChanged = () => callbacks.onFullScreen(isFullScreen());
     document.addEventListener('fullscreenchange', fullScreenChanged);
@@ -59,6 +61,26 @@ export async function init(hostSelector, api) {
 }
 
 export function isApplePlatform() { return isApple; }
+
+// The user's accessibility preferences, as media queries report them: reduced motion, more contrast (or forced
+// colors, Windows' contrast themes), reduced transparency, and the root font size against the 16px default (a
+// browser's own text size setting, where it exposes one).
+function watchAccessibilityPreferences() {
+    const queries = {
+        motion: matchMedia('(prefers-reduced-motion: reduce)'),
+        contrast: matchMedia('(prefers-contrast: more)'),
+        forced: matchMedia('(forced-colors: active)'),
+        transparency: matchMedia('(prefers-reduced-transparency: reduce)'),
+    };
+    const report = () => {
+        const rootSize = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+        callbacks.onAccessibilityPreferences(queries.motion.matches, queries.contrast.matches || queries.forced.matches,
+            queries.transparency.matches, rootSize / 16);
+    };
+    for (const query of Object.values(queries))
+        query.addEventListener('change', report);
+    report();
+}
 
 function createCanvas() {
     canvas?.remove();
@@ -438,12 +460,15 @@ export async function hybridInvoke(id, methodName, argsJson) {
 
 let context2d = null;
 
-/// Copies a frame Skia drew on the CPU (RGBA, premultiplied) onto the canvas. The view is only valid during the call.
-export function presentRaster(view, width, height) {
+/// Copies the damaged part of a frame Skia drew on the CPU (RGBA, premultiplied) onto the canvas: the view holds whole
+/// rows y..y+dirtyHeight, and only columns x..x+dirtyWidth of them are copied. The canvas keeps the rest of the last
+/// frame (a resize clears it, but a resize also makes the frame whole). The view is only valid during the call.
+export function presentRaster(view, width, height, x, y, dirtyWidth, dirtyHeight) {
     context2d ??= canvas.getContext('2d');
     if (canvas.width !== width) canvas.width = width;
     if (canvas.height !== height) canvas.height = height;
-    context2d.putImageData(new ImageData(new Uint8ClampedArray(view.slice().buffer), width, height), 0, 0);
+    const rows = new ImageData(new Uint8ClampedArray(view.slice().buffer), width, dirtyHeight);
+    context2d.putImageData(rows, 0, y, x, 0, dirtyWidth, dirtyHeight);
 }
 
 // ── WebGPU (Skia Graphite over Dawn's emdawnwebgpu port) ─────────────────
@@ -536,18 +561,36 @@ function ensureSemanticsLayer() {
     return semanticsLayer;
 }
 
+const semanticActivatable = ['button', 'checkbox', 'radio', 'switch', 'tab', 'link', 'textbox', 'menuitem'];
+const semanticAdjustable = ['slider', 'spinbutton'];
+
 function createSemanticElement(node) {
     const el = document.createElement('div');
     el.dataset.role = node.role;
     if (node.role !== 'text')
         el.setAttribute('role', node.role);
-    if (['button', 'checkbox', 'radio', 'switch', 'tab', 'link', 'textbox', 'slider'].includes(node.role)) {
-        el.tabIndex = -1;
+    if (semanticActivatable.includes(node.role)) {
         el.addEventListener('click', e => {
             e.preventDefault();
             const b = el._bounds;
             callbacks.onSemanticActivate(b.x + b.w / 2, b.y + b.h / 2);
         });
+    }
+    if (semanticAdjustable.includes(node.role)) {
+        // Arrow keys reach the drawn control once it has the scene's focus (below); this covers a reader that sends
+        // them before focus followed.
+        el.addEventListener('keydown', e => {
+            const step = { ArrowUp: 'increment', ArrowRight: 'increment', ArrowDown: 'decrement', ArrowLeft: 'decrement' }[e.key];
+            if (step && callbacks.onSemanticAction(el._bounds.id, step)) {
+                e.preventDefault();
+                e.stopPropagation();
+            }
+        });
+    }
+    if (semanticActivatable.includes(node.role) || semanticAdjustable.includes(node.role)) {
+        el.tabIndex = -1;
+        // A screen reader moving its focus here moves the scene's keyboard focus too (sliders then take arrow keys).
+        el.addEventListener('focus', () => callbacks.onSemanticAction(el._bounds.id, 'focus'));
     }
     return el;
 }
@@ -564,7 +607,7 @@ function setAttr(el, name, value) {
 function applySemantics(el, node) {
     el._bounds = node;
     el.style.cssText = `position:absolute;left:${node.x}px;top:${node.y}px;width:${node.w}px;height:${node.h}px;` +
-        'margin:0;padding:0;overflow:hidden;white-space:nowrap;font-size:1px;line-height:1px;';
+        'margin:0;padding:0;overflow:hidden;white-space:nowrap;font-size:1px;line-height:1px;outline:none;';
     const textual = node.role === 'text' || node.role === 'heading';
     const text = node.role === 'textbox' ? (node.value ?? '') : textual ? node.label : '';
     if (el.textContent !== text)
@@ -575,12 +618,53 @@ function applySemantics(el, node) {
     setAttr(el, 'aria-placeholder', node.role === 'textbox' ? node.placeholder : null);
     setAttr(el, 'aria-checked', node.checked === undefined ? null : node.checked ? 'true' : 'false');
     setAttr(el, 'aria-selected', node.selected === undefined ? null : node.selected ? 'true' : 'false');
-    setAttr(el, 'aria-valuetext', node.role === 'slider' || node.role === 'progressbar' ? node.value : null);
+    const ranged = node.role === 'slider' || node.role === 'progressbar' || node.role === 'spinbutton';
+    setAttr(el, 'aria-valuetext', ranged ? node.value : null);
+    setAttr(el, 'aria-valuenow', ranged && node.fraction !== undefined ? Math.round(node.fraction * 100) : null);
+    setAttr(el, 'aria-valuemin', ranged && node.fraction !== undefined ? 0 : null);
+    setAttr(el, 'aria-valuemax', ranged && node.fraction !== undefined ? 100 : null);
+    setAttr(el, 'aria-haspopup', node.menu ? 'menu' : null);
     setAttr(el, 'aria-disabled', node.disabled ? 'true' : null);
+    // UI tests find items by the view's AutomationId (Playwright: page.locator('[data-automation-id=...]')).
+    setAttr(el, 'data-automation-id', node.automationId);
+}
+
+let liveRegions = null;
+
+/// Speaks `text` through a visually hidden aria-live region in the mirror (polite, or assertive to interrupt). The
+/// regions are appended after the items, and updateSemantics keeps the items in front of them.
+export function announceSemantics(text, assertive) {
+    const layer = ensureSemanticsLayer();
+    if (!liveRegions?.polite?.isConnected) {
+        const region = politeness => {
+            const el = document.createElement('div');
+            el.setAttribute('aria-live', politeness);
+            el.setAttribute('aria-atomic', 'true');
+            el.style.cssText = 'position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;';
+            layer.appendChild(el);
+            return el;
+        };
+        liveRegions = { polite: region('polite'), assertive: region('assertive'), toggle: false };
+    }
+    // Screen readers ignore an unchanged region: vary it so a repeated message is spoken again.
+    liveRegions.toggle = !liveRegions.toggle;
+    const region = assertive ? liveRegions.assertive : liveRegions.polite;
+    region.textContent = liveRegions.toggle ? text : text + ' ';
+}
+
+/// Moves DOM focus to the mirror element of item `id` (SetSemanticFocus): the screen reader's cursor follows.
+export function focusSemantics(id) {
+    const el = semanticElements.get(id);
+    if (!el)
+        return false;
+    if (!el.hasAttribute('tabindex'))
+        el.tabIndex = -1;
+    el.focus({ preventScroll: true });
+    return document.activeElement === el;
 }
 
 /// Replaces the mirror with `json`: an array of { id, role, label, hint?, value?, placeholder?, checked?, selected?,
-/// level?, disabled?, x, y, w, h } in reading order. Elements are kept by id, so a screen reader's place survives updates.
+/// level?, disabled?, fraction?, menu?, x, y, w, h } in reading order. Elements are kept by id, so a screen reader's place survives updates.
 export function updateSemantics(json) {
     const layer = ensureSemanticsLayer();
     const nodes = JSON.parse(json);

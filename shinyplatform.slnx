@@ -627,6 +627,12 @@
     <Project Path="libs/mauiplatforms/src/Shiny.Maui.Controls.Office.Skia/Shiny.Maui.Controls.Office.Skia.csproj" />
     <Project Path="libs/mauiplatforms/src/Shiny.Maui.Controls.MediaElement.Skia/Shiny.Maui.Controls.MediaElement.Skia.csproj" />
     <Project Path="libs/mauiplatforms/src/Shiny.Maui.Controls.Camera.Skia/Shiny.Maui.Controls.Camera.Skia.csproj" />
+    <Project Path="libs/mauiplatforms/src/Platform.Maui.Skia.Linux/Platform.Maui.Skia.Linux.csproj" />
+    <Project Path="libs/mauiplatforms/src/Platform.Maui.Skia.Linux.Essentials/Platform.Maui.Skia.Linux.Essentials.csproj" />
+    <Project Path="libs/mauiplatforms/src/Platform.Maui.Skia.Windows/Platform.Maui.Skia.Windows.csproj" />
+    <Project Path="libs/mauiplatforms/src/Platform.Maui.Skia.Windows.Essentials/Platform.Maui.Skia.Windows.Essentials.csproj" />
+    <Project Path="libs/mauiplatforms/tests/Platform.Maui.Skia.Tests/Platform.Maui.Skia.Tests.csproj" />
+    <Project Path="libs/mauiplatforms/tests/Platform.Maui.Skia.Windows.Tests/Platform.Maui.Skia.Windows.Tests.csproj" />
   </Folder>
   <Folder Name="/mauiplatforms/samples/SampleSkia/">
     <Project Path="libs/mauiplatforms/samples/SampleSkia/SampleSkia.Shared/SampleSkia.Shared.csproj" />
@@ -634,6 +640,8 @@
     <Project Path="libs/mauiplatforms/samples/SampleSkia/SampleSkia.iOS/SampleSkia.iOS.csproj" />
     <Project Path="libs/mauiplatforms/samples/SampleSkia/SampleSkia.Android/SampleSkia.Android.csproj" />
     <Project Path="libs/mauiplatforms/samples/SampleSkia/SampleSkia.Web/SampleSkia.Web.csproj" />
+    <Project Path="libs/mauiplatforms/samples/SampleSkia/SampleSkia.Linux/SampleSkia.Linux.csproj" />
+    <Project Path="libs/mauiplatforms/samples/SampleSkia/SampleSkia.Windows/SampleSkia.Windows.csproj" />
   </Folder>
   <Folder Name="/mauiplatforms/Solution/">
     <File Path="libs/mauiplatforms/Directory.Build.props" />

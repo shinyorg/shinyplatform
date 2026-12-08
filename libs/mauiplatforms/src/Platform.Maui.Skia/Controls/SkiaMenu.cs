@@ -27,6 +27,9 @@ public sealed class SkiaMenuEntry
 /// </summary>
 public sealed class SkiaMenu : SkiaOverlay
 {
+	// It draws its own focus indicator.
+	protected internal override bool DrawsDefaultFocusRing => false;
+
 	const double ItemHeight = 32;
 	const double SeparatorHeight = 9;
 	const double MinWidth = 160;
@@ -48,6 +51,7 @@ public sealed class SkiaMenu : SkiaOverlay
 		_parentMenu = parent;
 		IsFocusable = true;
 		HandlesInput = true;
+		Semantics.Role = SkiaSemanticRole.Menu;
 	}
 
 	/// <summary>Raised when the menu closes (picked, dismissed or replaced).</summary>
@@ -142,6 +146,19 @@ public sealed class SkiaMenu : SkiaOverlay
 	}
 
 	protected override bool HitTestSelf(Point point) => true;
+
+	// The entries read as menu items (separators are skipped); activating one taps it.
+	protected internal override void AddVirtualSemantics(List<SkiaVirtualSemantic> items)
+	{
+		items.AddRange(_rows.Select(r => new SkiaVirtualSemantic(
+			SkiaSemanticRole.MenuItem,
+			r.Entry.IsSeparator ? "" : r.Entry.Children is { Count: > 0 } ? $"{r.Entry.Text}, submenu" : r.Entry.Shortcut is { } shortcut ? $"{r.Entry.Text}, {shortcut}" : r.Entry.Text,
+			new Rect(_card.X + r.Bounds.X, _card.Y + r.Bounds.Y, r.Bounds.Width, r.Bounds.Height),
+			r.Entry.IsChecked ? true : null)
+		{
+			Enabled = r.Entry.IsEnabled,
+		}));
+	}
 
 	int RowAt(Point p)
 	{

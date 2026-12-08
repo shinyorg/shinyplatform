@@ -50,7 +50,12 @@ public sealed class IosSkiaWindowHost : ISkiaWindowHost, ISkiaNativeViews, ISkia
 
 	internal UIViewController ViewController => _controller;
 
-	public void Attach(SkiaRoot root) => _root = root;
+	public void Attach(SkiaRoot root)
+	{
+		_root = root;
+		_view.Accessibility?.Dispose();
+		_view.Accessibility = new IosAccessibility(_view, this, root);
+	}
 
 	/// <summary>The scene's area in the view: the safe area, less what the keyboard covers below it.</summary>
 	internal UIEdgeInsets ContentInsets
@@ -194,6 +199,8 @@ public sealed class IosSkiaWindowHost : ISkiaWindowHost, ISkiaNativeViews, ISkia
 	{
 		_closed = true;
 		_keyboardObserver.Dispose();
+		_view.Accessibility?.Dispose();
+		_view.Accessibility = null;
 		if (_root is { } root)
 			_application.OnWindowClosed(root);
 	}
@@ -362,6 +369,8 @@ sealed class SkiaMetalUIView : MTKView, IMTKViewDelegate
 	readonly GRContext _context;
 	// Lets video and camera frames be wrapped as textures on this view's context while it draws.
 	readonly AppleMetalFrame _gpuFrame;
+	// The last frame, kept for partial repaints.
+	readonly SkiaRetainedSurface _retained = new() { ColorType = SKColorType.Bgra8888 };
 	readonly Dictionary<IntPtr, long> _touchIds = new();
 	readonly SkiaKeyInputView _keyInput;
 	long _nextTouchId = 1;
@@ -413,6 +422,23 @@ sealed class SkiaMetalUIView : MTKView, IMTKViewDelegate
 		}
 	}
 
+	// ── Accessibility: the drawn scene's items as this container's elements (see IosAccessibility) ──
+
+	internal IosAccessibility? Accessibility { get; set; }
+
+	public override bool IsAccessibilityElement { get => false; set { } }
+
+	/// <summary>The scene's items, then the native views placed over it (web views).</summary>
+	[Export("accessibilityElements")]
+	public NSObject[]? SceneAccessibilityElements
+	{
+		get => Accessibility?.Elements(Subviews.Where(v => v != _keyInput && !v.Hidden && v.Subviews.Length > 0));
+	}
+
+	/// <summary>The container side of scroll-to-visible (see <see cref="IosAccessibilityElement.AccessibilityScrollToVisible"/>).</summary>
+	[Export("accessibilityScrollToVisibleWithChild:")]
+	public bool AccessibilityScrollToVisible(NSObject child) => child is IosAccessibilityElement element && element.AccessibilityScrollToVisible();
+
 	// ── Drawing ─────────────────────────────────────────────────────────────
 
 	/// <summary>
@@ -454,31 +480,29 @@ sealed class SkiaMetalUIView : MTKView, IMTKViewDelegate
 		var size = DrawableSize;
 		if (size.Width <= 0 || size.Height <= 0)
 			return;
-		var drawable = CurrentDrawable;
-		if (drawable is null)
-			return;
+		var started = System.Diagnostics.Stopwatch.GetTimestamp();
+		var width = (int)size.Width;
+		var height = (int)size.Height;
 
-		using var target = new GRBackendRenderTarget((int)size.Width, (int)size.Height, new GRMtlTextureInfo(drawable.Texture));
-		using var surface = SKSurface.Create(_context, target, GRSurfaceOrigin.TopLeft, SKColorType.Bgra8888);
-		if (surface is null)
-			return;
-		try
+		// The scene repaints its damage into a texture that keeps the last frame (a drawable's contents are undefined),
+		// then the whole texture is copied to the drawable. Nothing damaged: nothing is presented.
+		var offscreen = _retained.Acquire(width, height, info => SKSurface.Create(_context, true, info, 0, GRSurfaceOrigin.TopLeft), out var preserved);
+		var damage = default(SkiaFrameDamage);
+		if (offscreen is not null)
+			damage = DrawScene(root, offscreen.Canvas, size, preserved);
+		offscreen?.Flush();
+
+		var drawable = offscreen is null || !damage.IsEmpty ? CurrentDrawable : null;
+		if (drawable is not null)
 		{
-			// The scene starts at the safe area's corner; RenderFrame clears the whole surface first, so the strips
-			// around it show the theme's background.
-			var insets = _host.ContentInsets;
-			var scale = (float)ContentScaleFactor;
-			surface.Canvas.Translate((float)insets.Left * scale, (float)insets.Top * scale);
-			using (SkiaGpuFrame.Enter(_gpuFrame))
-				root.RenderFrame(surface.Canvas);
-			if (_host.IsFullScreen)
-				PaintStrips(surface.Canvas, insets, scale, size);
+			using var target = new GRBackendRenderTarget(width, height, new GRMtlTextureInfo(drawable.Texture));
+			using var surface = SKSurface.Create(_context, target, GRSurfaceOrigin.TopLeft, SKColorType.Bgra8888);
+			if (surface is not null && offscreen is not null)
+				_retained.Present(surface.Canvas);
+			else if (surface is not null)
+				DrawScene(root, surface.Canvas, size, false);
+			surface?.Flush();
 		}
-		catch (Exception ex)
-		{
-			SkiaDiagnostics.ReportUnhandled("frame", ex);
-		}
-		surface.Flush();
 		_context.Flush();
 
 		var commands = _queue.CommandBuffer();
@@ -486,8 +510,36 @@ sealed class SkiaMetalUIView : MTKView, IMTKViewDelegate
 		_gpuFrame.Commit(commands);
 		if (commands is not null)
 		{
-			commands.PresentDrawable(drawable);
+			if (drawable is not null)
+				commands.PresentDrawable(drawable);
 			commands.Commit();
+		}
+		SkiaFrameStats.RecordHostFrame(root, System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds);
+	}
+
+	SkiaFrameDamage DrawScene(SkiaRoot root, SKCanvas canvas, CGSize size, bool preserved)
+	{
+		try
+		{
+			// The scene starts at the safe area's corner; a whole frame clears the surface first, so the strips around
+			// it show the theme's background.
+			var insets = _host.ContentInsets;
+			var scale = (float)ContentScaleFactor;
+			var save = canvas.Save();
+			canvas.Translate((float)insets.Left * scale, (float)insets.Top * scale);
+			SkiaFrameDamage damage;
+			using (SkiaGpuFrame.Enter(_gpuFrame))
+				damage = root.RenderFrameRetained(canvas, preserved);
+			canvas.RestoreToCount(save);
+			if (_host.IsFullScreen && damage.IsFull)
+				PaintStrips(canvas, insets, scale, size);
+			return damage;
+		}
+		catch (Exception ex)
+		{
+			_retained.Invalidate();
+			SkiaDiagnostics.ReportUnhandled("frame", ex);
+			return default;
 		}
 	}
 
@@ -653,6 +705,13 @@ sealed class SkiaMetalUIView : MTKView, IMTKViewDelegate
 /// typed text goes to the scene as text input, backspace and return as keys. Hardware keys are offered to the scene
 /// first, as on the Mac, and typed by UIKit only when nothing handled them.
 /// </summary>
+/// <remarks>
+/// The protocol and its members are declared explicitly ([Adopts], [Export]): implementing <see cref="IUIKeyInput"/>
+/// alone registered them only with the simulator's dynamic registrar. On a device (static registrar) the class didn't
+/// conform to UIKeyInput and had no insertText:, deleteBackward or hasText, so the keyboard came up for the traits but
+/// the first key press found no responder method and the keyboard went away.
+/// </remarks>
+[Adopts("UIKeyInput")]
 sealed class SkiaKeyInputView : UIView, IUIKeyInput
 {
 	readonly IosSkiaWindowHost _host;
@@ -710,6 +769,7 @@ sealed class SkiaKeyInputView : UIView, IUIKeyInput
 		}
 	}
 
+	[Export("hasText")]
 	public bool HasText => _state is { Text.Length: > 0 };
 
 	// UIResponderStandardEditActions: what the edit menu offers, run as the scene's own shortcuts (the field copies
@@ -747,6 +807,7 @@ sealed class SkiaKeyInputView : UIView, IUIKeyInput
 	/// <summary>Runs before typed text or a backspace is applied (the window hides its edit menu).</summary>
 	internal Action? BeforeEdit { get; set; }
 
+	[Export("insertText:")]
 	public void InsertText(string text)
 	{
 		BeforeEdit?.Invoke();
@@ -768,6 +829,7 @@ sealed class SkiaKeyInputView : UIView, IUIKeyInput
 		root.OnTextInput(text);
 	}
 
+	[Export("deleteBackward")]
 	public void DeleteBackward()
 	{
 		BeforeEdit?.Invoke();

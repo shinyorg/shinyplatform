@@ -1,6 +1,6 @@
 name: 'mauiplatforms: Build'
 
-# Builds and tests the tvOS and web backends on every push and pull request.
+# Builds and tests the tvOS and web backends on every push and pull request (and the Skia Windows host, on Windows).
 # - Untagged builds are versioned <NextVersion>-preview.<run number> and are never published.
 # - Pushing a tag vX.Y.Z (or vX.Y.Z-beta.1 and so on) publishes exactly that version to nuget.org
 #   and creates a GitHub Release with the packages and the web sample attached.
@@ -106,6 +106,8 @@ jobs:
 
     - name: Publish Skia Web Sample
       # The gallery on the drawn backend (Platform.Maui.Skia.Web): a separate app, deployed beside the web sample.
+      # AOT-compiled like the web sample (wasm-tools above); the backend's targets leave SkiaSharp.dll to the
+      # interpreter, which .NET 11's AOT compiler can't compile (docs/skia/web-aot.md).
       run: dotnet publish samples/SampleSkia/SampleSkia.Web/SampleSkia.Web.csproj -c Release -o artifacts/SampleSkia -p:GeneratePackageOnBuild=false ${{ steps.version.outputs.args }}
 
     - name: Web Smoke Test (headless Chrome)
@@ -200,6 +202,28 @@ jobs:
         if [[ "${{ steps.version.outputs.prerelease }}" == "true" ]]; then flags+=(--prerelease); fi
         gh release create "$GITHUB_REF_NAME" "${flags[@]}" \
           artifacts/nuget/*.nupkg artifacts/nuget/*.snupkg artifacts/SampleWeb-wwwroot.zip
+
+  # The Skia Windows (Win32) host on a real Windows machine: builds the host, its Essentials and the gallery head, and
+  # runs the host's platform-neutral unit tests. (The packages themselves are packed by the macOS jobs, which cross-build
+  # net11.0-windows with EnableWindowsTargeting.)
+  skia-windows:
+    if: ${{ !startsWith(github.ref, 'refs/tags/') }}
+    runs-on: windows-latest
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v7
+
+    - name: Setup .NET 11.0
+      uses: actions/setup-dotnet@v6
+      with:
+          dotnet-version: '11.0.x'
+
+    - name: Build
+      run: dotnet build samples/SampleSkia/SampleSkia.Windows/SampleSkia.Windows.csproj -c Release -p:GeneratePackageOnBuild=false
+
+    - name: Test
+      run: dotnet test tests/Platform.Maui.Skia.Windows.Tests/Platform.Maui.Skia.Windows.Tests.csproj -c Release -p:GeneratePackageOnBuild=false --logger "console;verbosity=normal"
 
   # The Skia-drawn backend's release: only for a mauiplatforms/skia-vX.Y.Z tag, publishing exactly X.Y.Z of the packages
   # in mauiplatforms.skia.build.slnf. Its version is separate from tvOS and web (SkiaReleaseVersion, not ReleaseVersion).

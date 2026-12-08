@@ -28,6 +28,8 @@ public class SkiaScrollView : SkiaView
 	(Point From, Point To, TimeSpan Start, TimeSpan Duration)? _animation;
 	TimeSpan _barsShownAt = TimeSpan.FromDays(-1);
 	bool _barsFading;
+	// The bars' opacity as of the last animation frame: drawing uses it, so a frame draws the same however often it's rendered.
+	double _barOpacity;
 	bool? _draggingVerticalBar;
 	double _barGrab;
 
@@ -96,6 +98,51 @@ public class SkiaScrollView : SkiaView
 		SetOffset(new Point(offset.X + dx, offset.Y + dy));
 	}
 
+	protected internal override SkiaSemanticScroll SemanticScroll
+	{
+		get
+		{
+			var offset = ChildrenOffset;
+			var horizontal = !ScrollsVertically && ScrollsHorizontally;
+			var position = horizontal ? offset.X : offset.Y;
+			var max = horizontal ? MaxX : MaxY;
+			var scroll = SkiaSemanticScroll.Container | (horizontal ? SkiaSemanticScroll.Horizontal : SkiaSemanticScroll.None);
+			if (position < max - 0.5)
+				scroll |= SkiaSemanticScroll.Forward;
+			if (position > 0.5)
+				scroll |= SkiaSemanticScroll.Backward;
+			return scroll;
+		}
+	}
+
+	/// <summary>A screen reader's page scroll: most of a viewport, so the last visible line stays in view.</summary>
+	protected internal override bool SemanticScrollPage(bool forward)
+	{
+		var horizontal = !ScrollsVertically && ScrollsHorizontally;
+		var page = (horizontal ? Width : Height) * 0.8 * (forward ? 1 : -1);
+		var before = ChildrenOffset;
+		ScrollTo(before.X + (horizontal ? page : 0), before.Y + (horizontal ? 0 : page), animated: false);
+		return ChildrenOffset != before;
+	}
+
+
+	/// <summary>"Page 2 of 5" style position for assistive technology after a page scroll (1-based page, page count).</summary>
+	public (int Page, int Pages) PagePosition
+	{
+		get
+		{
+			var vertical = MaxY > 0;
+			var viewport = vertical ? Height : Width;
+			var content = vertical ? ContentSize.Height : ContentSize.Width;
+			var offset = vertical ? ChildrenOffset.Y : ChildrenOffset.X;
+			if (viewport <= 0)
+				return (1, 1);
+			var pages = Math.Max(1, (int)Math.Ceiling(content / viewport));
+			var page = Math.Clamp((int)Math.Round(offset / viewport) + 1, 1, pages);
+			return (page, pages);
+		}
+	}
+
 	void SetOffset(Point offset)
 	{
 		var clamped = new Point(Math.Clamp(offset.X, 0, MaxX), Math.Clamp(offset.Y, 0, MaxY));
@@ -117,7 +164,7 @@ public class SkiaScrollView : SkiaView
 	{
 		_flinging = false;
 		var target = new Point(Math.Clamp(x, 0, MaxX), Math.Clamp(y, 0, MaxY));
-		if (!animated || Root is null)
+		if (!animated || Root is null || SkiaAccessibilitySettings.ReduceMotion)
 		{
 			_animation = null;
 			SetOffset(target);
@@ -356,6 +403,7 @@ public class SkiaScrollView : SkiaView
 	void ShowBars()
 	{
 		_barsShownAt = CurrentTime();
+		_barOpacity = BarOpacity;
 		Invalidate();
 		if (!_barsFading)
 		{
@@ -366,8 +414,14 @@ public class SkiaScrollView : SkiaView
 
 	void FadeBars(TimeSpan now)
 	{
-		Invalidate();
-		if (BarOpacity > 0)
+		// Repaint only while the opacity changes: not every frame the pointer rests on a bar.
+		var opacity = BarOpacity;
+		if (opacity != _barOpacity)
+		{
+			_barOpacity = opacity;
+			Invalidate();
+		}
+		if (opacity > 0)
 			RequestAnimationFrame(FadeBars);
 		else
 			_barsFading = false;
@@ -420,7 +474,7 @@ public class SkiaScrollView : SkiaView
 	protected override void OnDrawOverlay(SKCanvas canvas)
 	{
 		var always = (_verticalBar == ScrollBarVisibility.Always && ShowsVerticalBar) || (_horizontalBar == ScrollBarVisibility.Always && ShowsHorizontalBar);
-		var opacity = always ? 1 : BarOpacity;
+		var opacity = always ? 1 : _barOpacity;
 		if (opacity <= 0)
 			return;
 		using var paint = new SKPaint { IsAntialias = true, Color = SkiaTheme.Current.OnSurface.WithOpacity(0.4 * opacity) };

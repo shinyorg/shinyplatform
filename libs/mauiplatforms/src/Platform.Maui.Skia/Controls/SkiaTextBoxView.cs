@@ -1,4 +1,3 @@
-using System.Globalization;
 using Microsoft.Maui.Dispatching;
 using Microsoft.Maui.Graphics;
 using Microsoft.Maui.Platform.Skia.Text;
@@ -11,8 +10,11 @@ namespace Microsoft.Maui.Platform.Skia.Controls;
 /// editing, word and line navigation, clipboard, undo, input method composition, password masking, and scrolling
 /// to keep the caret in view. Typed characters arrive from the host as text input; this class handles the keys.
 /// </summary>
-public class SkiaTextBoxView : SkiaView, ISkiaTextInputClient
+public class SkiaTextBoxView : SkiaView, ISkiaTextInputClient, ISkiaSemanticText
 {
+	// It draws its own focus indicator.
+	protected internal override bool DrawsDefaultFocusRing => false;
+
 	string _text = "";
 	string _placeholder = "";
 	Color? _textColor;
@@ -85,6 +87,33 @@ public class SkiaTextBoxView : SkiaView, ISkiaTextInputClient
 	protected internal override string? SemanticValue => _isPassword ? null : Text;
 
 	protected internal override string? SemanticPlaceholder => Placeholder.Length > 0 ? Placeholder : null;
+
+	protected internal override bool SemanticIsPassword => _isPassword;
+
+	protected internal override SkiaTextSelection? SemanticTextSelection => new(SelectionStart, SelectionLength);
+
+	protected internal override bool SemanticSetText(string text)
+	{
+		if (_isReadOnly)
+			return false;
+		text ??= "";
+		if (!_isMultiline)
+			text = text.Replace("\r\n", " ").Replace('\n', ' ').Replace('\r', ' ');
+		if (text.Length > _maxLength)
+			text = text[.._maxLength];
+		if (text == _text)
+			return true;
+		_composition = "";
+		Replace(0, _text.Length, text, coalesce: false);
+		return true;
+	}
+
+	protected internal override bool SemanticSetTextSelection(int start, int length)
+	{
+		start = Math.Clamp(start, 0, _text.Length);
+		Select(start, Math.Clamp(start + Math.Max(0, length), 0, _text.Length));
+		return true;
+	}
 	public bool IsMultiline { get => _isMultiline; set { _isMultiline = value; TextChanged(); InvalidateLayout(); } }
 	public bool IsReadOnly { get => _isReadOnly; set { _isReadOnly = value; Root?.UpdateTextInputState(); } }
 	public int MaxLength { get => _maxLength; set => _maxLength = value < 0 ? int.MaxValue : value; }
@@ -96,10 +125,20 @@ public class SkiaTextBoxView : SkiaView, ISkiaTextInputClient
 	/// <summary>Draws the field's own background and outline. Off for a bare text area inside another control.</summary>
 	public bool ShowFrame { get => _showFrame; set => Set(ref _showFrame, value); }
 
+	/// <summary>
+	/// MAUI's CursorPosition: where the selection starts (the caret when nothing is selected), so it round-trips with
+	/// the setter. Returning the moving end made a forward selection collapse once the handler wrote it back.
+	/// </summary>
 	public int CursorPosition
 	{
-		get => _caret;
-		set => Select(Math.Clamp(value, 0, _text.Length), Math.Clamp(value, 0, _text.Length) + SelectionLength);
+		get => SelectionStart;
+		set
+		{
+			// Writing back the current value (the handler echoing a change) keeps the selection's direction.
+			var start = Math.Clamp(value, 0, _text.Length);
+			if (start != SelectionStart)
+				Select(start, start + SelectionLength);
+		}
 	}
 
 	public int SelectionLength
@@ -108,7 +147,8 @@ public class SkiaTextBoxView : SkiaView, ISkiaTextInputClient
 		set
 		{
 			var start = SelectionStart;
-			Select(start, Math.Clamp(start + Math.Max(0, value), 0, _text.Length));
+			if (Math.Max(0, value) != SelectionLength)
+				Select(start, Math.Clamp(start + Math.Max(0, value), 0, _text.Length));
 		}
 	}
 
@@ -160,6 +200,7 @@ public class SkiaTextBoxView : SkiaView, ISkiaTextInputClient
 			MaxWidth = _isMultiline ? (float)width : float.PositiveInfinity,
 			LineBreakMode = _isMultiline ? LineBreakMode.WordWrap : LineBreakMode.NoWrap,
 			Alignment = _horizontalAlignment,
+			IsRightToLeft = IsRightToLeft,
 		});
 	}
 
@@ -251,6 +292,7 @@ public class SkiaTextBoxView : SkiaView, ISkiaTextInputClient
 				MaxWidth = _isMultiline ? boxWidth : float.PositiveInfinity,
 				LineBreakMode = _isMultiline ? LineBreakMode.WordWrap : LineBreakMode.TailTruncation,
 				Alignment = _horizontalAlignment,
+				IsRightToLeft = IsRightToLeft,
 			});
 			placeholder.Draw(canvas, (float)content.Left, (float)TextTop(placeholder), boxWidth, opacity);
 		}
@@ -258,7 +300,7 @@ public class SkiaTextBoxView : SkiaView, ISkiaTextInputClient
 		if (IsFocused && HasSelection && _composition.Length == 0)
 		{
 			using var selection = new SKPaint { Color = theme.Primary.WithOpacity(0.3) };
-			foreach (var rect in SelectionRects(layout, SelectionStart, SelectionEnd, boxWidth))
+			foreach (var rect in layout.SelectionRects(SelectionStart, SelectionEnd, boxWidth))
 				canvas.DrawRect(new SKRect(left + (float)rect.Left, top + (float)rect.Top, left + (float)rect.Right, top + (float)rect.Bottom), selection);
 		}
 
@@ -267,7 +309,7 @@ public class SkiaTextBoxView : SkiaView, ISkiaTextInputClient
 		if (_composition.Length > 0)
 		{
 			using var underline = new SKPaint { IsAntialias = true, Color = ForegroundColor, StrokeWidth = 1 };
-			foreach (var rect in SelectionRects(layout, SelectionStart, SelectionStart + _composition.Length, boxWidth))
+			foreach (var rect in layout.SelectionRects(SelectionStart, SelectionStart + _composition.Length, boxWidth))
 			{
 				var y = top + (float)rect.Bottom - 2;
 				canvas.DrawLine(left + (float)rect.Left, y, left + (float)rect.Right, y, underline);
@@ -283,26 +325,6 @@ public class SkiaTextBoxView : SkiaView, ISkiaTextInputClient
 		}
 
 		canvas.RestoreToCount(save);
-	}
-
-	static IEnumerable<Rect> SelectionRects(TextLayout layout, int start, int end, float boxWidth)
-	{
-		for (var n = 0; n < layout.Lines.Count; n++)
-		{
-			var line = layout.Lines[n];
-			var from = Math.Max(start, line.Start);
-			var to = Math.Min(end, line.End);
-			if (from < to || (from == to && start < line.Start && end > line.End))
-			{
-				var offset = layout.LineOffset(line, boxWidth);
-				var x1 = offset + layout.CaretXInLine(from, n);
-				var x2 = offset + layout.CaretXInLine(to, n);
-				// A selected line break shows as a little extra width.
-				if (end > line.End && n < layout.Lines.Count - 1)
-					x2 = Math.Max(x2, offset + line.Width + 4);
-				yield return new Rect(x1, line.Top, Math.Max(1, x2 - x1), line.Height);
-			}
-		}
 	}
 
 	// ── Caret, selection and scrolling ──────────────────────────────────────
@@ -371,6 +393,91 @@ public class SkiaTextBoxView : SkiaView, ISkiaTextInputClient
 
 	public SkiaTextInputState GetTextInputState(Rect caretInWindow)
 		=> new(caretInWindow, Keyboard, _isMultiline, _isPassword, _isPassword ? "" : _text, SelectionStart, SelectionLength);
+
+	// ── Assistive technology (ISkiaSemanticText) ───────────────────────────
+
+	/// <summary>A screen reader's activation (double tap, VO-Space): focus the field with the caret at the end, as native fields do.</summary>
+	protected internal override bool OnSemanticAction(SkiaSemanticAction action)
+	{
+		if (action != SkiaSemanticAction.Activate || Root is not { } root || !IsFocusable)
+			return false;
+		root.Focus(this);
+		if (!IsFocused)
+			return false;
+		Select(_text.Length, _text.Length);
+		return true;
+	}
+
+	Rect? ISkiaSemanticText.GetSemanticRangeBounds(int start, int length)
+	{
+		if (Width <= 0 || _composition.Length > 0)
+			return null;
+		var content = ContentRect;
+		var layout = CurrentLayout;
+		var boxWidth = (float)content.Width;
+		start = Math.Clamp(start, 0, _text.Length);
+		var end = Math.Clamp(start + Math.Max(0, length), start, _text.Length);
+		var rects = end > start
+			? layout.SelectionRects(start, end, boxWidth).ToList()
+			: [layout.CaretBounds(start, boxWidth)];
+		if (rects.Count == 0)
+			return null;
+		var left = rects.Min(r => r.Left);
+		var top = rects.Min(r => r.Top);
+		var right = rects.Max(r => r.Right);
+		var bottom = rects.Max(r => r.Bottom);
+		var origin = ToRoot(new Point(content.Left - _scrollX + left, TextTop(layout) + top));
+		return new Rect(origin.X, origin.Y, Math.Max(1, right - left), bottom - top);
+	}
+
+	int ISkiaSemanticText.GetSemanticLine(int index)
+		=> _isMultiline ? CurrentLayout.LineIndexOf(Math.Clamp(index, 0, _text.Length)) : 0;
+
+	(int Start, int Length) ISkiaSemanticText.GetSemanticLineRange(int line)
+	{
+		var lines = CurrentLayout.Lines;
+		if (!_isMultiline || lines.Count == 0)
+			return (0, _text.Length);
+		var l = lines[Math.Clamp(line, 0, lines.Count - 1)];
+		var start = Math.Clamp(l.Start, 0, _text.Length);
+		return (start, Math.Clamp(l.End, start, _text.Length) - start);
+	}
+
+	string ISkiaSemanticText.SemanticTextValue => _isPassword ? new string('•', _text.Length) : _text;
+
+	int ISkiaSemanticText.SemanticLineCount => _isMultiline ? Math.Max(1, CurrentLayout.Lines.Count) : 1;
+
+	Rect[] ISkiaSemanticText.GetRangeRects(int start, int length)
+	{
+		if (Width <= 0 || _composition.Length > 0)
+			return [];
+		var content = ContentRect;
+		var layout = CurrentLayout;
+		start = Math.Clamp(start, 0, _text.Length);
+		var end = Math.Clamp(start + Math.Max(0, length), start, _text.Length);
+		var top = TextTop(layout);
+		var rects = end > start ? layout.SelectionRects(start, end, (float)content.Width).ToList() : [layout.CaretBounds(start, (float)content.Width)];
+		return rects.Select(r =>
+		{
+			var origin = ToRoot(new Point(content.Left - _scrollX + r.Left, top + r.Top));
+			return new Rect(origin.X, origin.Y, Math.Max(1, r.Width), r.Height);
+		}).ToArray();
+	}
+
+	int ISkiaSemanticText.GetOffsetAtPoint(Point windowPoint) => Width <= 0 ? -1 : IndexAt(FromRoot(windowPoint));
+
+	(int Start, int Length) ISkiaSemanticText.VisibleRange
+	{
+		get
+		{
+			if (Width <= 0 || _text.Length == 0)
+				return (0, _text.Length);
+			var content = ContentRect;
+			var first = IndexAt(new Point(content.Left + 1, content.Top + 1));
+			var last = IndexAt(new Point(content.Right - 1, content.Bottom - 1));
+			return (Math.Min(first, last), Math.Abs(last - first) + (last >= _text.Length ? 0 : 1));
+		}
+	}
 
 	int IndexAt(Point point)
 	{
@@ -572,17 +679,22 @@ public class SkiaTextBoxView : SkiaView, ISkiaTextInputClient
 		switch (e.Key)
 		{
 			case "ArrowLeft":
-				if (HasSelection && !shift)
-					MoveCaret(SelectionStart, false);
-				else
-					MoveCaret(apple && command ? LineAt(_caret).Start : word ? PreviousWord(_caret) : PreviousCharacter(_caret), shift);
-				break;
 			case "ArrowRight":
+			{
+				// Left and right move as drawn (visually, as AppKit and browsers do): across a right-to-left run the
+				// caret still goes the way the arrow points. Words and line ends follow the line's direction.
+				var right = e.Key == "ArrowRight";
+				var forward = right != CaretLineIsRightToLeft();
 				if (HasSelection && !shift)
-					MoveCaret(SelectionEnd, false);
+					MoveCaret(forward ? SelectionEnd : SelectionStart, false);
+				else if (apple && command)
+					MoveCaret(forward ? LineAt(_caret).End : LineAt(_caret).Start, shift);
+				else if (word)
+					MoveCaret(forward ? NextWord(_caret) : PreviousWord(_caret), shift);
 				else
-					MoveCaret(apple && command ? LineAt(_caret).End : word ? NextWord(_caret) : NextCharacter(_caret), shift);
+					MoveCaret(CurrentLayout.MoveVisually(_caret, right ? 1 : -1), shift);
 				break;
+			}
 			case "ArrowUp":
 				if (!_isMultiline || (apple && command))
 					MoveCaret(0, shift);
@@ -740,21 +852,15 @@ public class SkiaTextBoxView : SkiaView, ISkiaTextInputClient
 
 	// ── Text navigation ─────────────────────────────────────────────────────
 
-	int PreviousCharacter(int index)
-	{
-		if (index <= 0)
-			return 0;
-		var starts = StringInfo.ParseCombiningCharacters(_text);
-		return starts.LastOrDefault(s => s < index);
-	}
+	// One grapheme cluster: an emoji ZWJ sequence, a flag, or a letter and its marks go as one.
+	int PreviousCharacter(int index) => TextBoundaries.PreviousGrapheme(_text, index);
 
-	int NextCharacter(int index)
+	int NextCharacter(int index) => TextBoundaries.NextGrapheme(_text, index);
+
+	bool CaretLineIsRightToLeft()
 	{
-		if (index >= _text.Length)
-			return _text.Length;
-		var starts = StringInfo.ParseCombiningCharacters(_text);
-		var next = starts.FirstOrDefault(s => s > index);
-		return next > index ? next : _text.Length;
+		var layout = CurrentLayout;
+		return layout.Lines[layout.LineIndexOf(_caret)].IsRightToLeft;
 	}
 
 	static bool IsWordChar(char c) => char.IsLetterOrDigit(c) || c == '_' || c == '\'';

@@ -38,7 +38,15 @@
       "libs\\mauiplatforms\\src\\Shiny.Maui.Controls.Skia.Web\\Shiny.Maui.Controls.Skia.Web.csproj",
       "libs\\mauiplatforms\\src\\Shiny.Maui.Controls.Office.Skia\\Shiny.Maui.Controls.Office.Skia.csproj",
       "libs\\mauiplatforms\\src\\Shiny.Maui.Controls.MediaElement.Skia\\Shiny.Maui.Controls.MediaElement.Skia.csproj",
-      "libs\\mauiplatforms\\src\\Shiny.Maui.Controls.Camera.Skia\\Shiny.Maui.Controls.Camera.Skia.csproj"
+      "libs\\mauiplatforms\\src\\Shiny.Maui.Controls.Camera.Skia\\Shiny.Maui.Controls.Camera.Skia.csproj",
+      "libs\\mauiplatforms\\samples\\SampleSkia\\SampleSkia.Linux\\SampleSkia.Linux.csproj",
+      "libs\\mauiplatforms\\samples\\SampleSkia\\SampleSkia.Windows\\SampleSkia.Windows.csproj",
+      "libs\\mauiplatforms\\src\\Platform.Maui.Skia.Linux\\Platform.Maui.Skia.Linux.csproj",
+      "libs\\mauiplatforms\\src\\Platform.Maui.Skia.Linux.Essentials\\Platform.Maui.Skia.Linux.Essentials.csproj",
+      "libs\\mauiplatforms\\src\\Platform.Maui.Skia.Windows\\Platform.Maui.Skia.Windows.csproj",
+      "libs\\mauiplatforms\\src\\Platform.Maui.Skia.Windows.Essentials\\Platform.Maui.Skia.Windows.Essentials.csproj",
+      "libs\\mauiplatforms\\tests\\Platform.Maui.Skia.Tests\\Platform.Maui.Skia.Tests.csproj",
+      "libs\\mauiplatforms\\tests\\Platform.Maui.Skia.Windows.Tests\\Platform.Maui.Skia.Windows.Tests.csproj"
     ]
   }
 }

@@ -41,6 +41,14 @@ public sealed class SkiaRoot : SkiaView
 		SkiaTheme.Changed += OnThemeChanged;
 	}
 
+	readonly SkiaDamage _damage = new();
+	bool _fullDamage = true;
+	double _paintedScale;
+	Size _paintedSize;
+	int _paintedFontGeneration = -1;
+	readonly List<(SKRectI Rect, TimeSpan Time)> _flashes = new();
+	DamageVerifier? _verifier;
+
 	public ISkiaWindowHost Host { get; }
 
 	/// <summary>The window's menu bar (Page.MenuBarItems), above the content when it has items.</summary>
@@ -81,7 +89,12 @@ public sealed class SkiaRoot : SkiaView
 		InvalidateVisual();
 	}
 
-	public void Dispose() => SkiaTheme.Changed -= OnThemeChanged;
+	public void Dispose()
+	{
+		SkiaTheme.Changed -= OnThemeChanged;
+		_verifier?.Dispose();
+		_verifier = null;
+	}
 
 	// ── Content and layers ──────────────────────────────────────────────────
 
@@ -104,6 +117,7 @@ public sealed class SkiaRoot : SkiaView
 	public void PushModal(SkiaView view, IView? page, Action<Rect>? layout)
 	{
 		_modals.Add((view, page, layout));
+		_restoreFocus[view] = FocusedView;
 		_modalLayer.Add(view);
 		if (FocusedView is not null && !view.IsAncestorOf(FocusedView))
 			Focus(null);
@@ -114,12 +128,14 @@ public sealed class SkiaRoot : SkiaView
 	{
 		_modals.RemoveAll(m => m.View == view);
 		_modalLayer.Remove(view);
+		RestoreFocus(view);
 		InvalidateLayout();
 	}
 
 	/// <summary>Shows a node above everything (a dialog, a menu). It lays itself out in <see cref="SkiaOverlay.Layout"/>.</summary>
 	public void ShowOverlay(SkiaOverlay overlay)
 	{
+		_restoreFocus[overlay] = FocusedView;
 		_overlayLayer.Add(overlay);
 		InvalidateLayout();
 	}
@@ -129,7 +145,61 @@ public sealed class SkiaRoot : SkiaView
 		if (overlay.IsAncestorOf(FocusedView) || FocusedView == overlay)
 			Focus(null);
 		_overlayLayer.Remove(overlay);
-		InvalidateVisual();
+		RestoreFocus(overlay);
+	}
+
+	readonly Dictionary<SkiaView, SkiaView?> _restoreFocus = new();
+
+	/// <summary>A dialog, menu or modal page closed: focus goes back where it was before it opened (if that's still there).</summary>
+	void RestoreFocus(SkiaView layer)
+	{
+		if (!_restoreFocus.Remove(layer, out var previous) || FocusedView is not null || previous is null)
+			return;
+		if (previous.Root == this && previous.IsFocusable && previous.IsEffectivelyEnabled && !layer.IsAncestorOf(previous))
+			Focus(previous);
+	}
+
+	/// <summary>
+	/// Closes what Escape closes: the top overlay (a dialog, menu or popup), else the top modal page (as Android's back
+	/// button does). False when nothing closed.
+	/// </summary>
+	public bool DismissTopLayer()
+	{
+		if (_overlayLayer.Children.OfType<SkiaOverlay>().LastOrDefault() is { } top && top.DismissOnEscape())
+			return true;
+		if (_modals.Count == 0 || _modals[^1].Page is not Microsoft.Maui.Controls.Page page)
+			return false;
+		if (!page.SendBackButtonPressed())
+			_ = page.Navigation.PopModalAsync();
+		return true;
+	}
+
+	// ── Requests to assistive technology (through the host bridge's monitor) ─
+
+	/// <summary>The app asked assistive technology for something: <see cref="SkiaSemanticsMonitor"/> relays it to its bridge.</summary>
+	public event EventHandler<SkiaSemanticRequest>? SemanticRequested;
+
+	/// <summary>
+	/// Speaks <paramref name="text"/> through the window's accessibility bridge (SemanticScreenReader.Announce). Returns
+	/// false when no bridge took it (the host's Essentials then announce it their own way).
+	/// </summary>
+	public bool Announce(string text, SkiaLiveSetting politeness = SkiaLiveSetting.Polite)
+	{
+		if (string.IsNullOrEmpty(text))
+			return false;
+		var request = new SkiaSemanticRequest { Kind = SkiaSemanticRequestKind.Announce, Text = text, Politeness = politeness };
+		SemanticRequested?.Invoke(this, request);
+		return request.Handled;
+	}
+
+	/// <summary>Moves the screen reader's cursor to <paramref name="view"/> (SetSemanticFocus); keyboard focus doesn't move.</summary>
+	public bool RequestSemanticFocus(SkiaView view)
+	{
+		if (view.Root != this)
+			return false;
+		var request = new SkiaSemanticRequest { Kind = SkiaSemanticRequestKind.MoveAccessibilityFocus, NodeId = SkiaAccessibility.IdOf(view) };
+		SemanticRequested?.Invoke(this, request);
+		return request.Handled;
 	}
 
 	/// <summary>The layer input and Tab navigation are confined to: the top overlay that is modal, else the top modal page, else the content.</summary>
@@ -175,6 +245,20 @@ public sealed class SkiaRoot : SkiaView
 		return [MenuBar, _contentLayer, _overlayLayer];
 	}
 
+	/// <summary>Identifies the layer assistive technology is confined to: it changes when a modal page or dialog opens or closes.</summary>
+	internal object SemanticLayerKey => ActiveLayer;
+
+	/// <summary>How many layers are stacked over the content (modal pages plus modal overlays): it grows when one opens.</summary>
+	internal int SemanticLayerDepth => _modals.Count + _overlayLayer.Children.OfType<SkiaOverlay>().Count(o => o.IsModal);
+
+	/// <summary>The title of the layer assistive technology is confined to: the dialog's, or the modal page's.</summary>
+	internal string? SemanticLayerTitle => ActiveLayer switch
+	{
+		SkiaOverlay overlay => overlay.Semantics.Description ?? overlay.SemanticText,
+		var layer when layer == _contentLayer => (_contentView as ITitledElement)?.Title,
+		_ => (_modals[^1].Page as ITitledElement)?.Title,
+	};
+
 	/// <summary>
 	/// A screen reader activated the item at <paramref name="position"/> (window units): tap it, as a finger would, so
 	/// every control reacts exactly as it does to touch.
@@ -197,7 +281,35 @@ public sealed class SkiaRoot : SkiaView
 
 	// ── Invalidation and frames ─────────────────────────────────────────────
 
+	/// <summary>
+	/// Asks for a frame that redraws the whole window. Hosts call it when their surface's pixels can't be trusted (a
+	/// resize, a new scale, a recreated GPU context); nodes call <see cref="SkiaView.Invalidate"/> instead.
+	/// </summary>
 	public void InvalidateVisual()
+	{
+		_fullDamage = true;
+		RequestFrame();
+	}
+
+	/// <summary>A node's drawing changed: damage it in the next frame.</summary>
+	internal void InvalidateView(SkiaView view)
+	{
+		if (view == this)
+			_fullDamage = true;
+		else
+			view.PaintDirty = true;
+		RequestFrame();
+	}
+
+	/// <summary>Damage in window units that no node accounts for (a detached node's last area).</summary>
+	internal void AddDamage(SKRect rect)
+	{
+		_damage.Add(rect);
+		RequestFrame();
+	}
+
+	/// <summary>Asks the host for a frame without damaging anything (an animation step that invalidates what it moves).</summary>
+	internal void RequestFrame()
 	{
 		if (_frameRequested || _rendering)
 		{
@@ -214,13 +326,13 @@ public sealed class SkiaRoot : SkiaView
 	public new void InvalidateLayout()
 	{
 		_layoutDirty = true;
-		InvalidateVisual();
+		RequestFrame();
 	}
 
 	public new void RequestAnimationFrame(Action<TimeSpan> callback)
 	{
 		_frameCallbacks.Add(callback);
-		InvalidateVisual();
+		RequestFrame();
 	}
 
 	/// <summary>The host's window was resized or moved to a display with another scale.</summary>
@@ -230,6 +342,7 @@ public sealed class SkiaRoot : SkiaView
 		Frame = new Rect(0, 0, size.Width, size.Height);
 		_contentLayer.Frame = _modalLayer.Frame = _overlayLayer.Frame = Frame;
 		VirtualWindow?.FrameChanged(Host is ISkiaPositionedWindowHost positioned ? positioned.WindowFrame : new Rect(0, 0, size.Width, size.Height));
+		_fullDamage = true;
 		InvalidateLayout();
 	}
 
@@ -291,18 +404,45 @@ public sealed class SkiaRoot : SkiaView
 	}
 
 	/// <summary>
-	/// Draws a frame. The host calls it after <see cref="ISkiaWindowHost.RequestFrame"/>, with a canvas over the
-	/// window's surface in device pixels.
+	/// Draws a whole frame. The host calls it after <see cref="ISkiaWindowHost.RequestFrame"/>, with a canvas over the
+	/// window's surface in device pixels. For a surface whose pixels persist between frames, call
+	/// <see cref="RenderFrameRetained"/> instead: it repaints only what changed.
 	/// </summary>
-	public void RenderFrame(SKCanvas canvas)
+	public void RenderFrame(SKCanvas canvas) => RenderFrameRetained(canvas, contentPreserved: false);
+
+	/// <summary>
+	/// Draws a frame into a canvas whose pixels are still those of the last frame this window drew into it (an
+	/// offscreen surface the host keeps and copies to the screen, or a swap chain that preserves its buffers),
+	/// repainting only the damage: what nodes invalidated, and where nodes moved, appeared or disappeared.
+	/// </summary>
+	/// <param name="canvas">The window's surface in device pixels; it may be translated (safe-area insets).</param>
+	/// <param name="contentPreserved">
+	/// False when the pixels can't be trusted (a new or resized surface, a recreated GPU context, another window drawn
+	/// into it): the whole window is drawn. A host passes true only for the same surface it drew the last frame into.
+	/// </param>
+	/// <returns>What was repainted, in the scene's device pixels; empty when nothing changed.</returns>
+	public SkiaFrameDamage RenderFrameRetained(SKCanvas canvas, bool contentPreserved)
 	{
-		canvas.Clear(SkiaTheme.Current.Background);
-		RenderInto(canvas);
+		var damage = default(SkiaFrameDamage);
+		_frameRequested = false;
+		_rendering = true;
+		_frameAgain = false;
+		try
+		{
+			BeginFrame();
+			damage = Paint(canvas, contentPreserved, clearOutside: true);
+		}
+		finally
+		{
+			_rendering = false;
+		}
+		EndFrame();
+		return damage;
 	}
 
 	/// <summary>
 	/// Draws a frame into <paramref name="canvas"/> where it stands (translated and clipped by the caller), over this
-	/// window's bounds only: how a host shows a window inside another (the browser's framed windows).
+	/// window's bounds only: how a host shows a window inside another (the browser's framed windows). Always whole.
 	/// </summary>
 	public void RenderInto(SKCanvas canvas)
 	{
@@ -311,32 +451,35 @@ public sealed class SkiaRoot : SkiaView
 		_frameAgain = false;
 		try
 		{
-			if (_frameCallbacks.Count > 0)
-			{
-				var callbacks = _frameCallbacks.ToArray();
-				_frameCallbacks.Clear();
-				var now = _clock.Elapsed;
-				foreach (var callback in callbacks)
-					SafeInvoke(callback, now);
-			}
-
-			// Layout may run twice: a pass can ask for another (text that wrapped, a scroll view's content).
-			UpdateLayout();
-			UpdateLayout();
-
-			var save = canvas.Save();
-			canvas.Scale((float)Host.Scale);
-			using (var background = new SKPaint { Color = SkiaTheme.Current.Background })
-				canvas.DrawRect(Bounds.ToSKRect(), background);
-			foreach (var layer in Children)
-				layer.Render(canvas);
-			canvas.RestoreToCount(save);
+			BeginFrame();
+			Paint(canvas, contentPreserved: false, clearOutside: false);
 		}
 		finally
 		{
 			_rendering = false;
 		}
+		EndFrame();
+	}
 
+	/// <summary>Runs the frame's animation callbacks and layout.</summary>
+	void BeginFrame()
+	{
+		if (_frameCallbacks.Count > 0)
+		{
+			var callbacks = _frameCallbacks.ToArray();
+			_frameCallbacks.Clear();
+			var now = _clock.Elapsed;
+			foreach (var callback in callbacks)
+				SafeInvoke(callback, now);
+		}
+
+		// Layout may run twice: a pass can ask for another (text that wrapped, a scroll view's content).
+		UpdateLayout();
+		UpdateLayout();
+	}
+
+	void EndFrame()
+	{
 		try
 		{
 			FrameRendered?.Invoke(this, EventArgs.Empty);
@@ -355,8 +498,146 @@ public sealed class SkiaRoot : SkiaView
 	}
 
 	/// <summary>
+	/// The paint pass and the drawing: works out the damage, then draws the whole window or only the nodes that
+	/// intersect each damaged rectangle, clipped to it.
+	/// </summary>
+	SkiaFrameDamage Paint(SKCanvas canvas, bool contentPreserved, bool clearOutside)
+	{
+		var started = SkiaFrameStats.Enabled ? Stopwatch.GetTimestamp() : 0;
+		var scale = Host.Scale;
+		var width = Math.Max(1, (int)Math.Ceiling(Width * scale));
+		var height = Math.Max(1, (int)Math.Ceiling(Height * scale));
+
+		if (!contentPreserved || !SkiaRenderDebug.DamageTracking || scale != _paintedScale || Frame.Size != _paintedSize || _paintedFontGeneration != SkiaFonts.Generation)
+			_fullDamage = true;
+		_paintedScale = scale;
+		_paintedSize = Frame.Size;
+		_paintedFontGeneration = SkiaFonts.Generation;
+
+		UpdatePaintRects();
+		_damage.Full |= _fullDamage;
+		_fullDamage = false;
+		if (_damage.Trace is not null)
+			Console.Error.WriteLine($"[skia-damage-trace] {(_damage.Full ? "full" : _damage.Describe())}");
+		var nodes = _damage.NodeCount;
+		var rects = _damage.Resolve(scale, width, height);
+		_damage.Reset();
+
+		// SKIA_DEBUG_DAMAGE: the tints of earlier frames are repainted away along with this frame's damage (but only
+		// this frame's damage gets a new tint).
+		var now = _clock.Elapsed;
+		var fresh = rects;
+		_flashes.RemoveAll(f => now - f.Time > FlashDuration);
+		if (rects is not null && _flashes.Count > 0)
+			rects = SkiaDamage.Combine(rects, _flashes.Select(f => f.Rect), width, height);
+
+		var window = new SKRectI(0, 0, width, height);
+		var result = rects is null
+			? new SkiaFrameDamage(true, null, window)
+			: new SkiaFrameDamage(false, rects, rects.Length == 0 ? SKRectI.Empty : rects.Aggregate(SKRectI.Union));
+		SkiaFrameStats.NodesDrawn = 0;
+		DrawDamage(canvas, rects, scale, clearOutside);
+		var drawn = SkiaFrameStats.NodesDrawn;
+
+		if (SkiaRenderDebug.VerifyDamage)
+		{
+			_verifier ??= new DamageVerifier();
+			_verifier.Check(this, rects, scale, width, height);
+		}
+
+		if (SkiaRenderDebug.FlashDamage)
+		{
+			foreach (var rect in fresh ?? [])
+				_flashes.Add((rect, now));
+			if (_flashes.Count > 0)
+			{
+				DrawFlashes(canvas, now);
+				// Keep drawing until the tints have faded.
+				_frameAgain = true;
+			}
+		}
+
+		if (SkiaFrameStats.Enabled)
+		{
+			var coverage = rects is null ? 1 : rects.Sum(r => (double)r.Width * r.Height) / ((double)width * height);
+			SkiaFrameStats.RecordFrame(this, Stopwatch.GetElapsedTime(started).TotalMilliseconds, drawn, nodes, result, coverage);
+		}
+		return result;
+	}
+
+	/// <summary>Draws the window (<paramref name="rects"/> null) or each damaged rectangle, clipped to it.</summary>
+	internal void DrawDamage(SKCanvas canvas, SKRectI[]? rects, double scale, bool clearOutside)
+	{
+		var s = (float)scale;
+		var background = SkiaTheme.Current.Background;
+		if (rects is null)
+		{
+			// Clear ignores the matrix: strips a host leaves around the scene (safe areas) get the background too.
+			if (clearOutside)
+				canvas.Clear(background);
+			var save = canvas.Save();
+			canvas.Scale(s);
+			using (var paint = new SKPaint { Color = background })
+				canvas.DrawRect(Bounds.ToSKRect(), paint);
+			foreach (var layer in Children)
+				layer.Render(canvas, null);
+			canvas.RestoreToCount(save);
+			return;
+		}
+
+		using var fill = new SKPaint { Color = background, BlendMode = SKBlendMode.Src };
+		foreach (var rect in rects)
+		{
+			var save = canvas.Save();
+			var device = SKRect.Create(rect.Left, rect.Top, rect.Width, rect.Height);
+			canvas.ClipRect(device, SKClipOperation.Intersect, antialias: false);
+			canvas.DrawRect(device, fill);
+			canvas.Scale(s);
+			var cull = new SKRect(rect.Left / s, rect.Top / s, rect.Right / s, rect.Bottom / s);
+			foreach (var layer in Children)
+				layer.Render(canvas, cull);
+			canvas.RestoreToCount(save);
+		}
+	}
+
+	static readonly TimeSpan FlashDuration = TimeSpan.FromMilliseconds(250);
+
+	/// <summary>SKIA_DEBUG_DAMAGE: tints the rectangles repainted lately, fading out.</summary>
+	void DrawFlashes(SKCanvas canvas, TimeSpan now)
+	{
+		using var paint = new SKPaint { Style = SKPaintStyle.Fill };
+		using var outline = new SKPaint { Style = SKPaintStyle.Stroke, StrokeWidth = 2 };
+		foreach (var (rect, time) in _flashes)
+		{
+			var fade = 1 - Math.Clamp((now - time) / FlashDuration, 0, 1);
+			paint.Color = new SKColor(255, 0, 160, (byte)(90 * fade));
+			outline.Color = new SKColor(255, 0, 160, (byte)(200 * fade));
+			var r = SKRect.Create(rect.Left, rect.Top, rect.Width, rect.Height);
+			canvas.DrawRect(r, paint);
+			r.Inflate(-1, -1);
+			canvas.DrawRect(r, outline);
+		}
+	}
+
+	/// <summary>Runs the paint pass over every layer: each node's painted area now, and the damage since last frame.</summary>
+	void UpdatePaintRects()
+	{
+		var window = Bounds.ToSKRect();
+		if (PaintDirty || window != PaintRect)
+		{
+			_damage.Full = true;
+			PaintDirty = false;
+		}
+		PaintRect = window;
+		var subtree = window;
+		foreach (var layer in Children)
+			subtree = SkiaDamage.Union(subtree, layer.UpdatePaint(_damage, SKMatrix.Identity, window, window, 0));
+		SubtreePaintRect = subtree;
+	}
+
+	/// <summary>
 	/// Draws the window into a CPU bitmap, at the host's scale unless another is given. The scene doesn't depend on
-	/// its host's GPU surface, so tests and tooling can capture any window this way.
+	/// its host's GPU surface, so tests and tooling can capture any window this way. Always the whole window.
 	/// </summary>
 	public SKImage Snapshot(double? scale = null)
 	{
@@ -368,7 +649,7 @@ public sealed class SkiaRoot : SkiaView
 		canvas.Clear(SkiaTheme.Current.Background);
 		canvas.Scale(s);
 		foreach (var layer in Children)
-			layer.Render(canvas);
+			layer.Render(canvas, null);
 		return surface.Snapshot();
 	}
 
@@ -385,6 +666,15 @@ public sealed class SkiaRoot : SkiaView
 	}
 
 	// ── Focus ───────────────────────────────────────────────────────────────
+
+	void SetShowFocusRings(bool value)
+	{
+		if (ShowFocusRings == value)
+			return;
+		ShowFocusRings = value;
+		// The focused control draws its ring only while this is set.
+		FocusedView?.Invalidate();
+	}
 
 	public void Focus(SkiaView? view)
 	{
@@ -438,7 +728,7 @@ public sealed class SkiaRoot : SkiaView
 
 	IEnumerable<SkiaView> FocusableViews(SkiaView view)
 	{
-		if (!view.IsVisible || !view.IsEnabled)
+		if (!view.IsVisible || !view.IsEnabled || view.Opacity <= 0)
 			yield break;
 		if (view.IsFocusable)
 			yield return view;
@@ -449,9 +739,26 @@ public sealed class SkiaRoot : SkiaView
 		}
 	}
 
+	/// <summary>
+	/// The Tab order of the active layer: focusable views in reading order, sorted by TabIndex (ties keep reading order),
+	/// without IsTabStop=false views, and with each group of radio buttons or list items as one stop (arrow keys move
+	/// inside it).
+	/// </summary>
+	internal List<SkiaView> TabOrder()
+	{
+		var focused = FocusedView;
+		return FocusableViews(ActiveLayer)
+			.Where(v => v == focused || (v.IsTabStop && IsGroupEntry(v)))
+			.Select((v, i) => (View: v, Index: i))
+			.OrderBy(x => x.View.TabIndex)
+			.ThenBy(x => x.Index)
+			.Select(x => x.View)
+			.ToList();
+	}
+
 	void MoveFocus(bool backwards)
 	{
-		var focusable = FocusableViews(ActiveLayer).ToList();
+		var focusable = TabOrder();
 		if (focusable.Count == 0)
 			return;
 		var index = FocusedView is null ? -1 : focusable.IndexOf(FocusedView);
@@ -459,6 +766,88 @@ public sealed class SkiaRoot : SkiaView
 			? focusable[index <= 0 ? focusable.Count - 1 : index - 1]
 			: focusable[(index + 1) % focusable.Count];
 		Focus(next);
+		if (next.IsFocused)
+			SkiaAccessibility.ShowOnScreen(next);
+	}
+
+	static SkiaSemanticRole RoleOf(SkiaView view) => view.Semantics.RoleOverride ?? view.Semantics.Role;
+
+	/// <summary>Radio buttons and list items move focus among their siblings with the arrow keys (one Tab stop per group).</summary>
+	static bool IsRovingMember(SkiaView view) => RoleOf(view) is SkiaSemanticRole.RadioButton or SkiaSemanticRole.ListItem or SkiaSemanticRole.Cell;
+
+	/// <summary>The focusable siblings of a roving view with its role, in order (data index for list items, else reading order).</summary>
+	static List<SkiaView> GroupOf(SkiaView view)
+	{
+		var role = RoleOf(view);
+		var siblings = view.Parent?.Children ?? [view];
+		return siblings
+			.Where(s => s.IsFocusable && s.IsVisible && s.IsEffectivelyEnabled && RoleOf(s) == role)
+			.Select((s, i) => (View: s, Index: s.SemanticCollectionItem?.Index ?? i))
+			.OrderBy(x => x.Index)
+			.Select(x => x.View)
+			.ToList();
+	}
+
+	bool IsGroupEntry(SkiaView view)
+	{
+		if (!IsRovingMember(view))
+			return true;
+		var group = GroupOf(view);
+		var entry = group.FirstOrDefault(v => v == FocusedView)
+			?? group.FirstOrDefault(v => v.SemanticChecked == true || v.SemanticSelected == true)
+			?? group.FirstOrDefault();
+		return entry == view;
+	}
+
+	/// <summary>Arrow keys (and Home / End) inside a group of radio buttons or list items; a radio button is checked as it gets focus.</summary>
+	bool MoveInGroup(SkiaView focused, string key)
+	{
+		var group = GroupOf(focused);
+		var index = group.IndexOf(focused);
+		if (index < 0)
+			return false;
+		var item = focused.SemanticCollectionItem;
+		var columns = item is { Column: >= 0 } && focused.Parent?.SemanticCollection is { ColumnCount: > 1 } collection ? collection.ColumnCount : 1;
+		var rtl = focused.IsRightToLeft;
+		var step = key switch
+		{
+			"ArrowLeft" => rtl ? 1 : -1,
+			"ArrowRight" => rtl ? -1 : 1,
+			"ArrowUp" => -columns,
+			"ArrowDown" => columns,
+			_ => 0,
+		};
+		var dataIndex = item?.Index ?? index;
+		var count = item?.SetSize ?? group.Count;
+		var target = key switch
+		{
+			"Home" => 0,
+			"End" => count - 1,
+			_ => Math.Clamp(dataIndex + step, 0, Math.Max(0, count - 1)),
+		};
+		if (target == dataIndex)
+			return true;
+		var next = item is null ? group[Math.Clamp(target, 0, group.Count - 1)] : FindItem(focused.Parent, target);
+		if (next is null)
+			return false;
+		SetShowFocusRings(true);
+		Focus(next);
+		SkiaAccessibility.ShowOnScreen(next);
+		if (RoleOf(next) == SkiaSemanticRole.RadioButton && next.SemanticChecked != true)
+			SkiaAccessibility.Perform(this, SkiaAccessibility.IdOf(next), SkiaSemanticAction.Activate);
+		return true;
+	}
+
+	/// <summary>The realized item with data index <paramref name="index"/> in a list, realizing it first when it isn't.</summary>
+	SkiaView? FindItem(SkiaView? list, int index)
+	{
+		SkiaView? Realized() => list?.Children.FirstOrDefault(c => c.SemanticCollectionItem?.Index == index && c.IsFocusable);
+		if (Realized() is { } found)
+			return found;
+		if (list is null || !list.SemanticScrollToIndex(index))
+			return null;
+		UpdateLayout();
+		return Realized();
 	}
 
 	// ── Pointer input (from the host, in window coordinates) ────────────────
@@ -534,7 +923,7 @@ public sealed class SkiaRoot : SkiaView
 			e.Position = ancestors[i].FromRoot(position);
 			ancestors[i].RaisePreviewPointerPressed(e);
 		}
-		ShowFocusRings = false;
+		SetShowFocusRings(false);
 
 		var state = new PointerState { Target = target };
 		_pointers[id] = state;
@@ -543,7 +932,8 @@ public sealed class SkiaRoot : SkiaView
 		if (state.Capture is { } captured && captured.IsEffectivelyEnabled)
 		{
 			captured.IsPressed = true;
-			captured.Invalidate();
+			if (captured.DrawsPointerState)
+				captured.Invalidate();
 		}
 		return handler is not null;
 	}
@@ -562,7 +952,8 @@ public sealed class SkiaRoot : SkiaView
 					capture.IsPressed = false;
 					e.Position = capture.FromRoot(position);
 					capture.RaisePointerCanceled(e);
-					capture.Invalidate();
+					if (capture.DrawsPointerState)
+						capture.Invalidate();
 					state.Capture = capture = interceptor;
 					state.Intercepted = true;
 				}
@@ -631,7 +1022,8 @@ public sealed class SkiaRoot : SkiaView
 			e.Position = capture.FromRoot(position);
 			capture.IsPressed = false;
 			capture.RaisePointerReleased(e);
-			capture.Invalidate();
+			if (capture.DrawsPointerState)
+				capture.Invalidate();
 			handled = true;
 		}
 		if (state?.Watchers is { } watchers)
@@ -656,7 +1048,8 @@ public sealed class SkiaRoot : SkiaView
 			var e = new SkiaPointerEventArgs(id, Point.Zero, SkiaPointerDevice.Mouse, SkiaPointerButtons.None, SkiaKeyModifiers.None);
 			capture.IsPressed = false;
 			capture.RaisePointerCanceled(e);
-			capture.Invalidate();
+			if (capture.DrawsPointerState)
+				capture.Invalidate();
 		}
 	}
 
@@ -702,14 +1095,16 @@ public sealed class SkiaRoot : SkiaView
 			left.IsPointerOver = false;
 			e.Position = left.FromRoot(position);
 			left.RaisePointerExited(e);
-			left.Invalidate();
+			if (left.DrawsPointerState)
+				left.Invalidate();
 		}
 		foreach (var entered in Enumerable.Reverse(chain).Where(v => !_hoverChain.Contains(v)).ToList())
 		{
 			entered.IsPointerOver = true;
 			e.Position = entered.FromRoot(position);
 			entered.RaisePointerEntered(e);
-			entered.Invalidate();
+			if (entered.DrawsPointerState)
+				entered.Invalidate();
 		}
 		_hoverChain.Clear();
 		_hoverChain.AddRange(chain);
@@ -727,7 +1122,8 @@ public sealed class SkiaRoot : SkiaView
 		{
 			left.IsPointerOver = false;
 			left.RaisePointerExited(e);
-			left.Invalidate();
+			if (left.DrawsPointerState)
+				left.Invalidate();
 		}
 		_hoverChain.Clear();
 		Host.SetCursor(SkiaCursor.Default);
@@ -768,12 +1164,18 @@ public sealed class SkiaRoot : SkiaView
 
 		if (key == "Tab" && !modifiers.HasFlag(SkiaKeyModifiers.Control) && !modifiers.HasFlag(SkiaKeyModifiers.Meta))
 		{
-			ShowFocusRings = true;
+			SetShowFocusRings(true);
 			MoveFocus(modifiers.HasFlag(SkiaKeyModifiers.Shift));
 			return true;
 		}
-		if (key == "Escape" && _overlayLayer.Children.OfType<SkiaOverlay>().LastOrDefault() is { } top && top.DismissOnEscape())
-			return true;
+		var plain = (modifiers & ~SkiaKeyModifiers.Shift) == SkiaKeyModifiers.None;
+		if (plain && key is "ArrowUp" or "ArrowDown" or "ArrowLeft" or "ArrowRight" or "Home" or "End" && FocusedView is { } member && IsRovingMember(member))
+			return MoveInGroup(member, key);
+		// Enter / Space on a view whose meaning is a tap gesture (a card, a list item) taps it.
+		if (plain && key is " " or "Enter" && !isRepeat && FocusedView?.Semantics.Tap is { } tap)
+			return tap();
+		if (key == "Escape")
+			return DismissTopLayer();
 		return false;
 	}
 

@@ -45,7 +45,12 @@ public sealed class MacSkiaWindowHost : ISkiaWindowHost, ISkiaPositionedWindowHo
 
 	internal SkiaRoot? Root => _root;
 
-	public void Attach(SkiaRoot root) => _root = root;
+	public void Attach(SkiaRoot root)
+	{
+		_root = root;
+		_view.Accessibility?.Dispose();
+		_view.Accessibility = new MacAccessibility(_view, root);
+	}
 
 	MacFlippedView? _overlay;
 
@@ -182,6 +187,8 @@ public sealed class MacSkiaWindowHost : ISkiaWindowHost, ISkiaPositionedWindowHo
 		public override void WillClose(NSNotification notification)
 		{
 			host._closing = true;
+			host._view.Accessibility?.Dispose();
+			host._view.Accessibility = null;
 			if (host._root is { } root)
 				host._application.OnWindowClosed(root);
 		}
@@ -214,6 +221,8 @@ sealed class SkiaMetalView : MTKView, IMTKViewDelegate, INSTextInputClient
 	readonly GRContext _context;
 	// Lets video and camera frames be wrapped as textures on this view's context while it draws.
 	readonly AppleMetalFrame _gpuFrame;
+	// The last frame, kept for partial repaints.
+	readonly SkiaRetainedSurface _retained = new() { ColorType = SKColorType.Bgra8888 };
 	NSTrackingArea? _tracking;
 	NSCursor _cursor = NSCursor.ArrowCursor;
 
@@ -243,6 +252,31 @@ sealed class SkiaMetalView : MTKView, IMTKViewDelegate, INSTextInputClient
 
 	public override bool AcceptsFirstMouse(NSEvent? theEvent) => true;
 
+	// ── Accessibility: the drawn scene's items as this view's children (see MacAccessibility) ──
+
+	internal MacAccessibility? Accessibility { get; set; }
+
+	public override NSObject[]? AccessibilityChildren
+	{
+		get
+		{
+			var native = base.AccessibilityChildren ?? [];
+			return Accessibility is { } bridge ? [.. bridge.Children, .. native] : native;
+		}
+		set => base.AccessibilityChildren = value;
+	}
+
+	public override NSObject GetAccessibilityHitTest(CGPoint point)
+	{
+		var native = base.GetAccessibilityHitTest(point);
+		// A native view placed over the canvas (a web view) wins where it is.
+		if (native is not null && native != this)
+			return native;
+		return Accessibility?.HitTest(point) ?? this;
+	}
+
+	public override NSObject GetAccessibilityFocusedUIElement() => Accessibility?.Focused ?? base.GetAccessibilityFocusedUIElement();
+
 	internal void UpdateDrawableSize()
 	{
 		var scale = Window?.BackingScaleFactor ?? 2;
@@ -260,24 +294,40 @@ sealed class SkiaMetalView : MTKView, IMTKViewDelegate, INSTextInputClient
 		var size = DrawableSize;
 		if (size.Width <= 0 || size.Height <= 0)
 			return;
-		var drawable = CurrentDrawable;
-		if (drawable is null)
-			return;
+		var started = System.Diagnostics.Stopwatch.GetTimestamp();
+		var width = (int)size.Width;
+		var height = (int)size.Height;
 
-		using var target = new GRBackendRenderTarget((int)size.Width, (int)size.Height, new GRMtlTextureInfo(drawable.Texture));
-		using var surface = SKSurface.Create(_context, target, GRSurfaceOrigin.TopLeft, SKColorType.Bgra8888);
-		if (surface is null)
-			return;
+		// The scene repaints its damage into a texture that keeps the last frame (a drawable's contents are undefined),
+		// then the whole texture is copied to the drawable. Nothing damaged: nothing is presented.
+		var offscreen = _retained.Acquire(width, height, info => SKSurface.Create(_context, true, info, 0, GRSurfaceOrigin.TopLeft), out var preserved);
+		var damage = default(SkiaFrameDamage);
 		try
 		{
 			using (SkiaGpuFrame.Enter(_gpuFrame))
-				root.RenderFrame(surface.Canvas);
+			{
+				if (offscreen is not null)
+					damage = root.RenderFrameRetained(offscreen.Canvas, preserved);
+			}
 		}
 		catch (Exception ex)
 		{
+			_retained.Invalidate();
 			SkiaDiagnostics.ReportUnhandled("frame", ex);
 		}
-		surface.Flush();
+		offscreen?.Flush();
+
+		var drawable = offscreen is null || !damage.IsEmpty ? CurrentDrawable : null;
+		if (drawable is not null)
+		{
+			using var target = new GRBackendRenderTarget(width, height, new GRMtlTextureInfo(drawable.Texture));
+			using var surface = SKSurface.Create(_context, target, GRSurfaceOrigin.TopLeft, SKColorType.Bgra8888);
+			if (surface is not null && offscreen is not null)
+				_retained.Present(surface.Canvas);
+			else if (surface is not null)
+				DrawDirect(root, surface.Canvas);
+			surface?.Flush();
+		}
 		_context.Flush();
 
 		var commands = _queue.CommandBuffer();
@@ -285,8 +335,24 @@ sealed class SkiaMetalView : MTKView, IMTKViewDelegate, INSTextInputClient
 		_gpuFrame.Commit(commands);
 		if (commands is not null)
 		{
-			commands.PresentDrawable(drawable);
+			if (drawable is not null)
+				commands.PresentDrawable(drawable);
 			commands.Commit();
+		}
+		SkiaFrameStats.RecordHostFrame(root, System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds);
+	}
+
+	/// <summary>No offscreen texture could be made: the whole scene straight into the drawable.</summary>
+	void DrawDirect(SkiaRoot root, SKCanvas canvas)
+	{
+		try
+		{
+			using (SkiaGpuFrame.Enter(_gpuFrame))
+				root.RenderFrame(canvas);
+		}
+		catch (Exception ex)
+		{
+			SkiaDiagnostics.ReportUnhandled("frame", ex);
 		}
 	}
 

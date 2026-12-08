@@ -18,12 +18,15 @@
         <InternalsVisibleTo Include="Platform.Maui.Skia.MacOS" />
         <InternalsVisibleTo Include="Platform.Maui.Skia.iOS" />
         <InternalsVisibleTo Include="Platform.Maui.Skia.Android" />
+        <InternalsVisibleTo Include="Platform.Maui.Skia.Linux" />
         <InternalsVisibleTo Include="Platform.Maui.Skia.Tests" />
     </ItemGroup>
 
     <ItemGroup>
         <PackageReference Include="Microsoft.Maui.Controls" Version="$(MauiVersion)" />
         <PackageReference Include="SkiaSharp" Version="$(SkiaBackendSkiaSharpVersion)" />
+        <!-- HarfBuzz text shaping (ligatures, kerning, complex scripts). Each host adds its native assets. -->
+        <PackageReference Include="HarfBuzzSharp" Version="$(SkiaBackendHarfBuzzSharpVersion)" />
         <!-- SkiaCanvas (ICanvas over SKCanvas) for GraphicsView, and PathF to SKPath for shapes. -->
         <PackageReference Include="Microsoft.Maui.Graphics.Skia" Version="$(MauiVersion)" />
     </ItemGroup>

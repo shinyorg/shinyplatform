@@ -6,6 +6,9 @@ namespace Microsoft.Maui.Platform.Skia.Controls;
 /// <summary>Shared behavior of small interactive controls: focusable, click to activate, Space to toggle, an animated 0..1 state.</summary>
 public abstract class SkiaToggleBase : SkiaView
 {
+	// It draws its own focus indicator.
+	protected internal override bool DrawsDefaultFocusRing => false;
+
 	double _progress;
 	double _target;
 	TimeSpan _animationStart = TimeSpan.MinValue;
@@ -247,6 +250,9 @@ public class SkiaSwitchView : SkiaToggleBase
 
 public class SkiaSliderView : SkiaView
 {
+	// It draws its own focus indicator.
+	protected internal override bool DrawsDefaultFocusRing => false;
+
 	double _value;
 	double _minimum;
 	double _maximum = 1;
@@ -273,6 +279,14 @@ public class SkiaSliderView : SkiaView
 
 	protected internal override string? SemanticValue => _value.ToString("0.##", System.Globalization.CultureInfo.CurrentCulture);
 	public double Value { get => _value; set => Set(ref _value, value); }
+
+	protected internal override SkiaSemanticRange? SemanticRange => new(_minimum, _maximum, _value);
+
+	protected internal override bool SemanticSetValue(double value)
+	{
+		Change(value);
+		return true;
+	}
 
 	double Fraction => _maximum > _minimum ? Math.Clamp((_value - _minimum) / (_maximum - _minimum), 0, 1) : 0;
 
@@ -391,6 +405,8 @@ public class SkiaProgressView : SkiaView
 	public double Progress { get => _progress; set => Set(ref _progress, Math.Clamp(value, 0, 1)); }
 
 	protected internal override string? SemanticValue => _progress.ToString("P0", System.Globalization.CultureInfo.CurrentCulture);
+
+	protected internal override SkiaSemanticRange? SemanticRange => new(0, 1, _progress);
 	public Color? ProgressColor { get; set; }
 
 	public override Size Measure(double widthConstraint, double heightConstraint)
@@ -423,6 +439,11 @@ public class SkiaActivityIndicatorView : SkiaView
 	{
 		Semantics.Role = SkiaSemanticRole.ProgressBar;
 	}
+
+	// An indeterminate progress bar, busy while it runs.
+	protected internal override bool SemanticIsBusy => _isRunning;
+
+	protected internal override string? SemanticText => _isRunning ? "In progress" : null;
 
 	public Color? Color { get; set; }
 

@@ -19,6 +19,10 @@
         <SkiaSharpVersion>4.151.1</SkiaSharpVersion>
         <!-- The Skia-drawn backend (Platform.Maui.Skia*): Graphite (Metal/Vulkan/Dawn) and the WebGPU wasm build need 4.157+. -->
         <SkiaBackendSkiaSharpVersion>4.159.0</SkiaBackendSkiaSharpVersion>
+        <!-- Text shaping in the Skia backend: the HarfBuzzSharp that SkiaSharp.HarfBuzz $(SkiaBackendSkiaSharpVersion) pairs with (each host adds its native assets). -->
+        <SkiaBackendHarfBuzzSharpVersion>15.0.0.100</SkiaBackendHarfBuzzSharpVersion>
+        <!-- GTK 4 bindings for the Skia Linux host (Platform.Maui.Skia.Linux). -->
+        <GirCoreVersion>0.8.1</GirCoreVersion>
 
         <!--
             The tvOS and web packages share one version. NextVersion is the next release:
