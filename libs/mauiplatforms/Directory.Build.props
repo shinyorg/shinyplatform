@@ -17,6 +17,8 @@
         <MauiVersion>11.0.10</MauiVersion>
         <ShinyControlsVersion>3.1.1</ShinyControlsVersion>
         <SkiaSharpVersion>4.151.1</SkiaSharpVersion>
+        <!-- The Skia-drawn backend (Platform.Maui.Skia*): Graphite (Metal/Vulkan/Dawn) and the WebGPU wasm build need 4.157+. -->
+        <SkiaBackendSkiaSharpVersion>4.159.0</SkiaBackendSkiaSharpVersion>
 
         <!--
             The tvOS and web packages share one version. NextVersion is the next release:
@@ -33,12 +35,29 @@
         <Version>$(PlatformsPackageVersion)</Version>
         <TvOSPackageVersion>$(PlatformsPackageVersion)</TvOSPackageVersion>
         <WebPackageVersion>$(PlatformsPackageVersion)</WebPackageVersion>
+
+        <!--
+            The Skia-drawn backend (Platform.Maui.Skia*) has its own version, apart from tvOS and web:
+            - pushing a tag mauiplatforms/skia-vX.Y.Z publishes exactly X.Y.Z of the Skia packages only (SkiaReleaseVersion, set by CI)
+            - a mauiplatforms/vX.Y.Z tag never publishes them, and a skia-v tag never publishes tvOS or web
+            - other builds are $(SkiaNextVersion)-$(PreviewLabel)
+        -->
+        <SkiaNextVersion>0.1.0</SkiaNextVersion>
+        <SkiaPackageVersion Condition="'$(SkiaReleaseVersion)' != ''">$(SkiaReleaseVersion)</SkiaPackageVersion>
+        <SkiaPackageVersion Condition="'$(SkiaReleaseVersion)' == ''">$(SkiaNextVersion)-$(PreviewLabel)</SkiaPackageVersion>
+        <IsSkiaPackage>$(MSBuildProjectName.StartsWith('Platform.Maui.Skia'))</IsSkiaPackage>
         <Description>MAUI Platforms</Description>
         <PackageProjectUrl>https://github.com/shinyorg/shinyplatform/tree/main/libs/mauiplatforms</PackageProjectUrl>
         <PackageReleaseNotes>https://github.com/shinyorg/shinyplatform</PackageReleaseNotes>
         <PackageTags>shiny maui platforms essentials tvos web</PackageTags>
         <Authors>aritchie;redth</Authors>
 
+    </PropertyGroup>
+
+    <!-- The Skia packages carry their own version, and get their own readme on nuget.org. -->
+    <PropertyGroup Condition="'$(IsSkiaPackage)' == 'true'">
+        <Version>$(SkiaPackageVersion)</Version>
+        <ShinyPackageReadme>$(MSBuildThisFileDirectory)docs/skia/nuget-readme.md</ShinyPackageReadme>
     </PropertyGroup>
 
     <PropertyGroup Condition="'$(Configuration)' == 'Release'">

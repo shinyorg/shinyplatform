@@ -1,5 +1,5 @@
-name: "🐛 MAUI Platforms (tvOS, Web): Bug report"
-description: "Platform.Maui.TvOS and Platform.Maui.Web heads for .NET MAUI"
+name: "🐛 MAUI Platforms (tvOS, Web, Skia): Bug report"
+description: "Platform.Maui.TvOS, Platform.Maui.Web and Platform.Maui.Skia backends for .NET MAUI"
 title: "[mauiplatforms] [Bug]: "
 labels: ["bug"]
 body:
@@ -26,6 +26,15 @@ body:
         - "Web essentials (Platform.Maui.Essentials.Web)"
         - "Web maps (Platform.Maui.Web.Maps)"
         - "Web SkiaSharp (Platform.Maui.Web.SkiaSharp)"
+        - "Skia core (Platform.Maui.Skia)"
+        - "Skia macOS host (Platform.Maui.Skia.MacOS)"
+        - "Skia macOS essentials (Platform.Maui.Skia.MacOS.Essentials)"
+        - "Skia iOS host (Platform.Maui.Skia.iOS)"
+        - "Skia Android host (Platform.Maui.Skia.Android)"
+        - "Skia web host (Platform.Maui.Skia.Web)"
+        - "Skia web essentials (Platform.Maui.Skia.Web.Essentials)"
+        - "Skia maps (Platform.Maui.Skia.Maps)"
+        - "Skia SkiaSharp (Platform.Maui.Skia.SkiaSharp)"
         - "Not sure / other"
     validations:
       required: true

@@ -10,7 +10,7 @@ Custom .NET MAUI backends for platforms MAUI doesn't officially support: **Apple
 the **web** (WebAssembly, rendering real DOM elements, without Blazor). A third backend, **Skia**, draws the whole UI
 itself on macOS, iOS, Android and the web: the same pixels everywhere ([beta](#skia-drawn-backend-macos-ios-android-web)).
 
-**▶ Try the web sample live: [shinyorg.github.io/mauiplatforms](https://shinyorg.github.io/mauiplatforms/)**: the MAUI
+**▶ Try the web sample live: [shinylib.net/samples/mauiplatforms](https://www.shinylib.net/samples/mauiplatforms/)**: the MAUI
 gallery plus a Shiny Controls tab, running entirely in your browser. The
 [.NET MAUI Gallery](https://gallery.dotnetmaui.com/) also runs on the web with `Platform.Maui.Web`.
 
@@ -472,7 +472,7 @@ Add-ons: `Platform.Maui.Skia.MacOS.Essentials` and `Platform.Maui.Skia.Web.Essen
 own Essentials, so they need nothing extra), `Platform.Maui.Skia.Maps` (MAUI's Map drawn by Skia, with OpenStreetMap
 and Esri tiles) and `Platform.Maui.Skia.SkiaSharp` (SkiaSharp's `SKCanvasView`).
 
-**▶ Try it live: [shinyorg.github.io/mauiplatforms/skia](https://shinyorg.github.io/mauiplatforms/skia/)**, the same
+**▶ Try it live: [shinylib.net/samples/mauiplatforms/skia](https://www.shinylib.net/samples/mauiplatforms/skia/)**, the same
 gallery drawn by Skia (switch between the two with the DOM | Skia toggle at the top right).
 
 The Skia packages are a beta with their own version (0.1.0-beta.1), apart from the tvOS and web ones. The backend uses
@@ -872,7 +872,7 @@ All layouts work on both platforms: `VerticalStackLayout`, `HorizontalStackLayou
 
 Controls built from standard MAUI views run unchanged; controls that ship their own platform
 handlers only for iOS, Android or Windows need a web handler first. As a check, the core
-[Shiny.Maui.Controls](https://github.com/shinyorg/controls) 2.3.1 package was run against the
+[Shiny.Maui.Controls](https://github.com/shinyorg/shinyplatform) 2.3.1 package was run against the
 backend unmodified: 71 of its 74 controls render and run without errors, from TableView, DataGrid,
 the schedulers and Chat to dialogs, toasts, floating panels and walkthroughs. `CarouselGallery`,
 `StaggeredGrid` and `VirtualizedGrid` use native recycler views and have no web handler. A few
@@ -1114,7 +1114,7 @@ var model = DeviceInfo.Model;
 
 Install the latest [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0).
 
-Both backends build against .NET MAUI **11.0.0** (`MauiVersion` in [`Directory.build.props`](Directory.build.props)),
+Both backends build against .NET MAUI **11.0.0** (`MauiVersion` in [`Directory.Build.props`](Directory.Build.props)),
 so apps using the packages get MAUI 11.0.0 or later.
 
 ### Workloads
@@ -1163,23 +1163,20 @@ dotnet publish samples/SampleSkia/SampleSkia.Web -c Release -o artifacts/SampleS
 
 ## Versions & releases
 
-The tvOS and web packages share one version, set by `NextVersion` in
-[`Directory.build.props`](Directory.build.props). CI ([`.github/workflows/build.yml`](.github/workflows/build.yml))
-builds and tests every push and pull request:
+The tvOS and web packages share one version, and the Skia packages (`Platform.Maui.Skia*`) have their own. Both are
+released from tags in [shinyorg/shinyplatform](https://github.com/shinyorg/shinyplatform), and CI
+(`.github/workflows/mauiplatforms-build.yml` at the repo root) builds and tests every push and pull request:
 
 | Trigger | Packages | Published to |
 |---|---|---|
-| Tag `vX.Y.Z` or `vX.Y.Z-beta.N` | exactly `X.Y.Z` / `X.Y.Z-beta.N` | nuget.org, plus a GitHub Release with the packages and the web sample |
-| Branch pushes (including `main`), pull requests | `<NextVersion>-preview.<run number>` | build artifacts only |
-| Local builds | `<NextVersion>-dev` | `artifacts/nuget` |
+| Tag `mauiplatforms/vX.Y.Z` or `mauiplatforms/vX.Y.Z-beta.N` | the tvOS and web packages at exactly `X.Y.Z` / `X.Y.Z-beta.N` | nuget.org, plus a GitHub Release with the packages and the web sample |
+| Tag `mauiplatforms/skia-vX.Y.Z` (e.g. `mauiplatforms/skia-v0.1.0-beta.1`) | the Skia packages at exactly that version, nothing else | nuget.org, plus a GitHub Release with the packages |
+| Branch pushes (including `main`), pull requests | `<NextVersion>-preview.<run number>` (Skia: `<SkiaNextVersion>-preview.<run number>`) | build artifacts only |
+| Local builds | `<NextVersion>-dev` (Skia: `<SkiaNextVersion>-dev`) | `artifacts/nuget` |
 
-The Skia packages (`Platform.Maui.Skia*`) have their own version, `SkiaNextVersion`: a tag `skia-vX.Y.Z` (for example
-`skia-v0.1.0-beta.1`) publishes exactly that version of the Skia packages and nothing else, and a `vX.Y.Z` tag never
-publishes them. Other builds are `<SkiaNextVersion>-preview.<run>` or `-dev`.
-
-To release, push a tag, e.g. `git tag v0.4.0 && git push origin v0.4.0`. A tag with a suffix
-(`v0.4.0-beta.1`) is marked as a prerelease. After a release, bump `NextVersion` (here to `0.4.1` or
-`0.5.0`) so the next previews sort above it.
+`NextVersion` and `SkiaNextVersion` live in [`Directory.Build.props`](Directory.Build.props). A tag with a suffix
+(`-beta.1`) is marked as a prerelease. After a release, bump `NextVersion` (or `SkiaNextVersion`) so the next previews
+sort above it.
 
 ## Key Technical Notes
 

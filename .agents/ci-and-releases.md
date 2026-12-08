@@ -51,6 +51,10 @@ To find a library's last release: `git describe --tags --match '<library>/v*' --
 Releases come from `mauiplatforms-build.yml` rather than a separate release workflow: tag `mauiplatforms/vX.Y.Z`
 publishes that exact version and creates a GitHub release. Untagged builds are versioned
 `<NextVersion>-preview.<run>` (`NextVersion` in `libs/mauiplatforms/Directory.Build.props`) and are never published.
+The Skia-drawn backend (`Platform.Maui.Skia*`) is a second release line with its own version: tag
+`mauiplatforms/skia-vX.Y.Z` runs only the workflow's `skia-release` job, which packs `mauiplatforms.skia.build.slnf` at
+exactly that version (`SkiaReleaseVersion`; untagged builds are `<SkiaNextVersion>-…`). A `mauiplatforms/v*` tag never
+publishes the Skia packages, and a skia tag never publishes tvOS or web.
 
 ## Skills
 
@@ -79,6 +83,7 @@ The repo serves one GitHub Pages site from the `gh-pages` branch:
 /samples/speech/        libs/speech/samples/BlazorSample
 /samples/mediator/      libs/mediator/samples/Sample.Blazor
 /samples/mauiplatforms/ libs/mauiplatforms/samples/SampleWeb
+/samples/mauiplatforms/skia/ libs/mauiplatforms/samples/SampleSkia/SampleSkia.Web (same workflow, same artifact)
 ```
 
 - `_pages-publish.yml` (script `.github/scripts/publish-pages.sh`) replaces only its own folder. The docs publish

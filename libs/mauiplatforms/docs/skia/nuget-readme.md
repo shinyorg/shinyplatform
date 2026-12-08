@@ -32,4 +32,4 @@ The backend uses no reflection and is trim and AOT friendly. Handlers and servic
 there are no type-activated registrations.
 
 This is a beta release, so expect gaps and changes between versions. You'll find the full documentation, the sample
-gallery and the status of each feature at https://github.com/shinyorg/mauiplatforms/tree/main/docs/skia.
+gallery and the status of each feature at https://github.com/shinyorg/shinyplatform/tree/main/libs/mauiplatforms/docs/skia.

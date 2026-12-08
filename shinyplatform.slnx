@@ -611,6 +611,30 @@
     <Project Path="libs/mauiplatforms/samples/SampleSingle/SampleSingle.csproj" />
     <Project Path="libs/mauiplatforms/samples/SampleLibrary/SampleLibrary.csproj" />
   </Folder>
+  <Folder Name="/mauiplatforms/skia/">
+    <Project Path="libs/mauiplatforms/src/Platform.Maui.Skia/Platform.Maui.Skia.csproj" />
+    <Project Path="libs/mauiplatforms/src/Platform.Maui.Skia.MacOS/Platform.Maui.Skia.MacOS.csproj" />
+    <Project Path="libs/mauiplatforms/src/Platform.Maui.Skia.MacOS.Essentials/Platform.Maui.Skia.MacOS.Essentials.csproj" />
+    <Project Path="libs/mauiplatforms/src/Platform.Maui.Skia.iOS/Platform.Maui.Skia.iOS.csproj" />
+    <Project Path="libs/mauiplatforms/src/Platform.Maui.Skia.Android/Platform.Maui.Skia.Android.csproj" />
+    <Project Path="libs/mauiplatforms/src/Platform.Maui.Skia.Web/Platform.Maui.Skia.Web.csproj" />
+    <Project Path="libs/mauiplatforms/src/Platform.Maui.Skia.Web.Essentials/Platform.Maui.Skia.Web.Essentials.csproj" />
+    <Project Path="libs/mauiplatforms/src/Platform.Maui.Skia.SkiaSharp/Platform.Maui.Skia.SkiaSharp.csproj" />
+    <Project Path="libs/mauiplatforms/src/Platform.Maui.Skia.Maps/Platform.Maui.Skia.Maps.csproj" />
+    <Project Path="libs/mauiplatforms/src/Shiny.Maui.Controls.Skia/Shiny.Maui.Controls.Skia.csproj" />
+    <Project Path="libs/mauiplatforms/src/Shiny.Maui.Controls.Skia.Handlers/Shiny.Maui.Controls.Skia.Handlers.csproj" />
+    <Project Path="libs/mauiplatforms/src/Shiny.Maui.Controls.Skia.Web/Shiny.Maui.Controls.Skia.Web.csproj" />
+    <Project Path="libs/mauiplatforms/src/Shiny.Maui.Controls.Office.Skia/Shiny.Maui.Controls.Office.Skia.csproj" />
+    <Project Path="libs/mauiplatforms/src/Shiny.Maui.Controls.MediaElement.Skia/Shiny.Maui.Controls.MediaElement.Skia.csproj" />
+    <Project Path="libs/mauiplatforms/src/Shiny.Maui.Controls.Camera.Skia/Shiny.Maui.Controls.Camera.Skia.csproj" />
+  </Folder>
+  <Folder Name="/mauiplatforms/samples/SampleSkia/">
+    <Project Path="libs/mauiplatforms/samples/SampleSkia/SampleSkia.Shared/SampleSkia.Shared.csproj" />
+    <Project Path="libs/mauiplatforms/samples/SampleSkia/SampleSkia.MacOS/SampleSkia.MacOS.csproj" />
+    <Project Path="libs/mauiplatforms/samples/SampleSkia/SampleSkia.iOS/SampleSkia.iOS.csproj" />
+    <Project Path="libs/mauiplatforms/samples/SampleSkia/SampleSkia.Android/SampleSkia.Android.csproj" />
+    <Project Path="libs/mauiplatforms/samples/SampleSkia/SampleSkia.Web/SampleSkia.Web.csproj" />
+  </Folder>
   <Folder Name="/mauiplatforms/Solution/">
     <File Path="libs/mauiplatforms/Directory.Build.props" />
     <File Path="libs/mauiplatforms/maui_appletv.mp4" />

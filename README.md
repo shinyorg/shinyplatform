@@ -25,7 +25,7 @@ has its own readme in its folder, and versions and releases on its own.
 | HTTP server | [`libs/httpserver`](libs/httpserver) | [docs](https://www.shinylib.net/httpserver/) |
 | Hubs (BLE + Universal) | [`libs/hubs`](libs/hubs) | [docs](https://www.shinylib.net/universalhubs/) |
 | Localization generator | [`libs/localizegen`](libs/localizegen) | [docs](https://www.shinylib.net/localizegen/) |
-| MAUI platforms (tvOS, web) | [`libs/mauiplatforms`](libs/mauiplatforms) | [docs](https://www.shinylib.net/mauiplatforms/) |
+| MAUI platforms (tvOS, web, Skia) | [`libs/mauiplatforms`](libs/mauiplatforms) | [docs](https://www.shinylib.net/mauiplatforms/) |
 | MAUI Shell | [`libs/mauishell`](libs/mauishell) | [docs](https://www.shinylib.net/mauishell/) |
 | Mediator | [`libs/mediator`](libs/mediator) | [docs](https://www.shinylib.net/mediator/) |
 | MSBuild permissions | [`libs/msbuildpermissions`](libs/msbuildpermissions) | [docs](https://www.shinylib.net/permissions/) |
@@ -44,6 +44,7 @@ Live samples running in the browser:
 - [Mediator](https://www.shinylib.net/samples/mediator/)
 - [Speech and AI conversation](https://www.shinylib.net/samples/speech/)
 - [MAUI on the web](https://www.shinylib.net/samples/mauiplatforms/)
+- [MAUI drawn by Skia (web)](https://www.shinylib.net/samples/mauiplatforms/skia/)
 
 ## Elsewhere in the repo
 

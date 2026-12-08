@@ -18,7 +18,27 @@
       "libs\\mauiplatforms\\src\\Shiny.Maui.Controls.Camera.Web\\Shiny.Maui.Controls.Camera.Web.csproj",
       "libs\\mauiplatforms\\src\\Shiny.Maui.Controls.MediaElement.Web\\Shiny.Maui.Controls.MediaElement.Web.csproj",
       "libs\\mauiplatforms\\src\\Shiny.Maui.Controls.Office.Web\\Shiny.Maui.Controls.Office.Web.csproj",
-      "libs\\mauiplatforms\\src\\Shiny.Maui.Controls.Web\\Shiny.Maui.Controls.Web.csproj"
+      "libs\\mauiplatforms\\src\\Shiny.Maui.Controls.Web\\Shiny.Maui.Controls.Web.csproj",
+      "libs\\mauiplatforms\\samples\\SampleSkia\\SampleSkia.Shared\\SampleSkia.Shared.csproj",
+      "libs\\mauiplatforms\\samples\\SampleSkia\\SampleSkia.MacOS\\SampleSkia.MacOS.csproj",
+      "libs\\mauiplatforms\\samples\\SampleSkia\\SampleSkia.iOS\\SampleSkia.iOS.csproj",
+      "libs\\mauiplatforms\\samples\\SampleSkia\\SampleSkia.Android\\SampleSkia.Android.csproj",
+      "libs\\mauiplatforms\\samples\\SampleSkia\\SampleSkia.Web\\SampleSkia.Web.csproj",
+      "libs\\mauiplatforms\\src\\Platform.Maui.Skia\\Platform.Maui.Skia.csproj",
+      "libs\\mauiplatforms\\src\\Platform.Maui.Skia.MacOS\\Platform.Maui.Skia.MacOS.csproj",
+      "libs\\mauiplatforms\\src\\Platform.Maui.Skia.MacOS.Essentials\\Platform.Maui.Skia.MacOS.Essentials.csproj",
+      "libs\\mauiplatforms\\src\\Platform.Maui.Skia.iOS\\Platform.Maui.Skia.iOS.csproj",
+      "libs\\mauiplatforms\\src\\Platform.Maui.Skia.Android\\Platform.Maui.Skia.Android.csproj",
+      "libs\\mauiplatforms\\src\\Platform.Maui.Skia.Web\\Platform.Maui.Skia.Web.csproj",
+      "libs\\mauiplatforms\\src\\Platform.Maui.Skia.Web.Essentials\\Platform.Maui.Skia.Web.Essentials.csproj",
+      "libs\\mauiplatforms\\src\\Platform.Maui.Skia.SkiaSharp\\Platform.Maui.Skia.SkiaSharp.csproj",
+      "libs\\mauiplatforms\\src\\Platform.Maui.Skia.Maps\\Platform.Maui.Skia.Maps.csproj",
+      "libs\\mauiplatforms\\src\\Shiny.Maui.Controls.Skia\\Shiny.Maui.Controls.Skia.csproj",
+      "libs\\mauiplatforms\\src\\Shiny.Maui.Controls.Skia.Handlers\\Shiny.Maui.Controls.Skia.Handlers.csproj",
+      "libs\\mauiplatforms\\src\\Shiny.Maui.Controls.Skia.Web\\Shiny.Maui.Controls.Skia.Web.csproj",
+      "libs\\mauiplatforms\\src\\Shiny.Maui.Controls.Office.Skia\\Shiny.Maui.Controls.Office.Skia.csproj",
+      "libs\\mauiplatforms\\src\\Shiny.Maui.Controls.MediaElement.Skia\\Shiny.Maui.Controls.MediaElement.Skia.csproj",
+      "libs\\mauiplatforms\\src\\Shiny.Maui.Controls.Camera.Skia\\Shiny.Maui.Controls.Camera.Skia.csproj"
     ]
   }
 }
