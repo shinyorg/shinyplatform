@@ -1915,6 +1915,13 @@ export const ShinyComponents: ShinyComponent[] = [
         "version": VERSIONS.shinySpeech
     },
     {
+        "id": "speechparakeet",
+        "nuget": "Shiny.Speech.Parakeet",
+        "description": "Speech - Parakeet (on-device STT)",
+        "category": "intelligence",
+        "version": VERSIONS.shinySpeech
+    },
+    {
         // Adapts whichever ISpeechToText / ITextToSpeech is registered to Microsoft.Extensions.AI's
         // ISpeechToTextClient / ITextToSpeechClient.
         "id": "speechmicrosoftai",
