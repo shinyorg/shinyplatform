@@ -17,7 +17,7 @@ export const whatsNew: WhatsNewItem[] = [
     tag: "beta",
     href: "/mauiplatforms/skia/",
     icon: "seti:image",
-    description: "<code>Platform.Maui.Skia</code> 0.1 draws a MAUI app itself: each window is one GPU surface and Skia draws the whole UI, so your pages look the same on macOS, iOS, Android and the web (WebGPU, falling back to WebGL2). Essentials, Maps, SkiaSharp, and the Shiny MediaElement and CameraView drawn in the scene. Try the gallery at shinyorg.github.io/mauiplatforms/skia.",
+    description: "<code>Platform.Maui.Skia</code> 0.1 draws a MAUI app itself: each window is one GPU surface and Skia draws the whole UI, so your pages look the same on macOS, iOS, Android and the web (WebGPU, falling back to WebGL2). Essentials, Maps, SkiaSharp, and the Shiny MediaElement and CameraView drawn in the scene. Try the gallery at shinylib.net/samples/mauiplatforms/skia.",
   },
   {
     date: "2026-12-02",

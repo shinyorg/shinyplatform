@@ -27,7 +27,7 @@ Add-ons: `Platform.Maui.Skia.MacOS.Essentials` and `Platform.Maui.Skia.Web.Essen
 own Essentials, so they need nothing extra), `Platform.Maui.Skia.Maps` (MAUI's `Map` drawn by Skia, with OpenStreetMap
 and Esri tiles) and `Platform.Maui.Skia.SkiaSharp` (SkiaSharp's `SKCanvasView` drawing straight into the scene).
 
-**Try it live:** [shinyorg.github.io/mauiplatforms/skia](https://shinyorg.github.io/mauiplatforms/skia/) is the MAUI
+**Try it live:** [shinylib.net/samples/mauiplatforms/skia](https://www.shinylib.net/samples/mauiplatforms/skia/) is the MAUI
 web sample's gallery drawn by Skia. The DOM | Skia switch at the top right flips between the two web backends.
 
 ## Requirements
@@ -296,7 +296,7 @@ Resources: on macOS and the web, list `MauiImage`, `MauiFont` and `MauiAsset` it
 hosts bundle or serve them and load them by name (`"logo.png"` finds `logo.svg`, and SVGs are drawn as vectors, not
 rasterized). On iOS and Android, add the same files as `BundleResource` and `AndroidAsset` items, as above.
 
-[`samples/SampleSkia`](https://github.com/shinyorg/mauiplatforms/tree/main/samples/SampleSkia) is the full gallery (MAUI controls plus the Shiny controls) with all four
+[`samples/SampleSkia`](https://github.com/shinyorg/shinyplatform/tree/main/libs/mauiplatforms/samples/SampleSkia) is the full gallery (MAUI controls plus the Shiny controls) with all four
 hosts sharing one project; its heads reference the source projects rather than the packages.
 
 ## What's supported
@@ -317,5 +317,5 @@ hosts sharing one project; its heads reference the source projects rather than t
   host, with barcode scanning through Shiny's `BarcodeAnalyzer`.
 
 Text has per-character font fallback, wrapping and truncation, but no complex shaping yet (HarfBuzz is planned), and
-the web host isn't AOT compiled yet. The [design and status notes](https://github.com/shinyorg/mauiplatforms/tree/main/docs/skia)
+the web host isn't AOT compiled yet. The [design and status notes](https://github.com/shinyorg/shinyplatform/tree/main/libs/mauiplatforms/docs/skia)
 list everything that works and what's left, host by host.

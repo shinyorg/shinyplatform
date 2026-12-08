@@ -51,14 +51,14 @@ const announcementConfig = {
     {
       id: 'maui-web',
       title: '.NET MAUI on the Web',
-      description: 'Run your MAUI app in the browser on WebAssembly - real DOM elements, no Blazor. Try [the web sample](https://shinyorg.github.io/mauiplatforms/) and the [.NET MAUI Gallery](https://gallery.dotnetmaui.com/)',
+      description: 'Run your MAUI app in the browser on WebAssembly - real DOM elements, no Blazor. Try [the web sample](https://www.shinylib.net/samples/mauiplatforms/) and the [.NET MAUI Gallery](https://gallery.dotnetmaui.com/)',
       href: '/mauiplatforms/web/',
       cta: 'Get started',
     },
     {
       id: 'maui-skia',
       title: '.NET MAUI drawn by Skia',
-      description: 'One GPU surface per window and the same pixels on macOS, iOS, Android and the web. Try [the Skia gallery](https://shinyorg.github.io/mauiplatforms/skia/)',
+      description: 'One GPU surface per window and the same pixels on macOS, iOS, Android and the web. Try [the Skia gallery](https://www.shinylib.net/samples/mauiplatforms/skia/)',
       href: '/mauiplatforms/skia/',
       cta: 'Get started',
     },
