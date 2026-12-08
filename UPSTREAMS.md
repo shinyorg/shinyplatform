@@ -25,7 +25,7 @@ merge, by patch or by hand.
 | `libs/httpserver` | [shinyorg/httpserver](https://github.com/shinyorg/httpserver) | `main` | `1a6292e882567dec45b949628d45fa256b39055b` | 2026-12-04 | Stop reporting a listener that was stopped on purpose as a fault |
 | `libs/hubs` | [shinyorg/hubs](https://github.com/shinyorg/hubs) | `main` | `3b1d827793696da62edc44228bd6a3e61679f2a7` | 2026-11-30 | Client calls start after the pushes sent before them |
 | `libs/localizegen` | [shinyorg/localizegen](https://github.com/shinyorg/localizegen) | `main` | `e4e0ba4e548f5709091f76b14687f86443e04792` | 2026-11-13 | Update README.md |
-| `libs/mauiplatforms` | [shinyorg/mauiplatforms](https://github.com/shinyorg/mauiplatforms) | `main` | `d8ab7f438504fb1fcffec9643b6557679bf6960d` | 2026-12-07 | Skia: setup guide in the readme; the iOS package merges the scene manifest into the app's Info.plist |
+| `libs/mauiplatforms` | [shinyorg/mauiplatforms](https://github.com/shinyorg/mauiplatforms) | `main` | `51c68d248f353de8208623450c15bbde23030759` | 2026-12-07 | Merge branch 'worktree-agent-ad1159c196adb7fb4' into skia-backend |
 | `libs/mauishell` | [shinyorg/mauishell](https://github.com/shinyorg/mauishell) | `main` | `e285580fac9ce9c8dbd11cd0d1a3a817c79f62cf` | 2026-11-24 | Generator: trim-safe AI tools, nullable optional reference parameters; docs: AI extensions are opt-in |
 | `libs/mediator` | [shinyorg/mediator](https://github.com/shinyorg/mediator) | `main` | `de59f7142245ed595d7e3975988bee8c022fdc04` | 2026-12-02 | Remove Shiny.Mediator.HttpTransferBroadcast |
 | `libs/msbuildpermissions` | [shinyorg/msbuildpermissions](https://github.com/shinyorg/msbuildpermissions) | `main` | `e8e25d2b54aabb7c0e3405abaa74c730c9c476c5` | 2026-03-25 | Update Shiny.Permissions.MSBuild.slnx |
@@ -58,6 +58,7 @@ Notes:
 - **mauiplatforms**' Skia backend (synced 2026-12-07) came from a branch merged with many parallel merges, so some
   intermediate commits here took upstream's file contents where patches overlapped; the final tree matches upstream
   `d8ab7f43` except for the monorepo adaptations (props, solutions, workflow, readme links, `mauiplatforms/skia-v` tags).
+  The next 37 commits (`d8ab7f43..51c68d24`) came in as one snapshot commit of upstream `main`.
 
 ## Pending upstream (checked 2026-12-07)
 
