@@ -16,7 +16,7 @@ merge, by patch or by hand.
 | `libs/appdevicebridge` | [shinyorg/appdevicebridge](https://github.com/shinyorg/appdevicebridge) | `main` | `9ab5faaa4ca24ebae247643d48d46db7850b33dd` | 2026-11-27 | Move the hubs bridge to Universal Hubs 3.0.0 |
 | `libs/aspire` | [shinyorg/aspire](https://github.com/shinyorg/aspire) | `main` | `11e13adf68bc2579deba0d69d9cbad1d34c8eb29` | 2026-10-21 | Add NuGet Copyright metadata |
 | `libs/aspnet` | [shinyorg/aspnet](https://github.com/shinyorg/aspnet) | `main` | `330efca5f6d9e82256ce5426542faeb144e0423f` | 2026-10-25 | Ask issue filers to star the repository |
-| `libs/controls` | [shinyorg/controls](https://github.com/shinyorg/controls) | `main` | `9565c88083c85367b2f8ebba41ec7c408db61c3d` | 2026-12-04 | MediaElement: AirPlay and casting (iOS, Mac Catalyst, macOS, Windows, Blazor) |
+| `libs/controls` | [shinyorg/controls](https://github.com/shinyorg/controls) | `main` | `afae11e8b68580c42e192178e53c9d55aae5047c` | 2026-12-07 | Redesign FAB menu items as single-color pills |
 | `libs/documentdb` | [shinyorg/DocumentDb](https://github.com/shinyorg/DocumentDb) | `main` | `eec1d8be716c65b8341359c4573bc2da1f6805b0` | 2026-11-27 | Merge branch 'main' of https://github.com/shinyorg/DocumentDb |
 | `libs/efcore` | [shinyorg/efcore](https://github.com/shinyorg/efcore) | `v1` | `89c15e04ecf81fefa7b5c5c99e0b5e424bf9dcf3` | 2026-11-07 | Update readme.md |
 | `libs/extensions` | [shinyorg/extensions](https://github.com/shinyorg/extensions) | `v6` | `eb8cc3642656d05cf9f8e85331035ad350078537` | 2026-11-17 | Fix nullable primitive JSON serialization |
@@ -25,7 +25,7 @@ merge, by patch or by hand.
 | `libs/httpserver` | [shinyorg/httpserver](https://github.com/shinyorg/httpserver) | `main` | `1a6292e882567dec45b949628d45fa256b39055b` | 2026-12-04 | Stop reporting a listener that was stopped on purpose as a fault |
 | `libs/hubs` | [shinyorg/hubs](https://github.com/shinyorg/hubs) | `main` | `3b1d827793696da62edc44228bd6a3e61679f2a7` | 2026-11-30 | Client calls start after the pushes sent before them |
 | `libs/localizegen` | [shinyorg/localizegen](https://github.com/shinyorg/localizegen) | `main` | `e4e0ba4e548f5709091f76b14687f86443e04792` | 2026-11-13 | Update README.md |
-| `libs/mauiplatforms` | [shinyorg/mauiplatforms](https://github.com/shinyorg/mauiplatforms) | `main` | `deca06b7a13a65512beac0a0eb6f3a5e33502879` | 2026-12-04 | Update NavigationPageHandler.cs |
+| `libs/mauiplatforms` | [shinyorg/mauiplatforms](https://github.com/shinyorg/mauiplatforms) | `main` | `d8ab7f438504fb1fcffec9643b6557679bf6960d` | 2026-12-07 | Skia: setup guide in the readme; the iOS package merges the scene manifest into the app's Info.plist |
 | `libs/mauishell` | [shinyorg/mauishell](https://github.com/shinyorg/mauishell) | `main` | `e285580fac9ce9c8dbd11cd0d1a3a817c79f62cf` | 2026-11-24 | Generator: trim-safe AI tools, nullable optional reference parameters; docs: AI extensions are opt-in |
 | `libs/mediator` | [shinyorg/mediator](https://github.com/shinyorg/mediator) | `main` | `de59f7142245ed595d7e3975988bee8c022fdc04` | 2026-12-02 | Remove Shiny.Mediator.HttpTransferBroadcast |
 | `libs/msbuildpermissions` | [shinyorg/msbuildpermissions](https://github.com/shinyorg/msbuildpermissions) | `main` | `e8e25d2b54aabb7c0e3405abaa74c730c9c476c5` | 2026-03-25 | Update Shiny.Permissions.MSBuild.slnx |
@@ -33,10 +33,10 @@ merge, by patch or by hand.
 | `libs/obd` | [shinyorg/obd](https://github.com/shinyorg/obd) | `main` | `c47fd117ca6f7d53df9d3272e9c006b5aff2b803` | 2026-11-24 | Updates |
 | `libs/pushextensions` | [shinyorg/pushextensions](https://github.com/shinyorg/pushextensions) | `main` | `c325f46adcbde8df2aede62e96d026b71a1d242d` | 2026-10-26 | Add cross-platform notification images |
 | `libs/recogintelligence` | [shinyorg/recogintelligence](https://github.com/shinyorg/recogintelligence) | `main` | `8ce66845d40ae312027b7a3dae57eecc797116a2` | 2026-12-04 | Target .NET 11 and update to the latest packages |
-| `libs/shiny` | [shinyorg/shiny](https://github.com/shinyorg/shiny) | `main` | `4a3b1dbd8cb49e0ed001aaa9f4229907f6820847` | 2026-12-03 | InAppPurchases: serialize the StoreKit bridge build across iOS and tvOS |
+| `libs/shiny` | [shinyorg/shiny](https://github.com/shinyorg/shiny) | `main` | `97aa6bb64dd88cef9e19b20db2ed0ff41b75aeee` | 2026-12-04 | Create media-broadcasting.md |
 | `libs/speech` | [shinyorg/speech](https://github.com/shinyorg/speech) | `main` | `8f0ad8925fcf321c1d93275b74f78f31fef1b985` | 2026-12-04 | Add offline Parakeet speech recognition |
-| `docs` | [shinyorg/documentation](https://github.com/shinyorg/documentation) | `main` | `054e93b4065a376666fdb18ce0bd00afd4a3d5ae` | 2026-12-04 | Speech release notes: fold 4.1 into unreleased 4.0 |
-| `skills` | [shinyorg/skills](https://github.com/shinyorg/skills) | `main` | `4baed51b9c38786ca493969f48f273e63e0c1293` | 2026-12-04 | Merge pull request #533 from shinyorg/update-skills-controls-main |
+| `docs` | [shinyorg/documentation](https://github.com/shinyorg/documentation) | `main` | `15a35d689f715be2a30fae6abe9ba94483532670` | 2026-12-07 | Update maui-skia-backend.mdx |
+| `skills` | [shinyorg/skills](https://github.com/shinyorg/skills) | `main` | `404302acb41ed8d6082af969215eac0c2e0bbb1f` | 2026-12-06 | Merge pull request #536 from shinyorg/update-skills-controls-main |
 
 Notes:
 
@@ -55,8 +55,11 @@ Notes:
   controls, firebase, mauiplatforms and mediator); the rows above already count them as synced.
 - A synced commit can arrive adapted rather than verbatim (renamed files, root package pins, monorepo paths in
   docs and skills); "Pending upstream" lists anything deliberately left out.
+- **mauiplatforms**' Skia backend (synced 2026-12-07) came from a branch merged with many parallel merges, so some
+  intermediate commits here took upstream's file contents where patches overlapped; the final tree matches upstream
+  `d8ab7f43` except for the monorepo adaptations (props, solutions, workflow, readme links, `mauiplatforms/skia-v` tags).
 
-## Pending upstream (checked 2026-12-04)
+## Pending upstream (checked 2026-12-07)
 
 Nothing: every folder is synced through its row above. When you check again and find newer upstream commits, list
 here what's left and why.
