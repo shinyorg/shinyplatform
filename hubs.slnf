@@ -12,6 +12,8 @@
       "libs\\hubs\\src\\Shiny.UniversalHubs.Nearby\\Shiny.UniversalHubs.Nearby.csproj",
       "libs\\hubs\\tests\\Shiny.UniversalHubs.BluetoothLE.Tests\\Shiny.UniversalHubs.BluetoothLE.Tests.csproj",
       "libs\\hubs\\tests\\Shiny.UniversalHubs.Tests\\Shiny.UniversalHubs.Tests.csproj",
+      "libs\\hubs\\tests\\Shiny.UniversalHubs.Browser\\Shiny.UniversalHubs.Browser.csproj",
+      "libs\\hubs\\tests\\Shiny.UniversalHubs.Browser.Host\\Shiny.UniversalHubs.Browser.Host.csproj",
       "libs\\hubs\\tests\\Shiny.UniversalHubs.Scenarios\\Shiny.UniversalHubs.Scenarios.csproj",
       "libs\\hubs\\tests\\Shiny.UniversalHubs.DeviceTests\\Shiny.UniversalHubs.DeviceTests.csproj",
       "libs\\hubs\\tests\\Shiny.UniversalHubs.DeviceTests.MacOS\\Shiny.UniversalHubs.DeviceTests.MacOS.csproj",
