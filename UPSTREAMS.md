@@ -16,16 +16,16 @@ merge, by patch or by hand.
 | `libs/appdevicebridge` | [shinyorg/appdevicebridge](https://github.com/shinyorg/appdevicebridge) | `main` | `9ab5faaa4ca24ebae247643d48d46db7850b33dd` | 2026-11-27 | Move the hubs bridge to Universal Hubs 3.0.0 |
 | `libs/aspire` | [shinyorg/aspire](https://github.com/shinyorg/aspire) | `main` | `11e13adf68bc2579deba0d69d9cbad1d34c8eb29` | 2026-10-21 | Add NuGet Copyright metadata |
 | `libs/aspnet` | [shinyorg/aspnet](https://github.com/shinyorg/aspnet) | `main` | `330efca5f6d9e82256ce5426542faeb144e0423f` | 2026-10-25 | Ask issue filers to star the repository |
-| `libs/controls` | [shinyorg/controls](https://github.com/shinyorg/controls) | `main` | `afae11e8b68580c42e192178e53c9d55aae5047c` | 2026-12-07 | Redesign FAB menu items as single-color pills |
+| `libs/controls` | [shinyorg/controls](https://github.com/shinyorg/controls) | `main` | `87863af050fa1f74181b57f245f50ffe3a5a0636` | 2026-12-09 | BorderBeam gets palettes, a length ratio, inner glow and outer halo, a breathing pulse, IsActive and press/focus feedback on both hosts |
 | `libs/documentdb` | [shinyorg/DocumentDb](https://github.com/shinyorg/DocumentDb) | `main` | `eec1d8be716c65b8341359c4573bc2da1f6805b0` | 2026-11-27 | Merge branch 'main' of https://github.com/shinyorg/DocumentDb |
 | `libs/efcore` | [shinyorg/efcore](https://github.com/shinyorg/efcore) | `v1` | `89c15e04ecf81fefa7b5c5c99e0b5e424bf9dcf3` | 2026-11-07 | Update readme.md |
 | `libs/extensions` | [shinyorg/extensions](https://github.com/shinyorg/extensions) | `v6` | `eb8cc3642656d05cf9f8e85331035ad350078537` | 2026-11-17 | Fix nullable primitive JSON serialization |
 | `libs/firebase` | [shinyorg/firebase](https://github.com/shinyorg/firebase) | `main` | `e21cbbe91030549c02a6cfd05496fc75dda7e469` | 2026-12-02 | Remove the Firestore emulator samples |
 | `libs/health` | [shinyorg/Health](https://github.com/shinyorg/Health) | `main` | `7006d344887f64e8fe828ca0751a7062c04a4b3f` | 2026-11-29 | Updates |
 | `libs/httpserver` | [shinyorg/httpserver](https://github.com/shinyorg/httpserver) | `main` | `1a6292e882567dec45b949628d45fa256b39055b` | 2026-12-04 | Stop reporting a listener that was stopped on purpose as a fault |
-| `libs/hubs` | [shinyorg/hubs](https://github.com/shinyorg/hubs) | `main` | `3b1d827793696da62edc44228bd6a3e61679f2a7` | 2026-11-30 | Client calls start after the pushes sent before them |
+| `libs/hubs` | [shinyorg/hubs](https://github.com/shinyorg/hubs) | `main` | `88c689f99c0cdba15647f99058e53c49e6b20592` | 2026-12-09 | Tests: wait on the process clock, not the wall clock |
 | `libs/localizegen` | [shinyorg/localizegen](https://github.com/shinyorg/localizegen) | `main` | `e4e0ba4e548f5709091f76b14687f86443e04792` | 2026-11-13 | Update README.md |
-| `libs/mauiplatforms` | [shinyorg/mauiplatforms](https://github.com/shinyorg/mauiplatforms) | `main` | `51c68d248f353de8208623450c15bbde23030759` | 2026-12-07 | Merge branch 'worktree-agent-ad1159c196adb7fb4' into skia-backend |
+| `libs/mauiplatforms` | [shinyorg/mauiplatforms](https://github.com/shinyorg/mauiplatforms) | `main` | `4f1f71a71e7e32ae89c56a905ebd1cdb7ce60bb8` | 2026-12-09 | Web hosts: the iOS keyboard no longer closes as soon as it opens on an entry |
 | `libs/mauishell` | [shinyorg/mauishell](https://github.com/shinyorg/mauishell) | `main` | `e285580fac9ce9c8dbd11cd0d1a3a817c79f62cf` | 2026-11-24 | Generator: trim-safe AI tools, nullable optional reference parameters; docs: AI extensions are opt-in |
 | `libs/mediator` | [shinyorg/mediator](https://github.com/shinyorg/mediator) | `main` | `de59f7142245ed595d7e3975988bee8c022fdc04` | 2026-12-02 | Remove Shiny.Mediator.HttpTransferBroadcast |
 | `libs/msbuildpermissions` | [shinyorg/msbuildpermissions](https://github.com/shinyorg/msbuildpermissions) | `main` | `e8e25d2b54aabb7c0e3405abaa74c730c9c476c5` | 2026-03-25 | Update Shiny.Permissions.MSBuild.slnx |
@@ -34,9 +34,9 @@ merge, by patch or by hand.
 | `libs/pushextensions` | [shinyorg/pushextensions](https://github.com/shinyorg/pushextensions) | `main` | `c325f46adcbde8df2aede62e96d026b71a1d242d` | 2026-10-26 | Add cross-platform notification images |
 | `libs/recogintelligence` | [shinyorg/recogintelligence](https://github.com/shinyorg/recogintelligence) | `main` | `8ce66845d40ae312027b7a3dae57eecc797116a2` | 2026-12-04 | Target .NET 11 and update to the latest packages |
 | `libs/shiny` | [shinyorg/shiny](https://github.com/shinyorg/shiny) | `main` | `97aa6bb64dd88cef9e19b20db2ed0ff41b75aeee` | 2026-12-04 | Create media-broadcasting.md |
-| `libs/speech` | [shinyorg/speech](https://github.com/shinyorg/speech) | `main` | `8f0ad8925fcf321c1d93275b74f78f31fef1b985` | 2026-12-04 | Add offline Parakeet speech recognition |
-| `docs` | [shinyorg/documentation](https://github.com/shinyorg/documentation) | `main` | `15a35d689f715be2a30fae6abe9ba94483532670` | 2026-12-07 | Update maui-skia-backend.mdx |
-| `skills` | [shinyorg/skills](https://github.com/shinyorg/skills) | `main` | `404302acb41ed8d6082af969215eac0c2e0bbb1f` | 2026-12-06 | Merge pull request #536 from shinyorg/update-skills-controls-main |
+| `libs/speech` | [shinyorg/speech](https://github.com/shinyorg/speech) | `main` | `5ce718edfdd93f16b8de4d32f7b4460a51b12294` | 2026-12-08 | Build the Parakeet native framework on the Xcode 27 runner |
+| `docs` | [shinyorg/documentation](https://github.com/shinyorg/documentation) | `main` | `85ec10f9143d4e3aafa2126382706e65855abe4a` | 2026-12-09 | Impeller and Maui.Graphics post: playground link at the top; Impeller's packages are on NuGet now |
+| `skills` | [shinyorg/skills](https://github.com/shinyorg/skills) | `main` | `7372567f6c3b46a576b25d9609026368bbddc6d0` | 2026-12-09 | Merge pull request #537 from shinyorg/update-skills-controls-main |
 
 Notes:
 
@@ -58,9 +58,14 @@ Notes:
 - **mauiplatforms**' Skia backend (synced 2026-12-07) came from a branch merged with many parallel merges, so some
   intermediate commits here took upstream's file contents where patches overlapped; the final tree matches upstream
   `d8ab7f43` except for the monorepo adaptations (props, solutions, workflow, readme links, `mauiplatforms/skia-v` tags).
-  The next 37 commits (`d8ab7f43..51c68d24`) came in as one snapshot commit of upstream `main`.
+  The next 37 commits (`d8ab7f43..51c68d24`) came in as one snapshot commit of upstream `main`, and so did the 60
+  after them (`51c68d24..4f1f71a7`: the Microsoft.Maui.Graphics and Impeller backends, the MAUI Web Runner, the Web
+  Samples workflow). Upstream's `mg-v*` and `impeller-v*` tags are `mauiplatforms/mg-v*` and `mauiplatforms/impeller-v*`
+  here, its `graphics.slnf` / `impeller-release.slnf` / `impeller.slnf` are `mauiplatforms.graphics.build.slnf` /
+  `mauiplatforms.impeller.build.slnf` / `mauiplatforms.impeller.slnf`, and `web-samples.yml` is
+  `mauiplatforms-web-samples.yml` (publishing to `samples/mauiplatforms` through `_pages-publish.yml`).
 
-## Pending upstream (checked 2026-12-07)
+## Pending upstream (checked 2026-12-09)
 
 Nothing: every folder is synced through its row above. When you check again and find newer upstream commits, list
 here what's left and why.
