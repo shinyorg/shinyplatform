@@ -12,6 +12,10 @@ Every package in the [Shiny client repository](https://github.com/shinyorg/shiny
 
 ### 7.3.0 - TBD
 
+#### Core & Hosting
+
+<RN type="chore">Shiny.Extensions.Serialization is updated to 6.0.3. It brings two fixes from 6.0.1 and 6.0.2. Primitives and common BCL types now serialize without a registered `JsonSerializerContext`. A nullable primitive with a value (`Guid?`, `DateTimeOffset?`, ...) no longer throws `NotSupportedException` when a context is registered. 6.0.3 also honours a registered context's own `[JsonSourceGenerationOptions]`. None of Shiny's own contexts declare options, so the JSON they store is unchanged. The packages that use it are Beacons, Data Sync, Geofencing, GPS, HTTP Transfers, Notifications and Azure Notification Hubs.</RN>
+
 #### AirPlay
 
 <RN type="feature" platform="iOS, Android, Mac Catalyst, macOS, Windows, Linux">**New `Shiny.AirPlay` - AirPlay audio, sending and receiving.** `IAirPlaySender` discovers AirPlay devices and streams 44.1 kHz PCM to them over AirPlay 1 (RAOP: third-party speakers, AirPort Express, shairport-sync) or AirPlay 2 realtime audio with HomeKit pairing (Apple TV, HomePod, a Mac's receiver - transient automatically, or a one-time PIN with `Pair`), with volume, now-playing metadata and artwork, progress, pause/flush and the speaker's remote buttons. `StartSystemAudio` streams everything the device plays on Android 10+, macOS 13+, Windows and Linux. `IAirPlayReceiver` makes Android, Mac Catalyst, macOS, Windows and Linux an AirPlay 1 speaker that plays to the device's output or hands the app decoded PCM. Audio only: mirroring and video need Apple's FairPlay keys. See [AirPlay](/client/airplay/)</RN>
