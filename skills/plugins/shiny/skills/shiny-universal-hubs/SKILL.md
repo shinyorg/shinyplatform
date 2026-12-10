@@ -58,6 +58,32 @@ triggers:
   - GetUserId
   - UserId
   - DisconnectUser
+  - AcceptAsync
+  - HttpHostTransport.AcceptAsync
+  - ExternalServer
+  - HostProperties
+  - hub on my own HttpServer
+  - mount hub on existing server
+  - revoke device hub connection
+  - hub client in Blazor WebAssembly
+  - IHubAcceptor
+  - HubAcceptContext
+  - HubAcceptResult
+  - server.Accept
+  - AcceptTimeout
+  - accept or reject hub client
+  - hub authentication
+  - authenticate before connect
+  - Nearby authentication digits
+  - Multipeer invitation context
+  - Multipeer certificate verification
+  - VerifyCertificates
+  - InvitationContext
+  - BleAcceptEvidence
+  - NearbyAcceptEvidence
+  - MultipeerAcceptEvidence
+  - BLE bonded central
+  - browser hub client
   - hub users
   - ExportHubContract
   - ExportHubContractAttribute
@@ -259,6 +285,47 @@ public class GameHub(IGameStore store) : UniversalHub<IGameHub>   // new instanc
   there from `c.Client.Properties` (handshake properties). Throwing refuses the client.
 - `Clients.User(id)`, `Clients.Users(a, b)` (case-sensitive, every transport), `Context.UserId`,
   `HubConnection.UserId`, `HubConnectedClient.UserId`, `IHubContext.DisconnectUser(id, reason)` (returns the count).
+- `IHubContext.Disconnect(c => ..., reason)` closes every connection a predicate picks (returns the count).
+
+### Who gets in (accept / authentication)
+
+One acceptor per server, called by every transport **before a hub session exists**, with what that transport can vouch
+for. Accept with the identity the app decided on (becomes `HostProperties`) or refuse:
+
+```csharp
+server
+    .Configure(o => o.GetUserId = c => c.HostProperties.GetValueOrDefault("device"))
+    .Accept(async (ctx, ct) => ctx switch
+    {
+        _ when ctx.HttpContext() is { } http => Auth(http) is { } id ? HubAcceptResult.Accept(new Dictionary<string, string> { ["device"] = id }) : HubAcceptResult.Unauthenticated("Sign in"),
+        _ when ctx.Nearby() is { } nb => await ConfirmDigits(nb.AuthenticationDigits, ct) ? HubAcceptResult.Accept() : HubAcceptResult.Reject("Declined"),
+        _ when ctx.Multipeer() is { } mc => Paired(mc.Context) ? HubAcceptResult.Accept() : HubAcceptResult.Reject("Unpaired"),
+        _ when ctx.BluetoothLE() is { Bonded: false } => HubAcceptResult.Reject("Pair first"),
+        _ => HubAcceptResult.Accept()
+    });
+// or server.Accept<MyAcceptor>() - an IHubAcceptor from DI: ValueTask<HubAcceptResult> AcceptAsync(HubAcceptContext, CancellationToken)
+```
+
+- `HubAcceptContext(Transport, RemoteId)` + `Hub` (IHubBinding, null when unknown - always on Nearby), `HubName`,
+  `RemoteName`, `Properties` (the client's handshake properties - BLE only, the others decide before the handshake),
+  `Evidence` / `Get<T>()`. `HubAcceptResult.Accept(hostProperties?)`, `.Reject(reason)` (HTTP 403),
+  `.Unauthenticated(reason)` (HTTP 401), `.Accepted`.
+- Where each decides: **HTTP/SSE** on the request before the upgrade, also for `AcceptAsync` (404 → acceptor → 400;
+  AcceptAsync's own properties win over the acceptor's on a key clash); evidence `ctx.HttpContext()` (headers,
+  `Connection.ClientCertificate`, remote address). **Multipeer** before the invitation is answered (the client's
+  invitation names the hub); `ctx.Multipeer()`: `DisplayName`, `Context` (`MultipeerClientOptions.InvitationContext`),
+  `CertificateChain` (DER; only with `MultipeerHostOptions.VerifyCertificates`, which decides in MCSession's certificate
+  check; empty = none presented; `SecurityIdentity` = [SecIdentity, SecCertificate...] on either side). **Nearby** per
+  device, before its connection is accepted (or its first hub session over a connection this device made; asked again
+  once its sessions here have all closed); `ctx.Nearby()`: `EndpointId`, `EndpointName`, `AuthenticationDigits`,
+  `RawAuthenticationToken` (Android), `Incoming`. **BLE** at each hub handshake (GATT and the L2CAP link);
+  `ctx.BluetoothLE()`: `CentralId`, `Central`, `L2CapLink`, `Bonded` (Android only, else null), `Encrypted` (true only
+  for an Android L2CAP link with `SecureL2CapLink`, else null).
+- Waits up to `UniversalServerOptions.AcceptTimeout` (30 s) - then, or on an exception, refused ("Not accepted in time" /
+  "Not accepted"). A resume asks again but keeps the first HostProperties. `ValidateClient` still runs after.
+- Revoke: refuse in the acceptor, then `hubContext.Disconnect(c => c.HostProperties.GetValueOrDefault("device") == id)`.
+- No acceptor: nothing changes. Custom transports ask `IUniversalHubHost.Accept(context, ct)` before a session and put
+  `HostProperties` on `HandshakeInfo`.
 
 ### Contract export (no shared assembly)
 
@@ -322,6 +389,18 @@ Rules:
   Same HttpServer and mDNS advertisement (TXT `sse=`), connection ids `sse:`. `HttpSseHostTransport` /
   `HttpSseClientTransport` are their own types (priority, Prefer, Disable). `server.HttpSse()` for dynamic hubs.
 - Clients reach a known address with `HttpHubHost.FromUrl(uri)`.
+- **On the app's own HttpServer** (one it builds/rebuilds, its own auth and Origin checks): `server.Http(o => o.ExternalServer = true)`
+  (no HttpServer registered, no route, no mDNS, no server start/stop; WebSocket hubs only - `UseHttpSse` /
+  `server.HttpServer(...)` with it throw), then in the app's route, after its checks:
+  `await sp.GetRequiredService<HttpHostTransport>().AcceptAsync(ctx, hubName, new Dictionary<string, string> { ["device"] = id })`
+  (map it with `new DisableRequestTimeoutAttribute()`). 404 unknown hub, 400 not an upgrade, a stopped hub refused in the
+  handshake. The properties become `HubConnectedClient.HostProperties` / `HubConnection.HostProperties` - trusted, never
+  on the wire - seen by `ValidateClient` (`info.HostProperties`), `GetUserId` (`c => c.HostProperties["device"]`) and
+  `OnConnectedAsync`. Revoke: `hubContext.Disconnect(c => c.HostProperties.GetValueOrDefault("device") == id, "Revoked")`
+  (returns the count, held connections too) after refusing the identity in your checks.
+- **Browser (Blazor WebAssembly) clients:** `o.UseHttp()` + `HttpHubHost.FromUrl(...)` works trimmed over the browser's
+  WebSocket (no mDNS there). A browser WebSocket can't set headers: send credentials in the handshake
+  (`new HubConnectOptions("Phone", Properties: new() { ["token"] = t })`) and check `info.Properties` in `ValidateClient`.
 
 ### Custom transports
 
