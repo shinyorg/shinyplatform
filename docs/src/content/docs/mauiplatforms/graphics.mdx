@@ -15,7 +15,7 @@ and one portable core runs on six hosts.
 :::caution[Preview: first release coming]
 The Microsoft.Maui.Graphics backend is a preview and **hasn't been released to NuGet yet**. The first release will be
 `0.1.0` (a prerelease first), with its own version apart from the web, tvOS, Skia and Impeller packages. Until then,
-build it from source: the [sample heads](https://github.com/shinyorg/mauiplatforms/tree/main/samples/SampleGraphics)
+build it from source: the [sample heads](https://github.com/shinyorg/shinyplatform/tree/main/libs/mauiplatforms/samples/SampleGraphics)
 reference the source projects. Expect gaps and changes between versions.
 :::
 
@@ -33,10 +33,10 @@ Add-ons: `Platform.Maui.Graphics.MacOS.Essentials`, `Platform.Maui.Graphics.Web.
 own Essentials, so they need nothing extra), and `Platform.Maui.Graphics.Maps` (MAUI's `Map`, drawn from
 OpenStreetMap tiles). The core, `Platform.Maui.Graphics`, comes with every host.
 
-**Try it live:** [shinyorg.github.io/mauiplatforms/graphics](https://shinyorg.github.io/mauiplatforms/graphics/) is the
+**Try it live:** [shinylib.net/samples/mauiplatforms/graphics](https://www.shinylib.net/samples/mauiplatforms/graphics/) is the
 MAUI web sample's gallery drawn through Microsoft.Maui.Graphics on Canvas 2D. The switch at the top right flips between
 the DOM, Skia, Graphics and Impeller builds of the same gallery. The
-[MAUI Web Runner](https://shinyorg.github.io/mauiplatforms/runner/) offers it as a renderer too (`graphics`), for
+[MAUI Web Runner](https://www.shinylib.net/samples/mauiplatforms/runner/) offers it as a renderer too (`graphics`), for
 running your own app's Android APK or iOS IPA in the browser.
 
 ## Requirements
@@ -412,7 +412,7 @@ project; the hosts bundle, copy or serve them and load them by name (`"logo.png"
 as vectors, not rasterized). On iOS and Android, add the same files as `BundleResource` and `AndroidAsset` items, as
 above.
 
-[`samples/SampleGraphics`](https://github.com/shinyorg/mauiplatforms/tree/main/samples/SampleGraphics) is the full
+[`samples/SampleGraphics`](https://github.com/shinyorg/shinyplatform/tree/main/libs/mauiplatforms/samples/SampleGraphics) is the full
 gallery (149 pages over the MAUI, Shiny Controls and Shiny Shell tabs) with all six hosts sharing one project; its heads
 reference the source projects rather than the packages.
 
@@ -436,5 +436,5 @@ What `ICanvas` can't draw is filled in or approximated:
   backend. The Shiny Controls integrations the gallery uses (`Shiny.Maui.Controls.*Graphics*`) live in the repository
   and aren't packaged.
 
-The [design and status notes](https://github.com/shinyorg/mauiplatforms/tree/main/docs/mauigraphics) explain how
+The [design and status notes](https://github.com/shinyorg/shinyplatform/tree/main/libs/mauiplatforms/docs/mauigraphics) explain how
 drawing works, what's next, and how to run and check each head.

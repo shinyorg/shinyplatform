@@ -36,9 +36,9 @@ Add-ons: `Platform.Maui.Impeller.MacOS.Essentials` and `Platform.Maui.Impeller.W
 host package brings in the core (`Platform.Maui.Impeller`), the generated binding (`Platform.Maui.Impeller.Interop`)
 and Impeller itself for its platform (`Platform.Maui.Impeller.Native.macOS`, `.iOS`, `.Android` or `.Web`).
 
-**Try it live:** [shinyorg.github.io/mauiplatforms/impeller](https://shinyorg.github.io/mauiplatforms/impeller/) is
+**Try it live:** [shinylib.net/samples/mauiplatforms/impeller](https://www.shinylib.net/samples/mauiplatforms/impeller/) is
 the MAUI gallery drawn by Impeller on WebGL2. The switch at the top right flips between the DOM, Skia, Graphics and
-Impeller builds of the same gallery. The [MAUI Web Runner](https://shinyorg.github.io/mauiplatforms/runner/) offers it
+Impeller builds of the same gallery. The [MAUI Web Runner](https://www.shinylib.net/samples/mauiplatforms/runner/) offers it
 as a renderer too (`impeller`), for running your own app's Android APK or iOS IPA in the browser.
 
 ## The native library
@@ -319,7 +319,7 @@ bundle or serve them and load them by name (`"logo.png"` finds `logo.svg`). SVGs
 as vectors at any size, never rasterized. On iOS and Android, add the same files as `BundleResource` and `AndroidAsset`
 items, as above.
 
-[`samples/SampleImpeller`](https://github.com/shinyorg/mauiplatforms/tree/main/samples/SampleImpeller) is the gallery
+[`samples/SampleImpeller`](https://github.com/shinyorg/shinyplatform/tree/main/libs/mauiplatforms/samples/SampleImpeller) is the gallery
 (the MAUI gallery's 40 backend-neutral pages) with the macOS, iOS, Android and web heads sharing one project;
 its heads reference the source projects rather than the packages.
 
@@ -341,5 +341,5 @@ What isn't there:
 - **Text:** PingFang (CJK on Apple) can't be loaded by Impeller, so its text is drawn as images by CoreText. Lines that
   hold emoji are a little shorter than in the Skia backend, because font metrics come from CoreText, as in native apps.
 
-The [design and status notes](https://github.com/shinyorg/mauiplatforms/tree/main/docs/impeller) explain how drawing
+The [design and status notes](https://github.com/shinyorg/shinyplatform/tree/main/libs/mauiplatforms/docs/impeller) explain how drawing
 works, how the native library is built and pinned, and what's next.
