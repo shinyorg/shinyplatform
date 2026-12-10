@@ -3,6 +3,7 @@ using CoreGraphics;
 using Foundation;
 using Metal;
 using MetalKit;
+using Microsoft.Maui.ApplicationModel;
 using Microsoft.Maui.Graphics;
 using ObjCRuntime;
 using Microsoft.Maui.Platform.Skia.Apple.Media;
@@ -14,8 +15,8 @@ namespace Microsoft.Maui.Platform.Skia.iOS;
 
 /// <summary>
 /// One MAUI window on iOS: a UIWindow in a window scene whose root view is a Metal surface Skia draws into. The scene
-/// is laid out inside the safe area and above the on-screen keyboard; the strips outside it (status bar, home
-/// indicator) show the theme's background.
+/// covers the whole view above the on-screen keyboard; the safe area (status bar, notch, home indicator) is reported
+/// as <see cref="SafeAreaInsets"/> and applied by pages and layouts as their SafeAreaEdges ask.
 /// </summary>
 public sealed class IosSkiaWindowHost : ISkiaWindowHost, ISkiaNativeViews, ISkiaFullScreenWindowHost
 {
@@ -40,6 +41,8 @@ public sealed class IosSkiaWindowHost : ISkiaWindowHost, ISkiaNativeViews, ISkia
 			sceneDelegate.Host = this;
 		}
 		_keyboardObserver = UIKeyboard.Notifications.ObserveWillChangeFrame(OnKeyboardFrameChanged);
+		ApplyUserTheme();
+		SkiaTheme.Changed += OnSkiaThemeChanged;
 		_window.MakeKeyAndVisible();
 		_controller.BecomeFirstResponder();
 		// Essentials (MAUI's own iOS build) presents its pickers and sheets from the current view controller.
@@ -57,14 +60,20 @@ public sealed class IosSkiaWindowHost : ISkiaWindowHost, ISkiaNativeViews, ISkia
 		_view.Accessibility = new IosAccessibility(_view, this, root);
 	}
 
-	/// <summary>The scene's area in the view: the safe area, less what the keyboard covers below it.</summary>
-	internal UIEdgeInsets ContentInsets
+	/// <summary>
+	/// The scene's area in the view: all of it but what the docked keyboard covers. The status bar, notch and home
+	/// indicator are inside it (<see cref="SafeAreaInsets"/>): pages and layouts keep clear of them as their
+	/// SafeAreaEdges ask.
+	/// </summary>
+	internal UIEdgeInsets ContentInsets => new(0, 0, (nfloat)_keyboardOverlap, 0);
+
+	/// <summary>The safe area's insets in the scene; the home indicator's is gone while the keyboard covers it.</summary>
+	public Thickness SafeAreaInsets
 	{
 		get
 		{
 			var safe = _view.SafeAreaInsets;
-			var bottom = (nfloat)Math.Max((double)safe.Bottom, _keyboardOverlap);
-			return new UIEdgeInsets(safe.Top, safe.Left, bottom, safe.Right);
+			return new Thickness(safe.Left, safe.Top, safe.Right, Math.Max(0, (double)safe.Bottom - _keyboardOverlap));
 		}
 	}
 
@@ -181,7 +190,31 @@ public sealed class IosSkiaWindowHost : ISkiaWindowHost, ISkiaNativeViews, ISkia
 			CoreFoundation.DispatchQueue.MainQueue.DispatchAsync(() => _root?.RevealTextInput());
 	}
 
-	internal void OnThemeChanged(UITraitCollection traits) => _application.SetSystemTheme(IosTheme.Current(traits));
+	/// <summary>
+	/// The system's light/dark setting may have changed. It is read from the window scene, which the window's
+	/// override (<see cref="ApplyUserTheme"/>) doesn't reach, so a forced app theme isn't taken for the system's.
+	/// </summary>
+	internal void OnThemeChanged() => _application.SetSystemTheme(IosTheme.Current(SystemTraits));
+
+	UITraitCollection SystemTraits => _window.WindowScene?.TraitCollection ?? UIScreen.MainScreen.TraitCollection;
+
+	void OnSkiaThemeChanged(object? sender, EventArgs e) => ApplyUserTheme();
+
+	/// <summary>
+	/// Application.UserAppTheme as the window's interface style, as MAUI does on iOS, so the parts UIKit draws (the
+	/// keyboard, context menus, system sheets) follow the app's theme; unspecified follows the system again.
+	/// </summary>
+	void ApplyUserTheme()
+	{
+		var style = SkiaTheme.UserTheme switch
+		{
+			AppTheme.Light => UIUserInterfaceStyle.Light,
+			AppTheme.Dark => UIUserInterfaceStyle.Dark,
+			_ => UIUserInterfaceStyle.Unspecified,
+		};
+		if (_window.OverrideUserInterfaceStyle != style)
+			_window.OverrideUserInterfaceStyle = style;
+	}
 
 	internal void OnSceneActivated()
 	{
@@ -198,6 +231,7 @@ public sealed class IosSkiaWindowHost : ISkiaWindowHost, ISkiaNativeViews, ISkia
 	internal void OnSceneDisconnected()
 	{
 		_closed = true;
+		SkiaTheme.Changed -= OnSkiaThemeChanged;
 		_keyboardObserver.Dispose();
 		_view.Accessibility?.Dispose();
 		_view.Accessibility = null;
@@ -259,7 +293,7 @@ sealed class SkiaViewController : UIViewController
 	{
 		base.TraitCollectionDidChange(previousTraitCollection);
 		if (previousTraitCollection is null || previousTraitCollection.UserInterfaceStyle != TraitCollection.UserInterfaceStyle)
-			_host.OnThemeChanged(TraitCollection);
+			_host.OnThemeChanged();
 	}
 #pragma warning restore CA1422
 
@@ -521,8 +555,7 @@ sealed class SkiaMetalUIView : MTKView, IMTKViewDelegate
 	{
 		try
 		{
-			// The scene starts at the safe area's corner; a whole frame clears the surface first, so the strips around
-			// it show the theme's background.
+			// The scene starts at the view's corner (the safe area is the scene's to apply, see SkiaSafeArea).
 			var insets = _host.ContentInsets;
 			var scale = (float)ContentScaleFactor;
 			var save = canvas.Save();
@@ -532,7 +565,10 @@ sealed class SkiaMetalUIView : MTKView, IMTKViewDelegate
 				damage = root.RenderFrameRetained(canvas, preserved);
 			canvas.RestoreToCount(save);
 			if (_host.IsFullScreen && damage.IsFull)
-				PaintStrips(canvas, insets, scale, size);
+			{
+				var safe = _host.SafeAreaInsets;
+				PaintStrips(canvas, new UIEdgeInsets((nfloat)safe.Top, (nfloat)safe.Left, (nfloat)Math.Max(safe.Bottom, (double)insets.Bottom), (nfloat)safe.Right), scale, size);
+			}
 			return damage;
 		}
 		catch (Exception ex)

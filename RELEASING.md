@@ -63,7 +63,12 @@ release run only for a tag, so a manual run never publishes anything.
   builds of `main` produce preview-labelled artifacts only. `NextVersion` in its props names untagged builds. It has a
   second line: a `mauiplatforms/skia-vX.Y.Z` tag publishes only the Skia-drawn backend's packages (`Platform.Maui.Skia*`,
   `mauiplatforms.skia.build.slnf`) at that version, and a `mauiplatforms/v*` tag never publishes them
-  (`SkiaNextVersion` names their untagged builds).
+  (`SkiaNextVersion` names their untagged builds). Two more lines work the same way: `mauiplatforms/mg-vX.Y.Z` for the
+  Microsoft.Maui.Graphics backend (`Platform.Maui.Graphics*`, `mauiplatforms.graphics.build.slnf`, `MgNextVersion`) and
+  `mauiplatforms/impeller-vX.Y.Z` for the Impeller backend (`Platform.Maui.Impeller*`, `mauiplatforms.impeller.build.slnf`,
+  `ImpellerNextVersion`, natives from the `shinyorg/impeller-natives` release pinned in
+  `libs/mauiplatforms/eng/impeller/impeller.lock.json`). Its web samples deploy only when `mauiplatforms: Web Samples`
+  is run by hand.
 - **documentdb** also publishes the admin Docker image and extension (`documentdb-admin-*.yml`) on a tag, under the
   same version.
 - **msbuildpermissions** pushes with the `NUGETAPIKEY` secret; every other library uses NuGet trusted publishing.

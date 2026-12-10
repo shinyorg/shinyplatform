@@ -14,6 +14,10 @@ itself on macOS, iOS, Android and the web: the same pixels everywhere ([beta](#s
 gallery plus a Shiny Controls tab, running entirely in your browser. The
 [.NET MAUI Gallery](https://gallery.dotnetmaui.com/) also runs on the web with `Platform.Maui.Web`.
 
+**▶ Run your own app in the browser: [shinylib.net/samples/mauiplatforms/runner](https://www.shinylib.net/samples/mauiplatforms/runner/)**:
+the [MAUI Web Runner](#maui-web-runner-your-apk-or-ipa-in-the-browser) takes an Android APK or iOS IPA and runs it on
+the web backends, as HTML, drawn by Skia, or both side by side. Nothing is uploaded.
+
 Both backends use the platform-agnostic MAUI NuGet packages (`net11.0` fallback assemblies) and provide custom
 handler implementations that bridge MAUI's layout/rendering system to the native UI of each platform.
 
@@ -295,6 +299,30 @@ More web samples:
 
 - **[.NET MAUI Gallery](https://gallery.dotnetmaui.com/)** ([source](https://github.com/jfversluis/maui-gallery)):
   the MAUI control gallery, with a web head built on `Platform.Maui.Web`.
+
+### MAUI Web Runner: your APK or IPA in the browser
+
+[`tools/MauiWebRunner`](tools/MauiWebRunner) runs the MAUI app inside an Android **APK** or iOS **IPA** in the browser,
+with no emulator and no changes to the app: its own assemblies run on .NET for WebAssembly, retargeted (with Cecil, in
+the tab) from the platform layer to `Platform.Maui.Web` (real HTML elements), `Platform.Maui.Skia.Web` (drawn by Skia),
+or both side by side. It's deployed with the galleries (by the `mauiplatforms: Web Samples` workflow) at
+**[shinylib.net/samples/mauiplatforms/runner](https://www.shinylib.net/samples/mauiplatforms/runner/)** (the *Runner* link on
+the gallery); drop a package on it, or try the stock `dotnet new maui` app.
+
+The `mauiwebrunner` CLI builds your project's Android or iOS head with the flags the runner needs, serves it next to the
+runner on `localhost` and opens your browser:
+
+```bash
+curl -fLo mauiwebrunner https://www.shinylib.net/samples/mauiplatforms/runner/cli/mauiwebrunner-osx-arm64 && chmod +x mauiwebrunner
+./mauiwebrunner src/MyApp                  # build the Android head, run it as HTML
+./mauiwebrunner src/MyApp -p ios -r both   # build the iOS head (Mac + Xcode), both renderers side by side
+./mauiwebrunner MyApp-Signed.apk -r skia   # an .apk, .ipa or .app you already have
+```
+
+It's best effort: custom handlers, `#if ANDROID` / `#if IOS` code, native libraries and third-party packages with
+platform-only builds may not come across. Executables for macOS (`-osx-x64` too), Windows (`-win-x64.exe`) and Linux
+(`-linux-x64`) are in the same folder. See the [runner's readme](tools/MauiWebRunner/README.md) for how it works and how
+to build it (`tools/MauiWebRunner/build-site.sh`).
 
 ## Apple TV (tvOS)
 
@@ -870,6 +898,8 @@ samples/
   SampleSingle/                     # One MAUI project for Mac Catalyst and the browser (Platform.Maui.Web.Sdk)
   SampleLibrary/                    # Multi-targeted MAUI library shipping web assets (TypeScript, CSS, image)
   SampleSkia/                       # The gallery on the Skia backend: one shared project, macOS/iOS/Android/web heads
+tools/
+  MauiWebRunner/                    # MAUI Web Runner: an APK or IPA in the browser on the web backends, and its CLI
 tests/
   Platform.Maui.Web.Tests/          # Web unit tests (xUnit)
   browser/                          # Web end-to-end smoke test (headless Chrome)
@@ -1264,7 +1294,8 @@ dotnet publish samples/SampleSkia/SampleSkia.Web -c Release -o artifacts/SampleS
 
 ## Versions & releases
 
-The tvOS and web packages share one version, and the Skia packages (`Platform.Maui.Skia*`) have their own. Both are
+The tvOS and web packages share one version, and the Skia (`Platform.Maui.Skia*`), Microsoft.Maui.Graphics
+(`Platform.Maui.Graphics*`) and Impeller (`Platform.Maui.Impeller*`) packages each have their own. All are
 released from tags in [shinyorg/shinyplatform](https://github.com/shinyorg/shinyplatform), and CI
 (`.github/workflows/mauiplatforms-build.yml` at the repo root) builds and tests every push and pull request:
 
@@ -1272,11 +1303,13 @@ released from tags in [shinyorg/shinyplatform](https://github.com/shinyorg/shiny
 |---|---|---|
 | Tag `mauiplatforms/vX.Y.Z` or `mauiplatforms/vX.Y.Z-beta.N` | the tvOS and web packages at exactly `X.Y.Z` / `X.Y.Z-beta.N` | nuget.org, plus a GitHub Release with the packages and the web sample |
 | Tag `mauiplatforms/skia-vX.Y.Z` (e.g. `mauiplatforms/skia-v0.1.0-beta.1`) | the Skia packages at exactly that version, nothing else | nuget.org, plus a GitHub Release with the packages |
-| Branch pushes (including `main`), pull requests | `<NextVersion>-preview.<run number>` (Skia: `<SkiaNextVersion>-preview.<run number>`) | build artifacts only |
+| Tag `mauiplatforms/mg-vX.Y.Z` | the Microsoft.Maui.Graphics packages at exactly that version, nothing else | nuget.org, plus a GitHub Release with the packages |
+| Tag `mauiplatforms/impeller-vX.Y.Z` | the Impeller packages (with the native packages from the pinned [impeller-natives](https://github.com/shinyorg/impeller-natives) release) at exactly that version, nothing else | nuget.org, plus a GitHub Release with the packages |
+| Branch pushes (including `main`), pull requests | `<NextVersion>-preview.<run number>` (Skia, Graphics, Impeller: `<SkiaNextVersion>`, `<MgNextVersion>`, `<ImpellerNextVersion>`) | build artifacts only |
 | Local builds | `<NextVersion>-dev` (Skia: `<SkiaNextVersion>-dev`) | `artifacts/nuget` |
 
-`NextVersion` and `SkiaNextVersion` live in [`Directory.Build.props`](Directory.Build.props). A tag with a suffix
-(`-beta.1`) is marked as a prerelease. After a release, bump `NextVersion` (or `SkiaNextVersion`) so the next previews
+`NextVersion`, `SkiaNextVersion`, `MgNextVersion` and `ImpellerNextVersion` live in [`Directory.Build.props`](Directory.Build.props). A tag with a suffix
+(`-beta.1`) is marked as a prerelease. After a release, bump `NextVersion` (or the backend's own) so the next previews
 sort above it.
 
 ## Key Technical Notes

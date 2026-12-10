@@ -124,7 +124,9 @@ public sealed class SkiaMenu : SkiaOverlay
 			var rowWidth = textLeft + text!.Size.Width + (shortcut is null ? 0 : 32 + shortcut.Size.Width) + HorizontalPadding + 16;
 			width = Math.Max(width, rowWidth);
 		}
-		width = Math.Min(width, windowSize.Width - 16);
+		// The card stays clear of the status bar, home indicator and side rails.
+		var safe = SafeBounds(windowSize);
+		width = Math.Min(width, safe.Width - 16);
 
 		var y = 6.0;
 		for (var i = 0; i < _entries.Count; i++)
@@ -134,14 +136,14 @@ public sealed class SkiaMenu : SkiaOverlay
 			_rows.Add((entry, new Rect(0, y, width, height), layouts[i].Item1, layouts[i].Item2));
 			y += height;
 		}
-		var cardHeight = Math.Min(y + 6, windowSize.Height - 16);
+		var cardHeight = Math.Min(y + 6, safe.Height - 16);
 
 		var x = AlignEnd ? _anchor.X - width : _anchor.X;
 		var top = _anchor.Y;
-		if (top + cardHeight > windowSize.Height - 8)
-			top = _anchorRect is { } r ? r.Top - cardHeight : windowSize.Height - 8 - cardHeight;
-		x = Math.Clamp(x, 8, Math.Max(8, windowSize.Width - width - 8));
-		top = Math.Clamp(top, 8, Math.Max(8, windowSize.Height - cardHeight - 8));
+		if (top + cardHeight > safe.Bottom - 8)
+			top = _anchorRect is { } r ? r.Top - cardHeight : safe.Bottom - 8 - cardHeight;
+		x = Math.Clamp(x, safe.Left + 8, Math.Max(safe.Left + 8, safe.Right - width - 8));
+		top = Math.Clamp(top, safe.Top + 8, Math.Max(safe.Top + 8, safe.Bottom - cardHeight - 8));
 		_card = new Rect(x, top, width, cardHeight);
 	}
 
@@ -302,10 +304,11 @@ public sealed class SkiaMenu : SkiaOverlay
 					paint.Color = theme.OnSurface;
 					paint.Style = SKPaintStyle.Stroke;
 					paint.StrokeWidth = 1.8f;
-					using var check = new SKPath();
-					check.MoveTo((float)HorizontalPadding + 2, (float)cy);
-					check.LineTo((float)HorizontalPadding + 6, (float)cy + 4);
-					check.LineTo((float)HorizontalPadding + 13, (float)cy - 4);
+					using var checkBuilder = new SKPathBuilder();
+					checkBuilder.MoveTo((float)HorizontalPadding + 2, (float)cy);
+					checkBuilder.LineTo((float)HorizontalPadding + 6, (float)cy + 4);
+					checkBuilder.LineTo((float)HorizontalPadding + 13, (float)cy - 4);
+					using var check = checkBuilder.Detach();
 					canvas.DrawPath(check, paint);
 					paint.Style = SKPaintStyle.Fill;
 				}
@@ -317,11 +320,12 @@ public sealed class SkiaMenu : SkiaOverlay
 					paint.Color = theme.OnSurfaceMuted;
 					paint.Style = SKPaintStyle.Stroke;
 					paint.StrokeWidth = 1.5f;
-					using var chevron = new SKPath();
+					using var chevronBuilder = new SKPathBuilder();
 					var cx = (float)(bounds.Right - HorizontalPadding);
-					chevron.MoveTo(cx - 4, (float)cy - 4);
-					chevron.LineTo(cx, (float)cy);
-					chevron.LineTo(cx - 4, (float)cy + 4);
+					chevronBuilder.MoveTo(cx - 4, (float)cy - 4);
+					chevronBuilder.LineTo(cx, (float)cy);
+					chevronBuilder.LineTo(cx - 4, (float)cy + 4);
+					using var chevron = chevronBuilder.Detach();
 					canvas.DrawPath(chevron, paint);
 					paint.Style = SKPaintStyle.Fill;
 				}

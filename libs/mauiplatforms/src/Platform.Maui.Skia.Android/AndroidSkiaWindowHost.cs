@@ -23,8 +23,9 @@ namespace Microsoft.Maui.Platform.Skia.Android;
 
 /// <summary>
 /// One MAUI window on Android: the activity's content is a SurfaceView Skia draws into with OpenGL ES (Ganesh GL), on
-/// the UI thread, a frame at a time when the scene asks. The app draws edge to edge: the scene is laid out inside the
-/// system bars, the display cutout and the on-screen keyboard, and the strips outside it show the theme's background.
+/// the UI thread, a frame at a time when the scene asks. The app draws edge to edge: the scene covers the surface above
+/// the on-screen keyboard, and the system bars and display cutout are <see cref="SafeAreaInsets"/>, kept clear by pages
+/// and layouts as their SafeAreaEdges ask.
 /// </summary>
 public sealed class AndroidSkiaWindowHost : ISkiaWindowHost, ISkiaNativeViews
 {
@@ -42,7 +43,11 @@ public sealed class AndroidSkiaWindowHost : ISkiaWindowHost, ISkiaNativeViews
 		_activity = activity;
 		BuildViews(activity);
 		Clipboard = new AndroidClipboard(activity);
+		// The app can force a theme (Application.UserAppTheme) after the window is up: the bar icons follow it.
+		SkiaTheme.Changed += OnSkiaThemeChanged;
 	}
+
+	void OnSkiaThemeChanged(object? sender, EventArgs e) => OnThemeApplied();
 
 	void BuildViews(SkiaActivity activity)
 	{
@@ -59,9 +64,19 @@ public sealed class AndroidSkiaWindowHost : ISkiaWindowHost, ISkiaNativeViews
 		{
 #pragma warning disable CA1422 // Obsolete from Android 15, where edge to edge is the only mode.
 			activity.Window?.SetDecorFitsSystemWindows(false);
+			// The bars show the scene under them, as from Android 15 on (a vendor theme can give them a solid color).
+			activity.Window?.SetStatusBarColor(global::Android.Graphics.Color.Transparent);
+			activity.Window?.SetNavigationBarColor(global::Android.Graphics.Color.Transparent);
 #pragma warning restore CA1422
+			if (activity.Window is { } window)
+				window.NavigationBarContrastEnforced = false;
 		}
+		_statusBarColor = MauiStatusBarColor(activity);
+		if (_root is { } root)
+			root.StatusBarColor = _statusBarColor;
 		UpdateSystemBarAppearance();
+		// A theme's windowLightStatusBar is applied again when the decor view attaches: set the appearance once more after.
+		_container.Post(UpdateSystemBarAppearance);
 	}
 
 	/// <summary>Android recreated the activity: the window's views move into it.</summary>
@@ -74,9 +89,25 @@ public sealed class AndroidSkiaWindowHost : ISkiaWindowHost, ISkiaNativeViews
 
 	internal SkiaRoot? Root => _root;
 
+	Action? _frameSwapped;
+
+	/// <summary>Runs <paramref name="action"/> once, after the next frame reaches the window surface.</summary>
+	internal void AfterNextFrame(Action action) => _frameSwapped += action;
+
+	internal void OnFrameSwapped()
+	{
+		var actions = _frameSwapped;
+		_frameSwapped = null;
+		actions?.Invoke();
+	}
+
 	internal SkiaActivity Activity => _activity;
 
-	public void Attach(SkiaRoot root) => _root = root;
+	public void Attach(SkiaRoot root)
+	{
+		_root = root;
+		root.StatusBarColor = _statusBarColor;
+	}
 
 	double Density => _activity.Resources?.DisplayMetrics?.Density ?? 1;
 
@@ -138,25 +169,47 @@ public sealed class AndroidSkiaWindowHost : ISkiaWindowHost, ISkiaNativeViews
 		return new Point((x - _insets.Left) / density, (y - _insets.Top) / density);
 	}
 
+	/// <summary>
+	/// The system bars and display cutout in the scene, in units: pages and layouts keep clear of them as their
+	/// SafeAreaEdges ask (the bottom one is gone while the keyboard covers it).
+	/// </summary>
+	public Thickness SafeAreaInsets
+	{
+		get
+		{
+			var density = Density;
+			return new Thickness(_safeArea.Left / density, _safeArea.Top / density, _safeArea.Right / density, _safeArea.Bottom / density);
+		}
+	}
+
+	// The system bars and cutout, in pixels (SafeAreaInsets); _insets is only what the keyboard takes off the scene.
+	(int Left, int Top, int Right, int Bottom) _safeArea;
+
 	void OnInsetsChanged(WindowInsets insets)
 	{
-		(int, int, int, int) value;
+		(int, int, int, int) bars;
+		var ime = 0;
 		if (OperatingSystem.IsAndroidVersionAtLeast(30))
 		{
-			var bars = insets.GetInsets(WindowInsets.Type.SystemBars() | WindowInsets.Type.DisplayCutout());
-			var ime = insets.GetInsets(WindowInsets.Type.Ime());
-			value = (bars.Left, bars.Top, bars.Right, Math.Max(bars.Bottom, ime.Bottom));
+			var system = insets.GetInsets(WindowInsets.Type.SystemBars() | WindowInsets.Type.DisplayCutout());
+			bars = (system.Left, system.Top, system.Right, system.Bottom);
+			ime = insets.GetInsets(WindowInsets.Type.Ime()).Bottom;
 		}
 		else
 		{
 #pragma warning disable CA1422, CS0618
-			value = (insets.SystemWindowInsetLeft, insets.SystemWindowInsetTop, insets.SystemWindowInsetRight, insets.SystemWindowInsetBottom);
+			bars = (insets.SystemWindowInsetLeft, insets.SystemWindowInsetTop, insets.SystemWindowInsetRight, insets.SystemWindowInsetBottom);
 #pragma warning restore CA1422, CS0618
 		}
-		if (value == _insets)
+		// The scene covers the whole surface above the keyboard; the bars are the scene's to keep clear of (SkiaSafeArea).
+		var keyboard = ime > bars.Item4 ? ime : 0;
+		(int, int, int, int) value = (0, 0, 0, keyboard);
+		(int, int, int, int) safeArea = (bars.Item1, bars.Item2, bars.Item3, Math.Max(0, bars.Item4 - keyboard));
+		if (value == _insets && safeArea == _safeArea)
 			return;
 		var keyboardGrew = value.Item4 > _insets.Bottom;
 		_insets = value;
+		_safeArea = safeArea;
 		OnLayoutChanged();
 		// The window got smaller (the keyboard came up): keep the field being edited above it.
 		if (keyboardGrew)
@@ -183,12 +236,56 @@ public sealed class AndroidSkiaWindowHost : ISkiaWindowHost, ISkiaNativeViews
 		if (!OperatingSystem.IsAndroidVersionAtLeast(30) || _activity.Window?.InsetsController is not { } controller)
 			return;
 		var background = SkiaTheme.Current.Background;
-		var light = background.Red * 0.299 + background.Green * 0.587 + background.Blue * 0.114 >= 128;
+		var status = IsLight(_statusBarColor ?? background) ? (int)WindowInsetsControllerAppearance.LightStatusBars : 0;
+		var navigation = IsLight(background) ? (int)WindowInsetsControllerAppearance.LightNavigationBars : 0;
 		const int lightBars = (int)(WindowInsetsControllerAppearance.LightStatusBars | WindowInsetsControllerAppearance.LightNavigationBars);
-		controller.SetSystemBarsAppearance(light ? lightBars : 0, lightBars);
+		controller.SetSystemBarsAppearance(status | navigation, lightBars);
 	}
 
-	internal void OnThemeApplied() => UpdateSystemBarAppearance();
+	static bool IsLight(SKColor color) => color.Red * 0.299 + color.Green * 0.587 + color.Blue * 0.114 >= 128;
+
+	SKColor? _statusBarColor;
+
+	/// <summary>
+	/// A native MAUI app (edge to edge) draws its theme's colorPrimary under the status bar: the AppBarLayout above a page
+	/// with a navigation bar has <c>?attr/colorPrimary</c> as its background (MauiAppBarLayout) and is padded by the status
+	/// bar's height (MauiWindowInsetListener). Maui.MainTheme and Maui.SplashTheme set it, and an app's
+	/// Platforms/Android/Resources/values/colors.xml overrides it. An activity on a MAUI theme gets the same strip, drawn
+	/// by the navigation bar (<see cref="SkiaRoot.StatusBarColor"/>), so a flyout's scrim covers it as in the native app;
+	/// any other theme leaves the bar showing the scene under it.
+	/// </summary>
+	static SKColor? MauiStatusBarColor(SkiaActivity activity)
+	{
+		using var value = new global::Android.Util.TypedValue();
+		var theme = activity.Theme;
+		if (theme is null || !theme.ResolveAttribute(Resource.Attribute.maui_edgetoedge_optout, value, true))
+			return null;
+		using var color = new global::Android.Util.TypedValue();
+		var resolved = theme.ResolveAttribute(Resource.Attribute.colorPrimary, color, true);
+		var isColor = color.Type >= global::Android.Util.DataType.FirstColorInt && color.Type <= global::Android.Util.DataType.LastColorInt;
+		return resolved && isColor ? new SKColor((uint)color.Data) : null;
+	}
+
+	internal void OnThemeApplied()
+	{
+		UpdateSystemBarAppearance();
+		if (_themeWindowBackground)
+			UseThemeWindowBackground();
+	}
+
+	bool _themeWindowBackground;
+
+	/// <summary>
+	/// The window's background follows the app theme from now on (after a splash screen, whose drawable is the splash
+	/// theme's window background).
+	/// </summary>
+	internal void UseThemeWindowBackground()
+	{
+		_themeWindowBackground = true;
+		var background = SkiaTheme.Current.Background;
+		var color = global::Android.Graphics.Color.Argb(background.Alpha, background.Red, background.Green, background.Blue);
+		_activity.Window?.SetBackgroundDrawable(new global::Android.Graphics.Drawables.ColorDrawable(color));
+	}
 
 	internal void OnActivityResumed()
 	{
@@ -209,7 +306,10 @@ public sealed class AndroidSkiaWindowHost : ISkiaWindowHost, ISkiaNativeViews
 			return;
 		_view.ReleaseGl();
 		if (finishing && _root is { } root)
+		{
+			SkiaTheme.Changed -= OnSkiaThemeChanged;
 			_application.OnWindowClosed(root);
+		}
 	}
 
 	/// <summary>The back button or gesture: MAUI's window gets it first (pops a page, closes a flyout).</summary>
@@ -492,14 +592,14 @@ sealed class SkiaSurfaceView : SurfaceView, ISurfaceHolderCallback, Choreographe
 		EGL14.EglSwapBuffers(_display, _surface);
 		SkiaFrameStats.RecordHostFrame(root, System.Diagnostics.Stopwatch.GetElapsedTime(started).TotalMilliseconds);
 		_accessibility.OnFrame();
+		_host.OnFrameSwapped();
 	}
 
 	SkiaFrameDamage DrawScene(SkiaRoot root, SKCanvas canvas, bool preserved)
 	{
 		try
 		{
-			// The scene starts inside the system bars; a whole frame clears the surface first, so the strips around it
-			// show the theme's background.
+			// The scene starts at the surface's corner (the system bars are the scene's to keep clear of, see SkiaSafeArea).
 			var (left, top) = _host.Origin;
 			var save = canvas.Save();
 			canvas.Translate(left, top);

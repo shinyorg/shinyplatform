@@ -57,6 +57,25 @@ public sealed class SkiaRoot : SkiaView
 	/// <summary>The MAUI window shown here.</summary>
 	public IWindow? VirtualWindow { get; set; }
 
+	SKColor? _statusBarColor;
+
+	/// <summary>
+	/// The color a page's navigation bar draws in the part of it under the system status bar, set by a host whose
+	/// native MAUI apps color that strip (Android: the theme's colorPrimary, the AppBarLayout's background). A flyout
+	/// and its scrim cover it, as they cover the native app bar; a page without a navigation bar shows its own content.
+	/// </summary>
+	public SKColor? StatusBarColor
+	{
+		get => _statusBarColor;
+		set
+		{
+			if (_statusBarColor == value)
+				return;
+			_statusBarColor = value;
+			InvalidateVisual();
+		}
+	}
+
 	public SkiaView? FocusedView { get; private set; }
 
 	/// <summary>True after keyboard navigation, false after a click: controls draw focus rings only when it is set.</summary>
@@ -329,6 +348,35 @@ public sealed class SkiaRoot : SkiaView
 		RequestFrame();
 	}
 
+	bool _inLayout;
+
+	/// <summary>
+	/// A handler's safe-area padding changed while laying out: sizes measured with the old one settle in another pass
+	/// (a frame runs layout twice, so it's usually the same frame).
+	/// </summary>
+	internal void RequestSafeAreaLayout()
+	{
+		if (_inLayout)
+			_layoutDirty = true;
+		else
+			InvalidateLayout();
+	}
+
+	/// <summary>The host's unsafe bands along each edge (<see cref="ISkiaWindowHost.SafeAreaInsets"/>), never negative.</summary>
+	public Thickness SafeAreaInsets
+	{
+		get
+		{
+			var insets = Host.SafeAreaInsets;
+			return insets == default
+				? default
+				: new Thickness(Math.Max(0, insets.Left), Math.Max(0, insets.Top), Math.Max(0, insets.Right), Math.Max(0, insets.Bottom));
+		}
+	}
+
+	/// <summary>The window less its unsafe bands: where drawn popups, menus and dialogs stay.</summary>
+	public Rect SafeBounds => SkiaSafeArea.Inner(Frame.Size, SafeAreaInsets);
+
 	public new void RequestAnimationFrame(Action<TimeSpan> callback)
 	{
 		_frameCallbacks.Add(callback);
@@ -352,6 +400,21 @@ public sealed class SkiaRoot : SkiaView
 		if (!_layoutDirty)
 			return;
 		_layoutDirty = false;
+		_inLayout = true;
+		try
+		{
+			LayoutPass();
+		}
+		finally
+		{
+			_inLayout = false;
+		}
+		LayoutUpdated?.Invoke(this, EventArgs.Empty);
+		UpdateTextInputState();
+	}
+
+	void LayoutPass()
+	{
 		var size = Host.Size;
 		if (Frame.Size != size)
 		{
@@ -365,8 +428,11 @@ public sealed class SkiaRoot : SkiaView
 			underlay.Measure(bounds.Width, bounds.Height);
 			underlay.Arrange(bounds);
 		}
-		MenuBar.Frame = new Rect(0, 0, size.Width, Controls.SkiaMenuBarView.BarHeight);
-		var contentBounds = MenuBar.IsVisible ? new Rect(0, Controls.SkiaMenuBarView.BarHeight, size.Width, Math.Max(0, size.Height - Controls.SkiaMenuBarView.BarHeight)) : bounds;
+		// A drawn menu bar sits below the status bar; the content then starts under it, clear of the band.
+		var menuTop = SafeAreaInsets.Top;
+		MenuBar.Frame = new Rect(0, menuTop, size.Width, Controls.SkiaMenuBarView.BarHeight);
+		var contentTop = menuTop + Controls.SkiaMenuBarView.BarHeight;
+		var contentBounds = MenuBar.IsVisible ? new Rect(0, contentTop, size.Width, Math.Max(0, size.Height - contentTop)) : bounds;
 		_contentLayer.Frame = contentBounds;
 		if (_contentView is not null)
 		{
@@ -398,9 +464,6 @@ public sealed class SkiaRoot : SkiaView
 
 		foreach (var overlay in _overlayLayer.Children.OfType<SkiaOverlay>())
 			overlay.Layout(size);
-
-		LayoutUpdated?.Invoke(this, EventArgs.Empty);
-		UpdateTextInputState();
 	}
 
 	/// <summary>
@@ -1227,6 +1290,9 @@ public abstract class SkiaOverlay : SkiaView
 	public virtual bool IsModal => true;
 
 	public abstract void Layout(Size windowSize);
+
+	/// <summary>The window less its unsafe bands (status bar, home indicator): where a popup's card stays.</summary>
+	protected Rect SafeBounds(Size windowSize) => Root is { } root ? SkiaSafeArea.Inner(windowSize, root.SafeAreaInsets) : new Rect(Point.Zero, windowSize);
 
 	/// <summary>Escape was pressed while this is the top overlay. Return true when it closed.</summary>
 	public virtual bool DismissOnEscape() => false;

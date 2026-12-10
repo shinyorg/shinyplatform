@@ -1,0 +1,34 @@
+{
+  "solution": {
+    "path": "shinyplatform.slnx",
+    "projects": [
+      "libs\\mauiplatforms\\src\\Platform.Maui.Impeller\\Platform.Maui.Impeller.csproj",
+      "libs\\mauiplatforms\\src\\Platform.Maui.Impeller.Interop\\Platform.Maui.Impeller.Interop.csproj",
+      "libs\\mauiplatforms\\src\\Platform.Maui.Impeller.MacOS\\Platform.Maui.Impeller.MacOS.csproj",
+      "libs\\mauiplatforms\\src\\Platform.Maui.Impeller.MacOS.Essentials\\Platform.Maui.Impeller.MacOS.Essentials.csproj",
+      "libs\\mauiplatforms\\samples\\SampleImpeller\\SampleImpeller.Shared\\SampleImpeller.Shared.csproj",
+      "libs\\mauiplatforms\\samples\\SampleImpeller\\SampleImpeller.MacOS\\SampleImpeller.MacOS.csproj",
+      "libs\\mauiplatforms\\samples\\SampleImpeller\\ImpellerSmoke.MacOS\\ImpellerSmoke.MacOS.csproj",
+      "libs\\mauiplatforms\\src\\Platform.Maui.Impeller.iOS\\Platform.Maui.Impeller.iOS.csproj",
+      "libs\\mauiplatforms\\samples\\SampleImpeller\\SampleImpeller.iOS\\SampleImpeller.iOS.csproj",
+      "libs\\mauiplatforms\\src\\Platform.Maui.Impeller.Native.macOS\\Platform.Maui.Impeller.Native.macOS.csproj",
+      "libs\\mauiplatforms\\src\\Platform.Maui.Impeller.Native.iOS\\Platform.Maui.Impeller.Native.iOS.csproj",
+      "libs\\mauiplatforms\\src\\Platform.Maui.Impeller.Web\\Platform.Maui.Impeller.Web.csproj",
+      "libs\\mauiplatforms\\src\\Platform.Maui.Impeller.Web.Essentials\\Platform.Maui.Impeller.Web.Essentials.csproj",
+      "libs\\mauiplatforms\\samples\\SampleImpeller\\SampleImpeller.Web\\SampleImpeller.Web.csproj",
+      "libs\\mauiplatforms\\src\\Platform.Maui.Impeller.Android\\Platform.Maui.Impeller.Android.csproj",
+      "libs\\mauiplatforms\\src\\Platform.Maui.Impeller.Native.Android\\Platform.Maui.Impeller.Native.Android.csproj",
+      "libs\\mauiplatforms\\samples\\SampleImpeller\\SampleImpeller.Android\\SampleImpeller.Android.csproj",
+      "libs\\mauiplatforms\\src\\Platform.Maui.Impeller.Linux\\Platform.Maui.Impeller.Linux.csproj",
+      "libs\\mauiplatforms\\src\\Platform.Maui.Impeller.Linux.Essentials\\Platform.Maui.Impeller.Linux.Essentials.csproj",
+      "libs\\mauiplatforms\\src\\Platform.Maui.Impeller.Native.Linux\\Platform.Maui.Impeller.Native.Linux.csproj",
+      "libs\\mauiplatforms\\samples\\SampleImpeller\\SampleImpeller.Linux\\SampleImpeller.Linux.csproj",
+      "libs\\mauiplatforms\\src\\Platform.Maui.Impeller.Native.Web\\Platform.Maui.Impeller.Native.Web.csproj",
+      "libs\\mauiplatforms\\src\\Shiny.Maui.Controls.Impeller\\Shiny.Maui.Controls.Impeller.csproj",
+      "libs\\mauiplatforms\\src\\Shiny.Maui.Controls.Impeller.Handlers\\Shiny.Maui.Controls.Impeller.Handlers.csproj",
+      "libs\\mauiplatforms\\src\\Shiny.Maui.Controls.Impeller.Web\\Shiny.Maui.Controls.Impeller.Web.csproj",
+      "libs\\mauiplatforms\\src\\Shiny.Maui.Controls.Camera.Impeller\\Shiny.Maui.Controls.Camera.Impeller.csproj",
+      "libs\\mauiplatforms\\src\\Shiny.Maui.Controls.MediaElement.Impeller\\Shiny.Maui.Controls.MediaElement.Impeller.csproj"
+    ]
+  }
+}

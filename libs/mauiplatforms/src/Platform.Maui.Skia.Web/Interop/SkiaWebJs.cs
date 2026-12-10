@@ -42,6 +42,9 @@ internal static partial class SkiaWebJs
 	[JSImport("log", Module)]
 	public static partial void Log(string message);
 
+	[JSImport("hideSplashScreen", Module)]
+	public static partial void HideSplashScreen();
+
 	[JSImport("showTextInput", Module)]
 	public static partial void ShowTextInput(double x, double y, double height, int inputMode, bool multiline);
 
@@ -120,6 +123,10 @@ internal static partial class SkiaWebJs
 
 	[JSImport("releaseTexture", Module)]
 	public static partial void ReleaseTexture(int id);
+
+	/// <summary>How many validation errors the WebGPU device has raised so far.</summary>
+	[JSImport("webGpuErrorCount", Module)]
+	public static partial int WebGpuErrorCount();
 
 	[JSImport("initWebGl", Module)]
 	public static partial JSObject? InitWebGl();

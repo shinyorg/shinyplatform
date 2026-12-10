@@ -90,7 +90,7 @@ skills/                  the `shiny` plugin, the ONLY copy of every skill (skill
 | HTTP server | [`libs/httpserver`](libs/httpserver) | [notes](.agents/libraries/httpserver.md) | `httpserver/` | shiny-httpserver | tag | tag `httpserver/vX.Y.Z` |
 | Hubs (BLE + Universal) | [`libs/hubs`](libs/hubs) | [notes](.agents/libraries/hubs.md) | `universalhubs/` | shiny-ble-hubs, shiny-universal-hubs | tag | tag `hubs/vX.Y.Z` |
 | Localization generator | [`libs/localizegen`](libs/localizegen) | — | `localizegen/` | localizegen | tag | tag `localizegen/vX.Y.Z` |
-| MAUI platforms (tvOS, web, Skia) | [`libs/mauiplatforms`](libs/mauiplatforms) | [readme.md](libs/mauiplatforms/readme.md) | `mauiplatforms/` | — | tag, two lines (`NextVersion` / `SkiaNextVersion` name untagged builds) | tag `mauiplatforms/vX.Y.Z` or `mauiplatforms/skia-vX.Y.Z` |
+| MAUI platforms (tvOS, web, Skia, Graphics, Impeller) | [`libs/mauiplatforms`](libs/mauiplatforms) | [readme.md](libs/mauiplatforms/readme.md) | `mauiplatforms/` | — | tag, four lines (`NextVersion` / `SkiaNextVersion` / `MgNextVersion` / `ImpellerNextVersion` name untagged builds) | tag `mauiplatforms/vX.Y.Z`, `mauiplatforms/skia-vX.Y.Z`, `mauiplatforms/mg-vX.Y.Z` or `mauiplatforms/impeller-vX.Y.Z` |
 | MAUI Shell | [`libs/mauishell`](libs/mauishell) | [notes](.agents/libraries/mauishell.md) | `mauishell/` | shiny-maui-shell | tag | tag `mauishell/vX.Y.Z` |
 | Mediator | [`libs/mediator`](libs/mediator) | [notes](.agents/libraries/mediator.md) | `mediator/` | shiny-mediator | tag | tag `mediator/vX.Y.Z` |
 | MSBuild permissions | [`libs/msbuildpermissions`](libs/msbuildpermissions) | — | `permissions/` | shiny-permissions-msbuild | tag | tag `msbuildpermissions/vX.Y.Z` |

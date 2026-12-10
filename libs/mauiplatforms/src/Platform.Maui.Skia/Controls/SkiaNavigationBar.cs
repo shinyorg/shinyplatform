@@ -89,19 +89,19 @@ public class SkiaIconButton : SkiaView
 			paint.StrokeCap = SKStrokeCap.Round;
 			paint.StrokeJoin = SKStrokeJoin.Round;
 			var flip = IsRightToLeft ? -1 : 1;
-			using var path = new SKPath();
+			using var builder = new SKPathBuilder();
 			switch (_kind)
 			{
 				case SkiaBarButtonKind.Back:
-					path.MoveTo(c.X + 4 * flip, c.Y - 7);
-					path.LineTo(c.X - 3 * flip, c.Y);
-					path.LineTo(c.X + 4 * flip, c.Y + 7);
+					builder.MoveTo(c.X + 4 * flip, c.Y - 7);
+					builder.LineTo(c.X - 3 * flip, c.Y);
+					builder.LineTo(c.X + 4 * flip, c.Y + 7);
 					break;
 				case SkiaBarButtonKind.Menu:
 					for (var i = -1; i <= 1; i++)
 					{
-						path.MoveTo(c.X - 8, c.Y + i * 6);
-						path.LineTo(c.X + 8, c.Y + i * 6);
+						builder.MoveTo(c.X - 8, c.Y + i * 6);
+						builder.LineTo(c.X + 8, c.Y + i * 6);
 					}
 					break;
 				case SkiaBarButtonKind.More:
@@ -110,6 +110,7 @@ public class SkiaIconButton : SkiaView
 						canvas.DrawCircle(c.X, c.Y + i * 6, 2, paint);
 					break;
 			}
+			using var path = builder.Detach();
 			canvas.DrawPath(path, paint);
 		}
 
@@ -258,7 +259,7 @@ public class SkiaNavigationBar : SkiaView
 
 	Color? _barTextColor;
 
-	/// <summary>Draws the hairline under the bar.</summary>
+	/// <summary>Draws the hairline under the bar (where the theme's <see cref="SkiaControlStyle.NavigationBarSeparator"/> asks for one).</summary>
 	public bool ShowSeparator { get; set; } = true;
 
 	protected override bool HitTestSelf(Point point) => true;
@@ -351,18 +352,28 @@ public class SkiaNavigationBar : SkiaView
 		SkiaMenu.ShowBelow(root, entries, _more.BoundsInRoot(), alignEnd: true);
 	}
 
-	/// <summary>Places the children in a bar <paramref name="width"/> wide.</summary>
-	public void LayoutBar(double width)
+	/// <summary>
+	/// The part of the bar under the system's UI (the status bar, a landscape notch): the background covers it, the
+	/// buttons and title stay out of it, as UIKit's and Material's bars do. The bar's frame includes it.
+	/// </summary>
+	public Thickness SafeInsets { get; set; }
+
+	/// <summary>Places the children in a bar <paramref name="frameWidth"/> wide (its <see cref="SafeInsets"/> included).</summary>
+	public void LayoutBar(double frameWidth)
 	{
-		var height = Height > 0 ? Height : DefaultHeight;
+		var safe = SafeInsets;
+		var top = safe.Top;
+		var height = Math.Max(0, (Height > 0 ? Height : DefaultHeight + top) - top);
+		var width = Math.Max(0, frameWidth - safe.HorizontalThickness);
 		var rtl = IsRightToLeft;
-		double Place(double x, double w) => rtl ? width - x - w : x;
+		double Place(double x, double w) => safe.Left + (rtl ? width - x - w : x);
 
 		var left = 4.0;
 		if (Leading.IsVisible)
 		{
-			Leading.Frame = new Rect(Place(left, 48), (height - 48) / 2, 48, 48);
-			left += 52;
+			Leading.Frame = new Rect(Place(left, 48), top + (height - 48) / 2, 48, 48);
+			// Material's Toolbar starts the title 72 from the start after a navigation button (contentInsetStartWithNavigation).
+			left = Math.Max(left + 52, SkiaTheme.Current.Controls.NavigationBarTitleInsetWithButton);
 		}
 		else
 		{
@@ -372,13 +383,13 @@ public class SkiaNavigationBar : SkiaView
 		var right = 4.0;
 		if (_more.IsVisible)
 		{
-			_more.Frame = new Rect(Place(width - right - 48, 48), (height - 48) / 2, 48, 48);
+			_more.Frame = new Rect(Place(width - right - 48, 48), top + (height - 48) / 2, 48, 48);
 			right += 48;
 		}
 		foreach (var item in Enumerable.Reverse(_items))
 		{
 			var size = item.Measure(double.PositiveInfinity, height);
-			item.Frame = new Rect(Place(width - right - size.Width, size.Width), (height - size.Height) / 2, size.Width, size.Height);
+			item.Frame = new Rect(Place(width - right - size.Width, size.Width), top + (height - size.Height) / 2, size.Width, size.Height);
 			right += size.Width + 4;
 		}
 		right = Math.Max(right, 16);
@@ -388,12 +399,12 @@ public class SkiaNavigationBar : SkiaView
 		{
 			var size = _titleViewVirtual.Measure(titleWidth, height);
 			var h = Math.Min(height, size.Height > 0 ? size.Height : height);
-			_titleViewVirtual.Arrange(new Rect(Place(left, titleWidth), (height - h) / 2, titleWidth, h));
+			_titleViewVirtual.Arrange(new Rect(Place(left, titleWidth), top + (height - h) / 2, titleWidth, h));
 		}
 		else
 		{
 			var size = _title.Measure(titleWidth, height);
-			_title.Frame = new Rect(Place(left, titleWidth), (height - size.Height) / 2, titleWidth, size.Height);
+			_title.Frame = new Rect(Place(left, titleWidth), top + (height - size.Height) / 2, titleWidth, size.Height);
 		}
 	}
 
@@ -404,7 +415,13 @@ public class SkiaNavigationBar : SkiaView
 		if (BarBackground is null && BarBackgroundColor is not null)
 			paint.Color = BarBackgroundColor.ToSK();
 		canvas.DrawRect(Bounds.ToSKRect(), paint);
-		if (ShowSeparator)
+		// The strip under the status bar, in the host's color (Android: colorPrimary, as MAUI's AppBarLayout draws it).
+		if (SafeInsets.Top > 0 && Root?.StatusBarColor is { } statusBar)
+		{
+			using var strip = new SKPaint { Color = statusBar };
+			canvas.DrawRect(0, 0, (float)Width, (float)SafeInsets.Top, strip);
+		}
+		if (ShowSeparator && theme.Controls.NavigationBarSeparator)
 		{
 			using var line = new SKPaint { Color = theme.Outline.WithOpacity(0.6) };
 			canvas.DrawRect(0, (float)Height - 1, (float)Width, 1, line);

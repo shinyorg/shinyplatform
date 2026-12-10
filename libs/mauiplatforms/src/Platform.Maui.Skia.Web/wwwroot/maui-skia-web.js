@@ -98,7 +98,8 @@ function createCanvas() {
 }
 
 /// A fresh canvas (a canvas keeps the first context type it was asked for): used when WebGPU set up but then failed.
-export function resetCanvas() { createCanvas(); reportSize(); }
+/// The old canvas's GPU contexts go with it, so the media module stops importing frames into them.
+export function resetCanvas() { gpu = null; gl = null; createCanvas(); reportSize(); }
 
 export function getCanvas() { return canvas; }
 
@@ -176,6 +177,23 @@ export function setCursor(cursor) { canvas.style.cursor = cursor; }
 
 export function log(message) { console.log(message); }
 
+// ── Splash screen ────────────────────────────────────────────────────────
+
+// Fades out the #maui-splash element (shown by Platform.Maui.Skia.Web.lib.module.js or the page itself) once the frame
+// just drawn is on screen, then removes it.
+export function hideSplashScreen() {
+    const splash = document.getElementById('maui-splash');
+    if (!splash || splash.classList.contains('maui-splash-hidden'))
+        return;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+        splash.classList.add('maui-splash-hidden');
+        const remove = () => splash.remove();
+        splash.addEventListener('transitionend', remove, { once: true });
+        // No transition (reduced motion, or an app style without one): remove it anyway.
+        setTimeout(remove, 1000);
+    }));
+}
+
 // ── Pointer ──────────────────────────────────────────────────────────────
 
 function modifiers(e) {
@@ -208,6 +226,10 @@ function attachPointer() {
     canvas.addEventListener('pointercancel', e => { send(3, e); });
     canvas.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') send(4, e); });
     canvas.addEventListener('contextmenu', e => e.preventDefault());
+    // iOS Safari still sends the compatibility mousedown after a tap (preventDefault on pointerdown doesn't stop it),
+    // and its default action focuses the canvas: that blurred the text input the press had just focused, so the
+    // keyboard closed as soon as it opened. The pointerdown handler does the focusing.
+    canvas.addEventListener('mousedown', e => e.preventDefault());
     canvas.addEventListener('wheel', e => {
         const r = canvas.getBoundingClientRect();
         // Lines and pages become pixels.
@@ -493,8 +515,18 @@ export async function initWebGpu() {
         const instance = module._wgpuCreateInstance(0);
         const queue = module.WebGPU.importJsQueue(device.queue, instance);
         const deviceId = module.WebGPU.importJsDevice(device, instance);
-        gpu = { device, context, format };
+        gpu = { device, context, format, errors: 0 };
         device.lost.then(info => console.warn(`[maui-skia] WebGPU device lost: ${info.message}`));
+        // Validation errors the browser raised for our commands. A frame whose command buffer the browser rejects never
+        // reaches the canvas, which then shows an empty texture: Safari rejects Graphite's on most frames, which
+        // blinks. The renderer reads this count and gives WebGPU up (for WebGL2) when frames keep failing.
+        const counted = gpu;
+        device.addEventListener('uncapturederror', e => {
+            if (++counted.errors <= 3) console.warn(`[maui-skia] WebGPU error: ${e.error?.message ?? e.error}`);
+            // The rejected frame may have been the last one asked for (a still page): draw again, so the renderer sees
+            // the errors and the host can fall back.
+            requestFrame();
+        });
         return { instance, device: deviceId, queue, bgra: format === 'bgra8unorm' };
     } catch (e) {
         console.warn('[maui-skia] WebGPU is unavailable:', e);
@@ -508,6 +540,9 @@ export function acquireTexture() {
 }
 
 export function releaseTexture(id) { module._wgpuTextureRelease(id); }
+
+/// How many validation errors the WebGPU device has raised so far (see initWebGpu).
+export function webGpuErrorCount() { return gpu?.errors ?? 0; }
 
 // ── WebGL2 (Skia Ganesh) ─────────────────────────────────────────────────
 

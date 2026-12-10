@@ -54,7 +54,14 @@ publishes that exact version and creates a GitHub release. Untagged builds are v
 The Skia-drawn backend (`Platform.Maui.Skia*`) is a second release line with its own version: tag
 `mauiplatforms/skia-vX.Y.Z` runs only the workflow's `skia-release` job, which packs `mauiplatforms.skia.build.slnf` at
 exactly that version (`SkiaReleaseVersion`; untagged builds are `<SkiaNextVersion>-…`). A `mauiplatforms/v*` tag never
-publishes the Skia packages, and a skia tag never publishes tvOS or web.
+publishes the Skia packages, and a skia tag never publishes tvOS or web. The Microsoft.Maui.Graphics backend
+(`Platform.Maui.Graphics*`) and the Impeller backend (`Platform.Maui.Impeller*`, with its `Platform.Maui.Impeller.Native.*`
+packages) are third and fourth lines, built the same way: tag `mauiplatforms/mg-vX.Y.Z` runs only `mg-release`
+(`mauiplatforms.graphics.build.slnf`, `MgReleaseVersion` / `MgNextVersion`) and `mauiplatforms/impeller-vX.Y.Z` runs only
+`impeller-release` (`mauiplatforms.impeller.build.slnf`, `ImpellerReleaseVersion` / `ImpellerNextVersion`), which first
+fetches the natives pinned in `libs/mauiplatforms/eng/impeller/impeller.lock.json` and smoke-tests the packed packages
+(`libs/mauiplatforms/tests/Impeller.PackageSmoke`). Tag builds skip tests and samples. The web samples aren't built by
+pushes or releases: `mauiplatforms-web-samples.yml`, run by hand, builds and deploys them.
 
 ## Skills
 
@@ -82,8 +89,11 @@ The repo serves one GitHub Pages site from the `gh-pages` branch:
 /samples/shiny/         libs/shiny/samples/Sample.Blazor
 /samples/speech/        libs/speech/samples/BlazorSample
 /samples/mediator/      libs/mediator/samples/Sample.Blazor
-/samples/mauiplatforms/ libs/mauiplatforms/samples/SampleWeb
+/samples/mauiplatforms/ libs/mauiplatforms/samples/SampleWeb (mauiplatforms-web-samples.yml, run by hand)
 /samples/mauiplatforms/skia/ libs/mauiplatforms/samples/SampleSkia/SampleSkia.Web (same workflow, same artifact)
+/samples/mauiplatforms/graphics/ libs/mauiplatforms/samples/SampleGraphics/SampleGraphics.Web (same)
+/samples/mauiplatforms/impeller/ libs/mauiplatforms/samples/SampleImpeller/SampleImpeller.Web (same)
+/samples/mauiplatforms/runner/ libs/mauiplatforms/tools/MauiWebRunner (same)
 ```
 
 - `_pages-publish.yml` (script `.github/scripts/publish-pages.sh`) replaces only its own folder. The docs publish

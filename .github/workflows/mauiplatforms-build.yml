@@ -2,15 +2,20 @@ name: 'mauiplatforms: Build'
 
 # Builds and tests the tvOS and web backends on every push and pull request (and the Skia Windows host, on Windows).
 # - Untagged builds are versioned <NextVersion>-preview.<run number> and are never published.
-# - Pushing a tag vX.Y.Z (or vX.Y.Z-beta.1 and so on) publishes exactly that version to nuget.org
-#   and creates a GitHub Release with the packages and the web sample attached.
-# - Pushes to main also deploy the web samples to GitHub Pages: the MAUI web gallery (HTML elements) at
-#   https://www.shinylib.net/samples/mauiplatforms/ and the same gallery drawn by Skia at .../mauiplatforms/skia/,
-#   two separate apps with a DOM | Skia switch in each.
+# - Pushing a tag mauiplatforms/vX.Y.Z (or mauiplatforms/vX.Y.Z-beta.1 and so on) publishes exactly that version to
+#   nuget.org and creates a GitHub Release with the packages attached. A tag build only builds, packs and publishes: no
+#   tests and no samples (the same commit was already tested on main), so a release takes minutes, not ~20.
+# - The web samples (the galleries at https://www.shinylib.net/samples/mauiplatforms/ and the MAUI Web Runner) are built
+#   and deployed only by mauiplatforms-web-samples.yml, run by hand. Pushes and releases never build or deploy them.
 # - Pushing a tag mauiplatforms/skia-vX.Y.Z (e.g. mauiplatforms/skia-v0.1.0-beta.1) runs only the skia-release job: it
 #   publishes the Skia-drawn backend's packages (Platform.Maui.Skia*) at exactly X.Y.Z, and nothing of tvOS or web.
 #   A mauiplatforms/vX.Y.Z tag never publishes the Skia packages (mauiplatforms.build.slnf doesn't contain them).
-# NextVersion and SkiaNextVersion live in libs/mauiplatforms/Directory.Build.props.
+# - Pushing a tag mauiplatforms/mg-vX.Y.Z runs only the mg-release job: it publishes the Microsoft.Maui.Graphics-drawn
+#   backend's packages (Platform.Maui.Graphics*, mauiplatforms.graphics.build.slnf) at exactly X.Y.Z, and nothing else.
+# - Pushing a tag mauiplatforms/impeller-vX.Y.Z runs only the impeller-release job: it publishes the Impeller-drawn
+#   backend's packages (Platform.Maui.Impeller*, mauiplatforms.impeller.build.slnf) at exactly X.Y.Z, with the native
+#   packages made from the shinyorg/impeller-natives release pinned in libs/mauiplatforms/eng/impeller/impeller.lock.json.
+# NextVersion, SkiaNextVersion, MgNextVersion and ImpellerNextVersion live in libs/mauiplatforms/Directory.Build.props.
 
 on:
   workflow_dispatch:
@@ -20,11 +25,16 @@ on:
     tags:
       - 'mauiplatforms/v*'
       - 'mauiplatforms/skia-v*'
+      - 'mauiplatforms/mg-v*'
+      - 'mauiplatforms/impeller-v*'
     paths:
       - 'libs/mauiplatforms/**'
       - 'mauiplatforms.build.slnf'
       - 'mauiplatforms.slnf'
       - 'mauiplatforms.skia.build.slnf'
+      - 'mauiplatforms.graphics.build.slnf'
+      - 'mauiplatforms.impeller.build.slnf'
+      - 'mauiplatforms.impeller.slnf'
       - 'Directory.Build.props'
       - '.github/workflows/mauiplatforms-build.yml'
   pull_request:
@@ -35,6 +45,9 @@ on:
       - 'mauiplatforms.build.slnf'
       - 'mauiplatforms.slnf'
       - 'mauiplatforms.skia.build.slnf'
+      - 'mauiplatforms.graphics.build.slnf'
+      - 'mauiplatforms.impeller.build.slnf'
+      - 'mauiplatforms.impeller.slnf'
       - 'Directory.Build.props'
       - '.github/workflows/mauiplatforms-build.yml'
 
@@ -49,8 +62,9 @@ defaults:
 
 jobs:
   build:
-    # A skia-v tag is the Skia packages' release alone (skia-release below).
-    if: ${{ !startsWith(github.ref, 'refs/tags/mauiplatforms/skia-v') }}
+    # A skia-v, mg-v or impeller-v tag is that backend's packages' release alone (skia-release, mg-release and
+    # impeller-release below).
+    if: ${{ !startsWith(github.ref, 'refs/tags/mauiplatforms/skia-v') && !startsWith(github.ref, 'refs/tags/mauiplatforms/mg-v') && !startsWith(github.ref, 'refs/tags/mauiplatforms/impeller-v') }}
     permissions:
       id-token: write   # required for NuGet trusted publishing (OIDC)
       contents: write   # required to create GitHub Releases for tags
@@ -93,22 +107,29 @@ jobs:
       run: dotnet build ../../mauiplatforms.build.slnf -m -c Release ${{ steps.version.outputs.args }}
 
     - name: Test
+      if: steps.version.outputs.release != 'true'
       run: dotnet test ../../mauiplatforms.build.slnf --no-build -c Release ${{ steps.version.outputs.args }} --logger "console;verbosity=normal"
 
     - name: Build Single Project Sample
+      if: steps.version.outputs.release != 'true'
       # One MAUI project for Mac Catalyst and net11.0-browser (Platform.Maui.Web.Sdk), using a multi-targeted library
       # that ships web assets (TypeScript, CSS, a library initializer and an image).
       run: dotnet build samples/SampleSingle/SampleSingle.csproj -c Release -p:GeneratePackageOnBuild=false ${{ steps.version.outputs.args }}
 
     - name: Publish Web Sample
-      # No packing here: the packages were built above, and a rebuild would add -dev copies to artifacts/nuget.
+      if: github.event_name == 'pull_request'
+      # For the smoke test below. No packing here: the packages were built above, and a rebuild would add -dev copies
+      # to artifacts/nuget.
       run: dotnet publish samples/SampleWeb/SampleWeb.csproj -c Release -o artifacts/SampleWeb -p:GeneratePackageOnBuild=false ${{ steps.version.outputs.args }}
 
-    - name: Publish Skia Web Sample
-      # The gallery on the drawn backend (Platform.Maui.Skia.Web): a separate app, deployed beside the web sample.
-      # AOT-compiled like the web sample (wasm-tools above); the backend's targets leave SkiaSharp.dll to the
-      # interpreter, which .NET 11's AOT compiler can't compile (docs/skia/web-aot.md).
-      run: dotnet publish samples/SampleSkia/SampleSkia.Web/SampleSkia.Web.csproj -c Release -o artifacts/SampleSkia -p:GeneratePackageOnBuild=false ${{ steps.version.outputs.args }}
+    - name: Build Web Runner
+      if: steps.version.outputs.release != 'true'
+      # The MAUI Web Runner (tools/MauiWebRunner): the renderers and the CLI (deployed to Pages by mauiplatforms-web-samples.yml).
+      run: |
+        dotnet build tools/MauiWebRunner/Runner.Web/Runner.Web.csproj -c Release -p:GeneratePackageOnBuild=false ${{ steps.version.outputs.args }}
+        dotnet build tools/MauiWebRunner/Runner.Skia/Runner.Skia.csproj -c Release -p:GeneratePackageOnBuild=false ${{ steps.version.outputs.args }}
+        dotnet build tools/MauiWebRunner/Runner.Graphics/Runner.Graphics.csproj -c Release -p:GeneratePackageOnBuild=false ${{ steps.version.outputs.args }}
+        dotnet build tools/MauiWebRunner/Cli/Cli.csproj -c Release -p:GeneratePackageOnBuild=false ${{ steps.version.outputs.args }}
 
     - name: Web Smoke Test (headless Chrome)
       if: github.event_name == 'pull_request'
@@ -147,39 +168,6 @@ jobs:
           libs/mauiplatforms/artifacts/nuget/*.nupkg
           libs/mauiplatforms/artifacts/nuget/*.snupkg
 
-    - name: Post Web Sample
-      uses: actions/upload-artifact@v7
-      with:
-        name: SampleWeb
-        path: 'libs/mauiplatforms/artifacts/SampleWeb/wwwroot'
-
-    - name: Post Skia Web Sample
-      uses: actions/upload-artifact@v7
-      with:
-        name: SampleSkia
-        path: 'libs/mauiplatforms/artifacts/SampleSkia/wwwroot'
-
-    - name: Prepare GitHub Pages Site
-      if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-      # The same trimmed, AOT-compiled build the smoke test just ran. Pages can't serve the
-      # precompressed .br/.gz copies, so they're left out. Relative URLs in index.html and main.js
-      # let the app run below the site root (/samples/mauiplatforms/). The Skia gallery is its own app in skia/
-      # (its own _framework and assets), so the two never share files.
-      run: |
-        mkdir -p artifacts/pages
-        rsync -a --exclude '*.br' --exclude '*.gz' artifacts/SampleWeb/wwwroot/ artifacts/pages/
-        rsync -a --exclude '*.br' --exclude '*.gz' artifacts/SampleSkia/wwwroot/ artifacts/pages/skia/
-        touch artifacts/pages/.nojekyll
-
-    - name: Post GitHub Pages Site
-      if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-      uses: actions/upload-artifact@v7
-      with:
-        name: pages-mauiplatforms
-        path: libs/mauiplatforms/artifacts/pages
-        include-hidden-files: true
-        retention-days: 3
-
     - name: NuGet Login (OIDC)
       id: nuget-login
       if: github.event_name == 'push' && steps.version.outputs.release == 'true'
@@ -197,11 +185,10 @@ jobs:
       env:
         GH_TOKEN: ${{ github.token }}
       run: |
-        (cd artifacts/SampleWeb && zip -qr ../SampleWeb-wwwroot.zip wwwroot)
         flags=(--title "$GITHUB_REF_NAME" --generate-notes)
         if [[ "${{ steps.version.outputs.prerelease }}" == "true" ]]; then flags+=(--prerelease); fi
         gh release create "$GITHUB_REF_NAME" "${flags[@]}" \
-          artifacts/nuget/*.nupkg artifacts/nuget/*.snupkg artifacts/SampleWeb-wwwroot.zip
+          artifacts/nuget/*.nupkg artifacts/nuget/*.snupkg
 
   # The Skia Windows (Win32) host on a real Windows machine: builds the host, its Essentials and the gallery head, and
   # runs the host's platform-neutral unit tests. (The packages themselves are packed by the macOS jobs, which cross-build
@@ -296,13 +283,158 @@ jobs:
         if [[ "${{ steps.version.outputs.prerelease }}" == "true" ]]; then flags+=(--prerelease); fi
         gh release create "$GITHUB_REF_NAME" "${flags[@]}" artifacts/nuget/*.nupkg artifacts/nuget/*.snupkg
 
-  # Publishes the web samples to https://www.shinylib.net/samples/mauiplatforms/ (Skia gallery in skia/) - see _pages-publish.yml
-  pages:
-    needs: build
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    uses: ./.github/workflows/_pages-publish.yml
-    with:
-      artifact: pages-mauiplatforms
-      destination: samples/mauiplatforms
+  # The Microsoft.Maui.Graphics-drawn backend's release: only for a mauiplatforms/mg-vX.Y.Z tag, publishing exactly X.Y.Z of the
+  # packages in mauiplatforms.graphics.build.slnf. Its version is separate from tvOS, web and Skia (MgReleaseVersion).
+  mg-release:
+    if: ${{ startsWith(github.ref, 'refs/tags/mauiplatforms/mg-v') }}
     permissions:
-      contents: write
+      id-token: write   # required for NuGet trusted publishing (OIDC)
+      contents: write   # required to create the GitHub Release
+
+    runs-on: xcode-27
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v7
+      with:
+          fetch-depth: 0
+
+    - name: Select Xcode
+      run: sudo xcode-select -s /Applications/Xcode_27.2.app/Contents/Developer
+
+    - name: Setup .NET 11.0
+      uses: actions/setup-dotnet@v6
+      with:
+          dotnet-version: '11.0.x'
+
+    - name: Setup Java (Android)
+      uses: actions/setup-java@v5
+      with:
+          distribution: 'microsoft'
+          java-version: '21'
+
+    - name: Add .NET Workloads
+      run: dotnet workload install maui macos wasm-tools
+
+    - name: Android SDK
+      run: dotnet build src/Platform.Maui.Graphics.Android/Platform.Maui.Graphics.Android.csproj -t:InstallAndroidDependencies -p:AcceptAndroidSDKLicenses=True -p:GeneratePackageOnBuild=false
+
+    - name: Version
+      id: version
+      run: |
+        version="${GITHUB_REF_NAME#mauiplatforms/mg-v}"
+        echo "version=$version" >> "$GITHUB_OUTPUT"
+        if [[ "$version" == *-* ]]; then echo "prerelease=true" >> "$GITHUB_OUTPUT"; else echo "prerelease=false" >> "$GITHUB_OUTPUT"; fi
+        echo "Microsoft.Maui.Graphics release $version"
+
+    - name: Build and Pack
+      run: dotnet build ../../mauiplatforms.graphics.build.slnf -c Release -p:MgReleaseVersion=${{ steps.version.outputs.version }}
+
+    - name: Check Package Versions
+      # Every package in artifacts/nuget must be a Graphics package at the tag's version.
+      run: |
+        ls artifacts/nuget
+        bad=$(ls artifacts/nuget/*.nupkg | grep -v -E "/Platform\.Maui\.Graphics(\.[A-Za-z]+)*\.${{ steps.version.outputs.version }}\.nupkg$" || true)
+        if [[ -n "$bad" ]]; then echo "Unexpected packages: $bad"; exit 1; fi
+
+    - name: NuGet Login (OIDC)
+      id: nuget-login
+      uses: NuGet/login@v1
+      with:
+        user: aritchie
+
+    - name: Publish NuGets
+      run: dotnet nuget push "artifacts/nuget/*.nupkg" --source https://api.nuget.org/v3/index.json --api-key ${{ steps.nuget-login.outputs.NUGET_API_KEY }} --skip-duplicate
+
+    - name: Create GitHub Release
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        flags=(--title "$GITHUB_REF_NAME" --generate-notes)
+        if [[ "${{ steps.version.outputs.prerelease }}" == "true" ]]; then flags+=(--prerelease); fi
+        gh release create "$GITHUB_REF_NAME" "${flags[@]}" artifacts/nuget/*.nupkg artifacts/nuget/*.snupkg
+
+  # The Impeller-drawn backend's release: only for a mauiplatforms/impeller-vX.Y.Z tag, publishing exactly X.Y.Z of the packages in
+  # mauiplatforms.impeller.build.slnf (the hosts, Essentials, core, interop and Platform.Maui.Impeller.Native.* packages). Its
+  # version is separate from tvOS, web and Skia (ImpellerReleaseVersion). Integration libraries for custom renderers are
+  # never packed (IsPackable=false), so they never appear here.
+  impeller-release:
+    if: ${{ startsWith(github.ref, 'refs/tags/mauiplatforms/impeller-v') }}
+    permissions:
+      id-token: write   # required for NuGet trusted publishing (OIDC)
+      contents: write   # required to create the GitHub Release
+
+    runs-on: xcode-27
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v7
+      with:
+          fetch-depth: 0
+
+    - name: Select Xcode
+      run: sudo xcode-select -s /Applications/Xcode_27.2.app/Contents/Developer
+
+    - name: Setup .NET 11.0
+      uses: actions/setup-dotnet@v6
+      with:
+          dotnet-version: '11.0.x'
+
+    - name: Setup Java (Android)
+      uses: actions/setup-java@v5
+      with:
+        distribution: 'microsoft'
+        java-version: '21'
+
+    - name: Add .NET Workloads
+      run: dotnet workload install maui macos wasm-tools
+
+    - name: Android SDK
+      run: dotnet build src/Platform.Maui.Impeller.Android/Platform.Maui.Impeller.Android.csproj -t:InstallAndroidDependencies -p:AcceptAndroidSDKLicenses=True -p:GeneratePackageOnBuild=false
+
+    - name: Version
+      id: version
+      run: |
+        version="${GITHUB_REF_NAME#mauiplatforms/impeller-v}"
+        echo "version=$version" >> "$GITHUB_OUTPUT"
+        if [[ "$version" == *-* ]]; then echo "prerelease=true" >> "$GITHUB_OUTPUT"; else echo "prerelease=false" >> "$GITHUB_OUTPUT"; fi
+        echo "Impeller release $version"
+
+    - name: Fetch Impeller Natives
+      # Every platform's build of the pinned impeller-natives release (eng/impeller/impeller.lock.json), checked against
+      # its SHA256SUMS and the pinned impeller.h, into artifacts/impeller for the native packages.
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: eng/impeller/fetch-natives.sh osx-arm64 osx-x64 ios android-arm64 android-arm android-x64 browser-wasm
+
+    - name: Build and Pack
+      run: dotnet build ../../mauiplatforms.impeller.build.slnf -c Release -p:ImpellerReleaseVersion=${{ steps.version.outputs.version }}
+
+    - name: Check Package Versions
+      # Every package in artifacts/nuget must be an Impeller package at the tag's version.
+      run: |
+        ls artifacts/nuget
+        bad=$(ls artifacts/nuget/*.nupkg | grep -v -E "/Platform\.Maui\.Impeller(\.[A-Za-z]+)*\.${{ steps.version.outputs.version }}\.nupkg$" || true)
+        if [[ -n "$bad" ]]; then echo "Unexpected packages: $bad"; exit 1; fi
+
+    - name: Package Smoke Test
+      # Builds tiny iOS (simulator and device), macOS, Android and web (AOT) apps against the packages just packed, through
+      # NuGet only (tests/Impeller.PackageSmoke), so a broken package fails here instead of on nuget.org.
+      run: tests/Impeller.PackageSmoke/build.sh ${{ steps.version.outputs.version }}
+
+    - name: NuGet Login (OIDC)
+      id: nuget-login
+      uses: NuGet/login@v1
+      with:
+        user: aritchie
+
+    - name: Publish NuGets
+      run: dotnet nuget push "artifacts/nuget/*.nupkg" --source https://api.nuget.org/v3/index.json --api-key ${{ steps.nuget-login.outputs.NUGET_API_KEY }} --skip-duplicate
+
+    - name: Create GitHub Release
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        flags=(--title "$GITHUB_REF_NAME" --generate-notes)
+        if [[ "${{ steps.version.outputs.prerelease }}" == "true" ]]; then flags+=(--prerelease); fi
+        gh release create "$GITHUB_REF_NAME" "${flags[@]}" artifacts/nuget/*.nupkg $(ls artifacts/nuget/*.snupkg 2>/dev/null)

@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <PropertyGroup>
+        <PackageId>Platform.Maui.Impeller.Native.iOS</PackageId>
+        <Description>Flutter's Impeller (impeller.framework for devices and simulators) for Platform.Maui.Impeller.iOS, built from upstream flutter/flutter with the Platform.Maui.Impeller patches.</Description>
+        <ImpellerNativeLicenseRid>ios</ImpellerNativeLicenseRid>
+    </PropertyGroup>
+    <Import Project="../Platform.Maui.Impeller.Native/Platform.Maui.Impeller.Native.props" />
+
+    <ItemGroup>
+        <_ImpellerNative Include="$(ImpellerArtifacts)/ios/frameworks/**/*" />
+        <None Include="@(_ImpellerNative)" Pack="true" PackagePath="native/ios/frameworks/" />
+    </ItemGroup>
+
+</Project>

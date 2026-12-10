@@ -46,10 +46,30 @@
             - a mauiplatforms/vX.Y.Z tag never publishes them, and a skia-v tag never publishes tvOS or web
             - other builds are $(SkiaNextVersion)-$(PreviewLabel)
         -->
-        <SkiaNextVersion>0.1.0</SkiaNextVersion>
+        <SkiaNextVersion>0.2.0</SkiaNextVersion>
         <SkiaPackageVersion Condition="'$(SkiaReleaseVersion)' != ''">$(SkiaReleaseVersion)</SkiaPackageVersion>
         <SkiaPackageVersion Condition="'$(SkiaReleaseVersion)' == ''">$(SkiaNextVersion)-$(PreviewLabel)</SkiaPackageVersion>
         <IsSkiaPackage>$(MSBuildProjectName.StartsWith('Platform.Maui.Skia'))</IsSkiaPackage>
+
+        <!--
+            The Impeller-drawn backend (Platform.Maui.Impeller*, including the Platform.Maui.Impeller.Native.* packages) has its own version:
+            - pushing a tag mauiplatforms/impeller-vX.Y.Z publishes exactly X.Y.Z of the Impeller packages only (ImpellerReleaseVersion, set by CI)
+            - other builds are $(ImpellerNextVersion)-$(PreviewLabel)
+        -->
+        <ImpellerNextVersion>0.1.0</ImpellerNextVersion>
+        <ImpellerPackageVersion Condition="'$(ImpellerReleaseVersion)' != ''">$(ImpellerReleaseVersion)</ImpellerPackageVersion>
+        <ImpellerPackageVersion Condition="'$(ImpellerReleaseVersion)' == ''">$(ImpellerNextVersion)-$(PreviewLabel)</ImpellerPackageVersion>
+        <IsImpellerPackage>$(MSBuildProjectName.StartsWith('Platform.Maui.Impeller'))</IsImpellerPackage>
+        <!--
+            The Microsoft.Maui.Graphics-drawn backend (Platform.Maui.Graphics*) has its own version too, released like Skia's:
+            - pushing a tag mauiplatforms/mg-vX.Y.Z publishes exactly X.Y.Z of the Graphics packages only (MgReleaseVersion, set by CI)
+            - a mauiplatforms/vX.Y.Z or skia-v tag never publishes them, and an mg-v tag never publishes anything else
+            - other builds are $(MgNextVersion)-$(PreviewLabel)
+        -->
+        <MgNextVersion>0.1.0</MgNextVersion>
+        <MgPackageVersion Condition="'$(MgReleaseVersion)' != ''">$(MgReleaseVersion)</MgPackageVersion>
+        <MgPackageVersion Condition="'$(MgReleaseVersion)' == ''">$(MgNextVersion)-$(PreviewLabel)</MgPackageVersion>
+        <IsMgPackage>$(MSBuildProjectName.StartsWith('Platform.Maui.Graphics'))</IsMgPackage>
         <Description>MAUI Platforms</Description>
         <PackageProjectUrl>https://github.com/shinyorg/shinyplatform/tree/main/libs/mauiplatforms</PackageProjectUrl>
         <PackageReleaseNotes>https://github.com/shinyorg/shinyplatform</PackageReleaseNotes>
@@ -62,6 +82,29 @@
     <PropertyGroup Condition="'$(IsSkiaPackage)' == 'true'">
         <Version>$(SkiaPackageVersion)</Version>
         <ShinyPackageReadme>$(MSBuildThisFileDirectory)docs/skia/nuget-readme.md</ShinyPackageReadme>
+    </PropertyGroup>
+
+    <!-- So do the Impeller packages. -->
+    <PropertyGroup Condition="'$(IsImpellerPackage)' == 'true'">
+        <Version>$(ImpellerPackageVersion)</Version>
+        <ShinyPackageReadme>$(MSBuildThisFileDirectory)docs/impeller/nuget-readme.md</ShinyPackageReadme>
+    </PropertyGroup>
+
+    <!-- The Microsoft.Maui.Graphics packages carry their own version (and the library readme). -->
+    <PropertyGroup Condition="'$(IsMgPackage)' == 'true'">
+        <Version>$(MgPackageVersion)</Version>
+    </PropertyGroup>
+
+    <!--
+        The drawn backends' compilation symbols for this library's own projects (apps on the packages get them from
+        each backend's buildTransitive props): SKIA, IMPELLER or MAUIGRAPHICS, plus DRAWN for all three. Their libraries,
+        integration libraries, samples and web runner renderers.
+    -->
+    <PropertyGroup>
+        <_DrawnBackendSymbol Condition="$(MSBuildProjectName.StartsWith('Platform.Maui.Skia')) Or $(MSBuildProjectName.StartsWith('SampleSkia')) Or ($(MSBuildProjectName.StartsWith('Shiny.Maui.Controls')) And $(MSBuildProjectName.Contains('.Skia'))) Or '$(MSBuildProjectName)' == 'Runner.Skia'">SKIA</_DrawnBackendSymbol>
+        <_DrawnBackendSymbol Condition="$(MSBuildProjectName.StartsWith('Platform.Maui.Impeller')) Or $(MSBuildProjectName.StartsWith('SampleImpeller')) Or $(MSBuildProjectName.StartsWith('ImpellerSmoke')) Or ($(MSBuildProjectName.StartsWith('Shiny.Maui.Controls')) And $(MSBuildProjectName.Contains('.Impeller'))) Or '$(MSBuildProjectName)' == 'Runner.Impeller'">IMPELLER</_DrawnBackendSymbol>
+        <_DrawnBackendSymbol Condition="$(MSBuildProjectName.StartsWith('Platform.Maui.Graphics')) Or $(MSBuildProjectName.StartsWith('SampleGraphics')) Or ($(MSBuildProjectName.StartsWith('Shiny.Maui.Controls')) And $(MSBuildProjectName.Contains('.Graphics'))) Or '$(MSBuildProjectName)' == 'Runner.Graphics'">MAUIGRAPHICS</_DrawnBackendSymbol>
+        <DefineConstants Condition="'$(_DrawnBackendSymbol)' != ''">$(DefineConstants);$(_DrawnBackendSymbol);DRAWN</DefineConstants>
     </PropertyGroup>
 
     <PropertyGroup Condition="'$(Configuration)' == 'Release'">

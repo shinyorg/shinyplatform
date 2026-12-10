@@ -2,7 +2,7 @@ name: 'pages: Publish'
 
 # One repo gets one GitHub Pages site, so everything shares the gh-pages branch:
 #   /                     the documentation site (docs.yml)
-#   /samples/<library>/   each library's web sample (<library>-deploy-blazor-sample.yml, mauiplatforms-build.yml)
+#   /samples/<library>/   each library's web sample (<library>-deploy-blazor-sample.yml, mauiplatforms-web-samples.yml)
 # Each caller replaces only its own folder, so a library's sample redeploys without rebuilding the docs or the other
 # samples. Needs Settings > Pages > Source: "Deploy from a branch", gh-pages, / (root).
 on:

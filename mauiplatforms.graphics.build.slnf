@@ -1,0 +1,19 @@
+{
+  "solution": {
+    "path": "shinyplatform.slnx",
+    "projects": [
+      "libs\\mauiplatforms\\src\\Platform.Maui.Graphics.Android\\Platform.Maui.Graphics.Android.csproj",
+      "libs\\mauiplatforms\\src\\Platform.Maui.Graphics.Linux.Essentials\\Platform.Maui.Graphics.Linux.Essentials.csproj",
+      "libs\\mauiplatforms\\src\\Platform.Maui.Graphics.Linux\\Platform.Maui.Graphics.Linux.csproj",
+      "libs\\mauiplatforms\\src\\Platform.Maui.Graphics.MacOS.Essentials\\Platform.Maui.Graphics.MacOS.Essentials.csproj",
+      "libs\\mauiplatforms\\src\\Platform.Maui.Graphics.MacOS\\Platform.Maui.Graphics.MacOS.csproj",
+      "libs\\mauiplatforms\\src\\Platform.Maui.Graphics.Maps\\Platform.Maui.Graphics.Maps.csproj",
+      "libs\\mauiplatforms\\src\\Platform.Maui.Graphics.Web.Essentials\\Platform.Maui.Graphics.Web.Essentials.csproj",
+      "libs\\mauiplatforms\\src\\Platform.Maui.Graphics.Web\\Platform.Maui.Graphics.Web.csproj",
+      "libs\\mauiplatforms\\src\\Platform.Maui.Graphics.Windows.Essentials\\Platform.Maui.Graphics.Windows.Essentials.csproj",
+      "libs\\mauiplatforms\\src\\Platform.Maui.Graphics.Windows\\Platform.Maui.Graphics.Windows.csproj",
+      "libs\\mauiplatforms\\src\\Platform.Maui.Graphics.iOS\\Platform.Maui.Graphics.iOS.csproj",
+      "libs\\mauiplatforms\\src\\Platform.Maui.Graphics\\Platform.Maui.Graphics.csproj"
+    ]
+  }
+}

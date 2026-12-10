@@ -1,0 +1,169 @@
+# Platform.Maui.Impeller: a MAUI backend drawn by Impeller
+
+A standalone .NET MAUI backend whose windows are drawn by Flutter's Impeller renderer through its C interop API
+(`impeller.h`). It began as a copy of the Skia backend (`src/Platform.Maui.Skia*`): the same scene tree, layout, input,
+focus, accessibility, text engine and handlers. It has its own drawing layer and depends on no part of
+Platform.Maui.Skia, which is unchanged. An Impeller app ships no libSkiaSharp.
+
+| Project | What it is |
+|---|---|
+| `src/Platform.Maui.Impeller.Interop` | The generated binding: typed blittable handles, enums, structs and `LibraryImport` entry points for all 192 functions of the pinned `impeller.h`. No reflection, AOT and trim clean. |
+| `src/Platform.Maui.Impeller` (`net11.0`) | The core. `Rendering/` holds the backend's own drawing types: `RenderRect`/`RenderMatrix`/`RenderColor`..., `RenderPaint` (gradients, color filters, blur and drop-shadow filters, dashes), a managed `RenderPath` (SVG path data, arcs, flattening, hit testing, dashing, measuring, Clipper2 unions), `RenderImage`/`RenderBitmap`, `RenderPicture` (an Impeller display list) and `ImpellerCanvas`, an immediate-mode canvas over Impeller's display-list builder. `Text/Typeface.cs` reads fonts with HarfBuzz (tables, coverage, metrics, variation axes) and makes Impeller typefaces from the same bytes. |
+| `src/Platform.Maui.Impeller.Apple` | Shared by the Apple hosts: the Metal context, CoreText font matching and fallback, the ImageIO codec, the CoreText emoji rasterizer and AVFoundation media. |
+| `src/Platform.Maui.Impeller.iOS` | The UIKit host: a `UIWindowScene` per window with an `MTKView`, touch and the keyboard, MAUI's iOS Essentials. It bundles `impeller.framework`, and the interop's iOS build imports `@rpath/impeller.framework/impeller`. |
+| `src/Platform.Maui.Impeller.MacOS` (+ `.Essentials`) | The AppKit host: an `MTKView` per window whose drawables Impeller wraps, with input, IME, menus and accessibility, plus macOS Essentials. |
+| `src/Platform.Maui.Impeller.Android` | The Android host: one process-wide EGL context (OpenGL ES 3) with Impeller's GLES context on it and an EGL window surface per activity. Fonts from the NDK's `AFontMatcher` (Android 10+, `fonts.xml` before), images through `BitmapFactory`, color emoji drawn by Android's text stack, and decoder/camera frames copied from their external OES texture into a 2D texture Impeller adopts. |
+| `src/Platform.Maui.Impeller.Linux` (+ `.Essentials`) | The GTK 4 host: a `GtkGLArea` asked for an OpenGL ES context. Fonts through fontconfig, images through GdkPixbuf. Noto Color Emoji draws directly. |
+| `src/Platform.Maui.Impeller.Web` (+ `.Essentials`) | The browser host: WebGL2, with libimpeller.a linked into `dotnet.native.wasm` (built with .NET's own Emscripten). |
+| `src/Platform.Maui.Impeller.Native.*` | Impeller itself per platform (macOS, iOS, Android, Linux, Web), packed from `artifacts/impeller`. |
+| `samples/SampleImpeller` | The MAUI gallery's backend-neutral pages (40), copied from SampleSkia with Skia's names ported, and heads for macOS, iOS, Android, Linux and web. `ImpellerSmoke.MacOS` is a bare AppKit window drawing with the raw binding. No web views and no Skia-specific controls. |
+| `tools/ImpellerBindingGen` | Regenerates the binding from a header. |
+| `eng/impeller` | `impeller.lock.json` pins one native build. `fetch-natives.sh [rid...]` downloads it into `artifacts/impeller/<rid>` and verifies its SHA-256 checksums and header hash. |
+
+## Native library
+
+Impeller's interop API has no ABI stability: a context is only created when the library's `ImpellerGetVersion()`
+equals the binding's `ImpellerApi.Version`, and `ImpellerGraphics.EnsureCompatibleLibrary()` checks this at startup.
+Everything is pinned to one build (`eng/impeller/impeller.lock.json`).
+
+The build comes from [shinyorg/impeller-natives](https://github.com/shinyorg/impeller-natives): **upstream
+[flutter/flutter](https://github.com/flutter/flutter)** (3.50.2 stable, pinned by commit) plus our own patches, which
+move `IMPELLER_VERSION` to 1.4.2000:
+
+| Addition | For |
+|---|---|
+| `ImpellerFontFace*` (font bytes, face index, variation instances) and `ImpellerGlyphBlob*` + `ImpellerDisplayListBuilderDrawGlyphBlob` | Drawing the core's HarfBuzz-shaped text as positioned glyphs, variable fonts at their real instances |
+| `ImpellerSurfaceCreateOffscreenNew` / `GetTextureNew` / `ReadPixels` | `Snapshot()`, and the retained surface hosts repaint dirty regions into |
+| `ImpellerTextureCreateWithMetalTextureNew` + BGRA8888 | Zero-copy video and camera frames on Apple |
+| `InlinePassContext` honors `LoadAction::kLoad` on the root pass | Partial repaint of a preserved offscreen surface |
+| A single-threaded wasm toolchain for a static interop library, GLES3 shaders | The web host (libimpeller.a in `dotnet.native.wasm`) |
+
+Releases are tagged `<flutter version>-<sha10>-p<patches hash8>`.
+
+**Clear color on a loaded pass.** Impeller turns the draws a pass starts with that cover the whole target with one
+color into the render target's clear color instead of drawing them. With the root pass loaded (the patch above) that
+color is never applied, so on a retained surface the window's background, or a page whose BackgroundColor covers the
+whole window, came out black. `ImpellerRoot.DrawDamage` starts every frame and damaged rectangle with a one-pixel
+draw that the frame paints over (`StartPass`), so nothing after it qualifies. A native fix would skip that
+optimization when the pass loads; the managed guard can go then. `IMPELLER_START_PAGE=page-background` and `=plain`
+on SampleImpeller open a window whose only page covers it (with a BackgroundColor, and with none).
+
+```bash
+eng/impeller/fetch-natives.sh osx-arm64          # or ios, linux-x64, android-arm64, browser-wasm: the pinned release
+dotnet run tools/ImpellerBindingGen/ImpellerBindingGen.cs -- \
+    artifacts/impeller/osx-arm64/include/impeller.h src/Platform.Maui.Impeller.Interop/ImpellerApi.g.cs
+```
+
+To build the natives locally instead (a few minutes per target on an M-series Mac, after an ~18 GB checkout):
+
+```bash
+cd ../impeller-natives
+python3 scripts/checkout.py --target desktop     # android / ios / web for those targets
+python3 scripts/build.py osx-arm64               # release/impeller-local-osx-arm64.tar.gz
+```
+
+Then extract the archive into `artifacts/impeller/osx-arm64`.
+
+**Packages.** `Platform.Maui.Impeller.Native.macOS` (osx-arm64, osx-x64) and `Platform.Maui.Impeller.Native.iOS`
+(device and simulator frameworks) carry the natives in the `artifacts/impeller` layout under `native/`. Their props
+set `ImpellerNativeRoot`, which the hosts' build targets read, and each host package depends on its native package.
+In this repo the hosts use `artifacts/impeller` directly. `ImpellerNativeDirectory` overrides both.
+
+## Running
+
+```bash
+eng/impeller/fetch-natives.sh
+dotnet build samples/SampleImpeller/SampleImpeller.MacOS
+open "samples/SampleImpeller/SampleImpeller.MacOS/bin/Debug/net11.0-macos/osx-arm64/MAUI Impeller.app"
+```
+
+iOS simulator:
+
+```bash
+eng/impeller/fetch-natives.sh ios
+dotnet build samples/SampleImpeller/SampleImpeller.iOS -r iossimulator-arm64
+xcrun simctl install booted samples/SampleImpeller/SampleImpeller.iOS/bin/Debug/net11.0-ios/iossimulator-arm64/SampleImpeller.iOS.app
+xcrun simctl launch booted org.shiny.impeller.sample      # SIMCTL_CHILD_IMPELLER_PAGE="Controls" opens a page
+```
+
+Environment variables on the macOS executable:
+- `IMPELLER_PAGE="Page title"`: open a gallery page at launch.
+- `IMPELLER_WINDOW_SHOT=/tmp/w.png`: capture the window after 4 seconds (add `IMPELLER_QUIT=1` to quit afterwards).
+- `IMPELLER_TOUR=/tmp/tour`: open every page, capture each window to a PNG and log backend errors after `[tour] <page>`.
+
+Captures are of the window, not offscreen snapshots: the interop API can't read pixels back yet.
+
+## How drawing works
+
+Each frame the host wraps the view's `CAMetalDrawable` as an Impeller surface. It records the whole scene into a
+display list with `ImpellerCanvas`, then draws and presents it. Native objects are cached on the managed ones they
+come from:
+- paths on their `RenderPath`, by version
+- textures on their `RenderImage`
+- glyph runs on the laid-out `GlyphRun`
+- typefaces on their `Typeface`
+
+Where Impeller lacks a Skia feature, the canvas builds it from parts:
+- **Drop shadows** (MAUI `Shadow`, menus, dialogs): a shadowed layer records into its own display list. On restore it's
+  drawn twice: offset, tinted (blend color filter) and blurred, then as it is.
+- **Dashed strokes** use `RenderPath.Dash` (Impeller dashes straight lines only).
+- **Conics** (arcs, ovals, rounded corners) become cubics.
+- **Layers without bounds** get a large rectangle (Impeller requires one).
+- **SVG and font-glyph images** are pictures drawn as vectors at any size (`RenderImage.FromPicture`). They aren't
+  rasterized, because nothing rasterizes on the CPU.
+- **Font collections** (`.ttc`) are split into the one face as a standalone font, since Impeller reads only single
+  fonts.
+- **Color emoji**: Impeller can't load Apple Color Emoji's sbix bitmaps, so CoreText draws emoji as images through the
+  core's glyph-rasterizer path. Faces Impeller declines are skipped in fallback, and their text goes the same way.
+
+## Status
+
+All 40 gallery pages open and render with no backend errors on macOS and Android (emulator, API 37), on the
+upstream-based natives; the gallery also runs on the iOS simulator and in Chrome over WebGL2.
+
+**Linux is paused** until it supports Wayland: the projects stay in the repo but aren't released, and no Linux natives
+are built. See [plans/linux-wayland.md](plans/linux-wayland.md). (On X11 the earlier build passed the whole tour.) Side by side with the Skia gallery they match on these
+pages: controls, layouts, shapes, transforms, the Maui.Graphics canvas and charts, gradients, dashes, caps and joins,
+images (URI, PNG, SVG), CollectionView, Shell and FlyoutPage, Arabic and emoji.
+
+Known differences, with their causes:
+
+1. **Lines holding emoji are a little shorter than in the Skia backend.** Fonts' vertical metrics come from CoreText
+   (`IImpellerFontProvider.GetUnitMetrics`), like native text. CoreText's emoji font matches San Francisco's height,
+   whereas the Skia backend used Apple Color Emoji's taller hhea metrics. Impeller matches native apps here.
+2. **PingFang (CJK) can't be loaded by Impeller.** Its text falls back to the CoreText rasterizer, so it shows, but as
+   images.
+
+With the patched build:
+- Variable fonts draw at their real instances.
+- `Snapshot()` reads back an offscreen render, and the macOS tour uses it.
+- macOS repaints only dirty regions into a retained surface: an animation repaints about 20% of the window at
+  about 0.5 ms of host time per frame.
+- Video frames are imported as Metal textures without a copy.
+
+## Releases
+
+Impeller has its own release process, separate from tvOS/web (`mauiplatforms/v*`) and Skia (`mauiplatforms/skia-v*`): pushing a tag
+`mauiplatforms/impeller-vX.Y.Z` runs only the `impeller-release` job in `.github/workflows/mauiplatforms-build.yml` (repo root). It fetches every platform's
+natives from the impeller-builder release pinned in `eng/impeller/impeller.lock.json`, builds `mauiplatforms.impeller.build.slnf`
+with `ImpellerReleaseVersion=X.Y.Z`, checks that only `Platform.Maui.Impeller*` packages at that version came out,
+publishes them to nuget.org and creates a GitHub Release. A successful Impeller release also deploys the web gallery
+at `/impeller/` on GitHub Pages. Between releases, builds are `$(ImpellerNextVersion)-<preview label>`.
+
+## Shiny Controls and Shiny Shell
+
+The gallery's Shiny Controls and Shiny Shell tabs are copied from the Skia gallery and run on integration libraries
+ported from the Skia ones, local to this repo and never packed: `Shiny.Maui.Controls.Impeller` (keyboard shortcut keys,
+borderless fields), `.Impeller.Handlers` (StaggeredGrid, VirtualizedGrid, CarouselGallery, FrostedGlassView's backdrop
+blur, the chat editor, Gantt drags), `.Impeller.Web` (browser file drop), `Shiny.Maui.Controls.Camera.Impeller` and
+`Shiny.Maui.Controls.MediaElement.Impeller`. The SkiaSharp-drawn controls (Office, FloorPlan) are left out.
+
+## Next
+
+1. **Native release.** Create shinyorg/impeller-natives, push it and run its workflow for every target; the lock file
+   already names the tag that run produces. Until then only osx-arm64 has an upstream-based build locally.
+2. **Media on Android:** the OES copy is written; the Shiny Controls tab's MediaElement, VideoText and CameraView pages
+   play video there now, untested on a device so far.
+3. **Windows:** left out for now (to come back to). When it returns: Impeller's OpenGL ES backend on Google's ANGLE
+   (Direct3D 11) built from Flutter's own tree, which also works in VMs without Vulkan.
+4. **Tests:** a copied subset of `tests/Platform.Maui.Skia.Tests` (layout, text, damage, paths) that needs no GPU.
