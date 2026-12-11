@@ -32,7 +32,6 @@
     <!-- The reverse-proxy tests drive the configuration loader through a real IConfiguration,
          including a reload, because the loader's whole job is reading one. -->
     <PackageReference Include="Microsoft.Extensions.Configuration" />
-    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
 
     <!-- The MCP tests drive the endpoint with the SDK's own client, so the SDK is a test
          dependency in its own right and not just a transitive one. -->
@@ -145,9 +144,12 @@
     <!-- The mediator generator reaches a consumer through the NuGet package's analyzers/ folder.
          Analyzers do not flow across a ProjectReference, so referencing it in-repo takes the
          explicit route the package does for everyone else. -->
+    <!-- Also a referenced assembly, under an alias because it shares its namespace with the endpoint
+         generator, so the diagnostics tests can drive it directly. -->
     <ProjectReference Include="../../src/Shiny.Net.HttpServer.Mediator.SourceGenerators/Shiny.Net.HttpServer.Mediator.SourceGenerators.csproj"
                       OutputItemType="Analyzer"
-                      ReferenceOutputAssembly="false" />
+                      ReferenceOutputAssembly="true"
+                      Aliases="MediatorGenerator" />
 
     <!-- Both an analyzer and a referenced assembly: the tests exercise the generated output *and*
          the generator's own route-template parser, which has to agree with the runtime one. -->

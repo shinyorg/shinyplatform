@@ -3,7 +3,7 @@
   <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
 
   <PropertyGroup>
-    <!-- The mobile package replaces this with its platform slices. -->
+    <!-- Every library ships for net11.0. The mobile package replaces this with its platform slices. -->
     <TargetFrameworks>net11.0</TargetFrameworks>
     <IsPackable>true</IsPackable>
   </PropertyGroup>
