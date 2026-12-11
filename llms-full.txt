@@ -42402,7 +42402,7 @@ Source: https://www.shinylib.net/controls/border-animations/
 
 Animated card outlines in the style of Magic UI's [border beam](https://magicui.design/docs/components/border-beam) and [shine border](https://magicui.design/docs/components/shine-border). Both hosts have them, in the **core** packages:
 
-- **`BorderBeam`** sends a short beam of light around the border, without end. The head of the beam is `ColorFrom`, it shades into `ColorTo`, and the tail fades out.
+- **`BorderBeam`** sends a beam of light around the border, without end. The head of the beam is `ColorFrom`, it shades into `ColorTo`, and the tail fades out. It can also take multi-colour palettes, an inner glow, an outer halo, a breathing pulse and press/focus feedback (see [below](#palettes-glow-pulse-and-feedback)).
 - **`ShineBorder`** moves a soft glow in several colours across the border and back.
 
 Each one is a rounded card that wraps your content. The effect is drawn **over** the content, so the content can never hide it. Taps and clicks go straight through it. Under the effect is a static **track**, which is the theme's outline-variant colour unless you set `TrackColor`. Set it to `Transparent` to show only the animation.
@@ -42474,6 +42474,37 @@ Each one is a rounded card that wraps your content. The effect is drawn **over**
 - **Reduced motion:** the animation pauses under `prefers-reduced-motion: reduce` unless `RespectReducedMotion="false"`.
 - **Browser support:** the beam uses CSS `offset-path: rect()`, which needs Chrome 116, Safari 17.2, Firefox 122 or later. Older browsers show the track without the beam.
 
+## Palettes, glow, pulse and feedback
+
+`BorderBeam` can do more than Magic UI's two-colour beam. Everything here is off or neutral by default, so an existing beam looks the same.
+
+```xml
+<!-- MAUI: an "AI is thinking" prompt field -->
+<shiny:BorderBeam Palette="Spectrum" LengthRatio="0.45" Duration="0:0:3"
+                  InnerGlowSize="18" InnerGlowOpacity="0.45"
+                  OuterGlowSize="16" OuterGlowOpacity="0.35"
+                  PulseAmount="0.4" IsActive="{Binding IsBusy}"
+                  CornerRadius="20" Padding="14,6" Margin="12">
+    
+</shiny:BorderBeam>
+```
+
+```razor
+@* Blazor *@
+
+    <input placeholder="Ask anything..." />
+
+```
+
+- **Colours:** `Colors` takes any number of colours, head first. They spread over the front half of the beam, and then the last one fades out to the tail. `Palette` picks a preset: `Theme` (the theme's primary into tertiary, following light/dark), `Spectrum`, `Ocean`, `Sunset`, `Aurora`, `Ember` or `Neon`. `Colors` wins over `Palette`, which wins over `ColorFrom`/`ColorTo`.
+- **Length:** `LengthRatio` (0 to 1) makes the beam a share of the lap instead of a fixed `Size`, so it grows with the card. On Blazor this beam is a rotating conic gradient, so its share is measured by angle around the card's centre.
+- **Inner glow:** `InnerGlowSize` and `InnerGlowOpacity` make a soft light that reaches in from the border, over the content, following the beam. MAUI draws faint strokes in layers. Blazor uses a blurred copy of the ring.
+- **Outer glow:** `OuterGlowSize` and `OuterGlowOpacity` make a halo around the outside of the card in the beam's head colour. Leave room around the control for it. On MAUI it is the control's `Shadow`. It is built once and from then on only changed (off is opacity 0), so it takes over any shadow you set. On Blazor it is a `box-shadow`. Not every head draws `Shadow` (the macOS AppKit head did not show it in testing).
+- **Pulse:** `PulseAmount` (0 to 1) makes the beam, the glow and the halo breathe. At the bottom of each breath they are that much dimmer. `PulseDuration` sets the length of one breath (4s).
+- **`IsActive`:** set it to false to hide the beam and glow and leave only the track. Bind it to a busy or "thinking" state. `IsRunning="False"` is different: it freezes the beam where it is.
+- **Press feedback** (`PressFeedback`, on by default): while a `Button` or `ImageButton` inside is held down (on Blazor, while the card is `:active`), the glow brightens and the pulse holds at full. You only see this when a glow is on.
+- **Focus feedback** (`FocusFeedback`, on by default): while anything inside has focus (on Blazor, `:focus-within`), the border is drawn at least `FocusBorderWidth` (2) thick and the glow brightens. The content does not move.
+
 ## Shared properties
 
 | Property | Default | Notes |
@@ -42496,6 +42527,15 @@ Each one is a rounded card that wraps your content. The effect is drawn **over**
 | `ColorTo` | `#9C40FF` | Colour the beam shades into before the tail fades out |
 | `Reverse` | false | Travels anticlockwise |
 | `InitialOffset` | 0 | Where the lap starts, as a percentage of the way round from the top-left |
+| `LengthRatio` | 0 | The beam's share of the lap (0 to 1). 0 uses `Size` |
+| `Colors` | none | Any number of colours, head first. Wins over `Palette` and `ColorFrom`/`ColorTo`. MAUI: comma list in XAML. Blazor: `IReadOnlyList<string>` |
+| `Palette` | `Default` | `Default` (from/to), `Theme`, `Spectrum`, `Ocean`, `Sunset`, `Aurora`, `Ember`, `Neon` |
+| `IsActive` | true | False hides the beam and glow, leaving the track |
+| `InnerGlowSize` / `InnerGlowOpacity` | 0 / 0.5 | Glow reaching in from the border along the beam. 0 size is off |
+| `OuterGlowSize` / `OuterGlowOpacity` | 0 / 0.35 | Halo outside the card in the head colour (MAUI `Shadow`, Blazor `box-shadow`) |
+| `PulseAmount` / `PulseDuration` | 0 / 4s | How much dimmer the beam gets at the bottom of each breath, and how long a breath takes |
+| `PressFeedback` | true | A pressed button inside brightens the glow and holds the pulse |
+| `FocusFeedback` / `FocusBorderWidth` | true / 2 | Focus inside thickens the drawn border and brightens the glow |
 
 ### ShineBorder
 
@@ -65958,6 +65998,10 @@ inside. `ThumbCornerRadius` turns the default pill into any other shape.
 Source: https://www.shinylib.net/controls/release-notes/
 
 ## 3.1.4 - TBD
+
+ **BorderBeam: palettes, glow, a breathing pulse and press/focus feedback.** `Colors` takes any number of colours, head first, and `Palette` adds presets (`Theme`, which follows the theme's primary and tertiary, plus `Spectrum`, `Ocean`, `Sunset`, `Aurora`, `Ember` and `Neon`). `LengthRatio` sizes the beam as a share of the lap instead of a fixed `Size`. `InnerGlowSize`/`InnerGlowOpacity` adds light that reaches in from the border along the beam, and `OuterGlowSize`/`OuterGlowOpacity` adds a halo in the beam's colour around the card (MAUI `Shadow`, Blazor `box-shadow`). `PulseAmount`/`PulseDuration` makes them breathe. `IsActive="False"` hides the beam and leaves the track, for busy or "thinking" states. While a button inside is pressed the glow brightens, and while something inside has focus the border is drawn at least `FocusBorderWidth` thick (`PressFeedback`, `FocusFeedback`). All of it is off or neutral by default, so existing beams look the same. Both hosts; Blazor still runs no script. See [Border Animations](/controls/border-animations/#palettes-glow-pulse-and-feedback).
+
+ **Slides: decks made from PowerPoint's default template draw their titles, text and shapes.** A placeholder whose position the slide and its layout both leave to the master was dropped, because only the layout was asked; PowerPoint's own Office Theme builds *Title and Content* and *Title Only* that way, so those slides came out blank or without a title. Placeholders now take position, size, anchoring, insets, autofit and text styles from the layout and then the master, matched by index and type. A shape coloured only by its style reference (`p:style`), which is how PowerPoint inserts every shape, had no fill and no outline, and its white text vanished; its fill, line and shadow now come from the theme's format scheme in the reference's colour, and connectors take their line the same way. Also: lines and connectors draw their arrowheads, pictures honour their crop and are cut to an oval or other frame, text that overflows its box spills past it as in PowerPoint instead of being cut off (unless the box clips), and italic in a family whose italic face isn't found (Calibri on macOS came out upright) is slanted instead. Applies to the slide viewer, editor, slide show and `SlideExporter`. See [Slide Editor](/controls/slide-editor/).
 
  **FabMenu: each item is one coloured pill.** A menu item drew a grey capsule for its label with a second coloured circle inside it for the icon, two shapes for one action. It is now a single pill filled with the item's `FabBackgroundColor`, holding the label and the icon, with the icon still on the main FAB's axis. The pill has no outline by default (`BorderThickness` is now `0`), the label is bold, and an unset `TextColor` is the theme on-primary over the theme primary and white over a colour of your own. `LabelBackgroundColor` is obsolete and ignored. On Blazor a glyph or emoji icon (`Icon="+"`, `"📝"`) is now drawn at `IconSize` instead of at the label's font size, on both `Fab` and the menu items. On MAUI the backdrop now covers the whole host when the menu is placed with a `Margin`; before, a strip as wide as the margin stayed undimmed. See [Fab Menu](/controls/fab/fabmenu/).
 
@@ -119912,7 +119956,7 @@ Each generated `*Localized` class matches the visibility of its paired class: a 
 
 Source: https://www.shinylib.net/mauiplatforms/
 
-> .NET MAUI backends for platforms MAUI doesn't officially support - the web (WebAssembly) and Apple TV (tvOS), a Skia-drawn backend for macOS, iOS, Android and the web, plus where the macOS (AppKit) backend went
+> .NET MAUI backends for platforms MAUI doesn't officially support - the web (WebAssembly) and Apple TV (tvOS), drawn backends (Skia, Microsoft.Maui.Graphics and Impeller) for macOS, iOS, Android, Linux, Windows and the web, plus where the macOS (AppKit) backend went
 
 Custom .NET MAUI backends for platforms that MAUI doesn't officially support. You write a normal MAUI app (XAML or C#
 pages, `Shell`, bindings, styles), and the backend supplies the handlers that turn each control into the platform's own UI.
@@ -119931,6 +119975,8 @@ pages, `Shell`, bindings, styles), and the backend supplies the handlers that tu
 | [Web (WebAssembly)](/mauiplatforms/web/) | Real DOM elements (`<button>`, `<input>`, `<dialog>`, SVG, canvas). No Blazor | `Platform.Maui.Web`, `Platform.Maui.Web.Essentials`, the `Platform.Maui.Web.Sdk` MSBuild SDK and `Platform.Maui.Web.Templates`, plus [`Platform.Maui.Web.SkiaSharp`](/mauiplatforms/web/#skiasharp) and [`Platform.Maui.Web.Maps`](/mauiplatforms/web/#maps) | Preview |
 | [Apple TV (tvOS)](/mauiplatforms/tvos/) | Native UIKit views, driven by the Siri Remote and the tvOS focus engine | `Platform.Maui.TvOS`, `Platform.Maui.Essentials.TvOS` | Preview |
 | [Skia (macOS, iOS, Android, web)](/mauiplatforms/skia/) | Drawn by Skia: one GPU surface per window (Metal, OpenGL ES, WebGPU), the same pixels everywhere | `Platform.Maui.Skia` plus a host: `Platform.Maui.Skia.MacOS`, `.iOS`, `.Android` or `.Web`; Essentials for macOS and the web, `Platform.Maui.Skia.Maps`, `Platform.Maui.Skia.SkiaSharp` | Beta |
+| [Microsoft.Maui.Graphics (web, macOS, iOS, Android, Linux, Windows)](/mauiplatforms/graphics/) | Drawn through Microsoft.Maui.Graphics' `ICanvas` on each platform's own 2D API (Canvas 2D, CoreGraphics, Android Canvas, Cairo, GDI+). No SkiaSharp | `Platform.Maui.Graphics` plus a host: `Platform.Maui.Graphics.Web`, `.MacOS`, `.iOS`, `.Android`, `.Linux` or `.Windows`; Essentials for the web, macOS, Linux and Windows, `Platform.Maui.Graphics.Maps` | Preview, first release coming |
+| [Impeller (macOS, iOS, Android, web)](/mauiplatforms/impeller/) | Drawn by Flutter's Impeller: one GPU surface per window (Metal, OpenGL ES, WebGL2). No SkiaSharp | `Platform.Maui.Impeller` plus a host: `Platform.Maui.Impeller.MacOS`, `.iOS`, `.Android` or `.Web`; Essentials for macOS and the web | Preview, first release coming |
 | macOS (AppKit) | Native AppKit views | — | **Moved to [dotnet/maui-labs](https://github.com/dotnet/maui-labs)** |
 
 :::note[macOS has moved]
@@ -119944,23 +119990,816 @@ The original code has been removed from this repository; it's in the git history
 
 Every backend uses the platform-agnostic MAUI NuGet packages (the `net11.0` fallback assemblies) and registers its own
 handler for every control, page and layout. MAUI's own cross-platform layout engine measures and arranges everything;
-the web and tvOS backends position native views where MAUI says they go, and the Skia backend draws each control there.
+the web and tvOS backends position native views where MAUI says they go, and the drawn backends (Skia, Microsoft.Maui.Graphics, Impeller) draw each control there.
 
 - Instead of `UseMauiApp<App>()`, you call `UseMauiAppWeb<App>()` (web), `UseTvOSMauiApp<App>()` (tvOS) or the Skia
   host's `UseMauiAppSkiaMacOS`, `UseMauiAppSkiaIos`, `UseMauiAppSkiaAndroid` or `UseMauiAppSkiaWeb` (`_ => new App()`).
+  The Microsoft.Maui.Graphics hosts use `UseMauiAppMg...` (`UseMauiAppMgWeb`, `UseMauiAppMgMacOS`, …) and the Impeller
+  hosts `UseMauiAppImpeller...` (`UseMauiAppImpellerMacOS`, `UseMauiAppImpellerWeb`, …), the same way.
 - Essentials (AppInfo, DeviceInfo, Preferences, Connectivity, …) come from each platform's Essentials package.
 - All backends build against .NET MAUI 11 and need the [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0).
 - Apps target `net11.0-browser` (web, from 0.8.0; earlier versions used plain `net11.0`) or `net11.0-tvos` (Apple TV).
   A MAUI single project can add `net11.0-browser` to its `TargetFrameworks` with the
   [`Platform.Maui.Web.Sdk`](/mauiplatforms/web/#single-project-the-browser-as-another-target-framework) MSBuild SDK, or
   start from the [`maui-browser` template](/mauiplatforms/web/#quick-start-the-template).
-- The packages are prereleases. The web and tvOS packages share one version number; the Skia packages have their own.
+- The packages are prereleases. The web and tvOS packages share one version number; the Skia, Microsoft.Maui.Graphics
+  and Impeller packages each have their own. Microsoft.Maui.Graphics and Impeller haven't had a NuGet release yet.
 
 ## Try it
 
 - **[shinylib.net/samples/mauiplatforms](https://www.shinylib.net/samples/mauiplatforms/)**: the MAUI gallery plus a Shiny Controls tab, running entirely in your browser.
 - **[shinylib.net/samples/mauiplatforms/skia](https://www.shinylib.net/samples/mauiplatforms/skia/)**: the same gallery drawn by Skia on WebGPU.
+- **[shinylib.net/samples/mauiplatforms/graphics](https://www.shinylib.net/samples/mauiplatforms/graphics/)**: the gallery drawn through Microsoft.Maui.Graphics on Canvas 2D.
+- **[shinylib.net/samples/mauiplatforms/impeller](https://www.shinylib.net/samples/mauiplatforms/impeller/)**: the gallery drawn by Impeller on WebGL2.
+- **[MAUI Web Runner](https://www.shinylib.net/samples/mauiplatforms/runner/)**: run your own MAUI app's Android APK or iOS IPA in the browser, on any of the web renderers (DOM, Skia, Graphics or Impeller).
 - **[.NET MAUI Gallery](https://gallery.dotnetmaui.com/)** ([source](https://github.com/jfversluis/maui-gallery)): the MAUI control gallery, with a web head built on `Platform.Maui.Web`.
+
+---
+
+# Microsoft.Maui.Graphics (web, macOS, iOS, Android, Linux, Windows)
+
+Source: https://www.shinylib.net/mauiplatforms/graphics/
+
+> Run a .NET MAUI app drawn through Microsoft.Maui.Graphics' ICanvas with Platform.Maui.Graphics - each platform's own 2D API (Canvas 2D, CoreGraphics, Android Canvas, Cairo, GDI+) and no native graphics library
+
+`Platform.Maui.Graphics` draws a MAUI app itself, like the [Skia backend](/mauiplatforms/skia/), but through
+Microsoft.Maui.Graphics' `ICanvas` on each platform's own 2D API instead of a bundled graphics engine. There's no
+SkiaSharp and no native graphics library in the app: HarfBuzz, for text shaping, is the only native dependency. It has
+the same scene tree, layout, input, focus, accessibility, text engine and handlers as the Skia and Impeller backends,
+and one portable core runs on six hosts.
+
+:::caution[Preview: first release coming]
+The Microsoft.Maui.Graphics backend is a preview and **hasn't been released to NuGet yet**. The first release will be
+`0.1.0` (a prerelease first), with its own version apart from the web, tvOS, Skia and Impeller packages. Until then,
+build it from source: the [sample heads](https://github.com/shinyorg/shinyplatform/tree/main/libs/mauiplatforms/samples/SampleGraphics)
+reference the source projects. Expect gaps and changes between versions.
+:::
+
+| Host | Package | Draws with |
+|---|---|---|
+| Web (WebAssembly) | `Platform.Maui.Graphics.Web` | HTML Canvas 2D: each frame's commands are replayed by JavaScript onto one `<canvas>`, which browsers draw on the GPU |
+| macOS (AppKit) | `Platform.Maui.Graphics.MacOS` | CoreGraphics (Maui.Graphics' `PlatformCanvas`) in an `NSView` |
+| iOS (UIKit) | `Platform.Maui.Graphics.iOS` | CoreGraphics (Maui.Graphics' `PlatformCanvas`) in a `UIView` |
+| Android | `Platform.Maui.Graphics.Android` | Maui.Graphics' Android `PlatformCanvas` over `Surface.lockHardwareCanvas` (GPU) |
+| Linux (GTK 4) | `Platform.Maui.Graphics.Linux` | Cairo, in a GTK 4 `DrawingArea` |
+| Windows (Win32) | `Platform.Maui.Graphics.Windows` | GDI+, in a plain HWND (no Windows App SDK) |
+
+Add-ons: `Platform.Maui.Graphics.MacOS.Essentials`, `Platform.Maui.Graphics.Web.Essentials`,
+`Platform.Maui.Graphics.Linux.Essentials` and `Platform.Maui.Graphics.Windows.Essentials` (iOS and Android use MAUI's
+own Essentials, so they need nothing extra), and `Platform.Maui.Graphics.Maps` (MAUI's `Map`, drawn from
+OpenStreetMap tiles). The core, `Platform.Maui.Graphics`, comes with every host.
+
+**Try it live:** [shinylib.net/samples/mauiplatforms/graphics](https://www.shinylib.net/samples/mauiplatforms/graphics/) is the
+MAUI web sample's gallery drawn through Microsoft.Maui.Graphics on Canvas 2D. The switch at the top right flips between
+the DOM, Skia, Graphics and Impeller builds of the same gallery. The
+[MAUI Web Runner](https://www.shinylib.net/samples/mauiplatforms/runner/) offers it as a renderer too (`graphics`), for
+running your own app's Android APK or iOS IPA in the browser.
+
+## Requirements
+
+- the [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0)
+- the workload for each host you build: `dotnet workload install macos ios android wasm-tools` (`wasm-tools` is for
+  the web host, where HarfBuzz's native code links into `dotnet.native.wasm`)
+- Xcode for macOS and iOS, and the Android SDK for Android
+- GTK 4 on the Linux machine that runs the app (`libgtk-4-1` on Ubuntu). The Linux and Windows hosts need no workload
+
+The MAUI workload isn't needed: don't set `UseMaui`, the packages bring in MAUI's libraries.
+
+## Setup
+
+Every host follows the same pattern as the Skia backend: a small platform project references the host package, and a
+class derived from the host's application type builds MAUI with `UseMauiAppMg...`. Type names use the `Mg` prefix
+(`MgRoot`, `MgActivity`, …), and the namespaces are `Microsoft.Maui.Platform.MauiGraphics.*`. Your pages, `App` and
+services are ordinary MAUI code, so put them in a shared project (or shared files) and reference it from each host
+project.
+
+### 1. Shared code (`App.cs`, `MauiProgram.cs`)
+
+```csharp
+using Microsoft.Maui.Controls;
+using Microsoft.Maui.Hosting;
+
+namespace MyApp;
+
+public class App : Application
+{
+    protected override Window CreateWindow(Microsoft.Maui.IActivationState? activationState)
+        => new(new MainPage());   // XAML or C# pages, Shell, bindings: everything MAUI
+}
+
+public static class MauiProgram
+{
+    // Each host calls its UseMauiAppMg... first; the rest of the setup is shared.
+    public static MauiAppBuilder ConfigureApp(this MauiAppBuilder builder)
+    {
+        builder.ConfigureFonts(fonts => fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular"));
+        return builder;
+    }
+}
+```
+
+A shared library targets plain `net11.0` and references `Microsoft.Maui.Controls` and `Platform.Maui.Graphics`. Shared
+code can check `OperatingSystem.IsMg()` to tell it's running on this backend.
+
+The package references below float on the first `0.1.0` prerelease (`0.1.0-*`). Pin the exact version once it's out.
+
+### 2a. Web
+
+```xml title="MyApp.Web.csproj"
+
+  <PropertyGroup>
+    <TargetFramework>net11.0-browser</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ApplicationTitle>My App</ApplicationTitle>
+    <ApplicationId>com.example.myapp</ApplicationId>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- HarfBuzz's native code links into dotnet.native.wasm (needs the wasm-tools workload). -->
+    <WasmBuildNative>true</WasmBuildNative>
+    <!-- Content-hashed .NET runtime script names through index.html's import map. -->
+    <OverrideHtmlAssetPlaceholders>true</OverrideHtmlAssetPlaceholders>
+  </PropertyGroup>
+  <ItemGroup>
+    
+    
+    
+    
+  </ItemGroup>
+
+```
+
+```csharp title="Program.cs"
+using Microsoft.Maui.Essentials.MauiGraphics.Web;
+using Microsoft.Maui.Hosting;
+using Microsoft.Maui.Platform.MauiGraphics.Web;
+
+namespace MyApp;
+
+public class MyWebApp : WebMgApplication
+{
+    protected override MauiApp CreateMauiApp() => MauiApp.CreateBuilder()
+        .UseMauiAppMgWeb(_ => new App())
+        .UseMgWebEssentials()
+        .ConfigureApp()
+        .Build();
+}
+
+public static class Program
+{
+    public static Task Main() => new MyWebApp().RunAsync();
+}
+```
+
+```html title="wwwroot/index.html"
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>My App</title>
+    <style>html, body { margin: 0; height: 100%; }</style>
+    <!-- Filled at build time with the runtime scripts' hashed names, so a deploy never mixes cached old scripts. -->
+    <script type="importmap"></script>
+    <script type="module">
+
+        const { runMain } = await dotnet.create();
+        await runMain();
+    </script>
+</head>
+<body></body>
+</html>
+```
+
+Publish with `dotnet publish -c Release` and serve the `wwwroot` folder from any static host. `RunAOTCompilation=true`
+works: the package leaves `HarfBuzzSharp.dll` to the interpreter (.NET 11's AOT compiler can't compile it) and
+AOT-compiles everything else. An AOT build's `dotnet.native.wasm` is large uncompressed (57 MB for the full gallery,
+10.6 MB as Brotli), so serve the precompressed `.br` files, or publish without AOT when the server can't.
+
+### 2b. macOS
+
+```xml title="MyApp.MacOS.csproj"
+
+  <PropertyGroup>
+    <TargetFramework>net11.0-macos</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <SupportedOSPlatformVersion>14.0</SupportedOSPlatformVersion>
+    <ApplicationTitle>My App</ApplicationTitle>
+    <ApplicationId>com.example.myapp</ApplicationId>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    
+    
+    
+    
+  </ItemGroup>
+
+```
+
+```csharp title="Program.cs"
+using Microsoft.Maui.Essentials.MauiGraphics.MacOS;
+using Microsoft.Maui.Hosting;
+using Microsoft.Maui.Platform.MauiGraphics.MacOS;
+
+namespace MyApp;
+
+public class MyMacApp : MacMgApplication
+{
+    protected override MauiApp CreateMauiApp() => MauiApp.CreateBuilder()
+        .UseMauiAppMgMacOS(_ => new App())
+        .UseMgMacOSEssentials()
+        .ConfigureApp()
+        .Build();
+
+    public static void Main(string[] args) => MacMgApplication.Run<MyMacApp>(args);
+}
+```
+
+Run it with `dotnet run`.
+
+### 2c. iOS
+
+```xml title="MyApp.iOS.csproj"
+
+  <PropertyGroup>
+    <TargetFramework>net11.0-ios</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <SupportedOSPlatformVersion>15.0</SupportedOSPlatformVersion>
+    <ApplicationTitle>My App</ApplicationTitle>
+    <ApplicationId>com.example.myapp</ApplicationId>
+    <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+    <ApplicationVersion>1</ApplicationVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    
+    <!-- Images, fonts and raw files by name, at the bundle's root. -->
+    
+  </ItemGroup>
+
+```
+
+```csharp title="Program.cs"
+using Microsoft.Maui.Hosting;
+using Microsoft.Maui.Platform.MauiGraphics.iOS;
+
+namespace MyApp;
+
+public class MyIosApp : IosMgApplication
+{
+    protected override MauiApp CreateMauiApp() => MauiApp.CreateBuilder()
+        .UseMauiAppMgIos(_ => new App())
+        .ConfigureApp()
+        .Build();
+}
+
+public static class Program
+{
+    public static void Main(string[] args) => IosMgApplication.Run<MyIosApp>(args);
+}
+```
+
+The package merges the scene manifest UIKit requires (and a default launch screen) into the app's `Info.plist`, so an
+`Info.plist` is only needed for your own keys. Run with `dotnet run` on a simulator or device.
+
+### 2d. Android
+
+```xml title="MyApp.Android.csproj"
+
+  <PropertyGroup>
+    <TargetFramework>net11.0-android</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <SupportedOSPlatformVersion>26.0</SupportedOSPlatformVersion>
+    <ApplicationTitle>My App</ApplicationTitle>
+    <ApplicationId>com.example.myapp</ApplicationId>
+    <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+    <ApplicationVersion>1</ApplicationVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    
+    <!-- Images, fonts and raw files by name, as Android assets. -->
+    
+    <!-- Shown until the app's first frame (the activity's Maui.SplashTheme). -->
+    
+  </ItemGroup>
+
+```
+
+```csharp title="MainActivity.cs"
+using Android.App;
+using Microsoft.Maui.Hosting;
+using Microsoft.Maui.Platform.MauiGraphics.Android;
+
+namespace MyApp;
+
+[Activity(MainLauncher = true, Exported = true, Theme = "@style/Maui.SplashTheme",
+    ConfigurationChanges = HandledConfigurationChanges)]
+public class MainActivity : MgActivity
+{
+    protected override MauiApp CreateMauiApp() => MauiApp.CreateBuilder()
+        .UseMauiAppMgAndroid(_ => new App())
+        .ConfigureApp()
+        .Build();
+}
+```
+
+```xml title="AndroidManifest.xml"
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <application android:label="My App" android:supportsRtl="true"></application>
+  <uses-permission android:name="android.permission.INTERNET" />
+</manifest>
+```
+
+Run with `dotnet build -t:Run` on an emulator or device.
+
+### 2e. Linux
+
+```xml title="MyApp.Linux.csproj"
+
+  <PropertyGroup>
+    <!-- Plain net11.0: there is no Linux target framework. -->
+    <TargetFramework>net11.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ApplicationTitle>My App</ApplicationTitle>
+    <ApplicationId>com.example.myapp</ApplicationId>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    
+    
+    <!-- Copied next to the executable, where the host loads them by name. -->
+    
+    
+  </ItemGroup>
+
+```
+
+```csharp title="Program.cs"
+using Microsoft.Maui.Essentials.MauiGraphics.Linux;
+using Microsoft.Maui.Hosting;
+using Microsoft.Maui.Platform.MauiGraphics.Linux;
+
+namespace MyApp;
+
+public class MyLinuxApp : LinuxMgApplication
+{
+    protected override MauiApp CreateMauiApp() => MauiApp.CreateBuilder()
+        .UseMauiAppMgLinux(_ => new App())
+        .UseMgLinuxEssentials()
+        .ConfigureApp()
+        .Build();
+}
+
+public static class Program
+{
+    public static void Main(string[] args) => LinuxMgApplication.Run<MyLinuxApp>(args);
+}
+```
+
+Publish for the target machine with a runtime identifier: `dotnet publish -r linux-x64` (or `linux-arm64`),
+self-contained or not. Fonts come from fontconfig and images from GdkPixbuf.
+
+### 2f. Windows
+
+```xml title="MyApp.Windows.csproj"
+
+  <PropertyGroup>
+    <!-- No OS version: MAUI's portable net11.0 assemblies, not the WinUI ones. -->
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <ApplicationTitle>My App</ApplicationTitle>
+    <ApplicationId>com.example.myapp</ApplicationId>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    
+    
+    
+    
+  </ItemGroup>
+
+```
+
+```csharp title="Program.cs"
+using Microsoft.Maui.Essentials.MauiGraphics.Windows;
+using Microsoft.Maui.Hosting;
+using Microsoft.Maui.Platform.MauiGraphics.Windows;
+
+namespace MyApp;
+
+public class MyWindowsApp : WindowsMgApplication
+{
+    protected override MauiApp CreateMauiApp() => MauiApp.CreateBuilder()
+        .UseMauiAppMgWindows(_ => new App())
+        .UseMgWindowsEssentials()
+        .ConfigureApp()
+        .Build();
+}
+
+public static class Program
+{
+    [STAThread]
+    public static int Main(string[] args) => WindowsMgApplication.Run<MyWindowsApp>(args);
+}
+```
+
+The Windows host is plain Win32 with no Windows App SDK. Add `true`
+to build it on macOS or Linux.
+
+### 3. Optional add-ons
+
+```csharp
+builder
+    .UseMauiAppMgWeb(_ => new App())   // or another host
+    .UseMauiMapsMg();                  // Platform.Maui.Graphics.Maps, instead of UseMauiMaps()
+```
+
+`UseMauiMapsMg` is in the `Microsoft.Maui.Platform.MauiGraphics.Maps` namespace.
+
+Resources: on the web, macOS, Linux and Windows, list `MauiImage`, `MauiFont` and `MauiAsset` items as in a MAUI single
+project; the hosts bundle, copy or serve them and load them by name (`"logo.png"` finds `logo.svg`, and SVGs are drawn
+as vectors, not rasterized). On iOS and Android, add the same files as `BundleResource` and `AndroidAsset` items, as
+above.
+
+[`samples/SampleGraphics`](https://github.com/shinyorg/shinyplatform/tree/main/libs/mauiplatforms/samples/SampleGraphics) is the full
+gallery (149 pages over the MAUI, Shiny Controls and Shiny Shell tabs) with all six hosts sharing one project; its heads
+reference the source projects rather than the packages.
+
+## Status and limitations
+
+The full 149-page gallery tour runs with no backend errors on the web (Chrome, Debug and AOT Release), macOS, the iOS
+simulator, the Android emulator and Linux (Ubuntu 24.04, GTK 4). **The Windows host builds but has never been run on
+Windows yet**, so expect the first real run to find things.
+
+What `ICanvas` can't draw is filled in or approximated:
+
+- **Done on the CPU:** color filters, dashes, difference clips, and shadow-only and elevation shadows.
+- **Approximated:** blur and backdrop filters draw nothing extra, sweep gradients become a solid color, conical gradients become radial, and gradient strokes use one color.
+  Cairo (Linux) and GDI+ (Windows) shadows are unblurred, half-transparent copies, and GDI+ has no layers, so group
+  opacity and shadows apply to each draw.
+- **Text:** HarfBuzz shapes it everywhere. CoreText (Apple) and `Canvas.drawGlyphs` (Android 12+) draw the shaped
+  glyphs; the web, Linux and Windows fill the glyph outlines, so text there isn't hinted yet. PingFang (CJK on Apple) is
+  drawn from outlines.
+- **Repaint:** the web and Windows repaint only what changed; Apple and Android redraw whole frames for now.
+- **No SkiaSharp:** controls drawn with SkiaSharp (such as the Shiny Office editors and FloorPlan) don't run on this
+  backend. The Shiny Controls integrations the gallery uses (`Shiny.Maui.Controls.*Graphics*`) live in the repository
+  and aren't packaged.
+
+The [design and status notes](https://github.com/shinyorg/shinyplatform/tree/main/libs/mauiplatforms/docs/mauigraphics) explain how
+drawing works, what's next, and how to run and check each head.
+
+---
+
+# Impeller (macOS, iOS, Android, web)
+
+Source: https://www.shinylib.net/mauiplatforms/impeller/
+
+> Run a .NET MAUI app drawn entirely by Flutter's Impeller renderer with Platform.Maui.Impeller - one GPU surface per window on Metal, OpenGL ES and WebGL2, with no SkiaSharp in the app
+
+`Platform.Maui.Impeller` draws a MAUI app with **Flutter's Impeller renderer**, through Impeller's C interop API. Each
+window is one GPU surface and Impeller draws the whole UI into it, so you get the same pixels on every platform from
+MAUI's own layout and your existing pages. It shares the [Skia backend's](/mauiplatforms/skia/) design (scene tree,
+layout, input, focus, accessibility, text engine and handlers) but has its own drawing layer and depends on no part of
+it: **an Impeller app ships no SkiaSharp**. One portable core runs on four hosts.
+
+:::caution[Preview: first release coming]
+The Impeller backend is a preview and **hasn't been released to NuGet yet**. The first release will be `0.1.0` (a
+prerelease first), with its own version apart from the web, tvOS, Skia and Microsoft.Maui.Graphics packages. Expect
+gaps and changes between versions.
+:::
+
+| Host | Package | Draws with |
+|---|---|---|
+| macOS (AppKit) | `Platform.Maui.Impeller.MacOS` | Metal (an `MTKView` per window) |
+| iOS (UIKit) | `Platform.Maui.Impeller.iOS` | Metal (a `UIWindowScene` per window with an `MTKView`) |
+| Android | `Platform.Maui.Impeller.Android` | OpenGL ES 3 (EGL) |
+| Web (WebAssembly) | `Platform.Maui.Impeller.Web` | WebGL2 |
+
+There's no Windows host yet.
+
+:::note[Linux is paused]
+Linux is planned for the Impeller backend and returns once it supports Wayland. The Linux host projects
+(`Platform.Maui.Impeller.Linux` and its Essentials) exist in the repository but aren't released.
+:::
+
+Add-ons: `Platform.Maui.Impeller.MacOS.Essentials` and `Platform.Maui.Impeller.Web.Essentials` (iOS and Android use MAUI's own Essentials, so they need nothing extra). Each
+host package brings in the core (`Platform.Maui.Impeller`), the generated binding (`Platform.Maui.Impeller.Interop`)
+and Impeller itself for its platform (`Platform.Maui.Impeller.Native.macOS`, `.iOS`, `.Android` or `.Web`).
+
+**Try it live:** [shinylib.net/samples/mauiplatforms/impeller](https://www.shinylib.net/samples/mauiplatforms/impeller/) is
+the MAUI gallery drawn by Impeller on WebGL2. The switch at the top right flips between the DOM, Skia, Graphics and
+Impeller builds of the same gallery. The [MAUI Web Runner](https://www.shinylib.net/samples/mauiplatforms/runner/) offers it
+as a renderer too (`impeller`), for running your own app's Android APK or iOS IPA in the browser.
+
+## The native library
+
+Impeller comes from **upstream [flutter/flutter](https://github.com/flutter/flutter)** (pinned to one stable
+release by commit), built for every platform by [shinyorg/impeller-natives](https://github.com/shinyorg/impeller-natives)
+with a few additions to Impeller's interop API: drawing HarfBuzz-shaped text as positioned glyphs (variable fonts at
+their real instances), offscreen surfaces and pixel read-back (for `Snapshot()` and dirty-region repaint), zero-copy
+Metal textures for video and camera frames, and a WebAssembly build that links into `dotnet.native.wasm`.
+
+Impeller's interop API has no ABI stability, so every package is pinned to one native build. At startup the backend
+checks that the native library's version matches the binding's, and refuses to create a context if it doesn't. You
+don't manage this yourself: each host package depends on the matching `Platform.Maui.Impeller.Native.*` package.
+
+## Requirements
+
+- the [.NET 11 SDK](https://dotnet.microsoft.com/download/dotnet/11.0)
+- the workload for each host you build: `dotnet workload install macos ios android wasm-tools` (`wasm-tools` is for
+  the web host: Impeller's static library links into `dotnet.native.wasm`)
+- Xcode for macOS and iOS, and the Android SDK for Android
+
+The MAUI workload isn't needed: don't set `UseMaui`, the packages bring in MAUI's libraries.
+
+## Setup
+
+Every host follows the same pattern: a small platform project references the host package, and a class derived from
+the host's application type builds MAUI with `UseMauiAppImpeller...`. The namespaces are
+`Microsoft.Maui.Platform.Impeller.*`. Your pages, `App` and services are ordinary MAUI code, so put them in a shared
+project (or shared files) and reference it from each host project.
+
+### 1. Shared code (`App.cs`, `MauiProgram.cs`)
+
+```csharp
+using Microsoft.Maui.Controls;
+using Microsoft.Maui.Hosting;
+
+namespace MyApp;
+
+public class App : Application
+{
+    protected override Window CreateWindow(Microsoft.Maui.IActivationState? activationState)
+        => new(new MainPage());   // XAML or C# pages, Shell, bindings: everything MAUI
+}
+
+public static class MauiProgram
+{
+    // Each host calls its UseMauiAppImpeller... first; the rest of the setup is shared.
+    public static MauiAppBuilder ConfigureApp(this MauiAppBuilder builder)
+    {
+        builder.ConfigureFonts(fonts => fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular"));
+        return builder;
+    }
+}
+```
+
+A shared library targets plain `net11.0` and references `Microsoft.Maui.Controls` and `Platform.Maui.Impeller`. Shared
+code can check `OperatingSystem.IsImpeller()`, which returns true once a host's `UseMauiAppImpeller...` has run.
+
+The package references below float on the first `0.1.0` prerelease (`0.1.0-*`). Pin the exact version once it's out.
+
+### 2a. macOS
+
+```xml title="MyApp.MacOS.csproj"
+
+  <PropertyGroup>
+    <TargetFramework>net11.0-macos</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <SupportedOSPlatformVersion>14.0</SupportedOSPlatformVersion>
+    <ApplicationTitle>My App</ApplicationTitle>
+    <ApplicationId>com.example.myapp</ApplicationId>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    
+    
+    
+    
+  </ItemGroup>
+
+```
+
+```csharp title="Program.cs"
+using Microsoft.Maui.Essentials.Impeller.MacOS;
+using Microsoft.Maui.Hosting;
+using Microsoft.Maui.Platform.Impeller.MacOS;
+
+namespace MyApp;
+
+public class MyMacApp : MacImpellerApplication
+{
+    protected override MauiApp CreateMauiApp() => MauiApp.CreateBuilder()
+        .UseMauiAppImpellerMacOS(_ => new App())
+        .UseImpellerMacOSEssentials()
+        .ConfigureApp()
+        .Build();
+
+    public static void Main(string[] args) => MacImpellerApplication.Run<MyMacApp>(args);
+}
+```
+
+Run it with `dotnet run`.
+
+### 2b. iOS
+
+```xml title="MyApp.iOS.csproj"
+
+  <PropertyGroup>
+    <TargetFramework>net11.0-ios</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <SupportedOSPlatformVersion>15.0</SupportedOSPlatformVersion>
+    <ApplicationTitle>My App</ApplicationTitle>
+    <ApplicationId>com.example.myapp</ApplicationId>
+    <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+    <ApplicationVersion>1</ApplicationVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    
+    <!-- Images, fonts and raw files by name, at the bundle's root. -->
+    
+  </ItemGroup>
+
+```
+
+```csharp title="Program.cs"
+using Microsoft.Maui.Hosting;
+using Microsoft.Maui.Platform.Impeller.iOS;
+
+namespace MyApp;
+
+public class MyIosApp : IosImpellerApplication
+{
+    protected override MauiApp CreateMauiApp() => MauiApp.CreateBuilder()
+        .UseMauiAppImpellerIos(_ => new App())
+        .ConfigureApp()
+        .Build();
+}
+
+public static class Program
+{
+    public static void Main(string[] args) => IosImpellerApplication.Run<MyIosApp>(args);
+}
+```
+
+The package bundles `impeller.framework` and merges the scene manifest UIKit requires (and a default launch screen)
+into the app's `Info.plist`, so an `Info.plist` is only needed for your own keys. Run with `dotnet run` on a simulator
+or device.
+
+### 2c. Android
+
+```xml title="MyApp.Android.csproj"
+
+  <PropertyGroup>
+    <TargetFramework>net11.0-android</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <SupportedOSPlatformVersion>26.0</SupportedOSPlatformVersion>
+    <ApplicationTitle>My App</ApplicationTitle>
+    <ApplicationId>com.example.myapp</ApplicationId>
+    <ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
+    <ApplicationVersion>1</ApplicationVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    
+    <!-- Images, fonts and raw files by name, as Android assets. -->
+    
+    <!-- Shown until the app's first frame (the activity's Maui.SplashTheme). -->
+    
+  </ItemGroup>
+
+```
+
+```csharp title="MainActivity.cs"
+using Android.App;
+using Microsoft.Maui.Hosting;
+using Microsoft.Maui.Platform.Impeller.Android;
+
+namespace MyApp;
+
+[Activity(MainLauncher = true, Exported = true, Theme = "@style/Maui.SplashTheme",
+    ConfigurationChanges = HandledConfigurationChanges)]
+public class MainActivity : ImpellerActivity
+{
+    protected override MauiApp CreateMauiApp() => MauiApp.CreateBuilder()
+        .UseMauiAppImpellerAndroid(_ => new App())
+        .ConfigureApp()
+        .Build();
+}
+```
+
+```xml title="AndroidManifest.xml"
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <application android:label="My App" android:supportsRtl="true"></application>
+  <uses-permission android:name="android.permission.INTERNET" />
+</manifest>
+```
+
+Run with `dotnet build -t:Run` on an emulator or device.
+
+### 2d. Web
+
+```xml title="MyApp.Web.csproj"
+
+  <PropertyGroup>
+    <TargetFramework>net11.0-browser</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ApplicationTitle>My App</ApplicationTitle>
+    <ApplicationId>com.example.myapp</ApplicationId>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- Content-hashed .NET runtime script names through index.html's import map. -->
+    <OverrideHtmlAssetPlaceholders>true</OverrideHtmlAssetPlaceholders>
+  </PropertyGroup>
+  <ItemGroup>
+    
+    
+    
+    
+  </ItemGroup>
+
+```
+
+```csharp title="Program.cs"
+using Microsoft.Maui.Essentials.Impeller.Web;
+using Microsoft.Maui.Hosting;
+using Microsoft.Maui.Platform.Impeller.Web;
+
+namespace MyApp;
+
+public class MyWebApp : WebImpellerApplication
+{
+    protected override MauiApp CreateMauiApp() => MauiApp.CreateBuilder()
+        .UseMauiAppImpellerWeb(_ => new App())
+        .UseImpellerWebEssentials()
+        .ConfigureApp()
+        .Build();
+}
+
+public static class Program
+{
+    public static Task Main() => new MyWebApp().RunAsync();
+}
+```
+
+```html title="wwwroot/index.html"
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>My App</title>
+    <style>html, body { margin: 0; height: 100%; }</style>
+    <!-- Filled at build time with the runtime scripts' hashed names, so a deploy never mixes cached old scripts. -->
+    <script type="importmap"></script>
+    <script type="module">
+
+        const { runMain } = await dotnet.create();
+        await runMain();
+    </script>
+</head>
+<body></body>
+</html>
+```
+
+The package turns on `WasmBuildNative` and links Impeller's static library into `dotnet.native.wasm`, which is why the
+web host needs the `wasm-tools` workload. Publish with `dotnet publish -c Release` and serve the `wwwroot` folder from
+any static host. `RunAOTCompilation=true` works: the package leaves `HarfBuzzSharp.dll` to the interpreter (.NET 11's
+AOT compiler can't compile it) and AOT-compiles everything else.
+
+### Resources
+
+On macOS and the web, list `MauiImage`, `MauiFont` and `MauiAsset` items as in a MAUI single project; the hosts
+bundle or serve them and load them by name (`"logo.png"` finds `logo.svg`). SVGs and font-glyph images are drawn
+as vectors at any size, never rasterized. On iOS and Android, add the same files as `BundleResource` and `AndroidAsset`
+items, as above.
+
+[`samples/SampleImpeller`](https://github.com/shinyorg/shinyplatform/tree/main/libs/mauiplatforms/samples/SampleImpeller) is the gallery
+(the MAUI gallery's 40 backend-neutral pages) with the macOS, iOS, Android and web heads sharing one project;
+its heads reference the source projects rather than the packages.
+
+## Status and limitations
+
+All 40 gallery pages open and render with no backend errors on macOS and Android (emulator), and the gallery runs on the iOS simulator and in Chrome over WebGL2. Side by side with the Skia gallery,
+they match on controls, layouts, shapes, transforms, the Maui.Graphics canvas and charts, gradients, dashes, images
+(URI, PNG, SVG), `CollectionView`, `Shell` and `FlyoutPage`, Arabic and emoji. On macOS, Impeller repaints only the
+dirty regions into a retained surface, and video frames come in as Metal textures without a copy.
+
+What isn't there:
+
+- **No Windows host** yet, and **Linux is paused** until the backend supports Wayland.
+- **No SkiaSharp.** An Impeller app ships no libSkiaSharp, so SkiaSharp views (`SKCanvasView`) and controls drawn with
+  SkiaSharp don't run, and there's no Skia-specific add-on (no Maps or SkiaSharp package as the Skia backend has).
+- **No web views.** `WebView` and `HybridWebView` show a placeholder.
+- **Shiny Controls** integrations haven't been ported to this backend yet, so the gallery has only the MAUI pages.
+- **Video on Android** is wired up, but no gallery page plays video there yet.
+- **Text:** PingFang (CJK on Apple) can't be loaded by Impeller, so its text is drawn as images by CoreText. Lines that
+  hold emoji are a little shorter than in the Skia backend, because font metrics come from CoreText, as in native apps.
+
+The [design and status notes](https://github.com/shinyorg/shinyplatform/tree/main/libs/mauiplatforms/docs/impeller) explain how drawing
+works, how the native library is built and pinned, and what's next.
 
 ---
 
@@ -137111,8 +137950,9 @@ Source: https://www.shinylib.net/speech/parakeet/
 
 ## Overview
 
-`Shiny.Speech.Parakeet` runs NVIDIA's **Parakeet TDT 0.6B** on the device through
-[sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx), on macOS, Windows, Linux and Android.
+`Shiny.Speech.Parakeet` runs NVIDIA's **Parakeet TDT 0.6B** on the device: through
+[sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx) on macOS, Windows, Linux and Android, and through Core ML on the
+Neural Engine ([FluidAudio](https://github.com/FluidInference/FluidAudio)) on iOS and Mac Catalyst 17 or later.
 
 Like [Whisper](/speech/whisper), it needs no cloud account, no API key, no network once the model is downloaded and
 no operating system recognizer. What it adds is speed: on an Apple silicon Mac (CPU, 4 threads), 34 seconds of speech
@@ -137126,11 +137966,9 @@ The text comes back with punctuation and capitals.
 |---|---|---|
 | Speed | 34 s of speech in under 1 s (Apple silicon CPU) | Several seconds with Large v3 Turbo |
 | Languages | 25 European (v3) or English (v2) | 99 |
-| Download | About 670 MB | 75 MB to 1.6 GB |
-| Platforms | macOS, Windows, Linux, Android | macOS, Windows, Linux, iOS, Android |
+| Download | About 670 MB (sherpa-onnx), 220 to 630 MB (Core ML) | 75 MB to 1.6 GB |
+| Platforms | macOS, Windows, Linux, Android, iOS and Mac Catalyst 17+ | macOS, Windows, Linux, iOS, Android |
 | Weights | CC-BY-4.0 (credit NVIDIA) | MIT |
-
-There is no iOS runtime for sherpa-onnx; use Whisper or the native recognizer there.
 
 ## Setup
 
@@ -137172,14 +138010,41 @@ public class Dictation(ParakeetRecognizerCache cache, IParakeetTranscriber trans
 
 ## Models
 
-| Model | Languages | Size |
-|---|---|---|
-| `ParakeetModels.TdtV3` | 25 European languages, detected automatically: Bulgarian, Croatian, Czech, Danish, Dutch, English, Estonian, Finnish, French, German, Greek, Hungarian, Italian, Latvian, Lithuanian, Maltese, Polish, Portuguese, Romanian, Slovak, Slovenian, Spanish, Swedish, Russian, Ukrainian | About 670 MB |
-| `ParakeetModels.TdtV2English` | English only, slightly more accurate in English than v3 | About 660 MB |
+| Model | Languages | macOS, Windows, Linux, Android | iOS, Mac Catalyst |
+|---|---|---|---|
+| `ParakeetModels.TdtV3` | 25 European languages, detected automatically: Bulgarian, Croatian, Czech, Danish, Dutch, English, Estonian, Finnish, French, German, Greek, Hungarian, Italian, Latvian, Lithuanian, Maltese, Polish, Portuguese, Romanian, Slovak, Slovenian, Spanish, Swedish, Russian, Ukrainian | About 670 MB | About 480 MB |
+| `ParakeetModels.TdtV2English` | English only, slightly more accurate in English than v3 | About 660 MB | About 465 MB |
+| `ParakeetModels.Ultra` | The same 25 languages, more accurate than v3 in every one at the same speed | n/a | About 630 MB |
+| `ParakeetModels.Redux` | The same 25 languages; the smallest download, a little less accurate in English, and a first load of several minutes | n/a | About 220 MB, iOS 18+ |
+| `ParakeetModels.Phonon2English` | English only; the fastest model | n/a | About 380 MB, iOS 18+ |
 
-Both are sherpa-onnx's int8 exports on Hugging Face, four files each (encoder, decoder, joiner and tokens), pinned to
-a revision with every file's size and SHA-256. `ParakeetModels.GetRecommended(englishOnly)` picks one, and
+On macOS, Windows, Linux and Android the models are sherpa-onnx's int8 exports, four files each (encoder, decoder,
+joiner and tokens). On iOS and Mac Catalyst the same names are Core ML builds by FluidInference: a folder of compiled
+`*.mlmodelc` bundles and a vocabulary. Every model is pinned to a Hugging Face revision with each file's size and
+SHA-256. `ParakeetModels.All` lists only the models the device can run (`model.IsSupported`; `model.MinimumIosVersion`
+says why one is missing), `ParakeetModels.GetRecommended(englishOnly)` picks v3 or v2, and
 `ParakeetModels.ForLanguage("fr")` returns null for a language no Parakeet model transcribes.
+
+Ultra, Redux and Phonon-2 are re-trainings of v3 by moondream (Ultra, Redux) and Fermion Research (Phonon-2), also
+CC-BY-4.0. In code shared with Android or desktop, pick from `ParakeetModels.All` rather than naming them:
+`ParakeetModels.Get(ParakeetModel.Ultra)` throws `PlatformNotSupportedException` off iOS and Mac Catalyst.
+
+## iOS and Mac Catalyst
+
+The `-ios` and `-maccatalyst` builds run the model's Core ML build on the Neural Engine. The package carries
+`ShinyParakeetNative.framework` (FluidAudio's speech-to-text behind a small C API, about 3.8 MB on a device), and the
+app links and embeds it on its own: the app only needs a **17.0** deployment target (18.0 to offer Redux or Phonon-2).
+
+- **The same API and the same downloader.** Everything on this page works as it does elsewhere: the model catalog,
+  `IParakeetModelStore` with progress, `AutoDownloadModel = false`, `VerifyAsync`, `Delete` and `ModelPath`.
+  Downloaded models are kept out of iCloud backup, since they can be downloaded again.
+- **The first load is slow, later ones aren't.** Core ML compiles a model for the device the first time it loads
+  (measured on an Apple silicon Mac: 8 to 12 seconds for v3, v2 and Ultra, about a minute for Phonon-2 and about
+  **7 minutes for Redux**) and reloads it in a fraction of a second after that. Offer Redux only where its small
+  download matters more than that first wait. Call `ParakeetRecognizerCache.PrepareAsync()` when the user turns dictation on, with a busy indicator, rather
+  than on the first key press.
+- **Speed:** on an Apple silicon Mac (Mac Catalyst), 2.5 seconds of speech transcribe in about 40 ms with v3.
+- `Threads` and `Provider` are sherpa-onnx settings and are ignored.
 
 ## Downloading models
 
@@ -137196,32 +138061,37 @@ Each file is written to a temporary name and moved into place only once its size
 already there are kept, so a download that stops picks up from the files it finished. `store.GetState(model)` is
 `Missing`, `Partial` or `Ready`; `store.Delete(model)` removes the folder.
 
-**Bring your own downloader:** put each of `model.Files` in `store.GetModelDirectory(model)` under its name, from
-`model.GetDownloadUri(file)`. A model folder of your own goes in `ParakeetConfig.ModelPath`.
+Leave `AutoDownloadModel` on and the model downloads on first use instead; with it off, a missing model throws
+`FileNotFoundException`, so nothing large is fetched without the app asking.
+
+**Bring your own downloader:** put each of `model.Files` in `store.GetModelDirectory(model)` at its path, from
+`model.GetDownloadUri(file)`. On iOS a file's `Name` includes folders (`Encoder.mlmodelc/weights/weight.bin`). A
+model folder of your own goes in `ParakeetConfig.ModelPath` and must hold `model.RequiredEntries`.
 
 Models are kept in `~/Library/Application Support/shiny.speech/parakeet` (macOS), `%LOCALAPPDATA%\shiny.speech\parakeet`
-(Windows), `$XDG_DATA_HOME/shiny.speech/parakeet` (Linux) or the app's private folder (Android); change it with
-`ParakeetConfig.ModelDirectory`.
+(Windows), `$XDG_DATA_HOME/shiny.speech/parakeet` (Linux) or the app's private folder (Android, iOS, Mac Catalyst);
+change it with `ParakeetConfig.ModelDirectory`.
 
 ## Memory and performance
 
-- The loaded model takes about **2 GB** of memory. `ParakeetRecognizerCache` lets it go after
+- With sherpa-onnx the loaded model takes about **2 GB** of memory. `ParakeetRecognizerCache` lets it go after
   `ParakeetConfig.UnloadAfter` of no use (10 minutes by default; null keeps it loaded) and loads it again, in about a
-  second, the next time it's needed.
+  second, the next time it's needed. With Core ML the reload takes a fraction of a second.
 - Transcriptions run one at a time on the shared model.
 - `Threads` defaults to 4 at most: on Apple silicon more threads was slower, not faster.
-- `Provider` stays `"cpu"`: onnxruntime's CoreML provider was slower and used several times the memory.
+- `Provider` stays `"cpu"`: onnxruntime's CoreML provider was slower and used several times the memory. (On iOS the
+  model's own Core ML build runs instead, which is fast.)
 
 ## Configuration
 
 | Property | Default | |
 |---|---|---|
 | `Model` | `TdtV3` | Which catalog model |
-| `ModelPath` | null | A folder of your own with the four files |
+| `ModelPath` | null | A folder of your own holding the model's files |
 | `ModelDirectory` | per OS | Where catalog models are kept |
 | `AutoDownloadModel` | true | Download on first use; false throws `FileNotFoundException` instead |
-| `Threads` | min(cores − 1, 4) | Inference threads |
-| `Provider` | `"cpu"` | onnxruntime execution provider |
+| `Threads` | min(cores − 1, 4) | Inference threads (sherpa-onnx only) |
+| `Provider` | `"cpu"` | onnxruntime execution provider (sherpa-onnx only) |
 | `UnloadAfter` | 10 minutes | Let the model go when idle |
 | `SilenceRmsThreshold`, `MinUtteranceDurationMs`, `MaxUtteranceDurationMs` | 500, 300 ms, 60 s | Live recognition's pause splitting |
 | `TranscriptionTimeout` | 5 minutes | Longest one transcription may take |
@@ -137234,7 +138104,15 @@ Source: https://www.shinylib.net/speech/release-notes/
 
 ## v4
 
-### 4.0 - TBD
+### 4.1 - TBD
+
+**Parakeet on iOS and Mac Catalyst.** `Shiny.Speech.Parakeet` now has `net10.0-ios` and `net10.0-maccatalyst` builds that run Parakeet's Core ML build on the Neural Engine through [FluidAudio](https://github.com/FluidInference/FluidAudio), on iOS and Mac Catalyst 17 or later. The API is unchanged: `AddParakeetTranscriber` / `AddParakeetSpeechToText`, `IParakeetTranscriber` and `ParakeetRecognizerCache` work as they do elsewhere, and the package carries its native framework (about 3.8 MB on a device), so the app needs nothing but a 17.0 deployment target. On an Apple silicon Mac, 2.5 seconds of speech transcribe in about 40 ms. Core ML compiles a model on its first load (8 to 12 seconds for v3, v2 and Ultra on an Apple silicon Mac, about a minute for Phonon-2), then reloads it in a fraction of a second. See [iOS and Mac Catalyst](/speech/parakeet#ios-and-mac-catalyst)
+
+**More Parakeet models to download on iOS and Mac Catalyst.** There, `ParakeetModels.TdtV3` and `TdtV2English` are Core ML builds (about 480 and 465 MB), and three more are offered: `ParakeetModels.Ultra` (more accurate than v3 in every language at the same speed, about 630 MB), `ParakeetModels.Redux` (the smallest, about 220 MB, iOS 18+, though its first load compiles for about 7 minutes) and `ParakeetModels.Phonon2English` (English only, the fastest, iOS 18+). All are pinned to a Hugging Face revision with every file's size and SHA-256, and download, verify and delete through `IParakeetModelStore` exactly as before, with progress and `AutoDownloadModel = false`. Downloaded models are kept out of iCloud backup. `ParakeetModels.All` lists only what the device runs; new `ParakeetModelInfo.Runtime`, `IsSupported`, `MinimumIosVersion` and `RequiredEntries` describe each model. See [Models](/speech/parakeet#models)
+
+**Parakeet download progress could go backwards.** A file's progress was reported through `Progress<T>`, which posts to the thread pool, so a late report could arrive after the final 100% one. Progress is now reported in order on the downloading thread.
+
+### 4.0 - December 8, 2026
 
 **Parakeet on the device: `Shiny.Speech.Parakeet`.** NVIDIA's Parakeet TDT 0.6B through sherpa-onnx, on macOS, Windows, Linux and Android: offline speech-to-text that's much faster than Whisper at the same accuracy (34 seconds of speech in under a second on Apple silicon CPU), for push-to-talk dictation. `services.AddParakeetTranscriber(config)` registers `IParakeetTranscriber` (files, float samples and 16-bit PCM, with punctuation and capitals); `services.AddParakeetSpeechToText(config)` adds live recognition as an `ISpeechToTextService`. `ParakeetModels` lists v3 (25 European languages) and v2 (English), each four files pinned to a revision with sizes and SHA-256s; `IParakeetModelStore` downloads them with progress, keeping finished files; `ParakeetRecognizerCache` loads the model on first use and lets it go when idle (`UnloadAfter`, 10 minutes). No iOS: sherpa-onnx has no iOS runtime. See [Parakeet (On-Device)](/speech/parakeet)
 

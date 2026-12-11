@@ -844,7 +844,9 @@ This file lists the available documentation pages so language models can quickly
 - [Localization Generator](https://www.shinylib.net/localizegen/)
 - [Localization Generator Release Notes](https://www.shinylib.net/localizegen/release-notes/)
 - [Usage Examples](https://www.shinylib.net/localizegen/usage/)
-- [MAUI Platforms](https://www.shinylib.net/mauiplatforms/): .NET MAUI backends for platforms MAUI doesn't officially support - the web (WebAssembly) and Apple TV (tvOS), a Skia-drawn backend for macOS, iOS, Android and the web, plus where the macOS (AppKit) backend went
+- [MAUI Platforms](https://www.shinylib.net/mauiplatforms/): .NET MAUI backends for platforms MAUI doesn't officially support - the web (WebAssembly) and Apple TV (tvOS), drawn backends (Skia, Microsoft.Maui.Graphics and Impeller) for macOS, iOS, Android, Linux, Windows and the web, plus where the macOS (AppKit) backend went
+- [Microsoft.Maui.Graphics (web, macOS, iOS, Android, Linux, Windows)](https://www.shinylib.net/mauiplatforms/graphics/): Run a .NET MAUI app drawn through Microsoft.Maui.Graphics' ICanvas with Platform.Maui.Graphics - each platform's own 2D API (Canvas 2D, CoreGraphics, Android Canvas, Cairo, GDI+) and no native graphics library
+- [Impeller (macOS, iOS, Android, web)](https://www.shinylib.net/mauiplatforms/impeller/): Run a .NET MAUI app drawn entirely by Flutter's Impeller renderer with Platform.Maui.Impeller - one GPU surface per window on Metal, OpenGL ES and WebGL2, with no SkiaSharp in the app
 - [Skia (macOS, iOS, Android, web)](https://www.shinylib.net/mauiplatforms/skia/): Run a .NET MAUI app drawn entirely by Skia with Platform.Maui.Skia - one GPU surface per window and the same pixels on macOS, iOS, Android and the web
 - [Apple TV (tvOS)](https://www.shinylib.net/mauiplatforms/tvos/): Run a .NET MAUI app on Apple TV with Platform.Maui.TvOS - native UIKit views driven by the Siri Remote
 - [Web (WebAssembly)](https://www.shinylib.net/mauiplatforms/web/): Run a .NET MAUI app in the browser on WebAssembly with Platform.Maui.Web - real DOM elements, no Blazor
