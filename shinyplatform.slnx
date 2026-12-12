@@ -937,6 +937,7 @@
     <Project Path="libs/shiny/tests/Shiny.ScreenRecorder.Tests/Shiny.ScreenRecorder.Tests.csproj" />
     <Project Path="libs/shiny/tests/Shiny.AirPlay.Tests/Shiny.AirPlay.Tests.csproj" />
     <Project Path="libs/shiny/tests/Shiny.Gamepad.Tests/Shiny.Gamepad.Tests.csproj" />
+    <Project Path="libs/shiny/tests/Shiny.TrimTests/Shiny.TrimTests.csproj" />
     <Project Path="libs/shiny/tests/Shiny.Nfc.Tests/Shiny.Nfc.Tests.csproj" />
     <Project Path="libs/shiny/tests/Shiny.AppStore.Tests/Shiny.AppStore.Tests.csproj" />
     <Project Path="libs/shiny/tests/Shiny.AgeSignals.Tests/Shiny.AgeSignals.Tests.csproj" />

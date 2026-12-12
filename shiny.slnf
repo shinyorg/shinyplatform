@@ -28,6 +28,7 @@
       "libs\\shiny\\tests\\Shiny.ScreenRecorder.Tests\\Shiny.ScreenRecorder.Tests.csproj",
       "libs\\shiny\\tests\\Shiny.AirPlay.Tests\\Shiny.AirPlay.Tests.csproj",
       "libs\\shiny\\tests\\Shiny.Gamepad.Tests\\Shiny.Gamepad.Tests.csproj",
+      "libs\\shiny\\tests\\Shiny.TrimTests\\Shiny.TrimTests.csproj",
       "libs\\shiny\\tests\\Shiny.Nfc.Tests\\Shiny.Nfc.Tests.csproj",
       "libs\\shiny\\tests\\Shiny.AppStore.Tests\\Shiny.AppStore.Tests.csproj",
       "libs\\shiny\\tests\\Shiny.AgeSignals.Tests\\Shiny.AgeSignals.Tests.csproj",
