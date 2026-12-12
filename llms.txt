@@ -483,6 +483,14 @@ This file lists the available documentation pages so language models can quickly
 - [Other Controls | Try It In Blazor](https://www.shinylib.net/controls/try-blazor/other-controls/): Run the live Other Controls demos from the Shiny Controls Blazor gallery, right in the page
 - [Services | Try It In Blazor](https://www.shinylib.net/controls/try-blazor/services/): Run the live Services demos from the Shiny Controls Blazor gallery, right in the page
 - [Wizard & StateView | Try It In Blazor](https://www.shinylib.net/controls/try-blazor/wizard-stateview/): Run the live Wizard & StateView demos from the Shiny Controls Blazor gallery, right in the page
+- [tvOS Controls](https://www.shinylib.net/controls/tvos/): Shiny controls built for Apple TV and the Siri Remote: TVUIKit cards and shelves, a program guide, player overlays, multiview, a tvOS 18 sidebar, Top Shelf and Now Playing
+- [tvOS Cards, Shelves & Hero](https://www.shinylib.net/controls/tvos/cards-shelves/): PosterCard, LockupCard, MonogramView, CaptionButton and DigitEntry on TVUIKit, plus ShelfView, ShelfStack and HeroBanner: the Apple TV app home screen
+- [tvOS Focus & the Remote](https://www.shinylib.net/controls/tvos/focus/): TvFocus effects and helpers, FocusGuide, RemoteCatcher and TvRemote: the tvOS focus engine and the Siri Remote from .NET MAUI
+- [tvOS Graphics & Animation](https://www.shinylib.net/controls/tvos/graphics/): GraphicsView on Apple TV through a CoreGraphics canvas, MAUI animations on a display-synced ticker, and Shiny's drawn controls
+- [tvOS Program Guide](https://www.shinylib.net/controls/tvos/guide/): ProgramGuide, a TV guide (EPG) built for the Siri Remote, and MiniGuide, a now/next strip over video
+- [tvOS Player, Multiview & Navigation](https://www.shinylib.net/controls/tvos/player-navigation/): TransportBar, PlayerInfoOverlay, MultiviewGrid, TvSidebar and TvTabStrip for Apple TV
+- [Shiny Controls on tvOS](https://www.shinylib.net/controls/tvos/shiny-controls/): Shiny.Maui.Controls on Apple TV: what works with the Siri Remote, what's adapted, and what isn't for TV
+- [tvOS Top Shelf, Now Playing & Game Controllers](https://www.shinylib.net/controls/tvos/system/): Top Shelf content from a .NET app extension, Now Playing and remote commands, and game controller buttons for Apple TV
 - [VideoText](https://www.shinylib.net/controls/video-text/): Text with a looping video playing inside the letters, Magic UI-style, for .NET MAUI and Blazor
 - [VirtualizedGrid](https://www.shinylib.net/controls/virtualized-grid/): A full-featured grouped grid with sticky headers, virtualization, orientation-aware columns, and load-more for .NET MAUI and Blazor
 - [Walkthrough](https://www.shinylib.net/controls/walkthrough/): A guided tour for .NET MAUI and Blazor - dim the page, cut an animated spotlight around one control at a time, and say what it does
@@ -840,6 +848,7 @@ This file lists the available documentation pages so language models can quickly
 - [Foundation](https://www.shinylib.net/libraries/foundation/): The Shiny libraries every app builds on — Core, Mediator, dependency injection, Reflector, serialization and a localization generator.
 - [Hardware & Connectivity](https://www.shinylib.net/libraries/hardware/): Shiny libraries for Bluetooth LE, BLE peripherals, beacons, OBD-II, GPS and geofencing, network discovery, Wi-Fi, VPN and screen recording.
 - [MAUI App](https://www.shinylib.net/libraries/maui/): Shiny libraries for .NET MAUI Shell navigation, modular hosting, configuration and MSBuild permissions.
+- [MAUI Platforms](https://www.shinylib.net/libraries/mauiplatforms/): .NET MAUI backends for the web (WebAssembly) and Apple TV (tvOS), plus apps drawn by Skia, Impeller or Microsoft.Maui.Graphics on macOS, iOS, Android, Linux, Windows and the web.
 - [Server & Cloud](https://www.shinylib.net/libraries/server/): Shiny libraries for an embeddable HTTP server, ASP.NET and Blazor hosting, server-side push and .NET Aspire.
 - [Localization Generator](https://www.shinylib.net/localizegen/)
 - [Localization Generator Release Notes](https://www.shinylib.net/localizegen/release-notes/)
@@ -884,6 +893,16 @@ This file lists the available documentation pages so language models can quickly
 - [Custom Transports](https://www.shinylib.net/obd/transports/)
 - [VIN Decoding](https://www.shinylib.net/obd/vin/)
 - [WiFi Transport (TCP)](https://www.shinylib.net/obd/wifi/)
+- [Getting Started](https://www.shinylib.net/orbit/)
+- [CarPlay & Android Auto](https://www.shinylib.net/orbit/car/)
+- [Phone ⇄ Watch Messaging](https://www.shinylib.net/orbit/companion/)
+- [Custom Controls](https://www.shinylib.net/orbit/custom-controls/)
+- [.NET MAUI Integration](https://www.shinylib.net/orbit/maui/)
+- [Programs, Commands & Subscriptions](https://www.shinylib.net/orbit/mvu/)
+- [Orbit Releases](https://www.shinylib.net/orbit/release-notes/)
+- [Watch Apps](https://www.shinylib.net/orbit/watch/)
+- [watchOS](https://www.shinylib.net/orbit/watchos/)
+- [Wear OS](https://www.shinylib.net/orbit/wearos/)
 - [MSBuild Permissions](https://www.shinylib.net/permissions/): Unified permission declaration for Android and iOS via MSBuild
 - [Android](https://www.shinylib.net/permissions/android/): Granular Android manifest permissions and hardware features via MSBuild
 - [iOS](https://www.shinylib.net/permissions/ios/): Granular iOS Info.plist entries via MSBuild
