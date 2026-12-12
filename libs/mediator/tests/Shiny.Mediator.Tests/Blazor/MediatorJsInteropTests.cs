@@ -71,10 +71,10 @@ public class MediatorJsInteropTests
     static string FindRepoRoot()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir != null && !File.Exists(Path.Combine(dir.FullName, "ShinyMediator.slnx")))
+        while (dir != null && !Directory.Exists(Path.Combine(dir.FullName, "src", "Shiny.Mediator")))
             dir = dir.Parent;
 
-        return dir?.FullName ?? throw new InvalidOperationException("Repo root not found");
+        return dir?.FullName ?? throw new InvalidOperationException("Library root (libs/mediator) not found");
     }
 
 

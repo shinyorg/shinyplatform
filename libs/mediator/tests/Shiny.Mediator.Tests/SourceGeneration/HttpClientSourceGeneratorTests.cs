@@ -929,10 +929,10 @@ public class HttpClientSourceGeneratorTests
     static string FindRepoRoot()
     {
         var dir = new DirectoryInfo(AppContext.BaseDirectory);
-        while (dir != null && !File.Exists(Path.Combine(dir.FullName, "Build.slnf")))
+        while (dir != null && !Directory.Exists(Path.Combine(dir.FullName, "src", "Shiny.Mediator")))
             dir = dir.Parent;
 
-        return dir?.FullName ?? throw new InvalidOperationException("Repository root (Build.slnf) not found");
+        return dir?.FullName ?? throw new InvalidOperationException("Library root (libs/mediator) not found");
     }
 
 
