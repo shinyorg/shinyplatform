@@ -200,13 +200,14 @@
     <PackageVersion Include="Shiny.Contacts" Version="7.2.0" />
     <PackageVersion Include="Shiny.Core" Version="7.2.2" />
     <PackageVersion Include="Shiny.Data.Sync" Version="7.2.0" />
-    <PackageVersion Include="Shiny.DocumentDb" Version="15.0.0" />
-    <PackageVersion Include="Shiny.DocumentDb.IndexedDb" Version="15.0.0" />
-    <PackageVersion Include="Shiny.DocumentDb.Sqlite" Version="15.0.0" />
+    <PackageVersion Include="Shiny.DocumentDb" Version="15.1.0" />
+    <PackageVersion Include="Shiny.DocumentDb.IndexedDb" Version="15.1.0" />
+    <PackageVersion Include="Shiny.DocumentDb.LiteDb" Version="15.1.0" />
+    <PackageVersion Include="Shiny.DocumentDb.Sqlite" Version="15.1.0" />
     <PackageVersion Include="Shiny.DocumentDb.Sqlite.VectorSupport" Version="14.1.0" />
     <PackageVersion Include="Shiny.Extensions.DependencyInjection" Version="6.0.2" />
     <PackageVersion Include="Shiny.Extensions.MauiHosting" Version="5.3.1" />
-    <PackageVersion Include="Shiny.Extensions.Serialization" Version="6.0.2" />
+    <PackageVersion Include="Shiny.Extensions.Serialization" Version="6.0.3" />
     <PackageVersion Include="Shiny.Extensions.Stores" Version="6.0.2" />
     <PackageVersion Include="Shiny.GameCenter" Version="7.2.0" />
     <PackageVersion Include="Shiny.Gamepad" Version="5.8.0" />
@@ -225,7 +226,7 @@
     <PackageVersion Include="Shiny.Maui.Controls.Desktop" Version="3.0.0" />
     <PackageVersion Include="Shiny.Maui.Shell" Version="8.0.1" />
     <PackageVersion Include="Shiny.Maui.Shell.UxDiversDialogs" Version="6.3.2" />
-    <PackageVersion Include="Shiny.Mediator" Version="6.10.0" />
+    <PackageVersion Include="Shiny.Mediator" Version="7.0.0" />
     <PackageVersion Include="Shiny.Mobile.CallDirectory" Version="7.2.0" />
     <PackageVersion Include="Shiny.Mobile.InAppPurchases" Version="7.2.0" />
     <PackageVersion Include="Shiny.Mobile.LiveActivities" Version="7.2.0" />
