@@ -30,7 +30,7 @@
             - pushing a tag mauiplatforms/vX.Y.Z publishes exactly X.Y.Z (ReleaseVersion, set by CI from the tag)
             - local builds are $(NextVersion)-dev, so they never look like a release
         -->
-        <NextVersion>0.8.0</NextVersion>
+        <NextVersion>0.9.1</NextVersion>
         <PreviewLabel Condition="'$(PreviewLabel)' == ''">dev</PreviewLabel>
         <PlatformsPackageVersion Condition="'$(ReleaseVersion)' != ''">$(ReleaseVersion)</PlatformsPackageVersion>
         <PlatformsPackageVersion Condition="'$(ReleaseVersion)' == ''">$(NextVersion)-$(PreviewLabel)</PlatformsPackageVersion>
@@ -46,7 +46,7 @@
             - a mauiplatforms/vX.Y.Z tag never publishes them, and a skia-v tag never publishes tvOS or web
             - other builds are $(SkiaNextVersion)-$(PreviewLabel)
         -->
-        <SkiaNextVersion>0.2.0</SkiaNextVersion>
+        <SkiaNextVersion>0.3.1</SkiaNextVersion>
         <SkiaPackageVersion Condition="'$(SkiaReleaseVersion)' != ''">$(SkiaReleaseVersion)</SkiaPackageVersion>
         <SkiaPackageVersion Condition="'$(SkiaReleaseVersion)' == ''">$(SkiaNextVersion)-$(PreviewLabel)</SkiaPackageVersion>
         <IsSkiaPackage>$(MSBuildProjectName.StartsWith('Platform.Maui.Skia'))</IsSkiaPackage>
@@ -56,7 +56,7 @@
             - pushing a tag mauiplatforms/impeller-vX.Y.Z publishes exactly X.Y.Z of the Impeller packages only (ImpellerReleaseVersion, set by CI)
             - other builds are $(ImpellerNextVersion)-$(PreviewLabel)
         -->
-        <ImpellerNextVersion>0.1.0</ImpellerNextVersion>
+        <ImpellerNextVersion>0.3.1</ImpellerNextVersion>
         <ImpellerPackageVersion Condition="'$(ImpellerReleaseVersion)' != ''">$(ImpellerReleaseVersion)</ImpellerPackageVersion>
         <ImpellerPackageVersion Condition="'$(ImpellerReleaseVersion)' == ''">$(ImpellerNextVersion)-$(PreviewLabel)</ImpellerPackageVersion>
         <IsImpellerPackage>$(MSBuildProjectName.StartsWith('Platform.Maui.Impeller'))</IsImpellerPackage>
@@ -66,7 +66,7 @@
             - a mauiplatforms/vX.Y.Z or skia-v tag never publishes them, and an mg-v tag never publishes anything else
             - other builds are $(MgNextVersion)-$(PreviewLabel)
         -->
-        <MgNextVersion>0.1.0</MgNextVersion>
+        <MgNextVersion>0.2.1</MgNextVersion>
         <MgPackageVersion Condition="'$(MgReleaseVersion)' != ''">$(MgReleaseVersion)</MgPackageVersion>
         <MgPackageVersion Condition="'$(MgReleaseVersion)' == ''">$(MgNextVersion)-$(PreviewLabel)</MgPackageVersion>
         <IsMgPackage>$(MSBuildProjectName.StartsWith('Platform.Maui.Graphics'))</IsMgPackage>

@@ -292,8 +292,10 @@ dark-mode values.
 For how the backend works (rendering, layout and measurement, threading), the lessons carried over from the
 maui-labs backends, and known limitations, see **[docs/web](docs/web/readme.md)**.
 
-[`samples/SampleWeb`](samples/SampleWeb) is a 32-page gallery whose pages are ported from the maui-labs
-[Linux GTK4 sample](https://github.com/dotnet/maui-labs/tree/main/platforms/Linux.Gtk4/samples).
+[`samples/SampleWeb`](samples/SampleWeb) is the gallery on the web backend. Its pages, ported from the maui-labs
+[Linux GTK4 sample](https://github.com/dotnet/maui-labs/tree/main/platforms/Linux.Gtk4/samples), and its Shiny Controls
+and Shiny Shell tabs live in [`samples/SampleGallery`](samples/SampleGallery), which every backend's sample (web, Skia,
+Impeller, Maui.Graphics) compiles.
 
 More web samples:
 
@@ -483,6 +485,22 @@ signed with a provisioning profile, as for any Apple app.
 [`samples/SampleTv`](samples/SampleTv) is a streaming-style catalog (tabs, navigation, CollectionView shelves)
 built this way.
 
+### Shiny controls for Apple TV
+
+[`src/Shiny.Maui.Controls.TvOS`](src/Shiny.Maui.Controls.TvOS) adds controls made for the remote. It isn't on NuGet
+yet; reference the project.
+- **Cards:** TVUIKit cards (posters, lockups, monograms, caption buttons).
+- **Home screen:** shelves and shelf stacks with a hero that follows the focus.
+- **Guides:** a full program guide (EPG) and a mini guide.
+- **Player:** a transport bar and info overlay.
+- **Layout and navigation:** multiview, a tvOS 18 sidebar and tab strips.
+- **Focus and input:** focus effects and guides, remote capture.
+- **System:** Top Shelf, Now Playing and game controllers.
+- **Shiny.Maui.Controls:** made usable with the remote.
+
+`builder.UseShinyTvControls()` sets it all up. See [docs/tvos-controls](docs/tvos-controls/README.md), and the
+sample's **Shiny TV** tab.
+
 ## Skia-drawn backend (macOS, iOS, Android, web, Linux, Windows)
 
 `Platform.Maui.Skia` draws a MAUI app itself instead of using native controls: each window is one GPU surface, and
@@ -498,8 +516,8 @@ pages. One portable core runs on six hosts:
 | Linux (GTK 4) | `Platform.Maui.Skia.Linux` | OpenGL (Ganesh), falling back to the CPU |
 | Windows (Win32) | `Platform.Maui.Skia.Windows` | Direct3D 12, falling back to OpenGL and then the CPU (preview: not yet run on Windows) |
 
-Add-ons: `Platform.Maui.Skia.MacOS.Essentials`, `Platform.Maui.Skia.Web.Essentials`,
-`Platform.Maui.Skia.Linux.Essentials` and `Platform.Maui.Skia.Windows.Essentials` (iOS and Android use MAUI's
+Add-ons: `Platform.Maui.Skia.MacOS.Essentials`, `Platform.Maui.Web.Essentials` (the browser Essentials every web
+backend shares), `Platform.Maui.Skia.Linux.Essentials` and `Platform.Maui.Skia.Windows.Essentials` (iOS and Android use MAUI's
 own Essentials, so they need nothing extra), `Platform.Maui.Skia.Maps` (MAUI's Map drawn by Skia, with OpenStreetMap
 and Esri tiles) and `Platform.Maui.Skia.SkiaSharp` (SkiaSharp's `SKCanvasView`).
 
@@ -700,7 +718,7 @@ Run with `dotnet build -t:Run` on an emulator or device.
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Platform.Maui.Skia.Web" Version="0.1.0-beta.1" />
-    <PackageReference Include="Platform.Maui.Skia.Web.Essentials" Version="0.1.0-beta.1" />
+    <PackageReference Include="Platform.Maui.Web.Essentials" Version="*-*" />
     <MauiImage Include="Resources\Images\*" />
     <MauiFont Include="Resources\Fonts\*" />
   </ItemGroup>
@@ -708,7 +726,7 @@ Run with `dotnet build -t:Run` on an emulator or device.
 ```
 
 ```csharp title="Program.cs"
-using Microsoft.Maui.Essentials.Skia.Web;
+using Microsoft.Maui.Essentials.Web;
 using Microsoft.Maui.Hosting;
 using Microsoft.Maui.Platform.Skia.Web;
 
@@ -718,7 +736,7 @@ public class MyWebApp : WebSkiaApplication
 {
     protected override MauiApp CreateMauiApp() => MauiApp.CreateBuilder()
         .UseMauiAppSkiaWeb(_ => new App())
-        .UseSkiaWebEssentials()
+        .UseWebEssentials()
         .ConfigureApp()
         .Build();
 }
@@ -865,8 +883,9 @@ Resources: on macOS and the web, list `MauiImage`, `MauiFont` and `MauiAsset` it
 hosts bundle or serve them and load them by name (`"logo.png"` finds `logo.svg`, and SVGs are drawn as vectors, not
 rasterized). On iOS and Android, add the same files as `BundleResource` and `AndroidAsset` items, as above.
 
-[`samples/SampleSkia`](samples/SampleSkia) is the full gallery (MAUI controls plus the Shiny controls) with all four
-hosts sharing one project; its heads reference the source projects rather than the packages.
+[`samples/SampleSkia`](samples/SampleSkia) is the full gallery (MAUI controls plus the Shiny controls, from
+[`samples/SampleGallery`](samples/SampleGallery)) with every host sharing one project; its heads reference the source
+projects rather than the packages.
 
 ## Project Structure
 
@@ -874,6 +893,8 @@ hosts sharing one project; its heads reference the source projects rather than t
 src/
   Platform.Maui.TvOS/               # tvOS backend library (net11.0-tvos)
   Platform.Maui.Essentials.TvOS/    # tvOS Essentials library
+  Shiny.Maui.Controls.TvOS/         # Shiny controls for Apple TV (local, not on NuGet)
+  Shiny.Maui.Controls.TvOS.TopShelf/ # Top Shelf model and extension base shared by app and extension
   Platform.Maui.Web/                # Web backend library (net11.0-browser, WebAssembly)
   Platform.Maui.Web.Sdk/            # MSBuild SDK: net11.0-browser in a MAUI single project
   Platform.Maui.Essentials.Web/     # Web Essentials library
@@ -894,15 +915,19 @@ src/
   Shiny.Maui.Controls.*.Skia/       # Skia support for the Shiny controls (local to the gallery, not packed)
 samples/
   SampleTv/                         # tvOS sample app (a streaming-style catalog driven by the Siri Remote)
-  SampleWeb/                        # Web gallery app (MAUI and Shiny Controls tabs)
+  SampleTv.TopShelf/                # SampleTv's Top Shelf app extension
+  SampleGallery/                    # The gallery's pages, view models and resources, compiled into every backend's sample
+  SampleWeb/                        # The gallery on the web (DOM) backend
   SampleSingle/                     # One MAUI project for Mac Catalyst and the browser (Platform.Maui.Web.Sdk)
   SampleLibrary/                    # Multi-targeted MAUI library shipping web assets (TypeScript, CSS, image)
-  SampleSkia/                       # The gallery on the Skia backend: one shared project, macOS/iOS/Android/web heads
+  SampleSkia/                       # The gallery on the Skia backend: one shared project, macOS/iOS/Android/Linux/Windows/web heads
+  SampleImpeller/                   # The gallery on the Impeller backend
+  SampleGraphics/                   # The gallery on the Maui.Graphics backend
 tools/
   MauiWebRunner/                    # MAUI Web Runner: an APK or IPA in the browser on the web backends, and its CLI
 tests/
   Platform.Maui.Web.Tests/          # Web unit tests (xUnit)
-  browser/                          # Web end-to-end smoke test (headless Chrome)
+  browser/                          # Web end-to-end smoke test and gallery tour (headless Chrome)
   playwright/                       # Web end-to-end suite (Playwright: Chromium, WebKit, phone)
 docs/
   web/                              # Web backend guide
@@ -966,7 +991,7 @@ All layouts work on both platforms: `VerticalStackLayout`, `HorizontalStackLayou
 
 | Feature | tvOS | Web |
 |---------|------|-----|
-| GraphicsView | — | ✅ Canvas 2D (paths, arcs, text, gradients, images); redraws at most once per frame, not while off screen |
+| GraphicsView | ✅ CoreGraphics (paths, arcs, text, gradients, images, shadows, clips, blend modes); one draw per frame | ✅ Canvas 2D (paths, arcs, text, gradients, images); redraws at most once per frame, not while off screen |
 | Shapes (Rectangle, Ellipse, Line, Polyline, Polygon, Path) | ✅ | ✅ SVG |
 | Shadow | ✅ | ✅ `box-shadow` |
 | Gradient Brushes (Linear, Radial) | ✅ Layouts, Border, pages (controls use the first stop) | ✅ CSS gradients |
@@ -1377,11 +1402,12 @@ More detail is in the [web guide](docs/web/readme.md#known-limitations).
 ### tvOS
 
 * **Missing controls:** Editor, Stepper, CheckBox, RadioButton, ImageButton, DatePicker, TimePicker,
-  WebView, ListView, TableView, IndicatorView, RefreshView, SwipeView and GraphicsView.
+  WebView, ListView, TableView, IndicatorView, RefreshView and SwipeView.
 * **Missing pages and navigation:** FlyoutPage, Shell and modal pages.
 * **Gestures:** only tap (Select on the remote).
 * **CollectionView:** grouping, headers and footers.
-* **Platform integration:** Top Shelf extensions, and remote swipes/play-pause outside the controls that handle them.
+* **Platform integration:** remote swipes and Play/Pause reach the app through `TvRemote` and `RemoteCatcher` in
+  Shiny.Maui.Controls.TvOS, and Top Shelf through its TopShelf library; the backend alone has neither.
 
 ### General
 

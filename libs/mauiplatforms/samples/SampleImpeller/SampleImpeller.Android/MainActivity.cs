@@ -1,8 +1,12 @@
 using Android.App;
+using Android.Content;
+using Android.Content.PM;
 using Android.OS;
 using Microsoft.Maui.Hosting;
 using Microsoft.Maui.Platform.Impeller;
 using Microsoft.Maui.Platform.Impeller.Android;
+
+using SampleGallery;
 
 namespace SampleImpeller.Android;
 
@@ -14,6 +18,12 @@ namespace SampleImpeller.Android;
 /// (<c>adb exec-out run-as org.shiny.impeller.sample cat files/shot.png</c>).</item>
 /// <item>IMPELLER_TOUR=tour: opens every gallery page in turn and writes each one's snapshot to that folder (in the
 /// files folder), logging "[tour] page" markers, then quits.</item>
+/// <item>IMPELLER_START_PAGE=conformance: the accessibility conformance fixture alone (see App).</item>
+/// <item>IMPELLER_A11Y_DUMP=a11y.json: the window's accessibility tree, rewritten on each change, in the files folder
+/// (<c>adb exec-out run-as org.shiny.impeller.sample cat files/a11y.json</c>), for comparing with
+/// tests/a11y/conformance.expected.json.</item>
+/// <item>IMPELLER_LAYER_AA=0: draws without the antialiasing layer (stair-stepped path edges), to compare.</item>
+/// <item>IMPELLER_AUTH=https://provider/authorize: a WebAuthenticator sign-in (GalleryAuth.StartFromEnvironment).</item>
 /// </list>
 /// e.g. <c>adb shell am start -n org.shiny.impeller.sample/sampleimpeller.MainActivity -e IMPELLER_PAGE Controls</c>.
 /// </summary>
@@ -21,6 +31,20 @@ namespace SampleImpeller.Android;
 	Theme = "@style/Maui.SplashTheme", ConfigurationChanges = HandledConfigurationChanges)]
 public class MainActivity : ImpellerActivity
 {
+	/// <summary>The hooks the shared app and the core read as environment variables (an intent extra can't set one).</summary>
+	static readonly string[] EnvironmentHooks = ["IMPELLER_START_PAGE", "IMPELLER_A11Y_DUMP", "IMPELLER_LAYER_AA", "IMPELLER_AUTH"];
+
+	protected override void OnCreate(Bundle? savedInstanceState)
+	{
+		foreach (var name in EnvironmentHooks.Where(n => Intent?.GetStringExtra(n) is { Length: > 0 }))
+		{
+			var value = Intent!.GetStringExtra(name)!;
+			var resolved = name == "IMPELLER_A11Y_DUMP" && !Path.IsPathRooted(value) ? Path.Combine(FilesDir!.AbsolutePath, value) : value;
+			System.Environment.SetEnvironmentVariable(name, resolved);
+		}
+		base.OnCreate(savedInstanceState);
+	}
+
 	protected override void OnMauiStarted()
 	{
 		var dispatcher = Microsoft.Maui.Dispatching.Dispatcher.GetForCurrentThread()!;
@@ -91,4 +115,14 @@ public class MainActivity : ImpellerActivity
 			.ConfigureSampleImpeller();
 		return builder.Build();
 	}
+}
+
+/// <summary>
+/// Receives WebAuthenticator's callback (impellergallery://callback, IMPELLER_AUTH in GalleryAuth) and hands it to .NET MAUI's
+/// sign-in, as in any MAUI app.
+/// </summary>
+[Activity(NoHistory = true, LaunchMode = LaunchMode.SingleTop, Exported = true)]
+[IntentFilter([Intent.ActionView], Categories = [Intent.CategoryDefault, Intent.CategoryBrowsable], DataScheme = "impellergallery")]
+public class WebAuthenticationCallbackActivity : Microsoft.Maui.Authentication.WebAuthenticatorCallbackActivity
+{
 }

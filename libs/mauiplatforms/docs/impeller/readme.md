@@ -12,11 +12,13 @@ Platform.Maui.Skia, which is unchanged. An Impeller app ships no libSkiaSharp.
 | `src/Platform.Maui.Impeller.Apple` | Shared by the Apple hosts: the Metal context, CoreText font matching and fallback, the ImageIO codec, the CoreText emoji rasterizer and AVFoundation media. |
 | `src/Platform.Maui.Impeller.iOS` | The UIKit host: a `UIWindowScene` per window with an `MTKView`, touch and the keyboard, MAUI's iOS Essentials. It bundles `impeller.framework`, and the interop's iOS build imports `@rpath/impeller.framework/impeller`. |
 | `src/Platform.Maui.Impeller.MacOS` (+ `.Essentials`) | The AppKit host: an `MTKView` per window whose drawables Impeller wraps, with input, IME, menus and accessibility, plus macOS Essentials. |
-| `src/Platform.Maui.Impeller.Android` | The Android host: one process-wide EGL context (OpenGL ES 3) with Impeller's GLES context on it and an EGL window surface per activity. Fonts from the NDK's `AFontMatcher` (Android 10+, `fonts.xml` before), images through `BitmapFactory`, color emoji drawn by Android's text stack, and decoder/camera frames copied from their external OES texture into a 2D texture Impeller adopts. |
-| `src/Platform.Maui.Impeller.Linux` (+ `.Essentials`) | The GTK 4 host: a `GtkGLArea` asked for an OpenGL ES context. Fonts through fontconfig, images through GdkPixbuf. Noto Color Emoji draws directly. |
+| `src/Platform.Maui.Impeller.Android` | The Android host: one process-wide EGL context (OpenGL ES 3) with Impeller's GLES context on it and an EGL window surface per activity. The EGL side is made on a background thread while MAUI builds the first page; Impeller's context is made on the UI thread at the first window surface (its GLES reactor only works on the thread that made it). Fonts from the NDK's `AFontMatcher` (Android 10+, `fonts.xml` before), images through `BitmapFactory`, color emoji drawn by Android's text stack, and decoder/camera frames copied from their external OES texture into a 2D texture Impeller adopts. |
+| `src/Platform.Maui.Impeller.Linux` (+ `.Essentials`) | The GTK 4 host, on Wayland and X11: a `GtkGLArea` asked for an OpenGL ES context (EGL on both). Fonts through fontconfig, images through GdkPixbuf. Noto Color Emoji draws directly. |
+| `src/Platform.Maui.Impeller.Windows` (+ `.Essentials`) | The Win32 host (no Windows App SDK), ported from the Skia Windows host: an HWND per window with an EGL window surface on Google's ANGLE (Direct3D 11, WARP when there is no GPU), Impeller's OpenGL ES backend drawing through a retained surface. Fonts through DirectWrite, images through WIC. |
 | `src/Platform.Maui.Impeller.Web` (+ `.Essentials`) | The browser host: WebGL2, with libimpeller.a linked into `dotnet.native.wasm` (built with .NET's own Emscripten). |
-| `src/Platform.Maui.Impeller.Native.*` | Impeller itself per platform (macOS, iOS, Android, Linux, Web), packed from `artifacts/impeller`. |
-| `samples/SampleImpeller` | The MAUI gallery's backend-neutral pages (40), copied from SampleSkia with Skia's names ported, and heads for macOS, iOS, Android, Linux and web. `ImpellerSmoke.MacOS` is a bare AppKit window drawing with the raw binding. No web views and no Skia-specific controls. |
+| `src/Platform.Maui.Impeller.Maps` (`net11.0`) | .NET MAUI's `Map` (Microsoft.Maui.Controls.Maps) drawn by Impeller: see [Maps](#maps). Packed and released with the other Impeller packages. |
+| `src/Platform.Maui.Impeller.Native.*` | Impeller itself per platform (macOS, iOS, Android, Linux, Windows with ANGLE, Web), packed from `artifacts/impeller`. |
+| `samples/SampleImpeller` | The MAUI gallery's backend-neutral pages (40), copied from SampleSkia with Skia's names ported, and heads for macOS, iOS, Android, Linux, Windows and web, plus Maps, WebView and HybridWebView pages. `ImpellerSmoke.MacOS` is a bare AppKit window drawing with the raw binding. No Skia-specific controls. |
 | `tools/ImpellerBindingGen` | Regenerates the binding from a header. |
 | `eng/impeller` | `impeller.lock.json` pins one native build. `fetch-natives.sh [rid...]` downloads it into `artifacts/impeller/<rid>` and verifies its SHA-256 checksums and header hash. |
 
@@ -49,12 +51,13 @@ optimization when the pass loads; the managed guard can go then. `IMPELLER_START
 on SampleImpeller open a window whose only page covers it (with a BackgroundColor, and with none).
 
 ```bash
-eng/impeller/fetch-natives.sh osx-arm64          # or ios, linux-x64, android-arm64, browser-wasm: the pinned release
+eng/impeller/fetch-natives.sh osx-arm64          # or ios, linux-x64, win-x64, android-arm64, browser-wasm: the pinned release
 dotnet run tools/ImpellerBindingGen/ImpellerBindingGen.cs -- \
     artifacts/impeller/osx-arm64/include/impeller.h src/Platform.Maui.Impeller.Interop/ImpellerApi.g.cs
 ```
 
-To build the natives locally instead (a few minutes per target on an M-series Mac, after an ~18 GB checkout):
+To build the natives locally instead (a few minutes per target on an M-series Mac, after an ~18 GB checkout; Linux
+targets build in a Linux container, `docker/linux.Dockerfile` in impeller-natives, and Windows targets on Windows):
 
 ```bash
 cd ../impeller-natives
@@ -68,6 +71,7 @@ Then extract the archive into `artifacts/impeller/osx-arm64`.
 (device and simulator frameworks) carry the natives in the `artifacts/impeller` layout under `native/`. Their props
 set `ImpellerNativeRoot`, which the hosts' build targets read, and each host package depends on its native package.
 In this repo the hosts use `artifacts/impeller` directly. `ImpellerNativeDirectory` overrides both.
+`Platform.Maui.Impeller.Native.Web` does the same for the web host (`native/browser-wasm/lib/libimpeller.a`).
 
 ## Running
 
@@ -86,8 +90,30 @@ xcrun simctl install booted samples/SampleImpeller/SampleImpeller.iOS/bin/Debug/
 xcrun simctl launch booted org.shiny.impeller.sample      # SIMCTL_CHILD_IMPELLER_PAGE="Controls" opens a page
 ```
 
+Web (needs the wasm-tools workload; libimpeller.a is linked into `dotnet.native.wasm`, so every build links natively):
+
+```bash
+eng/impeller/fetch-natives.sh browser-wasm
+dotnet publish samples/SampleImpeller/SampleImpeller.Web -c Release -o artifacts/SampleImpeller   # AOT; add -p:RunAOTCompilation=false for a quicker interpreted build
+# serve artifacts/SampleImpeller/wwwroot with any static server
+```
+
+In a git worktree, `artifacts/` is empty: fetch the natives there, symlink the main checkout's
+(`ln -s <main checkout>/artifacts/impeller artifacts/impeller`), or pass `-p:ImpellerArtifacts=<main checkout>/artifacts/impeller`,
+which both the native package project and the web host's targets read (`ImpellerNativeRoot` alone isn't enough
+here: it sets the host's, but the referenced `Platform.Maui.Impeller.Native.Web` project reads `ImpellerArtifacts`).
+A build without libimpeller.a fails (`libimpeller.a wasn't found`). It used to warn and succeed, and because the
+host's targets allow undefined symbols (`WasmAllowUndefinedSymbols`, for a few functions it never calls), the app then exited at startup with
+`missing function: hb_blob_create`, HarfBuzzSharp's first call: the web host has no HarfBuzz of its own.
+HarfBuzzSharp's P/Invokes bind to the HarfBuzz inside libimpeller.a (`native/libHarfBuzzSharp.c` only names the
+`libHarfBuzzSharp` module for .NET's P/Invoke table), so HarfBuzzSharp.NativeAssets.WebAssembly isn't referenced:
+its archive would duplicate every `hb_*` symbol.
+
 Environment variables on the macOS executable:
 - `IMPELLER_PAGE="Page title"`: open a gallery page at launch.
+- `IMPELLER_MODAL=popup` (with `IMPELLER_PAGE="Modal Pages"`): push one of that page's modals when it opens: `popup`
+  (transparent page), `translucent` (50% black page), `dialog`, `full` or `stacked` (SKIA_MODAL and MG_MODAL on the
+  other drawn samples, `?maui-gallery-modal=` on the web heads).
 - `IMPELLER_WINDOW_SHOT=/tmp/w.png`: capture the window after 4 seconds (add `IMPELLER_QUIT=1` to quit afterwards).
 - `IMPELLER_TOUR=/tmp/tour`: open every page, capture each window to a PNG and log backend errors after `[tour] <page>`.
 
@@ -115,14 +141,89 @@ Where Impeller lacks a Skia feature, the canvas builds it from parts:
   fonts.
 - **Color emoji**: Impeller can't load Apple Color Emoji's sbix bitmaps, so CoreText draws emoji as images through the
   core's glyph-rasterizer path. Faces Impeller declines are skipped in fallback, and their text goes the same way.
+- **Antialiasing**: Impeller antialiases paths only with MSAA. Circles and text are smooth anyway, but rotated
+  rectangles, polygons, paths and strokes stair-step on a single-sampled target. The root pass draws straight into the
+  surface it's given, and every host draws into a single-sampled retained surface (and snapshots into a single-sampled
+  offscreen one). So `ImpellerRoot` draws the scene inside a save layer bounded by the damage (`BeginAntialiasedLayer`),
+  composited with `Src` so it replaces what was there. Impeller renders save layers into 4x MSAA targets of their own,
+  memoryless on Metal and multisampled renderbuffers resolved with `glBlitFramebuffer` on OpenGL ES 3 and WebGL2, and
+  resolves them before compositing. A node that reads its backdrop (a blur) is repainted with a 24-unit margin, so
+  its edges sample the same pixels on a partial frame as on a whole one. `IMPELLER_LAYER_AA=0` (web:
+  `?maui-impeller-layer-aa=0`, Android: an intent extra) turns the layer off, to compare.
+
+## Accessibility
+
+The accessibility core and the host bridges are the Skia backend's, ported one to one (`Skia` reads as `Impeller`
+throughout [../skia/accessibility.md](../skia/accessibility.md)): VoiceOver on macOS and iOS, TalkBack on Android, and
+an ARIA mirror (`#maui-impeller-semantics`) on the web. The audit against Skia, what was added and what is left are in
+[plans/accessibility.md](plans/accessibility.md).
+
+- `IMPELLER_START_PAGE=conformance` opens the conformance page (`samples/SampleGallery/Pages/AccessibilityConformancePage.cs`,
+  `conf-*` ids) alone. On Android it's an intent extra (`-e IMPELLER_START_PAGE conformance`), on iOS
+  `SIMCTL_CHILD_IMPELLER_START_PAGE`, on the web `?maui-impeller-start-page=conformance`.
+- `IMPELLER_A11Y_DUMP=path` writes the window's normalized tree on every change (Android: an intent extra, relative to
+  the app's files folder). It must equal `tests/a11y/conformance.expected.json`, the golden shared with Skia.
+- `tests/Platform.Maui.Impeller.Tests` runs the core without a GPU: golden tree, monitor, keyboard, text navigation,
+  preferences, and focus-ring damage (`UPDATE_A11Y_GOLDEN=1` rewrites the golden).
+- `tests/impeller-ios-uitests`: XCUITests against the installed iOS gallery (`xcodegen generate`, then `xcodebuild test
+  -scheme A11yUITests`). `tests/skia-macos-ax/axtool.swift` walks and drives the macOS head's AX tree by pid.
+
+## Platform views over the canvas (WebView, HybridWebView)
+
+Web content can't be drawn by Impeller, so MAUI's `WebView` and `HybridWebView` (not BlazorWebView) are real platform
+web views floated over the canvas: a `WKWebView` on macOS and iOS, an Android `WebView`, an `<iframe>` in the browser.
+Linux and Windows have none yet and show a placeholder.
+
+- **Core** (`Platform/ImpellerNativeViews.cs`): `IImpellerNativeView` (`Place(bounds, clip, visible)`),
+  `IImpellerWebView`, `IImpellerHybridWebView`, and `IImpellerNativeViews`, implemented by window hosts that can show
+  platform views. `ImpellerNativeViews.From(mauiContext)` finds the window's host. `ImpellerNativeViewHost` is the node
+  such a view follows: after every frame (`ImpellerRoot.FrameRendered`, raised on retained frames too, even when the
+  damage is empty) it places the view at its window bounds, clipped by clipping ancestors (scroll views), and hides it
+  when the node is detached, invisible, or covered by a modal page or an overlay. Without a native view (a host that
+  has none) it draws a placeholder.
+- **Reusable for any platform view:** `IImpellerNativeViews.CreatePlatformView(object)` shows a view of the host's own
+  toolkit (an `NSView`, a `UIView`, an `Android.Views.View`, or an HTML element as a `JSObject`) in the same slot web
+  views use: a clip container in the host's overlay layer, moved only when its placement changes. Give the result to an
+  `ImpellerNativeViewHost`; disposing it takes the view off the overlay (the caller still owns the view).
+- **Handlers** (`Handlers/WebViewHandlers.cs`): WebView: `UrlWebViewSource` (an app package path like
+  `web/index.html` loads from the bundle on Apple), `HtmlWebViewSource` with a base URL, `Navigated`, `GoBack`,
+  `GoForward`, `Reload`, `Eval`, `EvaluateJavaScriptAsync`. HybridWebView: the page at `HybridRoot/DefaultFile` from the
+  app package (bundle Resources on Apple, Android assets served at `https://0.0.0.1/`, the site root on the web) with
+  .NET MAUI's `window.HybridWebView` bridge injected, raw messages both ways, `InvokeJavaScriptAsync`,
+  `EvaluateJavaScriptAsync` and `InvokeDotNet`. Cookies aren't mapped (nor are they in the Skia backend).
+- **Hosts**: `MacWebViews.cs` / `MacPlatformViewSlot` (in a mouse-transparent flipped overlay view),
+  `IosWebViews.cs` / `IosPlatformViewSlot` (a touch-transparent overlay inset by the safe area),
+  `AndroidWebViews.cs` / `AndroidPlatformViewSlot` (the overlay's children move to the new activity when Android
+  recreates it), and on the web `WebPlatformViews.cs` with `wwwroot/maui-impeller-webviews.js`, loaded on first use
+  like the media module, plus `maui-hybridwebview.js`, the bridge the HybridWebView page's
+  `_framework/hybridwebview.js` reference is pointed at.
+
+In the browser a cross-origin page keeps its history and its URL to itself: `GoBack`/`GoForward` do nothing there,
+`Reload` loads the frame's address again, `Navigated` reports the address the frame was given, and sites that refuse
+framing (`X-Frame-Options`, CSP `frame-ancestors`) don't show. Same-origin pages, `HtmlWebViewSource` and the
+HybridWebView behave as on the native hosts.
+
+The gallery's **WebView** page (HTML content with `EvaluateJavaScriptAsync`, and a URL with back, forward, reload and
+the `Navigated` events) and **HybridWebView** page (the shared `SampleGallery/Resources/Raw/hybrid` page) exercise them.
 
 ## Status
 
 All 40 gallery pages open and render with no backend errors on macOS and Android (emulator, API 37), on the
 upstream-based natives; the gallery also runs on the iOS simulator and in Chrome over WebGL2.
 
-**Linux is paused** until it supports Wayland: the projects stay in the repo but aren't released, and no Linux natives
-are built. See [plans/linux-wayland.md](plans/linux-wayland.md). (On X11 the earlier build passed the whole tour.) Side by side with the Skia gallery they match on these
+**Linux runs on Wayland and X11** with natives built from upstream (`linux-arm64` and `linux-x64`, built locally in
+Ubuntu 24.04 containers; CI builds them on Ubuntu runners). The gallery tour (149 pages across the MAUI,
+Shiny Controls and Shiny Shell tabs) passes with no backend errors on headless weston (`GDK_BACKEND=wayland`) and on
+Xvfb (`GDK_BACKEND=x11`), Mesa llvmpipe over EGL; it also draws under headless mutter and sway, at output scale 2 and
+at sway's fractional 1.5. See [plans/linux-wayland.md](plans/linux-wayland.md) for what was checked and what's left.
+Linux is in the release (`mauiplatforms.impeller.build.slnf`, and the release job fetches `linux-x64` and `linux-arm64`).
+
+**Windows** (`src/Platform.Maui.Impeller.Windows`, `samples/SampleImpeller/SampleImpeller.Windows`): Impeller's
+OpenGL ES backend on ANGLE (Direct3D 11). The gallery tour (149 pages) passes with no backend errors in a Windows 11
+ARM64 VM with `win-arm64` natives built from upstream; input and the rest of the desktop behaviour aren't verified
+yet. In the release (`win-x64` and `win-arm64` natives); see [plans/windows.md](plans/windows.md).
+
+Side by side with the Skia gallery they match on these
 pages: controls, layouts, shapes, transforms, the Maui.Graphics canvas and charts, gradients, dashes, caps and joins,
 images (URI, PNG, SVG), CollectionView, Shell and FlyoutPage, Arabic and emoji.
 
@@ -147,8 +248,37 @@ Impeller has its own release process, separate from tvOS/web (`mauiplatforms/v*`
 `mauiplatforms/impeller-vX.Y.Z` runs only the `impeller-release` job in `.github/workflows/mauiplatforms-build.yml` (repo root). It fetches every platform's
 natives from the impeller-builder release pinned in `eng/impeller/impeller.lock.json`, builds `mauiplatforms.impeller.build.slnf`
 with `ImpellerReleaseVersion=X.Y.Z`, checks that only `Platform.Maui.Impeller*` packages at that version came out,
-publishes them to nuget.org and creates a GitHub Release. A successful Impeller release also deploys the web gallery
-at `/impeller/` on GitHub Pages. Between releases, builds are `$(ImpellerNextVersion)-<preview label>`.
+publishes them to nuget.org and creates a GitHub Release. The web gallery at `samples/mauiplatforms/impeller/` on GitHub Pages is deployed
+separately, by running the Web Samples workflow (`.github/workflows/mauiplatforms-web-samples.yml` at the repo root, by hand) from main. Between releases, builds are `$(ImpellerNextVersion)-<preview label>`.
+
+## Maps
+
+`Platform.Maui.Impeller.Maps` draws MAUI's `Map` and `Pin` as a slippy map from raster tiles, ported from
+`Platform.Maui.Skia.Maps` onto the core's drawing types (no SkiaSharp, no API key). Register it after the host's
+`UseMauiAppImpeller...()`, instead of `UseMauiMaps()`:
+
+```csharp
+builder.UseMauiMapsImpeller(o => o.StreetTiles = ImpellerMapTileLayer.OpenStreetMap);
+```
+
+- **Tiles**: OpenStreetMap for `MapType.Street`, Esri World Imagery for `Satellite`, plus Esri's labels for `Hybrid`
+  (`ImpellerMapOptions` swaps any layer for another `{z}/{x}/{y}` template). They're fetched with `HttpClient`, decoded
+  by the host's codec (`ImpellerImaging.DecodeAsync`: ImageIO, BitmapFactory, the browser's `createImageBitmap`),
+  uploaded as textures on first draw and kept in a cache shared by every map (`TileCacheSize`, 400 by default; evicted
+  tiles release their textures). A tile that arrives invalidates only the maps on screen, so the retained surface
+  repaints their rects and nothing else.
+- **Drawn**: pins (the teardrop marker, or the pin's `ImageSource`), clustering (`IsClusteringEnabled`, by
+  `ClusteringIdentifier`), info windows (`Label` and `Address`), polylines, polygons and circles with their strokes and
+  fills, and the provider's credit.
+- **Input**: drag to pan; pinch (two touches, panning as they zoom), the wheel or a double click / double tap to zoom; a
+  right click or a touch held for half a second is `MapLongClicked`. Clicks go to the info window, then pins and
+  clusters (`MarkerClicked` / `InfoWindowClicked` / `ClusterClicked`, honoring their "handled" results), then shapes
+  (`PolygonClicked`...), then `MapClicked`. `MoveToRegion` flies there (600 ms) unless `animated` is false, and
+  `VisibleRegion` follows every move. A map that pans keeps its drag inside a `ScrollView` (`ImpellerView.KeepsDrag`).
+- **Accessibility**: the map reads as a group named after its center and credit, with "Zoom in" / "Zoom out" custom
+  actions; each pin or cluster on screen and the open info window are buttons of their own (activating one taps it).
+  The Skia map has no semantics of its own, so this goes further than the port.
+- Not drawn yet (as in the Skia map): `IsShowingUser` (the user's location) and traffic.
 
 ## Shiny Controls and Shiny Shell
 
@@ -157,13 +287,13 @@ ported from the Skia ones, local to this repo and never packed: `Shiny.Maui.Cont
 borderless fields), `.Impeller.Handlers` (StaggeredGrid, VirtualizedGrid, CarouselGallery, FrostedGlassView's backdrop
 blur, the chat editor, Gantt drags), `.Impeller.Web` (browser file drop), `Shiny.Maui.Controls.Camera.Impeller` and
 `Shiny.Maui.Controls.MediaElement.Impeller`. The SkiaSharp-drawn controls (Office, FloorPlan) are left out.
+Other third-party libraries: see the plan in [../plans/third-party-libraries.md](../plans/third-party-libraries.md).
 
 ## Next
 
-1. **Native release.** Create shinyorg/impeller-natives, push it and run its workflow for every target; the lock file
-   already names the tag that run produces. Until then only osx-arm64 has an upstream-based build locally.
+1. **Linux and Windows verification:** input, IME and desktop behaviour on real Wayland desktops and Windows machines
+   (see the two plans). Their natives come from shinyorg/impeller-natives' CI, added to the pinned release.
 2. **Media on Android:** the OES copy is written; the Shiny Controls tab's MediaElement, VideoText and CameraView pages
    play video there now, untested on a device so far.
-3. **Windows:** left out for now (to come back to). When it returns: Impeller's OpenGL ES backend on Google's ANGLE
-   (Direct3D 11) built from Flutter's own tree, which also works in VMs without Vulkan.
-4. **Tests:** a copied subset of `tests/Platform.Maui.Skia.Tests` (layout, text, damage, paths) that needs no GPU.
+3. **Third-party libraries without their handlers:** parked; see [../plans/third-party-libraries.md](../plans/third-party-libraries.md).
+4. **Tests:** `tests/Platform.Maui.Impeller.Tests` has the accessibility tests; the rest of `tests/Platform.Maui.Skia.Tests` that needs no GPU (layout, text, paths) is still to copy.

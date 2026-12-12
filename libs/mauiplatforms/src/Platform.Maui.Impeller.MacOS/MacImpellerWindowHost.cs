@@ -13,7 +13,7 @@ using Microsoft.Maui.Platform.Impeller.Media;
 namespace Microsoft.Maui.Platform.Impeller.MacOS;
 
 /// <summary>One MAUI window on macOS: an NSWindow whose content view is a Metal surface Impeller draws into.</summary>
-public sealed class MacImpellerWindowHost : IImpellerWindowHost, IImpellerPositionedWindowHost, IImpellerNativeMenuBar, IImpellerFullScreenWindowHost
+public sealed class MacImpellerWindowHost : IImpellerWindowHost, IImpellerPositionedWindowHost, IImpellerNativeViews, IImpellerNativeMenuBar, IImpellerFullScreenWindowHost
 {
 	readonly MacImpellerApplication _application;
 	readonly NSWindow _window;
@@ -81,7 +81,12 @@ public sealed class MacImpellerWindowHost : IImpellerWindowHost, IImpellerPositi
 
 	void ApplyMenuBar() => MacImpellerApplication.SetMainMenu(MacMenuBar.Items(_menuBar));
 
+	public IImpellerWebView? CreateWebView() => new MacWebView(Overlay);
 
+	public IImpellerHybridWebView? CreateHybridWebView() => MacHybridWebView.Create(Overlay);
+
+	public IImpellerNativeView? CreatePlatformView(object platformView)
+		=> platformView is NSView view ? new MacPlatformViewSlot(Overlay, view) : null;
 
 	/// <summary>The content area in top-left-origin screen coordinates (AppKit's are bottom-left).</summary>
 	public Rect WindowFrame
@@ -430,7 +435,18 @@ sealed class ImpellerMetalView : MTKView, IMTKViewDelegate, INSTextInputClient
 		// Trackpads report precise pixel deltas; mouse wheels report lines.
 		var factor = theEvent.HasPreciseScrollingDeltas ? 1 : 16;
 		var delta = new Vector2(-theEvent.ScrollingDeltaX * factor, -theEvent.ScrollingDeltaY * factor);
-		_host.Root?.OnPointerWheel(Location(theEvent), delta, Modifiers(theEvent));
+		_host.Root?.OnPointerWheel(Location(theEvent), delta, Modifiers(theEvent), theEvent.HasPreciseScrollingDeltas, WheelPhase(theEvent));
+	}
+
+	/// <summary>Where a trackpad scroll is: fingers on it, lifted, or the system's momentum after (for the overscroll's rubber band).</summary>
+	static ImpellerWheelPhase WheelPhase(NSEvent e)
+	{
+		const NSEventPhase over = NSEventPhase.Ended | NSEventPhase.Cancelled;
+		if (e.MomentumPhase != NSEventPhase.None)
+			return (e.MomentumPhase & over) != 0 ? ImpellerWheelPhase.Ended : ImpellerWheelPhase.Momentum;
+		if (e.Phase != NSEventPhase.None)
+			return (e.Phase & over) != 0 ? ImpellerWheelPhase.Ended : ImpellerWheelPhase.Changed;
+		return ImpellerWheelPhase.None;
 	}
 
 	internal void SetPointerCursor(ImpellerCursor cursor)

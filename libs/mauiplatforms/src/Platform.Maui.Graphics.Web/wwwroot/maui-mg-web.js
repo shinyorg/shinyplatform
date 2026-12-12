@@ -13,10 +13,35 @@ let composing = false;
 const isApple = /Mac|iPhone|iPad|iPod/.test(navigator.platform) || (navigator.userAgent.includes('Mac') && 'ontouchend' in document);
 
 // ── Setup ────────────────────────────────────────────────────────────────
+/// Pinch-zoom of the page itself is blocked: the app is the whole page, and a zoomed page often can't be zoomed back
+/// out because its pinches then go to the app. Touch pinches (touch-action, Safari's gesture events, multi-touch moves)
+/// and trackpad pinches (Ctrl + wheel) reach only the app. Keyboard zoom (Ctrl/Cmd +/-) is left alone for accessibility.
+function blockPageZoom() {
+    if (window.__mauiPageZoomBlocked)
+        return;
+    window.__mauiPageZoomBlocked = true;
+    document.documentElement.style.touchAction = 'pan-x pan-y';
+    let viewport = document.querySelector('meta[name=viewport]');
+    if (!viewport) {
+        viewport = document.createElement('meta');
+        viewport.name = 'viewport';
+        document.head.appendChild(viewport);
+    }
+    const kept = (viewport.content || 'width=device-width, initial-scale=1').split(',').map(p => p.trim())
+        .filter(p => p && !/^(maximum-scale|minimum-scale|user-scalable)\s*=/.test(p));
+    viewport.content = [...kept, 'maximum-scale=1', 'user-scalable=no'].join(', ');
+    const stop = e => e.preventDefault();
+    for (const type of ['gesturestart', 'gesturechange', 'gestureend'])
+        document.addEventListener(type, stop, { passive: false });
+    document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+    window.addEventListener('wheel', e => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
+}
+
 
 /// Sets up the page. `api` is the .NET runtime (JSHost.DotnetInstance): its Emscripten Module for WebGPU/WebGL, and
 /// the [JSExport] callbacks in MgWebExports. Returns whether the system theme is dark.
 export async function init(hostSelector, api) {
+    blockPageZoom();
     module = api.Module;
     const exports = await api.getAssemblyExports('Platform.Maui.Graphics.Web.dll');
     const E = exports.Microsoft.Maui.Platform.MauiGraphics.Web.Interop.MgWebExports;
@@ -234,9 +259,26 @@ function attachPointer() {
         const r = canvas.getBoundingClientRect();
         // Lines and pages become pixels.
         const scale = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? r.height : 1;
-        if (callbacks.onWheel(e.clientX - r.left, e.clientY - r.top, e.deltaX * scale, e.deltaY * scale, modifiers(e)))
+        if (callbacks.onWheel(e.clientX - r.left, e.clientY - r.top, e.deltaX * scale, e.deltaY * scale, modifiers(e), preciseWheel(e)))
             e.preventDefault();
     }, { passive: false });
+}
+
+/// A trackpad (pixel deltas, often fractional or small, and both axes) rather than a mouse wheel's notches (whole steps
+/// of about 100 or 120, or lines): browsers don't say which, so this guesses, and remembers a trackpad for the rest of
+/// its gesture. Only a trackpad's scroll overscrolls; a mistaken guess only costs a wheel notch a slight bounce.
+let lastPreciseWheel = 0;
+function preciseWheel(e) {
+    if (e.deltaMode !== 0) return false;
+    const now = performance.now();
+    const fractional = !Number.isInteger(e.deltaY) || !Number.isInteger(e.deltaX);
+    const small = Math.abs(e.deltaY) < 50 && Math.abs(e.deltaX) < 50 && (e.deltaY !== 0 || e.deltaX !== 0);
+    const diagonal = e.deltaX !== 0 && e.deltaY !== 0;
+    if (fractional || small || diagonal || now - lastPreciseWheel < 120) {
+        lastPreciseWheel = now;
+        return true;
+    }
+    return false;
 }
 
 // ── Keyboard and text ────────────────────────────────────────────────────

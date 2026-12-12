@@ -73,13 +73,16 @@ public abstract class WebImpellerApplication : ImpellerMauiApplication
 
 	/// <summary>
 	/// The page's URL stands in for the environment variables of the native hosts: <c>?maui-impeller-damage=0</c> (redraw
-	/// whole frames), <c>?maui-impeller-debug-damage=1|verify</c> (tint repainted rectangles, or check every partial frame
+	/// whole frames), <c>?maui-impeller-layer-aa=0</c> (draw without the antialiasing layer, to compare),
+	/// <c>?maui-impeller-debug-damage=1|verify</c> (tint repainted rectangles, or check every partial frame
 	/// against a whole one) and <c>?maui-impeller-stats=1</c> (frame counters in the console).
 	/// </summary>
 	static void ApplyDebugQuery()
 	{
 		if (QueryValue("maui-impeller-damage") is "0" or "false")
 			ImpellerRenderDebug.DamageTracking = false;
+		if (QueryValue("maui-impeller-layer-aa") is "0" or "false")
+			ImpellerRenderDebug.LayerAntialiasing = false;
 		switch (QueryValue("maui-impeller-debug-damage"))
 		{
 			case "verify":
@@ -95,6 +98,19 @@ public abstract class WebImpellerApplication : ImpellerMauiApplication
 		// ?maui-impeller-start-page=conformance: IMPELLER_START_PAGE for apps that read it (the sample's accessibility fixture).
 		if (QueryValue("maui-impeller-start-page") is { Length: > 0 } startPage)
 			Environment.SetEnvironmentVariable("IMPELLER_START_PAGE", startPage);
+		// ?maui-impeller-page=Shapes: IMPELLER_PAGE for apps that read it (a page to open at launch; case kept).
+		if (RawQueryValue("maui-impeller-page") is { Length: > 0 } page)
+			Environment.SetEnvironmentVariable("IMPELLER_PAGE", page);
+	}
+
+	static string? RawQueryValue(string name)
+	{
+		var query = JSHost.GlobalThis.GetPropertyAsJSObject("location")?.GetPropertyAsString("search") ?? "";
+		return query.TrimStart('?').Split('&')
+			.Select(pair => pair.Split('=', 2))
+			.Where(pair => pair.Length == 2 && pair[0] == name)
+			.Select(pair => Uri.UnescapeDataString(pair[1].Replace('+', ' ')))
+			.FirstOrDefault();
 	}
 
 	protected override AppTheme InitialSystemTheme => _darkAtStart ? AppTheme.Dark : AppTheme.Light;
@@ -175,7 +191,7 @@ public abstract class WebImpellerApplication : ImpellerMauiApplication
 
 /// <summary>The page as the app's one window: the canvas, its renderer, and the input it receives.</summary>
 [SupportedOSPlatform("browser")]
-public sealed class WebImpellerWindowHost : IImpellerWindowHost, IImpellerFullScreenWindowHost
+public sealed class WebImpellerWindowHost : IImpellerWindowHost, IImpellerNativeViews, IImpellerFullScreenWindowHost
 {
 	readonly WebImpellerApplication _application;
 	IWebRenderer? _renderer;
@@ -404,12 +420,12 @@ public sealed class WebImpellerWindowHost : IImpellerWindowHost, IImpellerFullSc
 		}
 	}
 
-	internal bool OnWheel(double x, double y, double deltaX, double deltaY, ImpellerKeyModifiers modifiers)
+	internal bool OnWheel(double x, double y, double deltaX, double deltaY, ImpellerKeyModifiers modifiers, bool precise)
 	{
 		var position = new Point(x, y);
 		if (FramedAt(position) is { } framed)
-			return framed.OnWheel(position, new Vector2(deltaX, deltaY), modifiers);
-		return Root?.OnPointerWheel(position, new Vector2(deltaX, deltaY), modifiers) ?? false;
+			return framed.OnWheel(position, new Vector2(deltaX, deltaY), modifiers, precise);
+		return Root?.OnPointerWheel(position, new Vector2(deltaX, deltaY), modifiers, precise) ?? false;
 	}
 
 	internal bool OnKey(bool down, string key, string? code, ImpellerKeyModifiers modifiers, bool repeat)
@@ -482,7 +498,13 @@ public sealed class WebImpellerWindowHost : IImpellerWindowHost, IImpellerFullSc
 	public IImpellerClipboard Clipboard { get; } = new WebClipboard();
 
 	/// <summary>Web content in iframes over the canvas.</summary>
+	public IImpellerWebView? CreateWebView() => new WebViewFrame();
 
+	public IImpellerHybridWebView? CreateHybridWebView() => new WebHybridFrame();
+
+	/// <summary>An HTML element (a JSObject) floated over the canvas where its node is.</summary>
+	public IImpellerNativeView? CreatePlatformView(object platformView)
+		=> platformView is JSObject element ? new WebAdoptedElement(element) : null;
 
 	/// <summary>The page can't close itself.</summary>
 	public void Close()
@@ -517,6 +539,10 @@ public static class WebImpellerAppHostBuilderExtensions
 		builder.UseMauiApp(createApp);
 		builder.ConfigureImpellerBackend();
 		builder.Services.TryAddSingleton<IAppInfo>(static _ => new WebImpellerAppInfo());
+		// Announcements go through the window's accessibility mirror, and through Platform.Maui.Web.Essentials' aria-live
+		// region (registered under this key) when no window has one. Registered first, so UseWebEssentials keeps it.
+		builder.Services.TryAddSingleton<Microsoft.Maui.Accessibility.ISemanticScreenReader>(static sp =>
+			new Microsoft.Maui.Platform.Impeller.ImpellerSemanticScreenReader(sp.GetKeyedService<Microsoft.Maui.Accessibility.ISemanticScreenReader>("Platform.Maui.Web.Essentials")));
 		// Video players for control adapters (Shiny MediaElement): <video> elements drawn as textures in the scene.
 		builder.Services.TryAddSingleton<Microsoft.Maui.Platform.Impeller.Media.IImpellerMediaPlatform>(static _ => new Media.WebMediaPlatform());
 		builder.Services.AddSingleton<IDispatcherProvider>(static _ => new WebImpellerDispatcherProvider());

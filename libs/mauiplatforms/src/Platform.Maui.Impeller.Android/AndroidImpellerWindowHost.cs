@@ -27,7 +27,7 @@ namespace Microsoft.Maui.Platform.Impeller.Android;
 /// the on-screen keyboard, and the system bars and display cutout are <see cref="SafeAreaInsets"/>, kept clear by pages
 /// and layouts as their SafeAreaEdges ask.
 /// </summary>
-public sealed class AndroidImpellerWindowHost : IImpellerWindowHost
+public sealed class AndroidImpellerWindowHost : IImpellerWindowHost, IImpellerNativeViews
 {
 	readonly AndroidImpellerApplication _application;
 	ImpellerActivity _activity;
@@ -53,7 +53,10 @@ public sealed class AndroidImpellerWindowHost : IImpellerWindowHost
 	{
 		activity.Host = this;
 		_view = new ImpellerSurfaceView(activity, this);
+		var previousOverlay = _overlay;
 		_overlay = new FrameLayout(activity);
+		// A recreated activity: the platform views shown over the surface (web views) move into the new window.
+		MoveChildren(previousOverlay, _overlay);
 		_container = new FrameLayout(activity);
 		_container.AddView(_view, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MatchParent, ViewGroup.LayoutParams.MatchParent));
 		_container.AddView(_overlay, new FrameLayout.LayoutParams(0, 0));
@@ -72,9 +75,21 @@ public sealed class AndroidImpellerWindowHost : IImpellerWindowHost
 				window.NavigationBarContrastEnforced = false;
 		}
 		_statusBarColor = MauiStatusBarColor(activity);
+		if (_root is { } root)
+			root.StatusBarColor = _statusBarColor;
 		UpdateSystemBarAppearance();
 		// A theme's windowLightStatusBar is applied again when the decor view attaches: set the appearance once more after.
 		_container.Post(UpdateSystemBarAppearance);
+	}
+
+	static void MoveChildren(FrameLayout? from, FrameLayout to)
+	{
+		if (from is null)
+			return;
+		var children = Enumerable.Range(0, from.ChildCount).Select(from.GetChildAt).OfType<View>().ToList();
+		from.RemoveAllViews();
+		foreach (var child in children)
+			to.AddView(child, child.LayoutParameters);
 	}
 
 	/// <summary>Android recreated the activity: the window's views move into it.</summary>
@@ -101,7 +116,11 @@ public sealed class AndroidImpellerWindowHost : IImpellerWindowHost
 
 	internal ImpellerActivity Activity => _activity;
 
-	public void Attach(ImpellerRoot root) => _root = root;
+	public void Attach(ImpellerRoot root)
+	{
+		_root = root;
+		root.StatusBarColor = _statusBarColor;
+	}
 
 	double Density => _activity.Resources?.DisplayMetrics?.Density ?? 1;
 
@@ -149,7 +168,12 @@ public sealed class AndroidImpellerWindowHost : IImpellerWindowHost
 
 	public void Close() => _activity.Finish();
 
+	public IImpellerWebView? CreateWebView() => new AndroidWebView(_overlay, this);
 
+	public IImpellerHybridWebView? CreateHybridWebView() => new AndroidHybridWebView(_overlay, this);
+
+	public IImpellerNativeView? CreatePlatformView(object platformView)
+		=> platformView is View view ? new AndroidPlatformViewSlot(_overlay, this, view) : null;
 
 	/// <summary>Scene units to pixels.</summary>
 	internal int ToPixels(double units) => (int)Math.Round(units * Density);
@@ -238,15 +262,12 @@ public sealed class AndroidImpellerWindowHost : IImpellerWindowHost
 
 	RenderColor? _statusBarColor;
 
-	/// <summary>The color drawn behind the status bar, if any (MAUI themes: colorPrimaryDark).</summary>
-	internal RenderColor? StatusBarColor => _statusBarColor;
-
-	/// <summary>The status bar's height in pixels (the top of the safe area).</summary>
-	internal int StatusBarHeight => _safeArea.Top;
-
 	/// <summary>
-	/// A native MAUI app's status bar shows its theme's colorPrimaryDark (Maui.MainTheme and Maui.SplashTheme set it, and
-	/// an app's Platforms/Android/Resources/values/colors.xml overrides it). An activity on a MAUI theme gets the same;
+	/// A native MAUI app (edge to edge) draws its theme's colorPrimary under the status bar: the AppBarLayout above a page
+	/// with a navigation bar has <c>?attr/colorPrimary</c> as its background (MauiAppBarLayout) and is padded by the status
+	/// bar's height (MauiWindowInsetListener). Maui.MainTheme and Maui.SplashTheme set it, and an app's
+	/// Platforms/Android/Resources/values/colors.xml overrides it. An activity on a MAUI theme gets the same strip, drawn
+	/// by the navigation bar (<see cref="ImpellerRoot.StatusBarColor"/>), so a flyout's scrim covers it as in the native app;
 	/// any other theme leaves the bar showing the scene under it.
 	/// </summary>
 	static RenderColor? MauiStatusBarColor(ImpellerActivity activity)
@@ -256,7 +277,7 @@ public sealed class AndroidImpellerWindowHost : IImpellerWindowHost
 		if (theme is null || !theme.ResolveAttribute(Resource.Attribute.maui_edgetoedge_optout, value, true))
 			return null;
 		using var color = new global::Android.Util.TypedValue();
-		var resolved = theme.ResolveAttribute(Resource.Attribute.colorPrimaryDark, color, true);
+		var resolved = theme.ResolveAttribute(Resource.Attribute.colorPrimary, color, true);
 		var isColor = color.Type >= global::Android.Util.DataType.FirstColorInt && color.Type <= global::Android.Util.DataType.LastColorInt;
 		return resolved && isColor ? new RenderColor((uint)color.Data) : null;
 	}
@@ -553,12 +574,6 @@ sealed class ImpellerSurfaceView : SurfaceView, ISurfaceHolderCallback, Choreogr
 			using (ImpellerGpuFrame.Enter(this))
 				damage = root.RenderFrameRetained(canvas, preserved);
 			canvas.RestoreToCount(save);
-			// A MAUI theme's status bar color covers the strip under the status bar, as in a native MAUI app.
-			if (_host.StatusBarColor is { } statusBar && _host.StatusBarHeight > 0)
-			{
-				var paint = new RenderPaint { Color = statusBar };
-				canvas.DrawRect(0, 0, Width, _host.StatusBarHeight, paint);
-			}
 			return damage;
 		}
 		catch (Exception ex)
@@ -652,6 +667,8 @@ sealed class ImpellerSurfaceView : SurfaceView, ISurfaceHolderCallback, Choreogr
 			return base.OnGenericMotionEvent(e);
 		switch (e.ActionMasked)
 		{
+			// A mouse (or a hovering stylus) over the view: hover enters with its first position.
+			case MotionEventActions.HoverEnter:
 			case MotionEventActions.HoverMove:
 				root.OnPointerMoved(0, _host.ToScene(e.GetX(), e.GetY()), ImpellerPointerDevice.Mouse, ImpellerPointerButtons.None, Modifiers(e.MetaState));
 				return true;

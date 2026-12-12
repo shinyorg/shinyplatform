@@ -4,15 +4,21 @@
     "projects": [
       "libs\\mauiplatforms\\src\\Platform.Maui.Impeller.Android\\Platform.Maui.Impeller.Android.csproj",
       "libs\\mauiplatforms\\src\\Platform.Maui.Impeller.Interop\\Platform.Maui.Impeller.Interop.csproj",
+      "libs\\mauiplatforms\\src\\Platform.Maui.Impeller.iOS\\Platform.Maui.Impeller.iOS.csproj",
+      "libs\\mauiplatforms\\src\\Platform.Maui.Impeller.Linux.Essentials\\Platform.Maui.Impeller.Linux.Essentials.csproj",
+      "libs\\mauiplatforms\\src\\Platform.Maui.Impeller.Linux\\Platform.Maui.Impeller.Linux.csproj",
       "libs\\mauiplatforms\\src\\Platform.Maui.Impeller.MacOS.Essentials\\Platform.Maui.Impeller.MacOS.Essentials.csproj",
       "libs\\mauiplatforms\\src\\Platform.Maui.Impeller.MacOS\\Platform.Maui.Impeller.MacOS.csproj",
+      "libs\\mauiplatforms\\src\\Platform.Maui.Impeller.Maps\\Platform.Maui.Impeller.Maps.csproj",
       "libs\\mauiplatforms\\src\\Platform.Maui.Impeller.Native.Android\\Platform.Maui.Impeller.Native.Android.csproj",
-      "libs\\mauiplatforms\\src\\Platform.Maui.Impeller.Native.Web\\Platform.Maui.Impeller.Native.Web.csproj",
       "libs\\mauiplatforms\\src\\Platform.Maui.Impeller.Native.iOS\\Platform.Maui.Impeller.Native.iOS.csproj",
+      "libs\\mauiplatforms\\src\\Platform.Maui.Impeller.Native.Linux\\Platform.Maui.Impeller.Native.Linux.csproj",
       "libs\\mauiplatforms\\src\\Platform.Maui.Impeller.Native.macOS\\Platform.Maui.Impeller.Native.macOS.csproj",
-      "libs\\mauiplatforms\\src\\Platform.Maui.Impeller.Web.Essentials\\Platform.Maui.Impeller.Web.Essentials.csproj",
+      "libs\\mauiplatforms\\src\\Platform.Maui.Impeller.Native.Web\\Platform.Maui.Impeller.Native.Web.csproj",
+      "libs\\mauiplatforms\\src\\Platform.Maui.Impeller.Native.Windows\\Platform.Maui.Impeller.Native.Windows.csproj",
       "libs\\mauiplatforms\\src\\Platform.Maui.Impeller.Web\\Platform.Maui.Impeller.Web.csproj",
-      "libs\\mauiplatforms\\src\\Platform.Maui.Impeller.iOS\\Platform.Maui.Impeller.iOS.csproj",
+      "libs\\mauiplatforms\\src\\Platform.Maui.Impeller.Windows.Essentials\\Platform.Maui.Impeller.Windows.Essentials.csproj",
+      "libs\\mauiplatforms\\src\\Platform.Maui.Impeller.Windows\\Platform.Maui.Impeller.Windows.csproj",
       "libs\\mauiplatforms\\src\\Platform.Maui.Impeller\\Platform.Maui.Impeller.csproj"
     ]
   }

@@ -443,12 +443,12 @@ public sealed class WebSkiaWindowHost : ISkiaWindowHost, ISkiaNativeViews, ISkia
 		}
 	}
 
-	internal bool OnWheel(double x, double y, double deltaX, double deltaY, SkiaKeyModifiers modifiers)
+	internal bool OnWheel(double x, double y, double deltaX, double deltaY, SkiaKeyModifiers modifiers, bool precise)
 	{
 		var position = new Point(x, y);
 		if (FramedAt(position) is { } framed)
-			return framed.OnWheel(position, new Vector2(deltaX, deltaY), modifiers);
-		return Root?.OnPointerWheel(position, new Vector2(deltaX, deltaY), modifiers) ?? false;
+			return framed.OnWheel(position, new Vector2(deltaX, deltaY), modifiers, precise);
+		return Root?.OnPointerWheel(position, new Vector2(deltaX, deltaY), modifiers, precise) ?? false;
 	}
 
 	internal bool OnKey(bool down, string key, string? code, SkiaKeyModifiers modifiers, bool repeat)
@@ -558,6 +558,10 @@ public static class WebSkiaAppHostBuilderExtensions
 		builder.UseMauiApp(createApp);
 		builder.ConfigureSkiaBackend();
 		builder.Services.TryAddSingleton<IAppInfo>(static _ => new WebSkiaAppInfo());
+		// Announcements go through the window's accessibility mirror, and through Platform.Maui.Web.Essentials' aria-live
+		// region (registered under this key) when no window has one. Registered first, so UseWebEssentials keeps it.
+		builder.Services.TryAddSingleton<Microsoft.Maui.Accessibility.ISemanticScreenReader>(static sp =>
+			new Microsoft.Maui.Platform.Skia.SkiaSemanticScreenReader(sp.GetKeyedService<Microsoft.Maui.Accessibility.ISemanticScreenReader>("Platform.Maui.Web.Essentials")));
 		// Video players for control adapters (Shiny MediaElement): <video> elements drawn as textures in the scene.
 		builder.Services.TryAddSingleton<Microsoft.Maui.Platform.Skia.Media.ISkiaMediaPlatform>(static _ => new Media.WebMediaPlatform());
 		builder.Services.AddSingleton<IDispatcherProvider>(static _ => new WebSkiaDispatcherProvider());

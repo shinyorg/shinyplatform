@@ -119,6 +119,15 @@ Caching across deploys: static hosts let browsers keep a script under the same U
   scroll views outside that ancestor (rules in [shiny-controls-handlers-plan.md](shiny-controls-handlers-plan.md)). On touch: momentum scrolling, nested scroll views (the inner one keeps the drag
   until its edge), edge swipe to open and swipe to close the FlyoutPage and Shell flyouts, and the focused field is
   scrolled above the on-screen keyboard.
+- **Hover** (mouse, trackpad, the iPad pointer, Android mice): buttons, image buttons, check boxes, switches, radio
+  buttons, the stepper's halves, the slider's thumb, tabs, toolbar buttons, menu bar titles, Shell flyout rows and
+  selectable list items draw a hover state layer (their content color at 8%, 6% for the iOS look, 5% on macOS), text
+  fields and pickers darken their outline, and the pointer turns to a hand over clickable things. Only the control
+  the pointer enters or leaves repaints. `SkiaControlStyle.HoverHighlight = false` (in the theme's `Controls`) turns
+  the highlights off; `HoverOpacity` / `PressedOpacity` tune them. MAUI's PointerOver visual state
+  (`VisualElement.IsPointerOver`) and `PointerGestureRecognizer`'s entered / moved / exited follow the pointer on every
+  host, through MAUI's own recognizer, as on the native backends. The same holds for the Impeller and Maui.Graphics
+  backends (`ImpellerControlStyle`, `MgControlStyle`).
 - **Accessibility**: every window's scene is read as a semantics tree (`SkiaAccessibility`); the web host mirrors it
   as transparent ARIA elements over the canvas, and a screen reader's activation taps the control. VoiceOver on macOS
   (NSAccessibility) and iOS (UIAccessibility, also what XCUITest reads) works over the same tree: roles, labels,
@@ -127,10 +136,11 @@ Caching across deploys: static hosts let browsers keep a script under the same U
   equivalents), WebView and HybridWebView as WKWebViews placed and clipped over the canvas (with .NET MAUI's
   window.HybridWebView bridge), Essentials (`Platform.Maui.Skia.MacOS.Essentials`, adapted from dotnet/maui-labs'
   AppKit Essentials: preferences, keychain secure storage, device info, connectivity, clipboard, pickers, geolocation,
-  text to speech and more), and portable assets for libraries whose macOS builds target a native AppKit backend
+  text to speech, WebAuthenticator through `ASWebAuthenticationSession` (copied from .NET MAUI's unbuilt
+  `WebAuthenticator.macos.cs`) and more), and portable assets for libraries whose macOS builds target a native AppKit backend
   (`SkiaPortablePackage`, see the host's buildTransitive props).
 - **Integrations**: Maps (`Platform.Maui.Skia.Maps`, OpenStreetMap/Esri tiles), SkiaSharp's SKCanvasView
-  (`Platform.Maui.Skia.SkiaSharp`), web Essentials (`Platform.Maui.Skia.Web.Essentials`).
+  (`Platform.Maui.Skia.SkiaSharp`), web Essentials (`Platform.Maui.Web.Essentials`, shared with the DOM, Impeller and Maui.Graphics web backends).
 - **Shiny controls** (local to this repo, used by the gallery, none packed to NuGet): `Shiny.Maui.Controls.Skia` (the
   keyboard shortcut key source, borderless fields), `Shiny.Maui.Controls.Office.Skia` (registration order),
   `Shiny.Maui.Controls.Skia.Web` (browser file drop and the Office File menu) and `Shiny.Maui.Controls.Skia.Handlers`
@@ -221,6 +231,40 @@ A control's own MAUI properties (`TextColor`, `BackgroundColor`, `Color`, `OnCol
 `CornerRadius`, `ControlHeight`, `FocusRingWidth`, `FontFamily`, `FontSize` and `DisabledOpacity` are tokens too, and
 `FlyoutItem` (`SkiaFlyoutItemStyle`) styles the Shell flyout rows.
 
+### Field frames
+
+Text and picker fields draw their platform's native frame, from the theme's `Controls` (`SkiaControlStyle.EntryFrame`,
+`EditorFrame`, `SearchBarFrame`, `PickerFrame`, each a `SkiaFieldFrameStyle`):
+
+| Field | iOS / Mac Catalyst | Android | Desktop and web |
+|---|---|---|---|
+| Entry | UITextField's RoundedRect box (`RoundedRect`) | EditText underline (`Underline`) | Outlined box (`Outline`) |
+| Editor | None: a UITextView has no border | EditText underline | Outlined box |
+| SearchBar | UISearchBar: a 70 tall bar with a capsule field and a magnifying glass (`Filled`; a rounded grey field before iOS 26) | SearchView: magnifying glass, then an underline | Outlined box |
+| Picker, DatePicker, TimePicker | RoundedRect box | EditText underline | Outlined box |
+
+A frame style sets the frame (`Kind`: `None`, `Outline`, `RoundedRect`, `Underline`, `Filled`), its `Color`, `Width`,
+`CornerRadius`, `Fill` and `Inset`, and where the text sits (`Padding`, `MinHeight`, the search glass's `IconCenter`).
+To theme the frames away for the whole app, replace the themes' control styles with `WithoutFieldFrames()` (every
+field keeps its text placement), or change one kind of field with `with`:
+
+```csharp
+SkiaTheme.Light = SkiaTheme.Light with { Controls = SkiaTheme.Light.Controls.WithoutFieldFrames() };
+SkiaTheme.Dark = SkiaTheme.Dark with { Controls = SkiaTheme.Dark.Controls.WithoutFieldFrames() };
+// HighContrastLight / HighContrastDark too, to keep it under the system's increased contrast setting.
+
+// Or only the Entry, everywhere:
+SkiaTheme.Light = SkiaTheme.Light with
+{
+    Controls = SkiaTheme.Light.Controls with { EntryFrame = SkiaFieldFrameStyle.None },
+};
+```
+
+`SkiaViewProperties.ShowFrame="False"` (or `SkiaViewProperties.SetShowFrame(view, false)`) still bares a single field,
+for one inside a container that draws its own border: no frame, no search glass and the field's own 12 x 8 padding.
+The Impeller and Maui.Graphics backends have the same tokens (`ImpellerControlStyle` / `ImpellerFieldFrameStyle` /
+`ImpellerViewProperties`, `MgControlStyle` / `MgFieldFrameStyle` / `MgViewProperties`).
+
 ## Control libraries with platform code: portable packages and stubs
 
 A control library ships an assembly per platform (`lib/net11.0-ios`, `-android`, `-maccatalyst`...) written for MAUI's
@@ -259,6 +303,8 @@ How to find them:
   `Native`, `Platform` or `Handler` in their name.
 
 Adapters for particular libraries are not part of the backend; an app registers handlers for the views it uses.
+A plan for integration packages shared by the drawn backends (asset swap audit, neutering a library's handler
+registrations, placeholders, SkiaSharp canvases) is in [../plans/third-party-libraries.md](../plans/third-party-libraries.md).
 
 ## Writing a handler for a control that draws itself
 

@@ -5,6 +5,7 @@ using CoreGraphics;
 using Foundation;
 using Metal;
 using MetalKit;
+using Microsoft.Maui.ApplicationModel;
 using Microsoft.Maui.Graphics;
 using ObjCRuntime;
 using Microsoft.Maui.Platform.Impeller.Apple.Media;
@@ -18,7 +19,7 @@ namespace Microsoft.Maui.Platform.Impeller.iOS;
 /// covers the whole view above the on-screen keyboard; the safe area (status bar, notch, home indicator) is reported
 /// as <see cref="SafeAreaInsets"/> and applied by pages and layouts as their SafeAreaEdges ask.
 /// </summary>
-public sealed class IosImpellerWindowHost : IImpellerWindowHost, IImpellerFullScreenWindowHost
+public sealed class IosImpellerWindowHost : IImpellerWindowHost, IImpellerNativeViews, IImpellerFullScreenWindowHost
 {
 	readonly IosImpellerApplication _application;
 	readonly UIWindow _window;
@@ -41,6 +42,8 @@ public sealed class IosImpellerWindowHost : IImpellerWindowHost, IImpellerFullSc
 			sceneDelegate.Host = this;
 		}
 		_keyboardObserver = UIKeyboard.Notifications.ObserveWillChangeFrame(OnKeyboardFrameChanged);
+		ApplyUserTheme();
+		ImpellerTheme.Changed += OnImpellerThemeChangedForWindow;
 		_window.MakeKeyAndVisible();
 		_controller.BecomeFirstResponder();
 		// Essentials (MAUI's own iOS build) presents its pickers and sheets from the current view controller.
@@ -136,7 +139,7 @@ public sealed class IosImpellerWindowHost : IImpellerWindowHost, IImpellerFullSc
 		{
 			if (_overlay is null)
 			{
-				_overlay = new UIView(CGRect.Empty) { BackgroundColor = UIColor.Clear };
+				_overlay = new IosPassThroughView(CGRect.Empty) { BackgroundColor = UIColor.Clear };
 				_view.AddSubview(_overlay);
 				LayoutOverlay();
 			}
@@ -153,7 +156,12 @@ public sealed class IosImpellerWindowHost : IImpellerWindowHost, IImpellerFullSc
 		_overlay.Frame = new CGRect(insets.Left, insets.Top, size.Width, size.Height);
 	}
 
+	public IImpellerWebView? CreateWebView() => new IosWebView(Overlay);
 
+	public IImpellerHybridWebView? CreateHybridWebView() => IosHybridWebView.Create(Overlay);
+
+	public IImpellerNativeView? CreatePlatformView(object platformView)
+		=> platformView is UIView view ? new IosPlatformViewSlot(Overlay, view) : null;
 
 	/// <summary>The view's size, safe area or keyboard changed.</summary>
 	internal void OnLayoutChanged()
@@ -186,7 +194,31 @@ public sealed class IosImpellerWindowHost : IImpellerWindowHost, IImpellerFullSc
 			CoreFoundation.DispatchQueue.MainQueue.DispatchAsync(() => _root?.RevealTextInput());
 	}
 
-	internal void OnThemeChanged(UITraitCollection traits) => _application.SetSystemTheme(IosTheme.Current(traits));
+	/// <summary>
+	/// The system's light/dark setting may have changed. It is read from the window scene, which the window's
+	/// override (<see cref="ApplyUserTheme"/>) doesn't reach, so a forced app theme isn't taken for the system's.
+	/// </summary>
+	internal void OnThemeChanged() => _application.SetSystemTheme(IosTheme.Current(SystemTraits));
+
+	UITraitCollection SystemTraits => _window.WindowScene?.TraitCollection ?? UIScreen.MainScreen.TraitCollection;
+
+	void OnImpellerThemeChangedForWindow(object? sender, EventArgs e) => ApplyUserTheme();
+
+	/// <summary>
+	/// Application.UserAppTheme as the window's interface style, as MAUI does on iOS, so the parts UIKit draws (the
+	/// keyboard, context menus, system sheets) follow the app's theme; unspecified follows the system again.
+	/// </summary>
+	void ApplyUserTheme()
+	{
+		var style = ImpellerTheme.UserTheme switch
+		{
+			AppTheme.Light => UIUserInterfaceStyle.Light,
+			AppTheme.Dark => UIUserInterfaceStyle.Dark,
+			_ => UIUserInterfaceStyle.Unspecified,
+		};
+		if (_window.OverrideUserInterfaceStyle != style)
+			_window.OverrideUserInterfaceStyle = style;
+	}
 
 	internal void OnSceneActivated()
 	{
@@ -203,6 +235,7 @@ public sealed class IosImpellerWindowHost : IImpellerWindowHost, IImpellerFullSc
 	internal void OnSceneDisconnected()
 	{
 		_closed = true;
+		ImpellerTheme.Changed -= OnImpellerThemeChangedForWindow;
 		_keyboardObserver.Dispose();
 		_view.Accessibility?.Dispose();
 		_view.Accessibility = null;
@@ -264,7 +297,7 @@ sealed class ImpellerViewController : UIViewController
 	{
 		base.TraitCollectionDidChange(previousTraitCollection);
 		if (previousTraitCollection is null || previousTraitCollection.UserInterfaceStyle != TraitCollection.UserInterfaceStyle)
-			_host.OnThemeChanged(TraitCollection);
+			_host.OnThemeChanged();
 	}
 #pragma warning restore CA1422
 
@@ -422,6 +455,36 @@ sealed class ImpellerMetalUIView : MTKView, IMTKViewDelegate
 				MinimumPressDuration = 0.5,
 			};
 			AddGestureRecognizer(longPress);
+		}
+
+		// The iPad pointer (a trackpad or mouse) and a hovering Apple Pencil: hover highlights, the PointerOver visual
+		// state and PointerGestureRecognizer's entered / moved / exited. Touches don't hover.
+		var hover = new UIHoverGestureRecognizer(OnHover);
+		AddGestureRecognizer(hover);
+	}
+
+	// Hover isn't a touch: it has an id of its own (touch ids start at 1).
+	const long HoverPointerId = 0;
+
+	void OnHover(UIHoverGestureRecognizer recognizer)
+	{
+		if (_host.Root is not { } root)
+			return;
+		try
+		{
+			if (recognizer.State is UIGestureRecognizerState.Began or UIGestureRecognizerState.Changed)
+			{
+				var modifiers = OperatingSystem.IsIOSVersionAtLeast(13, 4) || OperatingSystem.IsMacCatalyst()
+					? IosKeys.Modifiers(recognizer.ModifierFlags)
+					: ImpellerKeyModifiers.None;
+				root.OnPointerMoved(HoverPointerId, _host.ToScene(recognizer.LocationInView(this)), ImpellerPointerDevice.Mouse, ImpellerPointerButtons.None, modifiers);
+			}
+			else
+				root.OnPointerExitedWindow();
+		}
+		catch (Exception ex)
+		{
+			ImpellerDiagnostics.ReportUnhandled("hover", ex);
 		}
 	}
 

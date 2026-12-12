@@ -55,6 +55,25 @@ public sealed class ImpellerRoot : ImpellerView
 	/// <summary>The MAUI window shown here.</summary>
 	public IWindow? VirtualWindow { get; set; }
 
+	RenderColor? _statusBarColor;
+
+	/// <summary>
+	/// The color a page's navigation bar draws in the part of it under the system status bar, set by a host whose
+	/// native MAUI apps color that strip (Android: the theme's colorPrimary, the AppBarLayout's background). A flyout
+	/// and its scrim cover it, as they cover the native app bar; a page without a navigation bar shows its own content.
+	/// </summary>
+	public RenderColor? StatusBarColor
+	{
+		get => _statusBarColor;
+		set
+		{
+			if (_statusBarColor == value)
+				return;
+			_statusBarColor = value;
+			InvalidateVisual();
+		}
+	}
+
 	public ImpellerView? FocusedView { get; private set; }
 
 	/// <summary>True after keyboard navigation, false after a click: controls draw focus rings only when it is set.</summary>
@@ -548,20 +567,7 @@ public sealed class ImpellerRoot : ImpellerView
 		var width = Math.Max(1, (int)Math.Ceiling(Width * scale));
 		var height = Math.Max(1, (int)Math.Ceiling(Height * scale));
 
-		if (!contentPreserved || !ImpellerRenderDebug.DamageTracking || scale != _paintedScale || Frame.Size != _paintedSize || _paintedFontGeneration != ImpellerFonts.Generation)
-			_fullDamage = true;
-		_paintedScale = scale;
-		_paintedSize = Frame.Size;
-		_paintedFontGeneration = ImpellerFonts.Generation;
-
-		UpdatePaintRects();
-		_damage.Full |= _fullDamage;
-		_fullDamage = false;
-		if (_damage.Trace is not null)
-			Console.Error.WriteLine($"[impeller-damage-trace] {(_damage.Full ? "full" : _damage.Describe())}");
-		var nodes = _damage.NodeCount;
-		var rects = _damage.Resolve(scale, width, height);
-		_damage.Reset();
+		var rects = CollectDamage(scale, width, height, contentPreserved, out var nodes);
 
 		// IMPELLER_DEBUG_DAMAGE: the tints of earlier frames are repainted away along with this frame's damage (but only
 		// this frame's damage gets a new tint).
@@ -599,7 +605,33 @@ public sealed class ImpellerRoot : ImpellerView
 		return result;
 	}
 
-	/// <summary>Draws the window (<paramref name="rects"/> null) or each damaged rectangle, clipped to it.</summary>
+	/// <summary>
+	/// The paint pass without the drawing: what the next frame repaints, in device pixels (null: the whole window), and
+	/// the nodes visited. Needs no canvas, so the damage a change causes (a focus ring moving) can be checked without a GPU.
+	/// </summary>
+	internal RenderRectI[]? CollectDamage(double scale, int width, int height, bool contentPreserved, out int nodes)
+	{
+		if (!contentPreserved || !ImpellerRenderDebug.DamageTracking || scale != _paintedScale || Frame.Size != _paintedSize || _paintedFontGeneration != ImpellerFonts.Generation)
+			_fullDamage = true;
+		_paintedScale = scale;
+		_paintedSize = Frame.Size;
+		_paintedFontGeneration = ImpellerFonts.Generation;
+
+		UpdatePaintRects();
+		_damage.Full |= _fullDamage;
+		_fullDamage = false;
+		if (_damage.Trace is not null)
+			Console.Error.WriteLine($"[impeller-damage-trace] {(_damage.Full ? "full" : _damage.Describe())}");
+		nodes = _damage.NodeCount;
+		var rects = _damage.Resolve(scale, width, height);
+		_damage.Reset();
+		return rects;
+	}
+
+	/// <summary>
+	/// Draws the window (<paramref name="rects"/> null) or each damaged rectangle, clipped to it. The scene is drawn
+	/// inside a save layer (<see cref="BeginAntialiasedLayer"/>) so that its edges are antialiased.
+	/// </summary>
 	internal void DrawDamage(ImpellerCanvas canvas, RenderRectI[]? rects, double scale, bool clearOutside)
 	{
 		var s = (float)scale;
@@ -611,9 +643,12 @@ public sealed class ImpellerRoot : ImpellerView
 			if (clearOutside)
 				canvas.Clear(background);
 			var save = canvas.Save();
+			var width = (float)Math.Ceiling(Width * s);
+			var height = (float)Math.Ceiling(Height * s);
+			BeginAntialiasedLayer(canvas, RenderRect.Create(width, height));
 			canvas.Scale(s);
 			canvas.DrawRect(Bounds.ToRenderRect(), new RenderPaint { Color = background });
-			foreach (var layer in Children)
+			foreach (var layer in DrawnLayers())
 				layer.Render(canvas, null);
 			canvas.RestoreToCount(save);
 			return;
@@ -626,13 +661,31 @@ public sealed class ImpellerRoot : ImpellerView
 			var device = RenderRect.Create(rect.Left, rect.Top, rect.Width, rect.Height);
 			canvas.ClipRect(device, RenderClipOperation.Intersect, antialias: false);
 			StartPass(canvas, device.Left, device.Top, background);
+			BeginAntialiasedLayer(canvas, device);
 			canvas.DrawRect(device, fill);
 			canvas.Scale(s);
 			var cull = new RenderRect(rect.Left / s, rect.Top / s, rect.Right / s, rect.Bottom / s);
-			foreach (var layer in Children)
+			foreach (var layer in DrawnLayers())
 				layer.Render(canvas, cull);
 			canvas.RestoreToCount(save);
 		}
+	}
+
+	static readonly RenderPaint s_layerReplace = new() { BlendMode = RenderBlendMode.Src };
+
+	/// <summary>
+	/// Opens a save layer over <paramref name="bounds"/> (device pixels) that replaces what's under it when restored.
+	/// Impeller antialiases paths only through MSAA, and only the render targets it makes for save layers are
+	/// multisampled (4x, on Metal and on OpenGL ES 3 / WebGL2): the root pass draws straight into the surface it's given,
+	/// and the surfaces the hosts draw into (the retained offscreen surface, snapshots) are single-sampled. Drawn there,
+	/// a rotated rectangle, a path or a stroke has stair-stepped edges. Drawn in a layer, the frame is rendered with
+	/// MSAA, resolved, and copied over the damaged area. Src keeps a translucent background from blending over the
+	/// pixels kept from the last frame.
+	/// </summary>
+	static void BeginAntialiasedLayer(ImpellerCanvas canvas, RenderRect bounds)
+	{
+		if (ImpellerRenderDebug.LayerAntialiasing)
+			canvas.SaveLayer(bounds, s_layerReplace);
 	}
 
 	/// <summary>
@@ -665,6 +718,23 @@ public sealed class ImpellerRoot : ImpellerView
 		}
 	}
 
+	/// <summary>
+	/// The layers a frame draws, bottom to top: all of them, or, while a full-window modal page covers the window
+	/// opaquely (its theme backdrop, <see cref="ImpellerView.CoversWindow"/>), that modal and what's above it only. The pages
+	/// under it can't show, so drawing them would be overdraw.
+	/// </summary>
+	internal IEnumerable<ImpellerView> DrawnLayers()
+	{
+		var modals = _modalLayer.Children;
+		var cover = -1;
+		for (var i = modals.Count - 1; i >= 0 && cover < 0; i--)
+		{
+			if (modals[i].CoversWindow && modals[i].Frame.Contains(Bounds))
+				cover = i;
+		}
+		return cover < 0 ? Children : modals.Skip(cover).Append(_overlayLayer);
+	}
+
 	/// <summary>Runs the paint pass over every layer: each node's painted area now, and the damage since last frame.</summary>
 	void UpdatePaintRects()
 	{
@@ -692,8 +762,11 @@ public sealed class ImpellerRoot : ImpellerView
 		var size = RenderRect.Create((float)Math.Ceiling(Width * s), (float)Math.Ceiling(Height * s));
 		using var canvas = new ImpellerCanvas(size);
 		canvas.Clear(ImpellerTheme.Current.Background);
+		// Antialiased like the frames hosts draw (the snapshot's offscreen surface is single-sampled too).
+		BeginAntialiasedLayer(canvas, size);
+		canvas.DrawRect(size, new RenderPaint { Color = ImpellerTheme.Current.Background });
 		canvas.Scale(s);
-		foreach (var layer in Children)
+		foreach (var layer in DrawnLayers())
 			layer.Render(canvas, null);
 		return canvas.EndRecording();
 	}
@@ -1044,6 +1117,8 @@ public sealed class ImpellerRoot : ImpellerView
 	/// </remarks>
 	ImpellerView? FindInterceptor(PointerState state, ImpellerView capture, Point position, ImpellerPointerEventArgs e)
 	{
+		if (capture.KeepsDrag)
+			return null;
 		var ancestors = new List<ImpellerView>();
 		var from = state.Target is { } target && capture.IsAncestorOf(target) ? target : capture;
 		for (var v = from.Parent; v is not null && v != this; v = v.Parent)
@@ -1118,12 +1193,23 @@ public sealed class ImpellerRoot : ImpellerView
 		ClearHover(e);
 	}
 
-	public bool OnPointerWheel(Point position, Vector2 delta, ImpellerKeyModifiers modifiers)
+	/// <summary>
+	/// A wheel or trackpad scroll. <paramref name="precise"/>: the device scrolls by pixels (a trackpad), so scroll views
+	/// may overscroll; <paramref name="phase"/>: where that gesture is, when the host knows.
+	/// </summary>
+	public bool OnPointerWheel(Point position, Vector2 delta, ImpellerKeyModifiers modifiers, bool precise = false, ImpellerWheelPhase phase = ImpellerWheelPhase.None)
 	{
 		UpdateLayout();
 		var target = HitTestActive(position);
-		var e = new ImpellerPointerEventArgs(0, position, ImpellerPointerDevice.Mouse, ImpellerPointerButtons.None, modifiers) { WheelDelta = delta };
-		return Bubble(target, e, static (v, args) => v.RaisePointerWheel(args)) is not null;
+		var e = new ImpellerPointerEventArgs(0, position, ImpellerPointerDevice.Mouse, ImpellerPointerButtons.None, modifiers) { WheelDelta = delta, WheelPrecise = precise, WheelPhase = phase };
+		var scrolled = Bubble(target, e, static (v, args) => v.RaisePointerWheel(args)) is not null;
+		// The content moved under a still pointer: what it hovers changes with it (a list's rows).
+		if (scrolled && _pointers.Count == 0)
+		{
+			UpdateLayout();
+			UpdateHover(position, new ImpellerPointerEventArgs(0, position, ImpellerPointerDevice.Mouse, ImpellerPointerButtons.None, modifiers));
+		}
+		return scrolled;
 	}
 
 	/// <summary>Raises an event on <paramref name="target"/> and its ancestors until one handles it; returns that node.</summary>
