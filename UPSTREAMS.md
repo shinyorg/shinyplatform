@@ -23,9 +23,9 @@ merge, by patch or by hand.
 | `libs/firebase` | [shinyorg/firebase](https://github.com/shinyorg/firebase) | `main` | `e21cbbe91030549c02a6cfd05496fc75dda7e469` | 2026-12-02 | Remove the Firestore emulator samples |
 | `libs/health` | [shinyorg/Health](https://github.com/shinyorg/Health) | `main` | `7006d344887f64e8fe828ca0751a7062c04a4b3f` | 2026-11-29 | Updates |
 | `libs/httpserver` | [shinyorg/httpserver](https://github.com/shinyorg/httpserver) | `main` | `d99d08035d9a58a0fb3a703fbff5b4a7aa45e698` | 2026-12-10 | Read mediator [Body] contracts the way the client sends them; target net11.0 |
-| `libs/hubs` | [shinyorg/hubs](https://github.com/shinyorg/hubs) | `main` | `88c689f99c0cdba15647f99058e53c49e6b20592` | 2026-12-09 | Tests: wait on the process clock, not the wall clock |
+| `libs/hubs` | [shinyorg/hubs](https://github.com/shinyorg/hubs) | `main` | `d2e31b3fc037c3f7e0490818f21a51a9b03b584b` | 2026-12-13 | Http: Server-Sent Events fallback for hubs served on an app's own server |
 | `libs/localizegen` | [shinyorg/localizegen](https://github.com/shinyorg/localizegen) | `main` | `e4e0ba4e548f5709091f76b14687f86443e04792` | 2026-11-13 | Update README.md |
-| `libs/mauiplatforms` | [shinyorg/mauiplatforms](https://github.com/shinyorg/mauiplatforms) | `main` | `0ef9b7f0ff14abf61bbfad3c5080909a7ceb5956` | 2026-12-11 | Overscroll (Skia, Impeller, Maui.Graphics): a trackpad stretches only a little past the edge |
+| `libs/mauiplatforms` | [shinyorg/mauiplatforms](https://github.com/shinyorg/mauiplatforms) | `main` | `b24639a99a088636080428b71d9920798e4b435a` | 2026-12-13 | Updates |
 | `libs/mauishell` | [shinyorg/mauishell](https://github.com/shinyorg/mauishell) | `main` | `e285580fac9ce9c8dbd11cd0d1a3a817c79f62cf` | 2026-11-24 | Generator: trim-safe AI tools, nullable optional reference parameters; docs: AI extensions are opt-in |
 | `libs/mediator` | [shinyorg/mediator](https://github.com/shinyorg/mediator) | `main` | `5469dd35b13da727afd6dbba1e6a5c5ae12e2afe` | 2026-12-10 | HTTP contracts: records, value formatting, diagnostics; OpenAPI enums/decimal/byte[]; Blazor JS initializer |
 | `libs/msbuildpermissions` | [shinyorg/msbuildpermissions](https://github.com/shinyorg/msbuildpermissions) | `main` | `e8e25d2b54aabb7c0e3405abaa74c730c9c476c5` | 2026-03-25 | Update Shiny.Permissions.MSBuild.slnx |
@@ -33,10 +33,10 @@ merge, by patch or by hand.
 | `libs/obd` | [shinyorg/obd](https://github.com/shinyorg/obd) | `main` | `c47fd117ca6f7d53df9d3272e9c006b5aff2b803` | 2026-11-24 | Updates |
 | `libs/pushextensions` | [shinyorg/pushextensions](https://github.com/shinyorg/pushextensions) | `main` | `c325f46adcbde8df2aede62e96d026b71a1d242d` | 2026-10-26 | Add cross-platform notification images |
 | `libs/recogintelligence` | [shinyorg/recogintelligence](https://github.com/shinyorg/recogintelligence) | `main` | `8ce66845d40ae312027b7a3dae57eecc797116a2` | 2026-12-04 | Target .NET 11 and update to the latest packages |
-| `libs/shiny` | [shinyorg/shiny](https://github.com/shinyorg/shiny) | `main` | `0a3690c2fd713805c96cd8a0584f0fb949a8bfd1` | 2026-12-11 | Fix browser interop in trimmed Blazor apps (Gamepad, BLE, HTTP Transfers) and add trim tests |
+| `libs/shiny` | [shinyorg/shiny](https://github.com/shinyorg/shiny) | `main` | `6adb26a50a9b36431601ba5e8b9e83a2ef6106ff` | 2026-12-14 | Discovery: managed mDNS publishing no longer mistakes its own probe for a rival |
 | `libs/speech` | [shinyorg/speech](https://github.com/shinyorg/speech) | `main` | `8c7a86373e71fcbf1de06bb6aba45b59a2872f5d` | 2026-12-10 | Restart Apple audio after route changes |
-| `docs` | [shinyorg/documentation](https://github.com/shinyorg/documentation) | `main` | `be8cb03358618645152d0fb48c2a38c3e24aea2a` | 2026-12-11 | Updates |
-| `skills` | [shinyorg/skills](https://github.com/shinyorg/skills) | `main` | `512401f190d8c64d9725c96fdfdcc5eb9afc7fe9` | 2026-12-11 | Merge pull request #542 from shinyorg/update-skills-actors |
+| `docs` | [shinyorg/documentation](https://github.com/shinyorg/documentation) | `main` | `9cf51a086a90c650905fd4572cca628b3aa64057` | 2026-12-14 | Updates |
+| `skills` | [shinyorg/skills](https://github.com/shinyorg/skills) | `main` | `b42595cd7c902f6e09f56757c172b66f6da76bca` | 2026-12-12 | Merge pull request #546 from shinyorg/update-skills-controls-main |
 
 Notes:
 
@@ -67,9 +67,9 @@ Notes:
   `mauiplatforms.impeller.build.slnf` / `mauiplatforms.impeller.slnf`, and `web-samples.yml` is
   `mauiplatforms-web-samples.yml` (publishing to `samples/mauiplatforms` through `_pages-publish.yml`).
 
-## Pending upstream (checked 2026-12-11)
+## Pending upstream (checked 2026-12-14)
 
-Nothing: every folder is synced through its row above. Left out on purpose: shinyorg/documentation's `AGENTS.md` (a
+Nothing: every folder is synced through its row above. shinyorg/skills' #546 (controls' camera skill) already came in with controls `b52b763f`. Left out on purpose: shinyorg/documentation's `AGENTS.md` (a
 copy of its `CLAUDE.md`, which [.agents/docs.md](.agents/docs.md) covers here) and extensions' `version.json` bump.
 When you check again and find newer upstream commits, list here what's left and why.
 
