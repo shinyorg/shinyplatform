@@ -1,1 +1,0 @@
-import{t as e}from"./preload-helper.C_TS3VOc.js";var t=document.modelContext??navigator.modelContext;t&&typeof t.registerTool==`function`&&e(async()=>{let{registerWebMCPTools:e}=await import(`./webmcp.B6a0gOXb.js`);return{registerWebMCPTools:e}},[]).then(({registerWebMCPTools:e})=>e(t));
