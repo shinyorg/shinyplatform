@@ -35,7 +35,7 @@ merge, by patch or by hand.
 | `libs/recogintelligence` | [shinyorg/recogintelligence](https://github.com/shinyorg/recogintelligence) | `main` | `8ce66845d40ae312027b7a3dae57eecc797116a2` | 2026-12-04 | Target .NET 11 and update to the latest packages |
 | `libs/shiny` | [shinyorg/shiny](https://github.com/shinyorg/shiny) | `main` | `6adb26a50a9b36431601ba5e8b9e83a2ef6106ff` | 2026-12-14 | Discovery: managed mDNS publishing no longer mistakes its own probe for a rival |
 | `libs/speech` | [shinyorg/speech](https://github.com/shinyorg/speech) | `main` | `8c7a86373e71fcbf1de06bb6aba45b59a2872f5d` | 2026-12-10 | Restart Apple audio after route changes |
-| `docs` | [shinyorg/documentation](https://github.com/shinyorg/documentation) | `main` | `9cf51a086a90c650905fd4572cca628b3aa64057` | 2026-12-14 | Updates |
+| `docs` | [shinyorg/documentation](https://github.com/shinyorg/documentation) | `main` | `548a7b78c4de860d95bd2ae8fcb97b3bc0a3ca49` | 2026-12-14 | Release notes: Shiny 7.3.2 dated, with its Network Discovery fix; Universal Hubs 3.2.2 |
 | `skills` | [shinyorg/skills](https://github.com/shinyorg/skills) | `main` | `b42595cd7c902f6e09f56757c172b66f6da76bca` | 2026-12-12 | Merge pull request #546 from shinyorg/update-skills-controls-main |
 
 Notes:
