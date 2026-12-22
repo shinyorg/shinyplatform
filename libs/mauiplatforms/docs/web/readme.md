@@ -204,6 +204,16 @@ and bottom tabs, back button behavior), modal pages (full-window, or centered di
 `WebPage.SetModalPresentationStyle`, mirroring the GTK backend's `GtkPage`), DisplayAlert /
 DisplayActionSheet / DisplayPromptAsync.
 
+**Page transitions:** navigation animates as on iOS and Android. A page pushed on a NavigationPage or
+a Shell section slides in from the right over the previous page, which shifts a little to the left and
+fades; a pop slides the top page back out to the right. Full-window modal pages slide up from the bottom
+and back down when popped, and dialog modals fade in and out over their backdrop. Right-to-left windows
+(`FlowDirection.RightToLeft`) mirror the slide. `PushAsync`, `PopAsync`, `PushModalAsync` and
+`PopModalAsync` complete once the animation has ended; pass `animated: false`, or turn on the
+operating system's reduce-motion setting (`prefers-reduced-motion`), and pages change at once. The page
+leaving takes no input while it animates, and neither does the navigation bar. Switching tabs, flyout
+items or Shell items doesn't animate.
+
 **Browser Back and Forward:** the browser's Back button (and the back gesture of mobile browsers)
 steps back through the app the way Android's Back button does. An open popover flyout closes, and
 otherwise `IWindow.BackButtonClicked` runs, so the top modal pops, NavigationPage and Shell pop,
@@ -266,14 +276,35 @@ Image (file, URI, stream, font glyph), BoxView, Rectangle/Ellipse/Line/Path/Poly
 Border, Frame, ScrollView (ScrollToAsync, Scrolled), CollectionView (templates, selectors,
 grouping, header/footer, empty view, linear/grid, selection + `Selected` visual state, scroll
 events, RemainingItemsThreshold, ScrollTo), CarouselView + IndicatorView, GraphicsView,
-WebView, RefreshView, SwipeView (drag or `Open`/`Close` reveals its items), ContentView/ControlTemplate, all layouts.
+WebView, RefreshView (pull to refresh), SwipeView (drag or `Open`/`Close` reveals its items; `SwipeTransitionMode`
+Reveal and Drag), ContentView/ControlTemplate, all layouts.
 
 **Common view properties:** background (solid/gradient), opacity, visibility, IsEnabled,
 shadow, clip (any geometry via `clip-path`), transforms and anchors, z-index, flow direction,
 input transparency, tooltips, semantics (`aria-*`), AutomationId (`data-automation-id`),
 focus, VisualStateManager (PointerOver, Focused, Disabled, Selected).
 
-**Gestures:** Tap (taps required, primary/secondary), Pan, Swipe, Pointer.
+**Gestures:** Tap (taps required, primary/secondary), Pan, Swipe, Pointer, Pinch, Drag and Drop.
+
+- **Pinch:** two touches on the view, a trackpad pinch (Ctrl + wheel in Chromium and Firefox, gesture events in
+  Safari) or Ctrl + mouse wheel. `PinchGestureUpdatedEventArgs.Scale` is the change since the last update, as on the
+  native platforms, and `ScaleOrigin` is the center as a fraction of the view. A pinch cancels a pan in progress on the
+  same view. A view with a pinch (or pan) takes every touch on it: the page doesn't scroll or zoom under it.
+- **Drag and drop:** a mouse or pen drag starts once the pointer moves a few pixels; a touch drag after the finger is
+  held still for half a second (a quicker move scrolls the list instead). A translucent copy of the view follows the
+  pointer. `DragOver`/`DragLeave`/`Drop` go to the nearest view under the pointer whose `DropGestureRecognizer` has
+  `AllowDrop`, and `DropCompleted` to the source; Escape cancels. `DragOver`'s `AcceptedOperation = None` refuses
+  the drop.
+- **Dropping from outside the page:** a view with a `DropGestureRecognizer` also takes files from the desktop and text
+  or links from other apps. The text is in `e.Data.GetTextAsync()`; files are in
+  `e.Data.Properties["Files"]` (`WebDroppedFile.PropertyKey`) as a list of `WebDroppedFile` (`FileName`,
+  `ContentType`, `Size`, `OpenReadAsync()`: a browser gives a dropped file no path).
+- **Pull to refresh:** a downward drag that starts while the content under it is scrolled to its top pulls the
+  content down; let go past the threshold and `IsRefreshing` turns true (which runs `Command` and raises
+  `Refreshing`). Works with touch, pen and mouse; `IsEnabled` and `IsRefreshEnabled` turn it off.
+- **SwipeView's `SwipeTransitionMode`:** MAUI only reads it on iOS and Android (as a platform-specific), so the web
+  backend honors those: `ios:SwipeView.SwipeTransitionMode="Drag"` (or the Android one) slides the items in with the
+  content instead of uncovering them in place.
 
 **Essentials** (`UseWebEssentials()`):
 
@@ -611,8 +642,7 @@ for its `Microsoft.Maui.Controls` reference, so the app doesn't see a package do
   the browser's find-in-page doesn't see the rest. Rows that haven't been scrolled to have an
   estimated height until they are measured.
 - **ListView and TableView** (obsolete) render a placeholder.
-- **Not yet:** pull-to-refresh, PinchGestureRecognizer, drag & drop,
-  BlazorWebView.
+- **Not yet:** BlazorWebView.
 - **Keyboard accelerators** the browser keeps for itself (new window, new tab, close tab, switching
   tabs) never reach the page.
 - **.NET MAUI's platform-neutral Essentials:** `Permissions.*` throws `NotImplementedInReferenceAssemblyException`,

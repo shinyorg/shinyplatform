@@ -67,12 +67,17 @@ public sealed class AppleCanvas : IMgPlatformCanvas
 			cache = new FontCache();
 			typeface.PlatformTypeface = cache;
 			var data = typeface.Data;
-			// The bytes live in native memory as long as the app: the provider reads them in place.
+			// The bytes live as long as the app (mapped from the font file, or native memory): the provider reads them in
+			// place. CGDataProvider(IntPtr, int) would copy them, the whole file for each typeface (7.5 MB for San Francisco).
 			fixed (byte* pointer = data)
 			{
-				using var provider = new CGDataProvider((nint)pointer, data.Length);
+				using var bytes = NSData.FromBytesNoCopy((nint)pointer, (nuint)data.Length, false);
+				using var provider = new CGDataProvider(bytes);
 				cache.Font = CGFont.CreateFromProvider(provider);
 			}
+			// CoreGraphics can't read a face copied out of a system collection (PingFang): the system's font of the same
+			// name is that face, so its glyph IDs are the ones HarfBuzz shaped.
+			cache.Font ??= AppleSystemFonts.CreateCGFont(typeface);
 			if (cache.Font is null)
 				Console.Error.WriteLine($"[maui-graphics] CoreGraphics can't read the font '{typeface.FamilyName}': its glyphs are drawn as outlines.");
 			cache.Descriptor = VariationDescriptor(typeface);

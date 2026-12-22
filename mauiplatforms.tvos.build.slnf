@@ -1,0 +1,9 @@
+{
+  "solution": {
+    "path": "shinyplatform.slnx",
+    "projects": [
+      "libs\\mauiplatforms\\src\\Platform.Maui.Essentials.TvOS\\Platform.Maui.Essentials.TvOS.csproj",
+      "libs\\mauiplatforms\\src\\Platform.Maui.TvOS\\Platform.Maui.TvOS.csproj"
+    ]
+  }
+}

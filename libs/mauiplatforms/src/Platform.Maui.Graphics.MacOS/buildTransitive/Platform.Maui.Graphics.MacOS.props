@@ -22,7 +22,7 @@
     <MgPortablePackage Include="Shiny.Maui.Controls.Diagram" />
     <MgPortablePackage Include="Shiny.Gamepad" />
     <!-- Their macOS builds carry AVFoundation NSView handlers for the AppKit backend; the portable builds take the
-         backend's Mg adapters (Shiny.Maui.Controls.Camera.Mg / .MediaElement.Mg). -->
+         drawn adapters (Shiny.Maui.Controls.Camera.Drawn / .MediaElement.Drawn). -->
     <MgPortablePackage Include="Shiny.Maui.Controls.Camera" />
     <MgPortablePackage Include="Shiny.Maui.Controls.MediaElement" />
     <MgPortablePackage Include="Shiny.Maui.Controls.Analysis" />
@@ -30,4 +30,12 @@
          backend's camera adapter reads back. -->
     <MgPortablePackage Include="Shiny.Maui.Controls.Analysis.Barcode" />
   </ItemGroup>
+
+  <!--
+    .NET Hot Reload (dotnet watch, or an IDE) in Debug builds: .NET 11's default registrar (trimmable-static) refuses it,
+    so Debug builds use partial-static, the default before .NET 11. Release builds keep the default.
+  -->
+  <PropertyGroup Condition="'$(Configuration)' != 'Release' and '$(Registrar)' == ''">
+    <Registrar>partial-static</Registrar>
+  </PropertyGroup>
 </Project>

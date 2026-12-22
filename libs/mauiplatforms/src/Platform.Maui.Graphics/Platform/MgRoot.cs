@@ -49,6 +49,13 @@ public sealed class MgRoot : MgView
 
 	public IMgWindowHost Host { get; }
 
+	/// <summary>
+	/// Device pixels of a grid that a partial frame of <see cref="RenderFrameRetained"/> repaints in whole cells of (0, the
+	/// default: no grid). A host that keeps the window in tiles, each redrawn whole when it changes (the iOS host's tile
+	/// views), sets its tile size: every tile the damage touches is then painted in full.
+	/// </summary>
+	public int DamageGrid { get; set; }
+
 	/// <summary>The window's menu bar (Page.MenuBarItems), above the content when it has items.</summary>
 	public Controls.MgMenuBarView MenuBar { get; } = new() { IsVisible = false };
 
@@ -91,7 +98,9 @@ public sealed class MgRoot : MgView
 	/// <summary>True when a modal page or an overlay above <paramref name="view"/>'s layer covers the window (platform views hide then).</summary>
 	public bool IsCovered(MgView view)
 	{
-		if (_overlayLayer.Children.Count > 0)
+		// Only what overlays the view hides it: a tooltip across the window doesn't blank a web view it isn't over.
+		var area = view.BoundsInRoot();
+		if (_overlayLayer.Children.Any(o => o is not MgOverlay overlay || overlay.Covers(area)))
 			return true;
 		if (_modals.Count == 0)
 			return false;
@@ -148,6 +157,9 @@ public sealed class MgRoot : MgView
 	}
 
 	/// <summary>Shows a node above everything (a dialog, a menu). It lays itself out in <see cref="MgOverlay.Layout"/>.</summary>
+	/// <summary>The overlays shown over the window's content (menus, tooltips, toasts), the one shown first first.</summary>
+	public IReadOnlyList<MgOverlay> Overlays => _overlayLayer.Children.OfType<MgOverlay>().ToList();
+
 	public void ShowOverlay(MgOverlay overlay)
 	{
 		_restoreFocus[overlay] = FocusedView;
@@ -292,6 +304,9 @@ public sealed class MgRoot : MgView
 		foreach (var state in _pointers.Values.Where(s => s.Capture == view))
 			state.Capture = null;
 		_hoverChain.Remove(view);
+		// A view that goes away under the pointer gets no PointerExited: its tooltip would stay up for good.
+		var tips = _overlayLayer.Children.OfType<Controls.MgToolTip>().Where(t => t.Owner == view).ToList();
+		tips.ForEach(HideOverlay);
 	}
 
 	// ── Invalidation and frames ─────────────────────────────────────────────
@@ -306,13 +321,32 @@ public sealed class MgRoot : MgView
 		RequestFrame();
 	}
 
+	/// <summary>
+	/// Drops every node's recorded picture and redraws the whole window: after a hot reload, drawing code may have changed
+	/// without any node invalidating.
+	/// </summary>
+	internal void DropRecordedPictures()
+	{
+		PictureGeneration++;
+		InvalidateVisual();
+	}
+
+	/// <summary>Counts the frames painted: the picture cache's clock.</summary>
+	internal int FrameNumber { get; private set; }
+
+	/// <summary>Bumped when every node's recorded picture must be dropped (a new scale, fonts loaded).</summary>
+	internal int PictureGeneration { get; private set; }
+
 	/// <summary>A node's drawing changed: damage it in the next frame.</summary>
 	internal void InvalidateView(MgView view)
 	{
 		if (view == this)
 			_fullDamage = true;
 		else
+		{
 			view.PaintDirty = true;
+			view.MarkContentDirty();
+		}
 		RequestFrame();
 	}
 
@@ -562,11 +596,16 @@ public sealed class MgRoot : MgView
 	/// </summary>
 	MgFrameDamage Paint(MgCanvas canvas, bool contentPreserved, bool clearOutside)
 	{
-		var started = MgFrameStats.Enabled ? Stopwatch.GetTimestamp() : 0;
+		var timed = MgFrameStats.Enabled || MgFrameStats.SceneFrameObserver is not null;
+		var started = timed ? Stopwatch.GetTimestamp() : 0;
 		var scale = Host.Scale;
 		var width = Math.Max(1, (int)Math.Ceiling(Width * scale));
 		var height = Math.Max(1, (int)Math.Ceiling(Height * scale));
 
+		FrameNumber++;
+		// Nodes can draw differently at another scale or with other fonts loaded, without invalidating: re-record.
+		if (scale != _paintedScale || _paintedFontGeneration != MgFonts.Generation)
+			PictureGeneration++;
 		if (!contentPreserved || !MgRenderDebug.DamageTracking || scale != _paintedScale || Frame.Size != _paintedSize || _paintedFontGeneration != MgFonts.Generation)
 			_fullDamage = true;
 		_paintedScale = scale;
@@ -579,7 +618,7 @@ public sealed class MgRoot : MgView
 		if (_damage.Trace is not null)
 			Console.Error.WriteLine($"[mg-damage-trace] {(_damage.Full ? "full" : _damage.Describe())}");
 		var nodes = _damage.NodeCount;
-		var rects = _damage.Resolve(scale, width, height);
+		var rects = _damage.Resolve(scale, width, height, DamageGrid);
 		_damage.Reset();
 
 		// MG_DEBUG_DAMAGE: the tints of earlier frames are repainted away along with this frame's damage (but only
@@ -610,7 +649,7 @@ public sealed class MgRoot : MgView
 			}
 		}
 
-		if (MgFrameStats.Enabled)
+		if (timed)
 		{
 			var coverage = rects is null ? 1 : rects.Sum(r => (double)r.Width * r.Height) / ((double)width * height);
 			MgFrameStats.RecordFrame(this, Stopwatch.GetElapsedTime(started).TotalMilliseconds, drawn, nodes, result, coverage);
@@ -631,8 +670,11 @@ public sealed class MgRoot : MgView
 			var save = canvas.Save();
 			canvas.Scale(s);
 			canvas.DrawRect(Bounds.ToRenderRect(), new RenderPaint { Color = background });
+			// Culled to the window: nodes the paint pass found off screen (rows scrolled away) are skipped here, not
+			// drawn and clipped away by the renderer.
+			var window = Bounds.ToRenderRect();
 			foreach (var layer in DrawnLayers())
-				layer.Render(canvas, null);
+				layer.Render(canvas, window);
 			canvas.RestoreToCount(save);
 			return;
 		}
@@ -939,6 +981,7 @@ public sealed class MgRoot : MgView
 		public MgView? Target;
 		public bool Intercepted;
 		public List<(MgView Node, Action<MgPointerEventArgs> Released)>? Watchers;
+		public List<Action>? EndWatchers;
 	}
 
 	/// <summary>
@@ -951,6 +994,31 @@ public sealed class MgRoot : MgView
 	{
 		if (_pointers.TryGetValue(pointerId, out var state))
 			(state.Watchers ??= new()).Add((node, released));
+	}
+
+	/// <summary>
+	/// Calls <paramref name="ended"/> once when pointer <paramref name="pointerId"/> stops being a press: it lifts, it is
+	/// canceled, or a view takes the drag over (a scroll view, a swipe, a pan). For views that arm something on a press
+	/// without capturing it, such as a long press: the press is usually captured by another view (the one under it, or
+	/// an ancestor that handles taps), and only that one hears the release or the cancel.
+	/// </summary>
+	public void WatchPointerEnd(long pointerId, Action ended)
+	{
+		if (_pointers.TryGetValue(pointerId, out var state))
+			(state.EndWatchers ??= new()).Add(ended);
+		else
+			ended();
+	}
+
+	/// <summary>Tells the press's end watchers it is over (once).</summary>
+	static void EndPress(PointerState state)
+	{
+		var watchers = state.EndWatchers;
+		state.EndWatchers = null;
+		if (watchers is null)
+			return;
+		foreach (var ended in watchers)
+			ended();
 	}
 
 	MgView? HitTestActive(Point position)
@@ -995,19 +1063,33 @@ public sealed class MgRoot : MgView
 		if (button == MgPointerButtons.Primary || device != MgPointerDevice.Mouse)
 			Focus(focusTarget);
 
-		// Ancestors see the press first (a scroll view notes where a drag may start).
+		// Ancestors see the press first (a scroll view notes where a drag may start), outermost first. One may claim it
+		// (Handled): a gliding scroll view stopped by the touch, which is then its own and never reaches the views
+		// under the finger (no tap, no long press), as on iOS and Android.
 		var ancestors = new List<MgView>();
 		for (var v = target?.Parent; v is not null && v != this; v = v.Parent)
 			ancestors.Add(v);
-		for (var i = ancestors.Count - 1; i >= 0; i--)
+		MgView? claimant = null;
+		for (var i = ancestors.Count - 1; i >= 0 && claimant is null; i--)
 		{
 			e.Position = ancestors[i].FromRoot(position);
 			ancestors[i].RaisePreviewPointerPressed(e);
+			if (e.Handled)
+				claimant = ancestors[i];
 		}
 		SetShowFocusRings(false);
 
 		var state = new PointerState { Target = target };
+		// A press under the same id that never ended (a lost release) ends now.
+		if (_pointers.TryGetValue(id, out var previous))
+			EndPress(previous);
 		_pointers[id] = state;
+		if (claimant is not null)
+		{
+			state.Capture = claimant;
+			state.Intercepted = true;
+			return true;
+		}
 		var handler = Bubble(target, e, static (v, args) => v.RaisePointerPressed(args));
 		state.Capture = handler ?? target;
 		if (state.Capture is { } captured && captured.IsEffectivelyEnabled)
@@ -1037,6 +1119,8 @@ public sealed class MgRoot : MgView
 						capture.Invalidate();
 					state.Capture = capture = interceptor;
 					state.Intercepted = true;
+					// No longer a press on what was under it: a long press armed there stands down.
+					EndPress(state);
 				}
 			}
 
@@ -1115,6 +1199,8 @@ public sealed class MgRoot : MgView
 				released(e);
 			}
 		}
+		if (state is not null)
+			EndPress(state);
 		if (device == MgPointerDevice.Mouse)
 			UpdateHover(position, e);
 		else
@@ -1132,6 +1218,8 @@ public sealed class MgRoot : MgView
 			if (capture.DrawsPointerState)
 				capture.Invalidate();
 		}
+		if (state is not null)
+			EndPress(state);
 	}
 
 	/// <summary>The pointer left the window.</summary>
@@ -1239,6 +1327,16 @@ public sealed class MgRoot : MgView
 	public bool OnKeyDown(string key, MgKeyModifiers modifiers, bool isRepeat = false, string? code = null)
 	{
 		var e = new MgKeyEventArgs(key, modifiers, isRepeat) { Code = code };
+		// An open menu has the keyboard first, as a native one does: Escape closes it rather than doing what the app
+		// maps Escape to (closing the page under it, and leaving the menu open over the next one).
+		if (_overlayLayer.Children.OfType<Controls.MgMenu>().LastOrDefault() is { } menu)
+		{
+			menu.RaiseKeyDown(e);
+			if (!e.Handled && key == "Escape" && menu.DismissOnEscape())
+				e.Handled = true;
+			if (e.Handled)
+				return true;
+		}
 		PreviewKeyDown?.Invoke(this, e);
 		if (e.Handled)
 			return true;
@@ -1319,6 +1417,9 @@ public abstract class MgOverlay : MgView
 	public virtual bool IsModal => true;
 
 	public abstract void Layout(Size windowSize);
+
+	/// <summary>Whether this overlay is drawn over <paramref name="area"/> (window units): a platform view there is hidden.</summary>
+	public virtual bool Covers(Rect area) => true;
 
 	/// <summary>The window less its unsafe bands (status bar, home indicator): where a popup's card stays.</summary>
 	protected Rect SafeBounds(Size windowSize) => Root is { } root ? MgSafeArea.Inner(windowSize, root.SafeAreaInsets) : new Rect(Point.Zero, windowSize);

@@ -1,0 +1,17 @@
+{
+  "solution": {
+    "path": "shinyplatform.slnx",
+    "projects": [
+      "libs\\mauiplatforms\\src\\Shiny.Maui.Controls.Camera.Drawn\\Shiny.Maui.Controls.Camera.Drawn.csproj",
+      "libs\\mauiplatforms\\src\\Shiny.Maui.Controls.Camera.Web\\Shiny.Maui.Controls.Camera.Web.csproj",
+      "libs\\mauiplatforms\\src\\Shiny.Maui.Controls.Drawn\\Shiny.Maui.Controls.Drawn.csproj",
+      "libs\\mauiplatforms\\src\\Shiny.Maui.Controls.MediaElement.Drawn\\Shiny.Maui.Controls.MediaElement.Drawn.csproj",
+      "libs\\mauiplatforms\\src\\Shiny.Maui.Controls.MediaElement.Web\\Shiny.Maui.Controls.MediaElement.Web.csproj",
+      "libs\\mauiplatforms\\src\\Shiny.Maui.Controls.Office.Skia\\Shiny.Maui.Controls.Office.Skia.csproj",
+      "libs\\mauiplatforms\\src\\Shiny.Maui.Controls.Office.Web\\Shiny.Maui.Controls.Office.Web.csproj",
+      "libs\\mauiplatforms\\src\\Shiny.Maui.Controls.TvOS\\Shiny.Maui.Controls.TvOS.csproj",
+      "libs\\mauiplatforms\\src\\Shiny.Maui.Controls.TvOS.TopShelf\\Shiny.Maui.Controls.TvOS.TopShelf.csproj",
+      "libs\\mauiplatforms\\src\\Shiny.Maui.Controls.Web\\Shiny.Maui.Controls.Web.csproj"
+    ]
+  }
+}

@@ -209,7 +209,10 @@ html, body {
 /* SwipeView: the content's surface slides aside to reveal the swipe items behind it. Dragging the
    surface must not select its text; editable controls inside it stay selectable, and so does
    everything outside it. */
-.maui-swipe-view { overflow: hidden; isolation: isolate; }
+/* The items show only in the strip the surface has moved away from, so they are uncovered as it slides even when
+   the content has no background: their clip follows --maui-swipe-offset, which eases with the surface. */
+@property --maui-swipe-offset { syntax: '<length>'; inherits: true; initial-value: 0px; }
+.maui-swipe-view { overflow: hidden; isolation: isolate; transition: --maui-swipe-offset 0.22s ease-out; }
 .maui-swipe-surface {
     position: absolute;
     inset: 0;
@@ -220,8 +223,19 @@ html, body {
     -webkit-touch-callout: none;
 }
 .maui-swipe-surface :is(input, textarea, [contenteditable]:not([contenteditable="false"])) { user-select: text; -webkit-user-select: text; }
-.maui-swipe-view.maui-swiping > .maui-swipe-surface { transition: none; }
+.maui-swipe-view.maui-swiping, .maui-swipe-view.maui-swiping > .maui-swipe-surface { transition: none; }
 .maui-swipe-items { position: absolute; inset: 0; }
+.maui-swipe-items[data-side="left"] { clip-path: inset(0 calc(100% - var(--maui-swipe-offset)) 0 0); }
+.maui-swipe-items[data-side="right"] { clip-path: inset(0 0 0 calc(100% + var(--maui-swipe-offset))); }
+.maui-swipe-items[data-side="top"] { clip-path: inset(0 0 calc(100% - var(--maui-swipe-offset)) 0); }
+.maui-swipe-items[data-side="bottom"] { clip-path: inset(calc(100% + var(--maui-swipe-offset)) 0 0 0); }
+/* SwipeTransitionMode.Drag: the items slide in from the edge with the content instead of being uncovered in place.
+   The panel moves by the surface's offset less the items' extent, and stops once they are all in. */
+.maui-swipe-drag > .maui-swipe-items { clip-path: none; }
+.maui-swipe-drag > .maui-swipe-items[data-side="left"] { translate: calc(min(var(--maui-swipe-offset), var(--maui-swipe-extent)) - var(--maui-swipe-extent)) 0; }
+.maui-swipe-drag > .maui-swipe-items[data-side="right"] { translate: calc(max(var(--maui-swipe-offset), -1 * var(--maui-swipe-extent)) + var(--maui-swipe-extent)) 0; }
+.maui-swipe-drag > .maui-swipe-items[data-side="top"] { translate: 0 calc(min(var(--maui-swipe-offset), var(--maui-swipe-extent)) - var(--maui-swipe-extent)); }
+.maui-swipe-drag > .maui-swipe-items[data-side="bottom"] { translate: 0 calc(max(var(--maui-swipe-offset), -1 * var(--maui-swipe-extent)) + var(--maui-swipe-extent)); }
 .maui-swipe-item {
     position: absolute;
     left: 0;
@@ -248,7 +262,7 @@ html, body {
 .maui-swipe-item:active:not(:disabled) { filter: brightness(0.92); }
 .maui-swipe-item:disabled { opacity: 0.5; cursor: default; }
 .maui-swipe-item:focus-visible { outline: 2px solid var(--maui-fg); outline-offset: -3px; }
-@media (prefers-reduced-motion: reduce) { .maui-swipe-surface { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .maui-swipe-view, .maui-swipe-surface { transition: none; } }
 
 /* Text */
 .maui-label {
@@ -375,6 +389,32 @@ html, body {
     animation: maui-spin 0.8s linear infinite;
 }
 .maui-activity-indicator:not(.running) { visibility: hidden; }
+
+/* RefreshView: the content follows the pull (--maui-pull) and eases back when it's let go or the refresh ends; the
+   indicator sits in the middle of the gap above the content, turning with the pull until the refresh spins it. */
+@property --maui-pull { syntax: '<length>'; inherits: true; initial-value: 0px; }
+.maui-refresh-view { transition: --maui-pull 0.24s ease-out; overscroll-behavior-y: contain; }
+.maui-refresh-view.maui-pulling { transition: none; }
+.maui-refresh-view > :not(.maui-refresh-indicator) { translate: 0 var(--maui-pull); }
+.maui-refresh-view > .maui-refresh-indicator {
+    position: absolute; z-index: 5; width: 36px; height: 36px; left: calc(50% - 18px);
+    top: calc(var(--maui-pull) / 2 - 18px);
+    border-radius: 50%; background: var(--maui-surface, #fff); box-shadow: 0 2px 6px rgb(0 0 0 / 0.25);
+    clip-path: inset(-12px -12px calc(100% - var(--maui-pull) / 2 - 18px) -12px);
+}
+.maui-refresh-view > .maui-refresh-indicator > div { --maui-spinner-size: 22px; border-width: 2.5px; }
+.maui-refresh-view.maui-pull-open > .maui-refresh-indicator, .maui-refresh-view > .maui-refresh-indicator.running { visibility: visible; }
+.maui-refresh-view > .maui-refresh-indicator:not(.running) > div {
+    animation: none; transform: rotate(calc(var(--maui-pull-progress, 0) * 300deg)); opacity: calc(0.35 + var(--maui-pull-progress, 0) * 0.65);
+}
+@media (prefers-reduced-motion: reduce) { .maui-refresh-view { transition: none; } }
+
+/* An in-page drag's preview (DragGestureRecognizer): a translucent copy of the view under the pointer. */
+.maui-drag-preview {
+    position: fixed !important; z-index: 2147483646; pointer-events: none; opacity: 0.78;
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.3); will-change: transform; transition: none !important;
+}
+html.maui-dragging, html.maui-dragging * { cursor: grabbing !important; user-select: none; -webkit-user-select: none; }
 @keyframes maui-spin { to { transform: rotate(360deg); } }
 
 /* Images & shapes */
@@ -410,12 +450,16 @@ img.maui-image-failed { visibility: hidden; }
 }
 .maui-navbar button:hover, .maui-tabbar button:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
 .maui-navbar button[hidden] { display: none; }
+/* No taps on Back (or anything else in the bar), or on Shell's tabs, while a push or pop animates
+   (WebNavigationBar.SetNavigating, ShellHandler.SetNavigating). */
+.maui-navbar.maui-navigating, .maui-tabbar.maui-navigating { pointer-events: none; }
 .maui-navbar button[aria-label="Open navigation"] { font-size: 20px; padding: 6px 10px; }
 .maui-navbar button img, .maui-tabbar button img { width: 20px; height: 20px; object-fit: contain; }
 .maui-nav-content { overflow: hidden; }
 .maui-nav-content > .maui-view { transition: none; }
-.maui-nav-content > .entering { animation: maui-nav-in 180ms ease-out; }
-@keyframes maui-nav-in { from { transform: translateX(24px); opacity: 0; } }
+/* Push and pop transitions (maui-web.js pageTransition): pages are see-through unless they set a Background, so while
+   two of them overlap each paints the window's background. */
+.maui-nav-content > .maui-page-transition { background-color: var(--maui-page-bg, var(--maui-bg)); }
 
 .maui-tabbar {
     display: flex; align-items: stretch; gap: 2px;
@@ -465,24 +509,22 @@ img.maui-image-failed { visibility: hidden; }
 .maui-shell-item.selected { color: var(--maui-accent); background: color-mix(in srgb, var(--maui-accent) 12%, transparent); font-weight: 600; }
 .maui-shell-item img { width: 20px; height: 20px; object-fit: contain; }
 
-.maui-modal-backdrop { position: absolute; inset: 0; background: var(--maui-backdrop); z-index: 10; animation: maui-fade-in 160ms ease-out; }
+.maui-modal-backdrop { position: absolute; inset: 0; background: var(--maui-backdrop); z-index: 10; }
 .maui-modal-dialog {
     overflow: hidden; border-radius: 14px; background: var(--maui-bg);
-    box-shadow: 0 16px 56px rgb(0 0 0 / 0.35); animation: maui-dialog-in 180ms ease-out;
+    box-shadow: 0 16px 56px rgb(0 0 0 / 0.35);
 }
-@keyframes maui-fade-in { from { opacity: 0; } }
-@keyframes maui-dialog-in { from { transform: translateY(12px) scale(0.98); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .maui-modal-backdrop, .maui-modal-dialog, .maui-modal-layer { animation: none; } }
+/* Modals slide up and down (full-window) or fade and rise (dialogs) with maui-web.js pageTransition, when the push or
+   pop is animated and the user hasn't asked for reduced motion. */
 /* The layer itself is see-through so a modal page with a transparent Background shows the page
    below it (popup-style pages). Pages without a Background still get the opaque default. */
-.maui-modal-layer { position: absolute; inset: 0; --maui-page-bg: var(--maui-bg); z-index: 10; animation: maui-modal-in 200ms ease-out; }
+.maui-modal-layer { position: absolute; inset: 0; --maui-page-bg: var(--maui-bg); z-index: 10; }
 /* WebWindow.AddOverlay: full-window views (popup libraries) above pages and modals. The view draws its own
    backdrop and animations, so the layer is transparent and unanimated. */
 .maui-overlay-layer { position: absolute; inset: 0; z-index: 20; }
 /* WebWindow.AddUnderlay: a full-window view behind the content (an app-wide backdrop). The window is a
    stacking context, so -1 puts it above the window's own background and below everything else. */
 .maui-underlay-layer { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
-@keyframes maui-modal-in { from { transform: translateY(32px); opacity: 0; } }
 
 /* Collections */
 /* Rows are absolutely positioned and the handler keeps the visible ones in place itself. */

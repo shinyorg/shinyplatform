@@ -424,11 +424,10 @@ public static class MauiProgram
 {
     public static MauiApp CreateMauiApp()
     {
-        // Optional: AppInfo, DeviceInfo, Preferences, Connectivity, ... (see Essentials below)
-        Microsoft.Maui.Essentials.TvOS.EssentialsExtensions.UseTvOSEssentials();
-
         var builder = MauiApp.CreateBuilder();
         builder.UseTvOSMauiApp<App>();   // instead of UseMauiApp<App>()
+        // Optional: AppInfo, DeviceInfo, Preferences, Connectivity, ... (see Essentials below)
+        builder.UseTvOSEssentials();
         return builder.Build();
     }
 }
@@ -487,8 +486,9 @@ built this way.
 
 ### Shiny controls for Apple TV
 
-[`src/Shiny.Maui.Controls.TvOS`](src/Shiny.Maui.Controls.TvOS) adds controls made for the remote. It isn't on NuGet
-yet; reference the project.
+[`src/Shiny.Maui.Controls.TvOS`](src/Shiny.Maui.Controls.TvOS) adds controls made for the remote. It's on NuGet as
+`Shiny.Maui.Controls.TvOS` (with `Shiny.Maui.Controls.TvOS.TopShelf`), released with the other Shiny control packages
+by `controls-v` tags.
 - **Cards:** TVUIKit cards (posters, lockups, monograms, caption buttons).
 - **Home screen:** shelves and shelf stacks with a hero that follows the focus.
 - **Guides:** a full program guide (EPG) and a mini guide.
@@ -887,13 +887,116 @@ rasterized). On iOS and Android, add the same files as `BundleResource` and `And
 [`samples/SampleGallery`](samples/SampleGallery)) with every host sharing one project; its heads reference the source
 projects rather than the packages.
 
+## Themes (preview)
+
+`Platform.Maui.Themes` gives any .NET MAUI app full themes, switched while it runs: Cupertino, Material 3, Fluent 2,
+Adwaita, macOS and High Contrast, each with light and dark colors, a type ramp and fonts, shapes, and implicit styles
+for every stock control (plus style classes such as `Title`, `Tonal`, `Outlined` and `Card`). They work on native
+.NET MAUI and Platform.Maui.Web as plain styles; on the drawn backends a bridge (`UseSkiaThemes()`,
+`UseImpellerThemes()`, `UseGraphicsThemes()`) also redraws the switch, check box, text and picker fields (with their
+drop-downs, calendars and clocks) in the theme's shapes, and on Platform.Maui.Web `UseWebThemes()` gives text and
+picker fields the theme's frames.
+
+```csharp
+builder.UseMauiApp<App>().UseMauiThemes();   // App: MauiThemes.Apply(MauiThemes.Cupertino, this);
+MauiThemes.Apply(MauiThemes.Material);         // anywhere, at any time
+```
+
+Packages `Platform.Maui.Themes`, `.Skia`, `.Impeller`, `.Graphics` and `.Web` (0.1.1-beta). See [docs/themes](docs/themes/readme.md); the gallery's Themes page and menu switch between them.
+
+## Performance
+
+The same app, built from the same sources for stock .NET MAUI and for each drawn backend, measured by
+[`tests/Benchmarks`](tests/Benchmarks/readme.md). The app is a Shell with a dashboard page (cards, progress bars, a
+chart, task rows), a ScrollView page, a CollectionView page and a form page. It measures the metrics of the
+[drawn backends benchmark report](https://github.com/davidortinau/telepathy/blob/davidortinau-net11-skia-migration/docs/drawn-backends-benchmark-report.md),
+plus memory, page navigation, scrolling and what each frame costs to draw. Full results:
+[`results/perf-wave2/report.md`](tests/Benchmarks/results/perf-wave2/report.md) (iOS simulator, Android emulator,
+Release builds, 20 kept cold launches per build, none failed); the run before the rendering work is in
+[`results/2026-12-15`](tests/Benchmarks/results/2026-12-15/report.md) and, with frame costs, in
+[`results/perf-baseline`](tests/Benchmarks/results/perf-baseline/report.md) (Android).
+
+**Cold start**, OS process start to the main page's first frame, median ms:
+
+| | .NET MAUI | Skia | Impeller | Maui.Graphics |
+|---|---|---|---|---|
+| iOS simulator | 1,575 | 1,602 (+2%) | 1,549 (−2%) | **1,484 (−6%)** |
+| Android emulator | 256 | **211 (−18%)** | 361 (+41%)* | 224 (−12%) |
+
+About 1.3 s of every iOS simulator number is the runtime starting before `Main`, so compare the builds with each
+other there, not with a device. \*Impeller on Android makes its context (and compiles its shader pipelines) on a
+background thread while MAUI starts and hands it to the UI thread (`ImpellerContextGLESAdoptCurrentThread`,
+impeller-natives' patch 0003, in the pinned release since 3.50.2-7ba05ddf9b-p44bab604, rerun on it in
+[`results/impeller-natives-p44bab604`](tests/Benchmarks/results/impeller-natives-p44bab604/report.md): 364 ms); made on the UI thread at the
+first frame, as before, it was about 445 ms here.
+
+**Frame cost while scrolling** the ScrollView page, per frame, median ms: the scene's render on the UI thread, then
+the host's whole frame without the wait for a free buffer (Android's swap blocks until the display takes the previous
+frame, up to a refresh interval: idle time, not cost):
+
+| | Skia | Impeller | Maui.Graphics |
+|---|---|---|---|
+| iOS simulator, scene / host | 0.54 / 2.03 | 0.25 / 1.58 | **0.09 / 0.36** |
+| Android emulator, scene / host | 0.31 / 1.78 | 0.16 / 1.81 | **0.11 / 0.67** |
+| Android before, scene / host (with the wait) | 2.20 / 3.80 | 2.82 / 4.20 | 1.75 / 23.31 |
+
+**Page navigation**, a warm push of the form page to its first frame, median ms:
+
+| | .NET MAUI | Skia | Impeller | Maui.Graphics |
+|---|---|---|---|---|
+| iOS simulator | 86 | 11 | 11 | 13 |
+| Android emulator | 30 | 11 | 11 | 11 |
+
+**Memory at first frame** (physical footprint on iOS, resident set on Android):
+
+| | .NET MAUI | Skia | Impeller | Maui.Graphics |
+|---|---|---|---|---|
+| iOS simulator | 50.6 MB | 33.0 MB | **26.8 MB** | 38.1 MB |
+| Android emulator | **214.8 MB** | 230.5 MB | 237.0 MB | 230.9 MB |
+
+**Scrolling**, one step per display frame for 240 frames (60 Hz), frames dropped (ScrollView / CollectionView):
+
+| | .NET MAUI | Skia | Impeller | Maui.Graphics |
+|---|---|---|---|---|
+| iOS simulator | 0 / 3 | 0 / 0 | 1 / 1 | 1 / 1 |
+| Android emulator | 0 / 2 | 1 / 1 | 1 / 1 | 2 / 2 |
+
+**App size** (trimmed simulator .app; signed APK):
+
+| | .NET MAUI | Skia | Impeller | Maui.Graphics |
+|---|---|---|---|---|
+| iOS simulator | 67.7 MB | 87.8 MB | 82.1 MB | 77.5 MB |
+| Android emulator | 26.4 MB | 39.3 MB | 35.9 MB | 30.4 MB |
+
+What the drawn backends do for it:
+
+- **Picture cache**: a subtree that stays unchanged for two frames is recorded once (an SKPicture, an Impeller display
+  list, a Maui.Graphics recording) and replayed; any change below a node drops the recordings above it. On Android,
+  Maui.Graphics turns each recording into a RenderNode: one call a frame instead of one JNI call per draw.
+- **Window culling and whole-subtree moves**: full frames skip what's off screen, and the paint pass moves an
+  unchanged subtree as one box instead of visiting its nodes.
+- **Shape shadows**: the shadow of an opaque, clipped shape is a blurred shape (an analytic draw on the GPU), not a
+  layer blurred every frame.
+- **Fonts read in place**: font files are memory-mapped, not copied into the managed heap and native memory (on iOS,
+  Impeller's footprint went from 78.8 to 26.8 MB, Maui.Graphics' from 120.3 to 38.1 MB).
+
+Each can be turned off for comparison: `SKIA_PICTURE_CACHE=0`, `SKIA_SHAPE_SHADOWS=0`, and the same with `IMPELLER_`
+and `MG_`, plus `MG_RENDER_NODES=0` (`bench.py --env NAME=VALUE` passes them to the app).
+
+Run it yourself (builds every head, boots a dedicated simulator or a headless emulator, then writes the report):
+
+```sh
+python3 tests/Benchmarks/bench.py --platform ios-sim    # also: android, macos, web
+python3 tests/Benchmarks/report.py tests/Benchmarks/results/<date>
+```
+
 ## Project Structure
 
 ```
 src/
   Platform.Maui.TvOS/               # tvOS backend library (net11.0-tvos)
   Platform.Maui.Essentials.TvOS/    # tvOS Essentials library
-  Shiny.Maui.Controls.TvOS/         # Shiny controls for Apple TV (local, not on NuGet)
+  Shiny.Maui.Controls.TvOS/         # Shiny controls for Apple TV
   Shiny.Maui.Controls.TvOS.TopShelf/ # Top Shelf model and extension base shared by app and extension
   Platform.Maui.Web/                # Web backend library (net11.0-browser, WebAssembly)
   Platform.Maui.Web.Sdk/            # MSBuild SDK: net11.0-browser in a MAUI single project
@@ -942,22 +1045,22 @@ docs/
 |---------|-------------|-----------|
 | Label | UILabel | `<div>` with spans (FormattedText, HTML) |
 | Button | UIButton | `<button>` |
-| ImageButton | — | `<button>` + `<img>` |
+| ImageButton | Focusable button with the image filling it (an SF Symbol name works) | `<button>` + `<img>` |
 | Entry | UITextField | `<input>` |
-| Editor | — | `<textarea>` (auto-size) |
+| Editor | Focusable text platter; Select opens the TV keyboard (one line at a time) | `<textarea>` (auto-size) |
 | Picker | UIButton + UIAlertController | `<select>` |
 | Slider | Custom TvOSSliderView | `<input type="range">` |
-| Stepper | — | Button pair |
+| Stepper | Minus and plus buttons, each a focus stop | Button pair |
 | Switch | UIButton (toggle) | Styled checkbox, `role="switch"` |
-| CheckBox | — | `<input type="checkbox">` |
-| RadioButton | — | `<input type="radio">`, or its ControlTemplate |
+| CheckBox | Square toggle button with a check mark | `<input type="checkbox">` |
+| RadioButton | Focusable platter with a ring, or its ControlTemplate | `<input type="radio">`, or its ControlTemplate |
 | SearchBar | Custom TvOSSearchBarView | `<input type="search">` |
 | ActivityIndicator | UIActivityIndicatorView | CSS spinner |
 | ProgressBar | UIProgressView | `<progress>` |
 | Image | UIImageView | `<img>` (file, URI, stream, font glyph; SVG served as SVG) |
-| DatePicker | — | `<input type="date">` |
-| TimePicker | — | `<input type="time">` |
-| WebView | — | `<iframe>` |
+| DatePicker | Field + focus-driven sheet (month, day, year in the culture's order) | `<input type="date">` |
+| TimePicker | Field + focus-driven sheet (hour, minute, AM/PM) | `<input type="time">` |
+| WebView | Placeholder (tvOS has no web view; HybridWebView too) | `<iframe>` |
 | MapView | MKMapView (display-only) | — |
 
 ### Pages & Navigation
@@ -967,21 +1070,21 @@ docs/
 | ContentPage | ✅ | ✅ |
 | NavigationPage | ✅ Stack navigation | ✅ Navigation bar, back button, toolbar items |
 | TabbedPage | ✅ Custom tab bar | ✅ Tab strip (bottom on phone widths) |
-| FlyoutPage | — | ✅ Docked when split, otherwise an overlay |
-| Shell | — | ✅ Flyout, tabs, routes, push/pop |
-| Modal pages | ✅ Full-window, Menu dismisses | ✅ Full-window or dialog (`WebPage.SetModalPresentationStyle`) |
+| FlyoutPage | ✅ Side menu the focus opens: move left past the detail or press Menu; docked with `Split` | ✅ Docked when split, otherwise an overlay |
+| Shell | ✅ Sections as the top tab bar, contents as a second row, the flyout as FlyoutPage's side menu (`Locked` docks it), routes with query parameters, push/pop; Menu goes back | ✅ Flyout, tabs, routes, push/pop |
+| Modal pages | ✅ Full-window, nested; Menu dismisses the top one and the focus returns to what opened it | ✅ Full-window or dialog (`WebPage.SetModalPresentationStyle`) |
 
 ### Collections
 
 | Control | tvOS | Web |
 |---------|------|-----|
-| CollectionView | ✅ Virtualized UICollectionView: focusable items, selection, list/grid/horizontal layouts, EmptyView | ✅ Virtualized with view recycling: templates, grouping, selection, EmptyView, Header/Footer, list/grid layouts |
+| CollectionView | ✅ Virtualized UICollectionView: focusable items, selection, list/grid/horizontal layouts, grouping (group headers and footers), Header/Footer, EmptyView | ✅ Virtualized with view recycling: templates, grouping, selection, EmptyView, Header/Footer, list/grid layouts |
 | CarouselView | ✅ Horizontal paging | ✅ Virtualized, CSS scroll snapping, `Loop` |
-| ListView | — | — (placeholder; use CollectionView) |
-| TableView | — | — (placeholder) |
-| IndicatorView | — | ✅ |
-| RefreshView | — | ✅ Spinner (no pull gesture) |
-| SwipeView | — | ✅ Pointer/touch drag reveals Left/Right/Top/Bottom items (Reveal and Execute modes), `Open`/`Close` from code |
+| ListView | Placeholder (use CollectionView) | — (placeholder; use CollectionView) |
+| TableView | Placeholder | — (placeholder) |
+| IndicatorView | ✅ Dots, or its IndicatorTemplate | ✅ |
+| RefreshView | Content only (a remote can't pull to refresh) | ✅ Pull down at the top of the content (touch, pen or mouse) to refresh; content stays down with the spinner while refreshing |
+| SwipeView | Content only (its swipe items never open) | ✅ Pointer/touch drag reveals Left/Right/Top/Bottom items (Reveal and Execute modes), `Open`/`Close` from code, `SwipeTransitionMode` Reveal and Drag (from the iOS/Android platform-specifics) |
 
 ### Layouts
 
@@ -1003,7 +1106,8 @@ All layouts work on both platforms: `VerticalStackLayout`, `HorizontalStackLayou
 | Tap | ✅ Select on the remote (the view becomes focusable) | ✅ |
 | Pan | — | ✅ |
 | Swipe | — | ✅ |
-| Pinch | — | — |
+| Pinch | — | ✅ Two touches, trackpad pinch, Ctrl + wheel |
+| Drag and drop | — | ✅ In-page drags (mouse, or a held touch), with a preview under the pointer; files and text dragged in from outside the page |
 | Pointer (Hover) | — | ✅ |
 
 ### Infrastructure
@@ -1076,7 +1180,7 @@ Calibri and Cambria substitutes, as MauiAssets (`Pages/Shiny/Office/OfficeWebFon
 `NotebookEditorView`) from Shiny controls 3.1.0, which stopped creating a MAUI `FilePickerFileType` (it
 throws on plain `net11.0`). Office text shaping (Devanagari, Thai, Arabic) needs
 `HarfBuzzSharp.NativeAssets.WebAssembly`, which `Shiny.Maui.Controls.Office.Web` references. SampleWeb also uses
-`src/Shiny.Maui.Controls.Office.Web` (not published to NuGet): call `UseShinyOfficeWeb()` instead of
+`Shiny.Maui.Controls.Office.Web`: call `UseShinyOfficeWeb()` instead of
 `UseShinyOffice()` and `UseSkiaSharpWeb()`. It adds a handler for the editors' hidden text input that sends
 Backspace, Delete, the arrows, Home/End, Tab, Escape and the Ctrl/⌘ shortcuts into the editors, and makes
 the Spreadsheet's grid focusable, with its keys sent to the sheet: typing on a cell edits it in place, and
@@ -1128,8 +1232,8 @@ builder.UseMauiMapsWeb(options =>
 #### Shiny CameraView and MediaElement
 
 `Shiny.Maui.Controls.Camera` and `Shiny.Maui.Controls.MediaElement` ship native handlers only, so this
-repo provides their web backends as separate projects (not published to NuGet yet; SampleWeb references
-them directly). Reference them next to `Platform.Maui.Web` and call the web registration **instead of**
+repo provides their web backends as separate packages (`Shiny.Maui.Controls.Camera.Web`,
+`Shiny.Maui.Controls.MediaElement.Web`). Reference them next to `Platform.Maui.Web` and call the web registration **instead of**
 `UseShinyCamera()` / `UseShinyMediaElement()`:
 
 ```csharp
@@ -1160,7 +1264,7 @@ Their JavaScript ships as static web assets and loads on first use, so nothing g
 #### Core Shiny controls without a web build
 
 A few controls in `Shiny.Maui.Controls` have native handlers or native input sources only.
-`src/Shiny.Maui.Controls.Web` (not published to NuGet; SampleWeb references it) adds their browser side.
+`Shiny.Maui.Controls.Web` adds their browser side.
 Call it after `UseShinyControls()`:
 
 ```csharp
@@ -1222,8 +1326,8 @@ Platform-specific implementations of MAUI Essentials APIs.
 ### Setup
 
 ```csharp
-// tvOS
-EssentialsExtensions.UseTvOSEssentials();
+// tvOS (MauiProgram.cs): registers the implementations; MAUI sets the static facades (Preferences.Default...) at Build()
+builder.UseTvOSEssentials();
 
 // Web (MauiProgram.cs)
 builder.UseWebEssentials();
@@ -1317,25 +1421,52 @@ dotnet build samples/SampleSkia/SampleSkia.Android -t:Run
 dotnet publish samples/SampleSkia/SampleSkia.Web -c Release -o artifacts/SampleSkia   # then serve artifacts/SampleSkia/wwwroot
 ```
 
+### Hot reload
+
+`dotnet watch` (or an IDE's hot reload) works on every backend and host, with nothing to set up: edit C# or XAML and
+the running app updates. The backends redraw and re-measure after each change, and the galleries re-create the page
+that's open. It's Debug only, and trimmed Release builds don't contain it. See [docs/hot-reload.md](docs/hot-reload.md).
+
+```bash
+dotnet watch --project samples/SampleSkia/SampleSkia.Web
+dotnet watch --project samples/SampleImpeller/SampleImpeller.MacOS
+```
+
 ## Versions & releases
 
-The tvOS and web packages share one version, and the Skia (`Platform.Maui.Skia*`), Microsoft.Maui.Graphics
-(`Platform.Maui.Graphics*`) and Impeller (`Platform.Maui.Impeller*`) packages each have their own. All are
-released from tags in [shinyorg/shinyplatform](https://github.com/shinyorg/shinyplatform), and CI
-(`.github/workflows/mauiplatforms-build.yml` at the repo root) builds and tests every push and pull request:
+The web packages (`Platform.Maui.Web*`) have one version, set by `NextVersion` in
+[`Directory.Build.props`](Directory.Build.props). Every line is released from tags in
+[shinyorg/shinyplatform](https://github.com/shinyorg/shinyplatform), and CI (`.github/workflows/mauiplatforms-build.yml`
+at the repo root) builds and tests every push and pull request:
 
 | Trigger | Packages | Published to |
 |---|---|---|
-| Tag `mauiplatforms/vX.Y.Z` or `mauiplatforms/vX.Y.Z-beta.N` | the tvOS and web packages at exactly `X.Y.Z` / `X.Y.Z-beta.N` | nuget.org, plus a GitHub Release with the packages and the web sample |
-| Tag `mauiplatforms/skia-vX.Y.Z` (e.g. `mauiplatforms/skia-v0.1.0-beta.1`) | the Skia packages at exactly that version, nothing else | nuget.org, plus a GitHub Release with the packages |
-| Tag `mauiplatforms/mg-vX.Y.Z` | the Microsoft.Maui.Graphics packages at exactly that version, nothing else | nuget.org, plus a GitHub Release with the packages |
-| Tag `mauiplatforms/impeller-vX.Y.Z` | the Impeller packages (with the native packages from the pinned [impeller-natives](https://github.com/shinyorg/impeller-natives) release) at exactly that version, nothing else | nuget.org, plus a GitHub Release with the packages |
-| Branch pushes (including `main`), pull requests | `<NextVersion>-preview.<run number>` (Skia, Graphics, Impeller: `<SkiaNextVersion>`, `<MgNextVersion>`, `<ImpellerNextVersion>`) | build artifacts only |
-| Local builds | `<NextVersion>-dev` (Skia: `<SkiaNextVersion>-dev`) | `artifacts/nuget` |
+| Tag `mauiplatforms/vX.Y.Z` or `mauiplatforms/vX.Y.Z-beta.N` | exactly `X.Y.Z` / `X.Y.Z-beta.N` of the web packages | nuget.org, plus a GitHub Release with the packages |
+| Branch pushes (including `main`), pull requests | `<NextVersion>-preview.<run number>` | build artifacts only |
+| Local builds | `<NextVersion>-dev` | `artifacts/nuget` |
 
-`NextVersion`, `SkiaNextVersion`, `MgNextVersion` and `ImpellerNextVersion` live in [`Directory.Build.props`](Directory.Build.props). A tag with a suffix
-(`-beta.1`) is marked as a prerelease. After a release, bump `NextVersion` (or the backend's own) so the next previews
-sort above it.
+The tvOS packages (`Platform.Maui.TvOS`, `Platform.Maui.Essentials.TvOS`) have their own version, `TvOSNextVersion`:
+a tag `mauiplatforms/tvos-vX.Y.Z` (for example `mauiplatforms/tvos-v0.9.5-beta`) publishes exactly that version of the
+two and nothing else. Up to `v0.9.4-beta` they were released by the `v` tags together with web; a `mauiplatforms/vX.Y.Z`
+tag no longer publishes them.
+
+The Skia packages (`Platform.Maui.Skia*`) have their own version, `SkiaNextVersion`: a tag
+`mauiplatforms/skia-vX.Y.Z` (for example `mauiplatforms/skia-v0.1.0-beta.1`) publishes exactly that version of the Skia
+packages and nothing else, and a `mauiplatforms/vX.Y.Z` tag never publishes them. Other builds are
+`<SkiaNextVersion>-preview.<run>` or `-dev`. The Maui.Graphics (`mauiplatforms/mg-vX.Y.Z`), Impeller
+(`mauiplatforms/impeller-vX.Y.Z`, with the native packages from the pinned
+[impeller-natives](https://github.com/shinyorg/impeller-natives) release), drawn layer (`mauiplatforms/drawn-vX.Y.Z`)
+and themes (`mauiplatforms/themes-vX.Y.Z`) packages work the same way.
+
+The `Shiny.Maui.Controls.*` packages of this library (the Shiny controls' web, drawn and tvOS backends,
+`mauiplatforms.controls.build.slnf`) share one version, `ControlsNextVersion`: a tag `mauiplatforms/controls-vX.Y.Z`
+(for example `mauiplatforms/controls-v1.0.0-beta.1`) publishes exactly that version of all ten and nothing else. Each
+depends on the newest released `v`, `tvos-v`, `skia-v` and `drawn-v` versions of the platform packages it uses, so
+release those first.
+
+To release, push a tag, e.g. `git tag mauiplatforms/v0.4.0 && git push origin mauiplatforms/v0.4.0`. A tag with a suffix
+(`-beta.1`) is marked as a prerelease. After a release, bump `NextVersion` (here to `0.4.1` or `0.5.0`) so the next
+previews sort above it (`TvOSNextVersion` after a `tvos-v` tag, and so on).
 
 ## Key Technical Notes
 
@@ -1356,6 +1487,12 @@ There is no touch on Apple TV: the remote moves the system focus engine between 
 * **`view.Focus()`** moves focus programmatically.
 * **Menu** pops the current `NavigationPage` page (and leaves the app from the root), and focus returns to the item that opened the page.
 * **Tabs** switch as focus moves along the tab bar; moving up from a page returns to the selected tab.
+* **FlyoutPage, and Shell's flyout,** are a side menu: moving left past the page's leftmost item, or pressing Menu
+  where there is nothing to go back to, opens it over the page; moving right, or choosing an item, closes it and the
+  focus returns where it was. With the menu open, Menu leaves the app, as tvOS expects at an app's root.
+  `FlyoutLayoutBehavior.Split` (FlyoutPage) and `FlyoutBehavior.Locked` (Shell) dock it beside the page instead.
+* **Shell** shows an item's sections as the tab bar and a section's contents as a second, smaller row below it;
+  Menu goes back through Shell (the page's `OnBackButtonPressed`, `BackButtonBehavior`'s command, then a pop).
 
 `CollectionViewHandler.FocusInset` keeps room around items so a focused item can grow without being clipped.
 
@@ -1373,8 +1510,6 @@ the [handler tables](#handlers-implemented) above is also unsupported.
 ### Web
 
 **Not working yet**
-* **Gestures:** pull-to-refresh, `PinchGestureRecognizer` and drag and drop.
-  RefreshView shows its spinner only. SwipeView ignores `SwipeTransitionMode` (items always reveal).
 * **Not rendered:** ListView and TableView (obsolete; placeholders), BlazorWebView.
 * **Essentials from .NET MAUI's platform-neutral build:** `Permissions` and `FilePickerFileType`
   (and so `PickOptions`) throw on plain `net11.0`; pick files with an `<input accept>` string
@@ -1401,11 +1536,23 @@ More detail is in the [web guide](docs/web/readme.md#known-limitations).
 
 ### tvOS
 
-* **Missing controls:** Editor, Stepper, CheckBox, RadioButton, ImageButton, DatePicker, TimePicker,
-  WebView, ListView, TableView, IndicatorView, RefreshView and SwipeView.
-* **Missing pages and navigation:** FlyoutPage, Shell and modal pages.
+* **Not on Apple TV (by design):** WebView and HybridWebView (tvOS has no web view), ListView and TableView (use
+  CollectionView) show a placeholder; SwipeView and RefreshView show their content without the gesture. Each logs
+  once. `SAMPLETV_CHECK_HANDLERS=1` makes SampleTv list any control type left without a handler.
+* **Editor:** the TV keyboard edits one line, so editing turns line breaks into spaces.
+* **The Debug-only freeze** (seen once in the simulator and never reproduced: the main thread waited on the
+  Objective-C runtime lock while running in the interpreter) is a simulator Debug issue. A Debug simulator build runs
+  the app's code in the CoreCLR interpreter (Hot Reload's modifiable assemblies) and registers the app's own
+  Objective-C classes, such as each handler's UIView subclass, with the runtime when they are first used (.NET 11's
+  `partial-static` registrar). That registration takes the runtime lock. A Release build runs ReadyToRun code, and a
+  device build, Debug or Release, registers every class at build time (`trimmable-static`). To rule the registrar out
+  in the simulator, build with `-p:Registrar=trimmable-static` (SampleTv runs with it).
+  Clean `bin` and `obj` when switching registrars: an incremental build that switches back leaves a
+  type map behind that crashes at launch.
+* **Pages and navigation:** Shell's flyout lists its items as text (no icons or badges) and there is no navigation
+  bar (tvOS apps have none: Menu is the back button), so toolbar items and `BackButtonBehavior`'s text and icon
+  aren't shown; its command still runs on Menu. Page pushes and pops don't animate.
 * **Gestures:** only tap (Select on the remote).
-* **CollectionView:** grouping, headers and footers.
 * **Platform integration:** remote swipes and Play/Pause reach the app through `TvRemote` and `RemoteCatcher` in
   Shiny.Maui.Controls.TvOS, and Top Shelf through its TopShelf library; the backend alone has neither.
 

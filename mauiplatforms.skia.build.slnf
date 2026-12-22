@@ -13,8 +13,7 @@
       "libs\\mauiplatforms\\src\\Platform.Maui.Skia.Windows.Essentials\\Platform.Maui.Skia.Windows.Essentials.csproj",
       "libs\\mauiplatforms\\src\\Platform.Maui.Skia.Windows\\Platform.Maui.Skia.Windows.csproj",
       "libs\\mauiplatforms\\src\\Platform.Maui.Skia.iOS\\Platform.Maui.Skia.iOS.csproj",
-      "libs\\mauiplatforms\\src\\Platform.Maui.Skia\\Platform.Maui.Skia.csproj",
-      "libs\\mauiplatforms\\tests\\Platform.Maui.Skia.Tests\\Platform.Maui.Skia.Tests.csproj"
+      "libs\\mauiplatforms\\src\\Platform.Maui.Skia\\Platform.Maui.Skia.csproj"
     ]
   }
 }

@@ -1,5 +1,5 @@
 name: "🐛 MAUI Platforms (tvOS, Web, Skia, Graphics, Impeller): Bug report"
-description: "Platform.Maui.TvOS, Platform.Maui.Web, Platform.Maui.Skia, Platform.Maui.Graphics and Platform.Maui.Impeller backends for .NET MAUI"
+description: "Platform.Maui.TvOS, Platform.Maui.Web, Platform.Maui.Skia, Platform.Maui.Graphics and Platform.Maui.Impeller backends for .NET MAUI, the drawn controls layer, themes and their Shiny control packages"
 title: "[mauiplatforms] [Bug]: "
 labels: ["bug"]
 body:
@@ -67,6 +67,26 @@ body:
         - "Impeller Windows essentials (Platform.Maui.Impeller.Windows.Essentials)"
         - "Impeller Windows natives (Platform.Maui.Impeller.Native.Windows)"
         - "Impeller maps (Platform.Maui.Impeller.Maps)"
+        - "Drawn controls layer (Platform.Maui.Drawn)"
+        - "Drawn Skia adapter (Platform.Maui.Drawn.Skia)"
+        - "Drawn Impeller adapter (Platform.Maui.Drawn.Impeller)"
+        - "Drawn Graphics adapter (Platform.Maui.Drawn.Graphics)"
+        - "Drawn DevFlow (Platform.Maui.Drawn.DevFlow)"
+        - "Themes core (Platform.Maui.Themes)"
+        - "Themes Skia bridge (Platform.Maui.Themes.Skia)"
+        - "Themes Impeller bridge (Platform.Maui.Themes.Impeller)"
+        - "Themes Graphics bridge (Platform.Maui.Themes.Graphics)"
+        - "Themes web bridge (Platform.Maui.Themes.Web)"
+        - "Shiny controls, drawn (Shiny.Maui.Controls.Drawn)"
+        - "Shiny camera, drawn (Shiny.Maui.Controls.Camera.Drawn)"
+        - "Shiny media element, drawn (Shiny.Maui.Controls.MediaElement.Drawn)"
+        - "Shiny office, Skia (Shiny.Maui.Controls.Office.Skia)"
+        - "Shiny controls, web (Shiny.Maui.Controls.Web)"
+        - "Shiny camera, web (Shiny.Maui.Controls.Camera.Web)"
+        - "Shiny media element, web (Shiny.Maui.Controls.MediaElement.Web)"
+        - "Shiny office, web (Shiny.Maui.Controls.Office.Web)"
+        - "Shiny controls, tvOS (Shiny.Maui.Controls.TvOS)"
+        - "Shiny tvOS Top Shelf (Shiny.Maui.Controls.TvOS.TopShelf)"
         - "Not sure / other"
     validations:
       required: true

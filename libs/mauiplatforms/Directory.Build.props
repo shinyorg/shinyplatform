@@ -16,6 +16,8 @@
         <WebTargetFramework>$(BaseTargetFramework)-browser</WebTargetFramework>
         <MauiVersion>11.0.10</MauiVersion>
         <ShinyControlsVersion>3.1.1</ShinyControlsVersion>
+        <!-- MAUI DevFlow's agent core (dotnet/maui-labs), under Platform.Maui.Drawn.DevFlow. -->
+        <DevFlowAgentVersion>0.1.0-preview.17.26612.1</DevFlowAgentVersion>
         <SkiaSharpVersion>4.151.1</SkiaSharpVersion>
         <!-- The Skia-drawn backend (Platform.Maui.Skia*): Graphite (Metal/Vulkan/Dawn) and the WebGPU wasm build need 4.157+. -->
         <SkiaBackendSkiaSharpVersion>4.159.0</SkiaBackendSkiaSharpVersion>
@@ -25,20 +27,31 @@
         <GirCoreVersion>0.8.1</GirCoreVersion>
 
         <!--
-            The tvOS and web packages share one version. NextVersion is the next release:
-            - CI branch builds are $(NextVersion)-preview.<run> (PreviewLabel): workflow artifacts only, never pushed to NuGet
-            - pushing a tag mauiplatforms/vX.Y.Z publishes exactly X.Y.Z (ReleaseVersion, set by CI from the tag)
+            The web packages' version (Platform.Maui.Web*: the backend, its Essentials, Maps, SkiaSharp, SDK and templates).
+            NextVersion is the next release:
+            - CI branch builds are $(NextVersion)-preview.<run> (PreviewLabel), kept as build artifacts only
+            - pushing a tag mauiplatforms/vX.Y.Z publishes exactly X.Y.Z of the web packages (ReleaseVersion, set by CI from the tag):
+              only tags publish
             - local builds are $(NextVersion)-dev, so they never look like a release
         -->
-        <NextVersion>0.9.1</NextVersion>
+        <NextVersion>0.9.6</NextVersion>
         <PreviewLabel Condition="'$(PreviewLabel)' == ''">dev</PreviewLabel>
         <PlatformsPackageVersion Condition="'$(ReleaseVersion)' != ''">$(ReleaseVersion)</PlatformsPackageVersion>
         <PlatformsPackageVersion Condition="'$(ReleaseVersion)' == ''">$(NextVersion)-$(PreviewLabel)</PlatformsPackageVersion>
         <PackageVersion>$(PlatformsPackageVersion)</PackageVersion>
         <!-- assemblies carry the package version (the root default is 0.0.0-dev, which these packages don't use) -->
         <Version>$(PlatformsPackageVersion)</Version>
-        <TvOSPackageVersion>$(PlatformsPackageVersion)</TvOSPackageVersion>
         <WebPackageVersion>$(PlatformsPackageVersion)</WebPackageVersion>
+
+        <!--
+            The tvOS backend (Platform.Maui.TvOS, Platform.Maui.Essentials.TvOS) has its own version, apart from web
+            (until 0.9.4-beta the two shared v tags):
+            - pushing a tag mauiplatforms/tvos-vX.Y.Z publishes exactly X.Y.Z of the tvOS packages only (TvOSReleaseVersion, set by CI)
+            - other builds are $(TvOSNextVersion)-$(PreviewLabel)
+        -->
+        <TvOSNextVersion>0.9.6</TvOSNextVersion>
+        <TvOSPackageVersion Condition="'$(TvOSReleaseVersion)' != ''">$(TvOSReleaseVersion)</TvOSPackageVersion>
+        <TvOSPackageVersion Condition="'$(TvOSReleaseVersion)' == ''">$(TvOSNextVersion)-$(PreviewLabel)</TvOSPackageVersion>
 
         <!--
             The Skia-drawn backend (Platform.Maui.Skia*) has its own version, apart from tvOS and web:
@@ -46,17 +59,13 @@
             - a mauiplatforms/vX.Y.Z tag never publishes them, and a skia-v tag never publishes tvOS or web
             - other builds are $(SkiaNextVersion)-$(PreviewLabel)
         -->
-        <SkiaNextVersion>0.3.1</SkiaNextVersion>
+        <SkiaNextVersion>0.3.12</SkiaNextVersion>
         <SkiaPackageVersion Condition="'$(SkiaReleaseVersion)' != ''">$(SkiaReleaseVersion)</SkiaPackageVersion>
         <SkiaPackageVersion Condition="'$(SkiaReleaseVersion)' == ''">$(SkiaNextVersion)-$(PreviewLabel)</SkiaPackageVersion>
         <IsSkiaPackage>$(MSBuildProjectName.StartsWith('Platform.Maui.Skia'))</IsSkiaPackage>
 
-        <!--
-            The Impeller-drawn backend (Platform.Maui.Impeller*, including the Platform.Maui.Impeller.Native.* packages) has its own version:
-            - pushing a tag mauiplatforms/impeller-vX.Y.Z publishes exactly X.Y.Z of the Impeller packages only (ImpellerReleaseVersion, set by CI)
-            - other builds are $(ImpellerNextVersion)-$(PreviewLabel)
-        -->
-        <ImpellerNextVersion>0.3.1</ImpellerNextVersion>
+        <!-- The Impeller-drawn backend (Platform.Maui.Impeller*): its own version, released by mauiplatforms/impeller-vX.Y.Z tags. -->
+        <ImpellerNextVersion>0.3.12</ImpellerNextVersion>
         <ImpellerPackageVersion Condition="'$(ImpellerReleaseVersion)' != ''">$(ImpellerReleaseVersion)</ImpellerPackageVersion>
         <ImpellerPackageVersion Condition="'$(ImpellerReleaseVersion)' == ''">$(ImpellerNextVersion)-$(PreviewLabel)</ImpellerPackageVersion>
         <IsImpellerPackage>$(MSBuildProjectName.StartsWith('Platform.Maui.Impeller'))</IsImpellerPackage>
@@ -66,10 +75,37 @@
             - a mauiplatforms/vX.Y.Z or skia-v tag never publishes them, and an mg-v tag never publishes anything else
             - other builds are $(MgNextVersion)-$(PreviewLabel)
         -->
-        <MgNextVersion>0.2.1</MgNextVersion>
+        <MgNextVersion>0.2.9</MgNextVersion>
         <MgPackageVersion Condition="'$(MgReleaseVersion)' != ''">$(MgReleaseVersion)</MgPackageVersion>
         <MgPackageVersion Condition="'$(MgReleaseVersion)' == ''">$(MgNextVersion)-$(PreviewLabel)</MgPackageVersion>
         <IsMgPackage>$(MSBuildProjectName.StartsWith('Platform.Maui.Graphics'))</IsMgPackage>
+        <!--
+            The drawn controls layer (Platform.Maui.Drawn and its .Skia, .Impeller and .Graphics adapters) has its own
+            version, released by mauiplatforms/drawn-vX.Y.Z tags (DrawnReleaseVersion, set by CI). An adapter depends on its backend's
+            latest released version (the release job sets SkiaReleaseVersion, ImpellerReleaseVersion and MgReleaseVersion
+            from the newest skia-v, impeller-v and mg-v tags), so release the backends first.
+        -->
+        <DrawnNextVersion>0.1.0</DrawnNextVersion>
+        <DrawnPackageVersion Condition="'$(DrawnReleaseVersion)' != ''">$(DrawnReleaseVersion)</DrawnPackageVersion>
+        <DrawnPackageVersion Condition="'$(DrawnReleaseVersion)' == ''">$(DrawnNextVersion)-$(PreviewLabel)</DrawnPackageVersion>
+        <!--
+            The themes (Platform.Maui.Themes and its .Skia, .Impeller and .Graphics bridges) have their own version,
+            released by mauiplatforms/themes-vX.Y.Z tags (ThemesReleaseVersion, set by CI). A bridge depends on its backend's latest
+            released version (the release job sets SkiaReleaseVersion, ImpellerReleaseVersion and MgReleaseVersion from the
+            newest skia-v, impeller-v and mg-v tags), so release the backends first.
+        -->
+        <ThemesNextVersion>0.1.2</ThemesNextVersion>
+        <ThemesPackageVersion Condition="'$(ThemesReleaseVersion)' != ''">$(ThemesReleaseVersion)</ThemesPackageVersion>
+        <ThemesPackageVersion Condition="'$(ThemesReleaseVersion)' == ''">$(ThemesNextVersion)-$(PreviewLabel)</ThemesPackageVersion>
+        <!--
+            The Shiny.Maui.Controls.* packages of this repo (the Shiny controls' drawn, web and tvOS backends) share one
+            version of their own, released by mauiplatforms/controls-vX.Y.Z tags (ControlsReleaseVersion, set by CI). Each depends on
+            the newest released version of the platform packages it uses (the release job sets ReleaseVersion,
+            SkiaReleaseVersion and DrawnReleaseVersion from the newest v, skia-v and drawn-v tags), so release those first.
+        -->
+        <ControlsNextVersion>1.0.0</ControlsNextVersion>
+        <ControlsPackageVersion Condition="'$(ControlsReleaseVersion)' != ''">$(ControlsReleaseVersion)</ControlsPackageVersion>
+        <ControlsPackageVersion Condition="'$(ControlsReleaseVersion)' == ''">$(ControlsNextVersion)-$(PreviewLabel)</ControlsPackageVersion>
         <Description>MAUI Platforms</Description>
         <PackageProjectUrl>https://github.com/shinyorg/shinyplatform/tree/main/libs/mauiplatforms</PackageProjectUrl>
         <PackageReleaseNotes>https://github.com/shinyorg/shinyplatform</PackageReleaseNotes>
@@ -93,6 +129,30 @@
     <!-- The Microsoft.Maui.Graphics packages carry their own version (and the library readme). -->
     <PropertyGroup Condition="'$(IsMgPackage)' == 'true'">
         <Version>$(MgPackageVersion)</Version>
+    </PropertyGroup>
+
+    <!-- The tvOS packages carry their own version (and the library readme). -->
+    <PropertyGroup Condition="'$(MSBuildProjectName)' == 'Platform.Maui.TvOS' Or '$(MSBuildProjectName)' == 'Platform.Maui.Essentials.TvOS'">
+        <Version>$(TvOSPackageVersion)</Version>
+    </PropertyGroup>
+
+    <!-- The drawn controls layer carries its own version and readme. -->
+    <PropertyGroup Condition="$(MSBuildProjectName.StartsWith('Platform.Maui.Drawn'))">
+        <Version>$(DrawnPackageVersion)</Version>
+        <ShinyPackageReadme>$(MSBuildThisFileDirectory)docs/drawn/nuget-readme.md</ShinyPackageReadme>
+    </PropertyGroup>
+
+    <!-- So do the themes. -->
+    <PropertyGroup Condition="$(MSBuildProjectName.StartsWith('Platform.Maui.Themes'))">
+        <Version>$(ThemesPackageVersion)</Version>
+        <ShinyPackageReadme>$(MSBuildThisFileDirectory)docs/themes/readme.md</ShinyPackageReadme>
+    </PropertyGroup>
+
+    <!-- And the Shiny.Maui.Controls.* packages: one version, one readme (Shiny.Maui.Controls.Drawn has its own readme). -->
+    <PropertyGroup Condition="$(MSBuildProjectName.StartsWith('Shiny.Maui.Controls.'))">
+        <Version>$(ControlsPackageVersion)</Version>
+        <ShinyPackageReadme>$(MSBuildThisFileDirectory)docs/controls/nuget-readme.md</ShinyPackageReadme>
+        <ShinyPackageReadme Condition="'$(MSBuildProjectName)' == 'Shiny.Maui.Controls.Drawn'">$(MSBuildThisFileDirectory)docs/drawn/shiny-controls-nuget-readme.md</ShinyPackageReadme>
     </PropertyGroup>
 
     <!--

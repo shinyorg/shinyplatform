@@ -7,6 +7,7 @@
         <RootNamespace>Microsoft.Maui.Platform.MauiGraphics</RootNamespace>
         <PackageId>Platform.Maui.Graphics</PackageId>
         <PackageVersion>$(MgPackageVersion)</PackageVersion>
+        <GeneratePackageInfo>true</GeneratePackageInfo>
         <Description>A .NET MAUI backend drawn entirely through Microsoft.Maui.Graphics on the platform's own 2D API (CoreGraphics on Apple), with no native graphics library. The platform-agnostic core; add a host package for each platform.</Description>
         <PackageTags>$(PackageTags) maui-graphics microsoft.maui.graphics drawn canvas coregraphics</PackageTags>
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
@@ -37,6 +38,14 @@
     <!-- The MAUIGRAPHICS and DRAWN compilation symbols for the apps that use this backend (and its host packages). -->
     <ItemGroup>
         <None Include="buildTransitive\Platform.Maui.Graphics.props" Pack="true" PackagePath="build;buildTransitive" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <!-- .NET Hot Reload's refresh, shared by the backends (Platform/XHotReload.cs is the handler). -->
+        <Compile Include="..\Shared\HotReload\HotReloadCore.cs" Link="Platform\HotReloadCore.cs" />
+        <Compile Include="..\Shared\Measure\HandlerSize.cs" Link="Platform\HandlerSize.cs" />
+        <Compile Include="..\Shared\Measure\SettlingGridLayoutManager.cs" Link="Platform\SettlingGridLayoutManager.cs" />
+        <Compile Include="..\Shared\Swipe\SwipeTransitions.cs" Link="Platform\SwipeTransitions.cs" />
     </ItemGroup>
 
 </Project>

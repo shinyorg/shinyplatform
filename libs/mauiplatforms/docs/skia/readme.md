@@ -96,7 +96,7 @@ Caching across deploys: static hosts let browsers keep a script under the same U
   several windows: real windows on macOS, framed windows inside the page on the web), every page type (ContentPage,
   NavigationPage, TabbedPage, FlyoutPage, Shell with flyout, tabs, badges and query navigation), every Layout,
   Border/Frame, ScrollView, CollectionView (virtualized; linear and grid, grouping, selection, headers/footers,
-  RemainingItemsThreshold), CarouselView and IndicatorView, RefreshView, SwipeView, Label (spans), Button,
+  RemainingItemsThreshold), CarouselView and IndicatorView, RefreshView, SwipeView (Reveal and Drag transitions, from the iOS/Android platform-specifics), Label (spans), Button,
   ImageButton, Entry/Editor/SearchBar (IME, clipboard, undo), Picker/DatePicker/TimePicker (drawn popups), CheckBox,
   RadioButton, Switch, Slider, Stepper, ProgressBar, ActivityIndicator, Image (file, URI, stream, font glyph, SVG),
   BoxView and all Shapes, GraphicsView, WebView and HybridWebView (iframes over the canvas on the web), context menus
@@ -141,12 +141,12 @@ Caching across deploys: static hosts let browsers keep a script under the same U
   (`SkiaPortablePackage`, see the host's buildTransitive props).
 - **Integrations**: Maps (`Platform.Maui.Skia.Maps`, OpenStreetMap/Esri tiles), SkiaSharp's SKCanvasView
   (`Platform.Maui.Skia.SkiaSharp`), web Essentials (`Platform.Maui.Web.Essentials`, shared with the DOM, Impeller and Maui.Graphics web backends).
-- **Shiny controls** (local to this repo, used by the gallery, none packed to NuGet): `Shiny.Maui.Controls.Skia` (the
-  keyboard shortcut key source, borderless fields), `Shiny.Maui.Controls.Office.Skia` (registration order),
-  `Shiny.Maui.Controls.Skia.Web` (browser file drop and the Office File menu) and `Shiny.Maui.Controls.Skia.Handlers`
-  (`UseShinyControlsSkiaHandlers()`, portable `net11.0` for every head): StaggeredGrid, VirtualizedGrid and
-  CarouselGallery drawn with MAUI views, the Document/Slide/Notebook editors' keyboard, the Spreadsheet grid's keyboard,
-  FrostedGlassView's backdrop blur, the chat composer's frameless editor and Gantt bar dragging. DataGrid column drag-and-drop works
+- **Shiny controls**: `Shiny.Maui.Controls.Drawn` (`UseDrawnSkia().UseShinyControlsDrawn()`, the Shiny controls
+  written once for every drawn backend: StaggeredGrid, VirtualizedGrid and CarouselGallery drawn with MAUI views,
+  FrostedGlassView's backdrop blur, the keyboard shortcut key source, borderless fields, the chat composer's frameless
+  editor, Gantt bar dragging and browser file drop; see [../drawn/readme.md](../drawn/readme.md)) and, local to this
+  repo, `Shiny.Maui.Controls.Office.Skia` (`UseShinyOfficeSkia()`: registration order, the Document/Slide/Notebook
+  editors' and the Spreadsheet grid's keyboard, and the browser's Office File menu). DataGrid column drag-and-drop works
   (backend gesture arbitration). What is left (touch drags inside scrollers) is in [shiny-controls-handlers-plan.md](shiny-controls-handlers-plan.md).
 - **Video and camera in the scene** (web, macOS, iOS, Android): `SkiaVideoView` draws video frames as GPU textures
   inside the frame (WebGPU/Graphite, WebGL2/Ganesh, zero-copy `CVMetalTextureCache` textures on Apple's Metal hosts, an
@@ -160,8 +160,9 @@ Caching across deploys: static hosts let browsers keep a script under the same U
   downscaled luminance plane (web canvas, Apple BGRA buffer, Android YUV `ImageReader`) and runs the view's
   `IFrameAnalyzer`, so Shiny's `BarcodeAnalyzer` (ZXing) reads codes unchanged. Apps need `NSCameraUsageDescription` /
   `NSMicrophoneUsageDescription` in Info.plist on Apple, `CAMERA` / `RECORD_AUDIO` in the Android manifest. The Shiny
-  MediaElement, VideoText (`Shiny.Maui.Controls.MediaElement.Skia`) and CameraView (`Shiny.Maui.Controls.Camera.Skia`)
-  use it through the host's `ISkiaMediaPlatform`. Status and remaining work: [media-camera-plan.md](media-camera-plan.md).
+  MediaElement, VideoText (`Shiny.Maui.Controls.MediaElement.Drawn`) and CameraView (`Shiny.Maui.Controls.Camera.Drawn`),
+  written once for every drawn backend, use it through the drawn adapter's `IDrawnPlatform.Media`, which wraps the
+  host's `ISkiaMediaPlatform`. Status and remaining work: [media-camera-plan.md](media-camera-plan.md).
 
 - **The .NET MAUI Gallery** (jfversluis/maui-gallery) runs unchanged on a browser head and a macOS head: setup, the
   local-feed recipe, a page-by-page status and open issues are in [maui-gallery.md](maui-gallery.md). Apps list their
@@ -353,13 +354,16 @@ from the callback to keep going. A node that isn't in a window yet ignores `Inva
 ## Next
 
 1. **iOS / Android**: done as a first pass (the asset swap, both hosts, both heads; iOS input exercised with
-   XCUITest; see [ios-android.md](ios-android.md)). Next there: `UITextInput`, multiple windows.
+   XCUITest; see [ios-android.md](ios-android.md)). iOS text input is `UITextInput` (autocorrection, capitalization,
+   dictation, marked text for CJK input methods). Next there: the system selection UI (`UITextInteraction`), multiple windows.
 2. **Linux** and **Windows**: hosts done ([linux.md](linux.md): GTK 4 + Ganesh GL, run in an Ubuntu container;
    [windows.md](windows.md): Win32 + Direct3D 12, cross-built and unit tested, **not yet run on Windows**). Next there:
    a Windows smoke test (checklist in windows.md), TSF instead of IMM32, WebView/media on Linux, Wayland and a real GPU.
-3. **Accessibility**: bridges done for macOS, iOS ([accessibility.md](accessibility.md)) and Android
-   ([accessibility-android.md](accessibility-android.md)); web slider adjustment, focus sync and menu bar semantics
-   done. Next: AT-SPI (Linux) and UI Automation (Windows), nesting/lists, character-level text on iOS; roadmap in
+3. **Accessibility**: bridges done for macOS, iOS ([accessibility.md](accessibility.md)), Android
+   ([accessibility-android.md](accessibility-android.md)), Linux AT-SPI ([accessibility-linux.md](accessibility-linux.md))
+   and the web; UI Automation on Windows built and unit tested ([windows.md](windows.md#accessibility-ui-automation));
+   nesting and lists (containers, list/list item, position in set, CollectionView rows) on every bridge. Next: run UIA
+   on Windows (Inspect, Narrator, FlaUI), custom actions, text on labels, character-level text on iOS; roadmap in
    [accessibility-plan.md](accessibility-plan.md).
 4. **Media**: picture-in-picture on an iOS device (done on macOS), iOS camera on a device, a real-camera barcode
    pass on hardware ([plan](media-camera-plan.md)); the rest of the Shiny controls work in
@@ -367,6 +371,8 @@ from the callback to keep going. A node that isn't in a window yet ignores `Inva
    unsupported); cross-origin images without CORS headers on the web (an `<img>` overlay fallback or a proxy).
 5. **Text**: HarfBuzz shaping and UAX #9 bidi done ([text.md](text.md)). Next: caret affinity at direction
    boundaries, an LRU for the web's fallback glyph cache, optional bundled emoji/CJK fallback fonts.
-6. **Rendering**: dirty-region repaint done on macOS, iOS, Android and the web ([rendering.md](rendering.md)); web AOT
-   done (SkiaSharp.dll stays interpreted, everything else AOT-compiled: [web-aot.md](web-aot.md)). Next: retained
-   repaint on the Linux and Windows hosts, Graphite Metal on Apple, tests built on `Snapshot()`.
+6. **Rendering**: dirty-region repaint done on macOS, iOS, Android, the web and Linux, and written for Windows
+   (cross-built, not yet run there) ([rendering.md](rendering.md)); web AOT done (SkiaSharp.dll stays interpreted,
+   everything else AOT-compiled: [web-aot.md](web-aot.md)). Next: run the Windows renderers' repaint on Windows with
+   `SKIA_DEBUG_DAMAGE=verify`, upload only the damage on the Linux CPU path (GTK 4.16's `GdkMemoryTextureBuilder`),
+   Graphite Metal on Apple, tests built on `Snapshot()`.

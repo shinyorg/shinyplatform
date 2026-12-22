@@ -6,6 +6,7 @@
         <TargetFramework>$(WebTargetFramework)</TargetFramework>
         <RootNamespace>Microsoft.Maui.Platform.Web</RootNamespace>
         <PackageVersion>$(WebPackageVersion)</PackageVersion>
+        <GeneratePackageInfo>true</GeneratePackageInfo>
         <Description>A .NET MAUI backend for the browser. Runs MAUI apps on WebAssembly, rendering real DOM elements without Blazor.</Description>
         <PackageTags>$(PackageTags) web wasm webassembly browser dom</PackageTags>
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
@@ -37,5 +38,13 @@
     <!-- The same targets this package ships to its consumers: they keep this library's dev-server manifests out of
          referencing apps and generate MauiWebAssets (the paths of wwwroot/). -->
     <Import Project="buildTransitive\Platform.Maui.Web.targets" />
+
+    <ItemGroup>
+        <!-- .NET Hot Reload's refresh, shared with the drawn backends (Platform/WebHotReload.cs is the handler). -->
+        <Compile Include="..\Shared\HotReload\HotReloadCore.cs" Link="Platform\HotReloadCore.cs" />
+        <Compile Include="..\Shared\Measure\HandlerSize.cs" Link="Platform\HandlerSize.cs" />
+        <Compile Include="..\Shared\Measure\SettlingGridLayoutManager.cs" Link="Platform\SettlingGridLayoutManager.cs" />
+        <Compile Include="..\Shared\Swipe\SwipeTransitions.cs" Link="Platform\SwipeTransitions.cs" />
+    </ItemGroup>
 
 </Project>

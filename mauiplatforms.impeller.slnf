@@ -28,11 +28,11 @@
       "libs\\mauiplatforms\\src\\Platform.Maui.Impeller.Native.Windows\\Platform.Maui.Impeller.Native.Windows.csproj",
       "libs\\mauiplatforms\\samples\\SampleImpeller\\SampleImpeller.Windows\\SampleImpeller.Windows.csproj",
       "libs\\mauiplatforms\\src\\Platform.Maui.Impeller.Native.Web\\Platform.Maui.Impeller.Native.Web.csproj",
-      "libs\\mauiplatforms\\src\\Shiny.Maui.Controls.Impeller\\Shiny.Maui.Controls.Impeller.csproj",
-      "libs\\mauiplatforms\\src\\Shiny.Maui.Controls.Impeller.Handlers\\Shiny.Maui.Controls.Impeller.Handlers.csproj",
-      "libs\\mauiplatforms\\src\\Shiny.Maui.Controls.Impeller.Web\\Shiny.Maui.Controls.Impeller.Web.csproj",
-      "libs\\mauiplatforms\\src\\Shiny.Maui.Controls.Camera.Impeller\\Shiny.Maui.Controls.Camera.Impeller.csproj",
-      "libs\\mauiplatforms\\src\\Shiny.Maui.Controls.MediaElement.Impeller\\Shiny.Maui.Controls.MediaElement.Impeller.csproj",
+      "libs\\mauiplatforms\\src\\Platform.Maui.Drawn\\Platform.Maui.Drawn.csproj",
+      "libs\\mauiplatforms\\src\\Platform.Maui.Drawn.Impeller\\Platform.Maui.Drawn.Impeller.csproj",
+      "libs\\mauiplatforms\\src\\Shiny.Maui.Controls.Drawn\\Shiny.Maui.Controls.Drawn.csproj",
+      "libs\\mauiplatforms\\src\\Shiny.Maui.Controls.Camera.Drawn\\Shiny.Maui.Controls.Camera.Drawn.csproj",
+      "libs\\mauiplatforms\\src\\Shiny.Maui.Controls.MediaElement.Drawn\\Shiny.Maui.Controls.MediaElement.Drawn.csproj",
       "libs\\mauiplatforms\\tests\\Platform.Maui.Impeller.Tests\\Platform.Maui.Impeller.Tests.csproj"
     ]
   }

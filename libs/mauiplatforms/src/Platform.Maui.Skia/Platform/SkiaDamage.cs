@@ -45,6 +45,18 @@ public static class SkiaRenderDebug
 	/// <summary>Whether frames drawn with <see cref="SkiaRoot.RenderFrameRetained"/> repaint only their damage.</summary>
 	public static bool DamageTracking { get; set; } = Environment.GetEnvironmentVariable("SKIA_DAMAGE") is not ("0" or "false");
 
+	/// <summary>
+	/// Whether subtrees that stay unchanged are recorded once and replayed (<see cref="SkiaView"/>'s picture cache).
+	/// <c>SKIA_PICTURE_CACHE=0</c> turns it off.
+	/// </summary>
+	public static bool PictureCache { get; set; } = Environment.GetEnvironmentVariable("SKIA_PICTURE_CACHE") is not ("0" or "false");
+
+	/// <summary>
+	/// Whether a node whose opaque background covers what it shows casts its shadow as a blurred shape rather than
+	/// through a drop shadow layer. <c>SKIA_SHAPE_SHADOWS=0</c> turns it off.
+	/// </summary>
+	public static bool ShapeShadows { get; set; } = Environment.GetEnvironmentVariable("SKIA_SHAPE_SHADOWS") is not ("0" or "false");
+
 	/// <summary>Tints the repainted rectangles of each partial frame.</summary>
 	public static bool FlashDamage { get; set; } = s_debug is { Length: > 0 } and not ("0" or "false");
 
@@ -70,6 +82,17 @@ public static class SkiaFrameStats
 {
 	public static bool Enabled { get; set; } = Environment.GetEnvironmentVariable("SKIA_FRAME_STATS") is { Length: > 0 } and not ("0" or "false");
 
+	/// <summary>Called with the CPU milliseconds of every scene render (the UI thread's share of a frame), whether or not
+	/// <see cref="Enabled"/> is set: a benchmark's hook.</summary>
+	public static Action<double>? SceneFrameObserver { get; set; }
+
+	/// <summary>Called with the milliseconds of every host frame (render, flush, present), whether or not
+	/// <see cref="Enabled"/> is set: a benchmark's hook.</summary>
+	public static Action<double>? HostFrameObserver { get; set; }
+
+	/// <summary>Benchmarks: called with each host frame's present share (see <see cref="RecordHostFrame"/>).</summary>
+	public static Action<double>? PresentFrameObserver { get; set; }
+
 	/// <summary>Nodes drawn by the frame being rendered (counted by <see cref="SkiaView"/>).</summary>
 	internal static int NodesDrawn;
 
@@ -85,6 +108,7 @@ public static class SkiaFrameStats
 
 	internal static void RecordFrame(SkiaRoot root, double renderMs, int drawn, int total, in SkiaFrameDamage damage, double coverage)
 	{
+		SceneFrameObserver?.Invoke(renderMs);
 		if (!Enabled)
 			return;
 		var w = Get(root);
@@ -104,8 +128,16 @@ public static class SkiaFrameStats
 	}
 
 	/// <summary>Hosts: the time their whole frame took (render, flush, present), after <see cref="SkiaRoot.RenderFrameRetained"/>.</summary>
-	public static void RecordHostFrame(SkiaRoot root, double milliseconds)
+	/// <param name="root">The window's scene.</param>
+	/// <param name="milliseconds">The whole frame, present included.</param>
+	/// <param name="presentMilliseconds">
+	/// Of that, the time spent handing the frame to the system (eglSwapBuffers, unlockCanvasAndPost), where a host
+	/// waits for a free buffer when frames come faster than the display takes them; 0 when the host doesn't measure it.
+	/// </param>
+	public static void RecordHostFrame(SkiaRoot root, double milliseconds, double presentMilliseconds = 0)
 	{
+		HostFrameObserver?.Invoke(milliseconds);
+		PresentFrameObserver?.Invoke(presentMilliseconds);
 		if (!Enabled)
 			return;
 		var w = Get(root);

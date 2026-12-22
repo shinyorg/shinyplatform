@@ -65,6 +65,7 @@ public class MainShell : FlyoutPage
 #endif
 #if DRAWN
 			new("🌊", "Page Background", () => new PageBackgroundPage()),
+			new("🎚️", "Drawn Control", () => new DrawnControlPage()),
 #endif
 		]),
 		new("Collections & Scrolling",
@@ -115,6 +116,7 @@ public class MainShell : FlyoutPage
 		]),
 		new("Theming & Accessibility",
 		[
+			new("🎨", "Themes", () => new ThemesPage()),
 			new("🌗", "Theme", () => new ThemePage()),
 			new("♿", "Accessibility", () => new AccessibilityPage()),
 #if DRAWN
@@ -196,7 +198,21 @@ public class MainShell : FlyoutPage
 		_menu.SelectedItem = Items[0];
 		Detail = Wrap(Items[0].Create());
 		IsPresented = true;
+#if DEBUG
+		// .NET Hot Reload (dotnet watch): the pages are built in code, and constructors don't run again by themselves, so
+		// the page showing is re-created after each update. (Debug only: in Release nothing refers to the handler, and
+		// trimming removes it.)
+		BackendHotReload.Applied += OnHotReloadApplied;
+#endif
 	}
+
+#if DEBUG
+	void OnHotReloadApplied(Type[]? updatedTypes)
+	{
+		if (_current is { } item)
+			Detail = Wrap(item.Create());
+	}
+#endif
 
 	/// <summary>Docks the menu on wide windows and makes it an overlay on narrow ones.</summary>
 	protected override void OnSizeAllocated(double width, double height)
@@ -404,8 +420,10 @@ public class MainShell : FlyoutPage
 					VerticalOptions = LayoutOptions.Center,
 					Children =
 					{
-						new Label { Text = Backend.Product, FontFamily = Theme.Display, FontSize = 19, FontAttributes = FontAttributes.Bold },
+						new Label { Text = Backend.Product, FontSize = 19, FontAttributes = FontAttributes.Bold }.WithDisplayFont(),
 						_count,
+						// Which build of the backend this is: its package and version, and the commit it came from.
+						SpecimenPage.Muted($"{Backend.Package} {Backend.Version}", 11),
 					},
 				},
 			},
@@ -435,10 +453,44 @@ public class MainShell : FlyoutPage
 		var grid = new Grid
 		{
 			Padding = new Thickness(20, 12, 16, 18),
+			RowSpacing = 8,
+			ColumnSpacing = 12,
+			RowDefinitions = { new(GridLength.Auto), new(GridLength.Auto) },
 			ColumnDefinitions = { new(GridLength.Star), new(GridLength.Auto) },
 		};
-		grid.Add(new Label { Text = "Dark theme", VerticalOptions = LayoutOptions.Center }, 0, 0);
-		grid.Add(dark, 1, 0);
+		grid.Add(new Label { Text = "Theme", VerticalOptions = LayoutOptions.Center }, 0, 0);
+		grid.Add(CreateThemePicker(), 1, 0);
+		grid.Add(new Label { Text = "Dark theme", VerticalOptions = LayoutOptions.Center }, 0, 1);
+		grid.Add(dark, 1, 1);
 		return grid;
+	}
+
+	readonly Picker _themePicker = new() { MinimumWidthRequest = 140, VerticalOptions = LayoutOptions.Center };
+
+	// The gallery's own look or a Platform.Maui.Themes theme (GalleryThemes), kept in step with the Themes page.
+	Picker CreateThemePicker()
+	{
+		var picker = _themePicker;
+		foreach (var theme in GalleryThemes.Choices)
+			picker.Items.Add(GalleryThemes.NameOf(theme));
+		SyncThemePicker();
+		picker.SelectedIndexChanged += (_, _) =>
+		{
+			var index = picker.SelectedIndex;
+			if (index >= 0 && !ReferenceEquals(GalleryThemes.Choices[index], Platform.Maui.Themes.MauiThemes.Current))
+				GalleryThemes.Select(GalleryThemes.Choices[index]);
+		};
+		GalleryThemes.Changed += OnGalleryThemeChanged;
+		return picker;
+	}
+
+	void OnGalleryThemeChanged(object? sender, EventArgs e) => SyncThemePicker();
+
+	void SyncThemePicker()
+	{
+		var current = Platform.Maui.Themes.MauiThemes.Current;
+		var index = GalleryThemes.Choices.ToList().FindIndex(theme => ReferenceEquals(theme, current));
+		if (_themePicker.SelectedIndex != index)
+			_themePicker.SelectedIndex = index;
 	}
 }

@@ -44,6 +44,24 @@ public static class MgRenderDebug
 	/// <summary>Whether frames drawn with <see cref="MgRoot.RenderFrameRetained"/> repaint only their damage.</summary>
 	public static bool DamageTracking { get; set; } = Environment.GetEnvironmentVariable("MG_DAMAGE") is not ("0" or "false");
 
+	/// <summary>
+	/// Whether subtrees that stay unchanged are recorded once and replayed (MgView's picture cache).
+	/// <c>MG_PICTURE_CACHE=0</c> turns it off.
+	/// </summary>
+	public static bool PictureCache { get; set; } = Environment.GetEnvironmentVariable("MG_PICTURE_CACHE") is not ("0" or "false");
+
+	/// <summary>
+	/// Whether the platform keeps its own recording of cached pictures (Android: a RenderNode per picture, drawn with one
+	/// call instead of one per draw). <c>MG_RENDER_NODES=0</c> turns it off.
+	/// </summary>
+	public static bool RenderNodes { get; set; } = Environment.GetEnvironmentVariable("MG_RENDER_NODES") is not ("0" or "false");
+
+	/// <summary>
+	/// Whether a node whose opaque background covers what it shows casts its shadow as a blurred shape rather than
+	/// through a drop shadow layer. <c>MG_SHAPE_SHADOWS=0</c> turns it off.
+	/// </summary>
+	public static bool ShapeShadows { get; set; } = Environment.GetEnvironmentVariable("MG_SHAPE_SHADOWS") is not ("0" or "false");
+
 	/// <summary>Tints the repainted rectangles of each partial frame.</summary>
 	public static bool FlashDamage { get; set; } = s_debug is { Length: > 0 } and not ("0" or "false");
 
@@ -69,6 +87,17 @@ public static class MgFrameStats
 {
 	public static bool Enabled { get; set; } = Environment.GetEnvironmentVariable("MG_FRAME_STATS") is { Length: > 0 } and not ("0" or "false");
 
+	/// <summary>Called with the CPU milliseconds of every scene render (the UI thread's share of a frame), whether or not
+	/// <see cref="Enabled"/> is set: a benchmark's hook.</summary>
+	public static Action<double>? SceneFrameObserver { get; set; }
+
+	/// <summary>Called with the milliseconds of every host frame (render, flush, present), whether or not
+	/// <see cref="Enabled"/> is set: a benchmark's hook.</summary>
+	public static Action<double>? HostFrameObserver { get; set; }
+
+	/// <summary>Benchmarks: called with each host frame's present share (see <see cref="RecordHostFrame"/>).</summary>
+	public static Action<double>? PresentFrameObserver { get; set; }
+
 	/// <summary>Nodes drawn by the frame being rendered (counted by <see cref="MgView"/>).</summary>
 	internal static int NodesDrawn;
 
@@ -84,6 +113,7 @@ public static class MgFrameStats
 
 	internal static void RecordFrame(MgRoot root, double renderMs, int drawn, int total, in MgFrameDamage damage, double coverage)
 	{
+		SceneFrameObserver?.Invoke(renderMs);
 		if (!Enabled)
 			return;
 		var w = Get(root);
@@ -103,8 +133,16 @@ public static class MgFrameStats
 	}
 
 	/// <summary>Hosts: the time their whole frame took (render, flush, present), after <see cref="MgRoot.RenderFrameRetained"/>.</summary>
-	public static void RecordHostFrame(MgRoot root, double milliseconds)
+	/// <param name="root">The window's scene.</param>
+	/// <param name="milliseconds">The whole frame, present included.</param>
+	/// <param name="presentMilliseconds">
+	/// Of that, the time spent handing the frame to the system (eglSwapBuffers, unlockCanvasAndPost), where a host
+	/// waits for a free buffer when frames come faster than the display takes them; 0 when the host doesn't measure it.
+	/// </param>
+	public static void RecordHostFrame(MgRoot root, double milliseconds, double presentMilliseconds = 0)
 	{
+		HostFrameObserver?.Invoke(milliseconds);
+		PresentFrameObserver?.Invoke(presentMilliseconds);
 		if (!Enabled)
 			return;
 		var w = Get(root);
@@ -191,7 +229,8 @@ internal sealed class MgDamage
 	/// The frame's device-pixel rectangles for a window of <paramref name="width"/> by <paramref name="height"/> pixels
 	/// at <paramref name="scale"/>. Null when the frame must be drawn in full.
 	/// </summary>
-	public RenderRectI[]? Resolve(double scale, int width, int height)
+	/// <param name="grid">When above 0, each rectangle grows out to whole cells of a grid this many pixels wide.</param>
+	public RenderRectI[]? Resolve(double scale, int width, int height, int grid = 0)
 	{
 		if (Full)
 			return null;
@@ -199,7 +238,7 @@ internal sealed class MgDamage
 
 		var window = new RenderRectI(0, 0, width, height);
 		var rects = new List<RenderRectI>(_rects.Count);
-		foreach (var rect in _rects.Select(r => ToDevice(r, scale, window)).Where(r => !r.IsEmpty))
+		foreach (var rect in _rects.Select(r => Snap(ToDevice(r, scale, window), grid, window)).Where(r => !r.IsEmpty))
 			rects.Add(rect);
 		Merge(rects);
 
@@ -238,6 +277,18 @@ internal sealed class MgDamage
 		var device = new RenderRect(rect.Left * s - 1, rect.Top * s - 1, rect.Right * s + 1, rect.Bottom * s + 1);
 		var r = RenderRectI.Ceiling(device);
 		return RenderRectI.Intersect(r, window);
+	}
+
+	/// <summary>Grows <paramref name="rect"/> out to whole cells of a <paramref name="grid"/>-pixel grid, inside the window.</summary>
+	static RenderRectI Snap(RenderRectI rect, int grid, RenderRectI window)
+	{
+		if (grid <= 0 || rect.IsEmpty)
+			return rect;
+		var left = rect.Left / grid * grid;
+		var top = rect.Top / grid * grid;
+		var right = (rect.Right + grid - 1) / grid * grid;
+		var bottom = (rect.Bottom + grid - 1) / grid * grid;
+		return RenderRectI.Intersect(new RenderRectI(left, top, right, bottom), window);
 	}
 
 	/// <summary>Joins overlapping rectangles, then the pairs whose union wastes the least area, until few enough remain.</summary>

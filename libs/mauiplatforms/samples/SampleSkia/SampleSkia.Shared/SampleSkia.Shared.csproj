@@ -33,7 +33,7 @@
         <PackageReference Include="Shiny.Maui.Controls" Version="$(ShinyControlsVersion)" />
         <!-- Spreadsheet, document, slide and notebook editors, drawn on SKCanvasView (Platform.Maui.Skia.SkiaSharp). -->
         <PackageReference Include="Shiny.Maui.Controls.Office" Version="$(ShinyControlsVersion)" />
-        <!-- CameraView, MediaElement and VideoText, drawn by Shiny.Maui.Controls.Camera.Skia / .MediaElement.Skia. -->
+        <!-- CameraView, MediaElement and VideoText, drawn by Shiny.Maui.Controls.Camera.Drawn / .MediaElement.Drawn. -->
         <PackageReference Include="Shiny.Maui.Controls.Camera" Version="$(ShinyControlsVersion)" />
         <!-- The CameraView page's barcode scanner: ZXing on the luminance frames the backend reads back. -->
         <PackageReference Include="Shiny.Maui.Controls.Analysis.Barcode" Version="$(ShinyControlsVersion)" />
@@ -62,17 +62,20 @@
     <ItemGroup>
         <ProjectReference Include="..\..\..\src\Platform.Maui.Skia\Platform.Maui.Skia.csproj" />
         <ProjectReference Include="..\..\..\src\Platform.Maui.Skia.Maps\Platform.Maui.Skia.Maps.csproj" />
+        <!-- Platform.Maui.Themes: the Themes page and the menu's theme picker. -->
+        <ProjectReference Include="..\..\..\src\Platform.Maui.Themes.Skia\Platform.Maui.Themes.Skia.csproj" />
         <ProjectReference Include="..\..\..\src\Platform.Maui.Skia.SkiaSharp\Platform.Maui.Skia.SkiaSharp.csproj" />
-        <!-- Keyboard shortcut keys and borderless fields. -->
-        <ProjectReference Include="..\..\..\src\Shiny.Maui.Controls.Skia\Shiny.Maui.Controls.Skia.csproj" />
+        <!-- The Shiny controls on the drawn controls layer (Shiny.Maui.Controls.Drawn over Platform.Maui.Drawn). -->
+        <ProjectReference Include="..\..\..\src\Platform.Maui.Drawn.Skia\Platform.Maui.Drawn.Skia.csproj" />
+        <!-- MAUI DevFlow in Debug builds (AddMauiDevFlowAgent in MauiProgram); see ../../DrawnDevFlow.targets. -->
+        <ProjectReference Include="..\..\..\src\Platform.Maui.Drawn.DevFlow\Platform.Maui.Drawn.DevFlow.csproj" Condition="'$(Configuration)' == 'Debug'" />
+        <ProjectReference Include="..\..\..\src\Shiny.Maui.Controls.Drawn\Shiny.Maui.Controls.Drawn.csproj" />
         <!-- Registers the Office controls and SKCanvasView itself. -->
         <ProjectReference Include="..\..\..\src\Shiny.Maui.Controls.Office.Skia\Shiny.Maui.Controls.Office.Skia.csproj" />
-        <!-- The Shiny handlers: StaggeredGrid, VirtualizedGrid, CarouselGallery, the Office editors' and Spreadsheet's
-             keys, FrostedGlassView's blur and the chat composer's borderless editor. -->
-        <ProjectReference Include="..\..\..\src\Shiny.Maui.Controls.Skia.Handlers\Shiny.Maui.Controls.Skia.Handlers.csproj" />
+        <!-- The Skia-only Shiny handlers: the Office editors' and the Spreadsheet's keys. -->
         <!-- MediaElement and VideoText: video frames drawn as textures in the scene, players from the host. -->
-        <ProjectReference Include="..\..\..\src\Shiny.Maui.Controls.MediaElement.Skia\Shiny.Maui.Controls.MediaElement.Skia.csproj" />
-        <ProjectReference Include="..\..\..\src\Shiny.Maui.Controls.Camera.Skia\Shiny.Maui.Controls.Camera.Skia.csproj" />
+        <ProjectReference Include="..\..\..\src\Shiny.Maui.Controls.MediaElement.Drawn\Shiny.Maui.Controls.MediaElement.Drawn.csproj" />
+        <ProjectReference Include="..\..\..\src\Shiny.Maui.Controls.Camera.Drawn\Shiny.Maui.Controls.Camera.Drawn.csproj" />
     </ItemGroup>
 
     <!-- ZERO reflection: an absolute rule for the Skia backend, enforced at build time (see NoReflection.props for samples). -->

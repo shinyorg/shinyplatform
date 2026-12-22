@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <!--
+        The Maui.Graphics backend's adapter for Platform.Maui.Drawn: one handler hosts any DrawnRenderer (every DrawnView and
+        every registered view type) in a Skia node, one decorates content views, and MgDrawnPlatform carries the
+        backend-wide hooks. The only code in the layer that knows Skia.
+    -->
+    <PropertyGroup>
+        <TargetFramework>$(BaseTargetFramework)</TargetFramework>
+        <RootNamespace>Microsoft.Maui.Platform.Drawn.Graphics</RootNamespace>
+        <PackageId>Platform.Maui.Drawn.Graphics</PackageId>
+        <PackageVersion>$(DrawnPackageVersion)</PackageVersion>
+        <Description>The Microsoft.Maui.Graphics backend's adapter for Platform.Maui.Drawn: hosts drawn controls, renderers and decorators in Platform.Maui.Graphics' scene (UseDrawnGraphics).</Description>
+        <PackageTags>$(PackageTags) drawn controls maui-graphics</PackageTags>
+        <IsTrimmable>true</IsTrimmable>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\Platform.Maui.Drawn\Platform.Maui.Drawn.csproj" />
+        <ProjectReference Include="..\Platform.Maui.Graphics\Platform.Maui.Graphics.csproj" />
+    </ItemGroup>
+
+    <Import Project="../Platform.Maui.Skia/build/NoReflection.props" />
+
+</Project>

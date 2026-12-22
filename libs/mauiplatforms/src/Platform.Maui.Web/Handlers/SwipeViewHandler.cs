@@ -1,6 +1,7 @@
 using Microsoft.Maui.Graphics;
 using Microsoft.Maui.Layouts;
 using Microsoft.Maui.Platform.Web.Interop;
+using Microsoft.Maui.Platform.Measure;
 
 namespace Microsoft.Maui.Platform.Web.Handlers;
 
@@ -9,6 +10,12 @@ namespace Microsoft.Maui.Platform.Web.Handlers;
 /// reveal the swipe items behind it. Reveal mode opens to the items' width; Execute mode runs the
 /// first item when the drag passes the threshold. Open and Close work from code too.
 /// </summary>
+/// <remarks>
+/// <see cref="SwipeTransitionMode"/>: Reveal (the default) uncovers the items where they sit; Drag slides them in
+/// from the edge with the content. MAUI's own <see cref="ISwipeView.SwipeTransitionMode"/> is always Reveal off
+/// iOS and Android, so the iOS and Android platform-specifics (<c>ios:SwipeView.SwipeTransitionMode</c>,
+/// <c>android:SwipeView.SwipeTransitionMode</c>) are honored here too, iOS's first.
+/// </remarks>
 /// <remarks>
 /// The items are rendered when a side starts to open, so changes to them made while the view is
 /// closed are picked up on the next swipe.
@@ -27,6 +34,7 @@ public class SwipeViewHandler : WebElementHandler<ISwipeView, WebElement>
 			[nameof(ISwipeView.TopItems)] = MapSwipeItems,
 			[nameof(ISwipeView.BottomItems)] = MapSwipeItems,
 			[nameof(ISwipeView.IsOpen)] = MapIsOpen,
+			[nameof(ISwipeView.SwipeTransitionMode)] = MapSwipeTransitionMode,
 		};
 
 	public static CommandMapper<ISwipeView, SwipeViewHandler> CommandMapper =
@@ -94,8 +102,8 @@ public class SwipeViewHandler : WebElementHandler<ISwipeView, WebElement>
 		var (wc, hc) = WebElementHandler.ConstrainToView(VirtualView, widthConstraint, heightConstraint);
 		var size = MeasureContent(wc, hc);
 		return new Size(
-			LayoutManager.ResolveConstraints(widthConstraint, VirtualView.Width, size.Width, VirtualView.MinimumWidth, VirtualView.MaximumWidth),
-			LayoutManager.ResolveConstraints(heightConstraint, VirtualView.Height, size.Height, VirtualView.MinimumHeight, VirtualView.MaximumHeight));
+			HandlerSize.Resolve(widthConstraint, VirtualView.Width, size.Width, VirtualView.MinimumWidth, VirtualView.MaximumWidth),
+			HandlerSize.Resolve(heightConstraint, VirtualView.Height, size.Height, VirtualView.MinimumHeight, VirtualView.MaximumHeight));
 	}
 
 	Size MeasureContent(double widthConstraint, double heightConstraint)
@@ -166,6 +174,13 @@ public class SwipeViewHandler : WebElementHandler<ISwipeView, WebElement>
 			handler._panel = null;
 		}
 	}
+
+	/// <summary>Drag mode moves the items with the content (maui-web.css); Reveal leaves them in place and uncovers them.</summary>
+	public static void MapSwipeTransitionMode(SwipeViewHandler handler, ISwipeView view)
+		=> handler.PlatformView.ToggleClass("maui-swipe-drag", TransitionMode(view) == SwipeTransitionMode.Drag);
+
+	/// <summary>The view's transition mode: its own when it isn't the default, else an iOS or Android platform-specific.</summary>
+	public static SwipeTransitionMode TransitionMode(ISwipeView view) => Microsoft.Maui.Platform.Swipe.SwipeTransitions.Resolve(view);
 
 	public static void MapIsOpen(SwipeViewHandler handler, ISwipeView view)
 	{
@@ -383,6 +398,8 @@ public class SwipeViewHandler : WebElementHandler<ISwipeView, WebElement>
 		_offset = offset;
 		_surface.SetStyle("transform", offset == 0 ? null
 			: _horizontal ? $"translate3d({WebCss.Px(offset)}, 0, 0)" : $"translate3d(0, {WebCss.Px(offset)}, 0)");
+		// The items' clip (maui-web.css) eases with the surface: they are uncovered, not shown whole.
+		PlatformView.SetStyle("--maui-swipe-offset", WebCss.Px(offset));
 		PlatformView.SetAttribute("data-swipe-open", offset == 0 ? null : "true");
 		if (offset != 0)
 			_panel?.Element.RemoveClass("maui-hidden");
@@ -427,6 +444,13 @@ public class SwipeViewHandler : WebElementHandler<ISwipeView, WebElement>
 	SwipePanel BuildPanel(OpenSwipeItem side, ISwipeItems items, List<ISwipeItem> visible)
 	{
 		var element = new WebElement("div", "maui-swipe-items");
+		element.SetAttribute("data-side", side switch
+		{
+			OpenSwipeItem.LeftItems => "left",
+			OpenSwipeItem.RightItems => "right",
+			OpenSwipeItem.TopItems => "top",
+			_ => "bottom",
+		});
 		PlatformView.Insert(0, element);
 		var panel = new SwipePanel(side, items, element);
 
@@ -453,6 +477,9 @@ public class SwipeViewHandler : WebElementHandler<ISwipeView, WebElement>
 			for (var i = 0; i < elements.Count; i++)
 				Place(elements[i].Item, elements[i].Element, new Rect(i * width, y, width, panel.Extent));
 		}
+
+		// Drag mode slides the panel in from the edge by its extent (maui-web.css).
+		element.SetStyle("--maui-swipe-extent", WebCss.Px(panel.Extent));
 
 		// An Execute swipe can travel past the items: the first item's color fills the rest.
 		if (items.Mode == SwipeMode.Execute && visible[0] is ISwipeItemMenuItem { Background: { } fill })

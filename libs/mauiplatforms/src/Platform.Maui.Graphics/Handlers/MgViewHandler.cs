@@ -4,6 +4,7 @@ using Microsoft.Maui.Graphics;
 using Microsoft.Maui.Handlers;
 using Microsoft.Maui.Layouts;
 using MauiControls = Microsoft.Maui.Controls;
+using Microsoft.Maui.Platform.Measure;
 
 namespace Microsoft.Maui.Platform.MauiGraphics.Handlers;
 
@@ -119,7 +120,51 @@ public static class MgViewHandler
 			MgViewProperties.ApplyBounces(bindable, node);
 	}
 
-	static MgView? Node(IViewHandler handler) => (handler as IMgViewHandler)?.Node;
+	// A handler of another type (a library's own, implementing an interface its control casts its Handler to) hosts
+	// one of this backend's nodes as its platform view: see ConnectNode.
+	static MgView? Node(IViewHandler handler) => (handler as IMgViewHandler)?.Node ?? handler.PlatformView as MgView;
+
+	/// <summary>
+	/// Wires <paramref name="node"/> to <paramref name="view"/> as this backend's own handlers do (the node's view, focus,
+	/// gesture recognizers), for a handler that isn't one of them but hosts one of its nodes as its platform view and
+	/// chains <see cref="ViewMapper"/>. Dispose the result when the handler disconnects.
+	/// </summary>
+	public static IDisposable ConnectNode(IView view, MgView node)
+	{
+		node.VirtualView = view;
+		return new NodeConnection(view, node);
+	}
+
+	sealed class NodeConnection : IDisposable
+	{
+		readonly IView _view;
+		readonly MgView _node;
+		MgGestureManager? _gestures;
+
+		public NodeConnection(IView view, MgView node)
+		{
+			_view = view;
+			_node = node;
+			if (view is MauiControls.VisualElement)
+				node.FocusChanged += OnFocusChanged;
+			if (view is MauiControls.View controlsView)
+				_gestures = new MgGestureManager(controlsView, node);
+		}
+
+		void OnFocusChanged(object? sender, bool focused)
+		{
+			if (_view.IsFocused != focused)
+				_view.IsFocused = focused;
+		}
+
+		public void Dispose()
+		{
+			_node.FocusChanged -= OnFocusChanged;
+			_gestures?.Dispose();
+			_gestures = null;
+			_node.VirtualView = null;
+		}
+	}
 
 	public static void MapBackground(IViewHandler handler, IView view)
 	{
@@ -356,8 +401,8 @@ public abstract class MgViewHandler<TVirtualView, TPlatformView> : ViewHandler<T
 		var native = MeasureCached(wc, hc);
 
 		return new Size(
-			LayoutManager.ResolveConstraints(widthConstraint, view.Width, native.Width, view.MinimumWidth, view.MaximumWidth),
-			LayoutManager.ResolveConstraints(heightConstraint, view.Height, native.Height, view.MinimumHeight, view.MaximumHeight));
+			HandlerSize.Resolve(widthConstraint, view.Width, native.Width, view.MinimumWidth, view.MaximumWidth),
+			HandlerSize.Resolve(heightConstraint, view.Height, native.Height, view.MinimumHeight, view.MaximumHeight));
 	}
 
 	Size MeasureCached(double widthConstraint, double heightConstraint)
@@ -413,6 +458,7 @@ internal sealed class MgPointerExtras : IDisposable
 	IDispatcherTimer? _timer;
 	Point _pointer;
 	bool _longPressArmed;
+	int _pressGeneration;
 	Controls.MgToolTip? _shown;
 
 	public MgPointerExtras(MgView node)
@@ -444,6 +490,17 @@ internal sealed class MgPointerExtras : IDisposable
 		{
 			_pointer = e.WindowPosition;
 			_longPressArmed = true;
+			// The press is seldom this view's own (the view under the finger, or an ancestor handling taps, captures
+			// it), so its release, its cancel and a scroll view taking it over may never reach this view: the root
+			// says when it ends, whoever has it, and the long press stands down then.
+			var generation = ++_pressGeneration;
+			_node.Root?.WatchPointerEnd(e.PointerId, () =>
+			{
+				if (generation != _pressGeneration || !_longPressArmed)
+					return;
+				_longPressArmed = false;
+				_timer?.Stop();
+			});
 			Start(TimeSpan.FromMilliseconds(550), () =>
 			{
 				if (_longPressArmed)
@@ -517,14 +574,15 @@ internal sealed class MgPointerExtras : IDisposable
 		if (string.IsNullOrEmpty(ToolTip) || _node.Root is not { } root || !_node.IsPointerOver)
 			return;
 		HideTip();
-		_shown = new Controls.MgToolTip(ToolTip, _pointer);
+		_shown = new Controls.MgToolTip(ToolTip, _pointer, _node);
 		root.ShowOverlay(_shown);
 	}
 
 	void HideTip()
 	{
+		// The tip's own root: the node may have left the window already.
 		if (_shown is not null)
-			_node.Root?.HideOverlay(_shown);
+			_shown.Root?.HideOverlay(_shown);
 		_shown = null;
 	}
 

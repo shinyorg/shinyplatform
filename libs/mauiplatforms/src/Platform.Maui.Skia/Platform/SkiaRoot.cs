@@ -93,7 +93,9 @@ public sealed class SkiaRoot : SkiaView
 	/// <summary>True when a modal page or an overlay above <paramref name="view"/>'s layer covers the window (platform views hide then).</summary>
 	public bool IsCovered(SkiaView view)
 	{
-		if (_overlayLayer.Children.Count > 0)
+		// Only what overlays the view hides it: a tooltip across the window doesn't blank a web view it isn't over.
+		var area = view.BoundsInRoot();
+		if (_overlayLayer.Children.Any(o => o is not SkiaOverlay overlay || overlay.Covers(area)))
 			return true;
 		if (_modals.Count == 0)
 			return false;
@@ -152,6 +154,9 @@ public sealed class SkiaRoot : SkiaView
 	}
 
 	/// <summary>Shows a node above everything (a dialog, a menu). It lays itself out in <see cref="SkiaOverlay.Layout"/>.</summary>
+	/// <summary>The overlays shown over the window's content (menus, tooltips, toasts), the one shown first first.</summary>
+	public IReadOnlyList<SkiaOverlay> Overlays => _overlayLayer.Children.OfType<SkiaOverlay>().ToList();
+
 	public void ShowOverlay(SkiaOverlay overlay)
 	{
 		_restoreFocus[overlay] = FocusedView;
@@ -296,6 +301,9 @@ public sealed class SkiaRoot : SkiaView
 		foreach (var state in _pointers.Values.Where(s => s.Capture == view))
 			state.Capture = null;
 		_hoverChain.Remove(view);
+		// A view that goes away under the pointer gets no PointerExited: its tooltip would stay up for good.
+		var tips = _overlayLayer.Children.OfType<Controls.SkiaToolTip>().Where(t => t.Owner == view).ToList();
+		tips.ForEach(HideOverlay);
 	}
 
 	// ── Invalidation and frames ─────────────────────────────────────────────
@@ -310,13 +318,32 @@ public sealed class SkiaRoot : SkiaView
 		RequestFrame();
 	}
 
+	/// <summary>
+	/// Drops every node's recorded picture and redraws the whole window: after a hot reload, drawing code may have changed
+	/// without any node invalidating.
+	/// </summary>
+	internal void DropRecordedPictures()
+	{
+		PictureGeneration++;
+		InvalidateVisual();
+	}
+
+	/// <summary>Counts the frames painted: the picture cache's clock.</summary>
+	internal int FrameNumber { get; private set; }
+
+	/// <summary>Bumped when every node's recorded picture must be dropped (a new scale, fonts loaded).</summary>
+	internal int PictureGeneration { get; private set; }
+
 	/// <summary>A node's drawing changed: damage it in the next frame.</summary>
 	internal void InvalidateView(SkiaView view)
 	{
 		if (view == this)
 			_fullDamage = true;
 		else
+		{
 			view.PaintDirty = true;
+			view.MarkContentDirty();
+		}
 		RequestFrame();
 	}
 
@@ -566,11 +593,16 @@ public sealed class SkiaRoot : SkiaView
 	/// </summary>
 	SkiaFrameDamage Paint(SKCanvas canvas, bool contentPreserved, bool clearOutside)
 	{
-		var started = SkiaFrameStats.Enabled ? Stopwatch.GetTimestamp() : 0;
+		var timed = SkiaFrameStats.Enabled || SkiaFrameStats.SceneFrameObserver is not null;
+		var started = timed ? Stopwatch.GetTimestamp() : 0;
 		var scale = Host.Scale;
 		var width = Math.Max(1, (int)Math.Ceiling(Width * scale));
 		var height = Math.Max(1, (int)Math.Ceiling(Height * scale));
 
+		FrameNumber++;
+		// Nodes can draw differently at another scale or with other fonts loaded, without invalidating: re-record.
+		if (scale != _paintedScale || _paintedFontGeneration != SkiaFonts.Generation)
+			PictureGeneration++;
 		if (!contentPreserved || !SkiaRenderDebug.DamageTracking || scale != _paintedScale || Frame.Size != _paintedSize || _paintedFontGeneration != SkiaFonts.Generation)
 			_fullDamage = true;
 		_paintedScale = scale;
@@ -620,7 +652,7 @@ public sealed class SkiaRoot : SkiaView
 			}
 		}
 
-		if (SkiaFrameStats.Enabled)
+		if (timed)
 		{
 			var coverage = rects is null ? 1 : rects.Sum(r => (double)r.Width * r.Height) / ((double)width * height);
 			SkiaFrameStats.RecordFrame(this, Stopwatch.GetElapsedTime(started).TotalMilliseconds, drawn, nodes, result, coverage);
@@ -642,8 +674,11 @@ public sealed class SkiaRoot : SkiaView
 			canvas.Scale(s);
 			using (var paint = new SKPaint { Color = background })
 				canvas.DrawRect(Bounds.ToSKRect(), paint);
+			// Culled to the window: nodes the paint pass found off screen (rows scrolled away) are skipped here, not
+			// one by one in Skia after a save, a transform and a draw call each.
+			var window = Bounds.ToSKRect();
 			foreach (var layer in DrawnLayers())
-				layer.Render(canvas, null);
+				layer.Render(canvas, window);
 			canvas.RestoreToCount(save);
 			return;
 		}
@@ -938,6 +973,7 @@ public sealed class SkiaRoot : SkiaView
 		public SkiaView? Target;
 		public bool Intercepted;
 		public List<(SkiaView Node, Action<SkiaPointerEventArgs> Released)>? Watchers;
+		public List<Action>? EndWatchers;
 	}
 
 	/// <summary>
@@ -950,6 +986,31 @@ public sealed class SkiaRoot : SkiaView
 	{
 		if (_pointers.TryGetValue(pointerId, out var state))
 			(state.Watchers ??= new()).Add((node, released));
+	}
+
+	/// <summary>
+	/// Calls <paramref name="ended"/> once when pointer <paramref name="pointerId"/> stops being a press: it lifts, it is
+	/// canceled, or a view takes the drag over (a scroll view, a swipe, a pan). For views that arm something on a press
+	/// without capturing it, such as a long press: the press is usually captured by another view (the one under it, or
+	/// an ancestor that handles taps), and only that one hears the release or the cancel.
+	/// </summary>
+	public void WatchPointerEnd(long pointerId, Action ended)
+	{
+		if (_pointers.TryGetValue(pointerId, out var state))
+			(state.EndWatchers ??= new()).Add(ended);
+		else
+			ended();
+	}
+
+	/// <summary>Tells the press's end watchers it is over (once).</summary>
+	static void EndPress(PointerState state)
+	{
+		var watchers = state.EndWatchers;
+		state.EndWatchers = null;
+		if (watchers is null)
+			return;
+		foreach (var ended in watchers)
+			ended();
 	}
 
 	SkiaView? HitTestActive(Point position)
@@ -994,19 +1055,33 @@ public sealed class SkiaRoot : SkiaView
 		if (button == SkiaPointerButtons.Primary || device != SkiaPointerDevice.Mouse)
 			Focus(focusTarget);
 
-		// Ancestors see the press first (a scroll view notes where a drag may start).
+		// Ancestors see the press first (a scroll view notes where a drag may start), outermost first. One may claim it
+		// (Handled): a gliding scroll view stopped by the touch, which is then its own and never reaches the views
+		// under the finger (no tap, no long press), as on iOS and Android.
 		var ancestors = new List<SkiaView>();
 		for (var v = target?.Parent; v is not null && v != this; v = v.Parent)
 			ancestors.Add(v);
-		for (var i = ancestors.Count - 1; i >= 0; i--)
+		SkiaView? claimant = null;
+		for (var i = ancestors.Count - 1; i >= 0 && claimant is null; i--)
 		{
 			e.Position = ancestors[i].FromRoot(position);
 			ancestors[i].RaisePreviewPointerPressed(e);
+			if (e.Handled)
+				claimant = ancestors[i];
 		}
 		SetShowFocusRings(false);
 
 		var state = new PointerState { Target = target };
+		// A press under the same id that never ended (a lost release) ends now.
+		if (_pointers.TryGetValue(id, out var previous))
+			EndPress(previous);
 		_pointers[id] = state;
+		if (claimant is not null)
+		{
+			state.Capture = claimant;
+			state.Intercepted = true;
+			return true;
+		}
 		var handler = Bubble(target, e, static (v, args) => v.RaisePointerPressed(args));
 		state.Capture = handler ?? target;
 		if (state.Capture is { } captured && captured.IsEffectivelyEnabled)
@@ -1036,6 +1111,8 @@ public sealed class SkiaRoot : SkiaView
 						capture.Invalidate();
 					state.Capture = capture = interceptor;
 					state.Intercepted = true;
+					// No longer a press on what was under it: a long press armed there stands down.
+					EndPress(state);
 				}
 			}
 
@@ -1114,6 +1191,8 @@ public sealed class SkiaRoot : SkiaView
 				released(e);
 			}
 		}
+		if (state is not null)
+			EndPress(state);
 		if (device == SkiaPointerDevice.Mouse)
 			UpdateHover(position, e);
 		else
@@ -1131,6 +1210,8 @@ public sealed class SkiaRoot : SkiaView
 			if (capture.DrawsPointerState)
 				capture.Invalidate();
 		}
+		if (state is not null)
+			EndPress(state);
 	}
 
 	/// <summary>The pointer left the window.</summary>
@@ -1238,6 +1319,16 @@ public sealed class SkiaRoot : SkiaView
 	public bool OnKeyDown(string key, SkiaKeyModifiers modifiers, bool isRepeat = false, string? code = null)
 	{
 		var e = new SkiaKeyEventArgs(key, modifiers, isRepeat) { Code = code };
+		// An open menu has the keyboard first, as a native one does: Escape closes it rather than doing what the app
+		// maps Escape to (closing the page under it, and leaving the menu open over the next one).
+		if (_overlayLayer.Children.OfType<Controls.SkiaMenu>().LastOrDefault() is { } menu)
+		{
+			menu.RaiseKeyDown(e);
+			if (!e.Handled && key == "Escape" && menu.DismissOnEscape())
+				e.Handled = true;
+			if (e.Handled)
+				return true;
+		}
 		PreviewKeyDown?.Invoke(this, e);
 		if (e.Handled)
 			return true;
@@ -1318,6 +1409,9 @@ public abstract class SkiaOverlay : SkiaView
 	public virtual bool IsModal => true;
 
 	public abstract void Layout(Size windowSize);
+
+	/// <summary>Whether this overlay is drawn over <paramref name="area"/> (window units): a platform view there is hidden.</summary>
+	public virtual bool Covers(Rect area) => true;
 
 	/// <summary>The window less its unsafe bands (status bar, home indicator): where a popup's card stays.</summary>
 	protected Rect SafeBounds(Size windowSize) => Root is { } root ? SkiaSafeArea.Inner(windowSize, root.SafeAreaInsets) : new Rect(Point.Zero, windowSize);

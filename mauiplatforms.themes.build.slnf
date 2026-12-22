@@ -1,0 +1,13 @@
+{
+  "solution": {
+    "path": "shinyplatform.slnx",
+    "projects": [
+      "libs\\mauiplatforms\\src\\Platform.Maui.Themes\\Platform.Maui.Themes.csproj",
+      "libs\\mauiplatforms\\src\\Platform.Maui.Themes.Skia\\Platform.Maui.Themes.Skia.csproj",
+      "libs\\mauiplatforms\\src\\Platform.Maui.Themes.Impeller\\Platform.Maui.Themes.Impeller.csproj",
+      "libs\\mauiplatforms\\src\\Platform.Maui.Themes.Graphics\\Platform.Maui.Themes.Graphics.csproj",
+      "libs\\mauiplatforms\\src\\Platform.Maui.Themes.Web\\Platform.Maui.Themes.Web.csproj",
+      "libs\\mauiplatforms\\tests\\Platform.Maui.Themes.Tests\\Platform.Maui.Themes.Tests.csproj"
+    ]
+  }
+}

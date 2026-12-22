@@ -1,0 +1,106 @@
+<Project>
+
+    <!--
+        GeneratePackageInfo=true (the backends: Platform.Maui.Skia, .Impeller, .Graphics, .Web): the assembly gets a
+        public PackageInfo class in its root namespace with its NuGet id, version and commit, so an app can show which
+        build it runs (the galleries do, in the menu's header) without reading assembly attributes by reflection.
+    -->
+    <Target Name="_GeneratePackageInfo"
+            Condition="'$(GeneratePackageInfo)' == 'true'"
+            BeforeTargets="CoreCompile"
+            DependsOnTargets="GetAssemblyVersion">
+        <PropertyGroup>
+            <_PackageInfoCommit Condition="$(InformationalVersion.Contains('+'))">$(InformationalVersion.Split('+')[1])</_PackageInfoCommit>
+            <_PackageInfoCommit Condition="'$(_PackageInfoCommit)' != '' and $(_PackageInfoCommit.Length) &gt; 7">$(_PackageInfoCommit.Substring(0, 7))</_PackageInfoCommit>
+            <_PackageInfoFile>$(IntermediateOutputPath)PackageInfo.g.cs</_PackageInfoFile>
+            <_PackageInfoSource>// Generated from the project's PackageId and PackageVersion (Directory.Build.targets).
+namespace $(RootNamespace)
+{
+    /// &lt;summary&gt;The NuGet package this assembly ships in.&lt;/summary&gt;
+    public static class PackageInfo
+    {
+        /// &lt;summary&gt;The package id, e.g. Platform.Maui.Skia.&lt;/summary&gt;
+        public static string Id =&gt; "$(PackageId)"%3B
+
+        /// &lt;summary&gt;The package version, e.g. 0.3.2-beta (a local or CI build between releases: the next version with -dev).&lt;/summary&gt;
+        public static string Version =&gt; "$(PackageVersion)"%3B
+
+        /// &lt;summary&gt;The commit it was built from (7 characters), or empty when the build had no git information.&lt;/summary&gt;
+        public static string Commit =&gt; "$(_PackageInfoCommit)"%3B
+    }
+}
+</_PackageInfoSource>
+        </PropertyGroup>
+        <WriteLinesToFile File="$(_PackageInfoFile)" Lines="$(_PackageInfoSource)" Overwrite="true" WriteOnlyWhenDifferent="true" />
+        <ItemGroup>
+            <Compile Include="$(_PackageInfoFile)" />
+            <FileWrites Include="$(_PackageInfoFile)" />
+        </ItemGroup>
+    </Target>
+
+    <!--
+        Files linked into wwwroot from another folder (<Content Include="..\Shared\x.ttf" Link="wwwroot\x.ttf" />, as the
+        web galleries and runners share the gallery's fonts, images and pages): the static web assets SDK files every
+        wwwroot item under the project's own wwwroot folder, so `dotnet run` and `dotnet watch` (which serve files from
+        there) answered them with 0 bytes, and `dotnet watch` stopped on the missing folder. These are registered from
+        where they are instead, at the same URLs. Publishing is unchanged.
+    -->
+    <Target Name="_RegisterLinkedWebAssets"
+            Condition="'$(UsingMicrosoftNETSdkStaticWebAssets)' == 'true' and '$(RegisterLinkedWebAssets)' != 'false'"
+            BeforeTargets="ResolveProjectStaticWebAssets"
+            DependsOnTargets="ResolveStaticWebAssetsConfiguration;AssignLinkMetadata">
+        <PropertyGroup>
+            <_LinkedWebAssetProjectDir>$([MSBuild]::EnsureTrailingSlash('$(MSBuildProjectDirectory)'))</_LinkedWebAssetProjectDir>
+        </PropertyGroup>
+        <ItemGroup>
+            <_LinkedWebAssetCandidate Include="@(Content)" Condition="'%(Content.Link)' != ''">
+                <WebPath>$([System.String]::Copy('%(Content.Link)').Replace('\', '/'))</WebPath>
+            </_LinkedWebAssetCandidate>
+            <_LinkedWebAsset Include="@(_LinkedWebAssetCandidate)"
+                             Condition="$([System.String]::Copy('%(_LinkedWebAssetCandidate.WebPath)').StartsWith('wwwroot/')) and !$([System.String]::Copy('%(_LinkedWebAssetCandidate.FullPath)').StartsWith('$(_LinkedWebAssetProjectDir)'))">
+                <RelativePath>$([System.String]::Copy('%(_LinkedWebAssetCandidate.WebPath)').Substring(8))</RelativePath>
+                <ContentRoot>%(_LinkedWebAssetCandidate.RootDir)%(_LinkedWebAssetCandidate.Directory)</ContentRoot>
+            </_LinkedWebAsset>
+            <Content Remove="@(_LinkedWebAsset)" />
+        </ItemGroup>
+        <DefineStaticWebAssets
+            Condition="'@(_LinkedWebAsset)' != ''"
+            CandidateAssets="@(_LinkedWebAsset)"
+            FingerprintCandidates="$(StaticWebAssetsFingerprintContent)"
+            FingerprintPatterns="@(StaticWebAssetFingerprintPattern)"
+            SourceType="Discovered"
+            SourceId="$(PackageId)"
+            ContentRoot="$(MSBuildProjectDirectory)\wwwroot\"
+            BasePath="$(StaticWebAssetBasePath)"
+            AssetMergeSource="$(StaticWebAssetMergeTarget)">
+            <Output TaskParameter="Assets" ItemName="StaticWebAsset" />
+            <Output TaskParameter="Assets" ItemName="_LinkedStaticWebAsset" />
+        </DefineStaticWebAssets>
+        <DefineStaticWebAssetEndpoints
+            Condition="'@(_LinkedStaticWebAsset)' != ''"
+            CandidateAssets="@(_LinkedStaticWebAsset)"
+            ContentTypeMappings="@(StaticWebAssetContentTypeMapping)">
+            <Output TaskParameter="Endpoints" ItemName="StaticWebAssetEndpoint" />
+        </DefineStaticWebAssetEndpoints>
+    </Target>
+
+    <!--
+        A library on the static web assets SDK (Platform.Maui.*.Web, the Shiny web and drawn controls) writes the dev
+        server's manifests for itself too, and a project reference copied them into the app's output, next to the app's
+        own. The dev server (WasmAppHost, under `dotnet run` and `dotnet watch`) then read a library's manifest instead
+        of the app's and served nothing of the app. The app keeps only its own. (Packages don't carry them, so this only
+        ever bit project references.)
+    -->
+    <Target Name="_DropReferencedStaticWebAssetManifests"
+            Condition="'$(UsingMicrosoftNETSdkStaticWebAssets)' == 'true' and '$(OutputType)' == 'Exe'"
+            AfterTargets="GetCopyToOutputDirectoryItems">
+        <ItemGroup>
+            <_ReferencedStaticWebAssetManifest Include="@(_SourceItemsToCopyToOutputDirectory);@(_SourceItemsToCopyToOutputDirectoryAlways);@(_SourceItemsToCopyToOutputDirectoryIfDifferent)"
+                                               Condition="($([System.String]::Copy('%(TargetPath)').EndsWith('.staticwebassets.runtime.json')) or $([System.String]::Copy('%(TargetPath)').EndsWith('.staticwebassets.endpoints.json'))) and !$([System.String]::Copy('%(TargetPath)').StartsWith('$(TargetName).staticwebassets.'))" />
+            <_SourceItemsToCopyToOutputDirectory Remove="@(_ReferencedStaticWebAssetManifest)" />
+            <_SourceItemsToCopyToOutputDirectoryAlways Remove="@(_ReferencedStaticWebAssetManifest)" />
+            <_SourceItemsToCopyToOutputDirectoryIfDifferent Remove="@(_ReferencedStaticWebAssetManifest)" />
+        </ItemGroup>
+    </Target>
+
+</Project>

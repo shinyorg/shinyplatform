@@ -3,6 +3,10 @@ using Microsoft.Maui.Hosting;
 using Microsoft.Maui.Platform.Skia.Maps;
 using Shiny;
 using Shiny.Maui.Controls.FloorPlan;
+using Microsoft.Maui.Platform.Drawn.Skia;
+#if DEBUG
+using Microsoft.Maui.Platform.Drawn.DevFlow;
+#endif
 
 namespace SampleGallery;
 
@@ -16,9 +20,11 @@ public static class MauiProgram
 			.UseMauiMapsSkia()
 			// The Shiny Controls tab: the core controls plus the Skia pieces from this repo.
 			.UseShinyControls()
-			// Shiny.Maui.Controls.Skia: the keyboard shortcut key source and frameless drawing for Shiny's borderless text
-			// fields.
-			.UseShinyControlsSkia()
+			// The drawn controls layer on this backend, and the Shiny controls written once on it
+			// (Shiny.Maui.Controls.Drawn): StaggeredGrid, VirtualizedGrid, CarouselGallery, FrostedGlassView's blur, keyboard
+			// shortcuts, borderless fields, Gantt bar drags, and window file drop in a browser.
+			.UseDrawnSkia()
+			.UseShinyControlsDrawn()
 			// The desktop add-on with the quick entry window, as the controls sample registers it. The tray, hot keys and
 			// notch window it also adds report themselves unsupported where the backend has nothing behind them. The
 			// dock panels are registered with factories in ConfigureGallery.
@@ -27,19 +33,20 @@ public static class MauiProgram
 			// doesn't draw here. It goes before UseShinyOfficeSkia so the Skia canvas handler wins.
 			.UseShinyFloorPlan()
 			// The Office controls draw on SKCanvasView. UseShinyOfficeSkia is UseShinyOffice + UseSkiaSharpSkia (in that
-			// order: the last registration for a view type wins). It replaces UseSkiaSharpSkia for the whole app, so
-			// SKCanvasView everywhere is drawn by it.
+			// order: the last registration for a view type wins), plus the editors' and the Spreadsheet's keyboard and, in
+			// a browser, the File menu. It replaces UseSkiaSharpSkia for the whole app, so SKCanvasView everywhere is
+			// drawn by it.
 			.UseShinyOfficeSkia()
-			// Shiny.Maui.Controls.Skia.Handlers: StaggeredGrid, VirtualizedGrid, CarouselGallery, the Office editors' and
-			// the Spreadsheet's keyboard, FrostedGlassView's blur, the chat composer's borderless editor and Gantt bar
-			// drags. After UseShinyOfficeSkia, whose SKCanvasView handler it extends.
-			.UseShinyControlsSkiaHandlers()
 			.UseShinyGamepad()
 			// MediaElement and VideoText, with the video drawn inside the scene from the host's players.
-			.UseShinyMediaElementSkia()
-			.UseShinyCameraSkia()
+			.UseShinyMediaElementDrawn()
+			.UseShinyCameraDrawn()
 			// Fonts, the Shiny Shell demo and the Shiny pages' services: the same on every backend.
 			.ConfigureGallery();
+#if DEBUG
+		// MAUI DevFlow (`maui devflow`): the tree, screenshots and input, sent into the drawn scene.
+		builder.AddMauiDevFlowAgent();
+#endif
 		return builder;
 	}
 }

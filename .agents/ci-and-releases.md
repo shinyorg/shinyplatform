@@ -60,7 +60,13 @@ packages) are third and fourth lines, built the same way: tag `mauiplatforms/mg-
 (`mauiplatforms.graphics.build.slnf`, `MgReleaseVersion` / `MgNextVersion`) and `mauiplatforms/impeller-vX.Y.Z` runs only
 `impeller-release` (`mauiplatforms.impeller.build.slnf`, `ImpellerReleaseVersion` / `ImpellerNextVersion`), which first
 fetches the natives pinned in `libs/mauiplatforms/eng/impeller/impeller.lock.json` and smoke-tests the packed packages
-(`libs/mauiplatforms/tests/Impeller.PackageSmoke`). Tag builds skip tests and samples. The web samples aren't built by
+(`libs/mauiplatforms/tests/Impeller.PackageSmoke`). Four more lines work the same way: `mauiplatforms/tvos-vX.Y.Z` runs
+only `tvos-release` (`mauiplatforms.tvos.build.slnf`, `TvOSReleaseVersion`; the `v` tags released tvOS with web until
+0.9.4-beta, and a `v` tag now sets the tvOS and controls packages aside and publishes only web), `mauiplatforms/drawn-vX.Y.Z`
+runs only `drawn-release` (`mauiplatforms.drawn.build.slnf`) and `mauiplatforms/themes-vX.Y.Z` only `themes-release`
+(`mauiplatforms.themes.build.slnf`), both built on the newest `mauiplatforms/skia-v`, `impeller-v` and `mg-v` tags, and
+`mauiplatforms/controls-vX.Y.Z` runs only `controls-release` (`mauiplatforms.controls.build.slnf`, built on the newest
+`v`, `tvos-v`, `skia-v` and `drawn-v` tags). Tag builds skip tests and samples. The web samples aren't built by
 pushes or releases: `mauiplatforms-web-samples.yml`, run by hand, builds and deploys them.
 
 ## Skills

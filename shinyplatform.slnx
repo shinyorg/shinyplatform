@@ -630,12 +630,7 @@
     <Project Path="libs/mauiplatforms/src/Platform.Maui.Skia.Web/Platform.Maui.Skia.Web.csproj" />
     <Project Path="libs/mauiplatforms/src/Platform.Maui.Skia.SkiaSharp/Platform.Maui.Skia.SkiaSharp.csproj" />
     <Project Path="libs/mauiplatforms/src/Platform.Maui.Skia.Maps/Platform.Maui.Skia.Maps.csproj" />
-    <Project Path="libs/mauiplatforms/src/Shiny.Maui.Controls.Skia/Shiny.Maui.Controls.Skia.csproj" />
-    <Project Path="libs/mauiplatforms/src/Shiny.Maui.Controls.Skia.Handlers/Shiny.Maui.Controls.Skia.Handlers.csproj" />
-    <Project Path="libs/mauiplatforms/src/Shiny.Maui.Controls.Skia.Web/Shiny.Maui.Controls.Skia.Web.csproj" />
     <Project Path="libs/mauiplatforms/src/Shiny.Maui.Controls.Office.Skia/Shiny.Maui.Controls.Office.Skia.csproj" />
-    <Project Path="libs/mauiplatforms/src/Shiny.Maui.Controls.MediaElement.Skia/Shiny.Maui.Controls.MediaElement.Skia.csproj" />
-    <Project Path="libs/mauiplatforms/src/Shiny.Maui.Controls.Camera.Skia/Shiny.Maui.Controls.Camera.Skia.csproj" />
     <Project Path="libs/mauiplatforms/src/Platform.Maui.Skia.Linux/Platform.Maui.Skia.Linux.csproj" />
     <Project Path="libs/mauiplatforms/src/Platform.Maui.Skia.Linux.Essentials/Platform.Maui.Skia.Linux.Essentials.csproj" />
     <Project Path="libs/mauiplatforms/src/Platform.Maui.Skia.Windows/Platform.Maui.Skia.Windows.csproj" />
@@ -667,11 +662,6 @@
     <Project Path="libs/mauiplatforms/src/Platform.Maui.Impeller.Native.Web/Platform.Maui.Impeller.Native.Web.csproj" />
     <Project Path="libs/mauiplatforms/src/Platform.Maui.Impeller.Web/Platform.Maui.Impeller.Web.csproj" />
     <Project Path="libs/mauiplatforms/src/Platform.Maui.Impeller.MacOS.Essentials/Platform.Maui.Impeller.MacOS.Essentials.csproj" />
-    <Project Path="libs/mauiplatforms/src/Shiny.Maui.Controls.Impeller/Shiny.Maui.Controls.Impeller.csproj" />
-    <Project Path="libs/mauiplatforms/src/Shiny.Maui.Controls.Impeller.Handlers/Shiny.Maui.Controls.Impeller.Handlers.csproj" />
-    <Project Path="libs/mauiplatforms/src/Shiny.Maui.Controls.Impeller.Web/Shiny.Maui.Controls.Impeller.Web.csproj" />
-    <Project Path="libs/mauiplatforms/src/Shiny.Maui.Controls.Camera.Impeller/Shiny.Maui.Controls.Camera.Impeller.csproj" />
-    <Project Path="libs/mauiplatforms/src/Shiny.Maui.Controls.MediaElement.Impeller/Shiny.Maui.Controls.MediaElement.Impeller.csproj" />
   </Folder>
   <Folder Name="/mauiplatforms/samples/SampleImpeller/">
     <Project Path="libs/mauiplatforms/samples/SampleImpeller/SampleImpeller.Shared/SampleImpeller.Shared.csproj" />
@@ -694,11 +684,6 @@
     <Project Path="libs/mauiplatforms/src/Platform.Maui.Graphics.Windows/Platform.Maui.Graphics.Windows.csproj" />
     <Project Path="libs/mauiplatforms/src/Platform.Maui.Graphics.iOS/Platform.Maui.Graphics.iOS.csproj" />
     <Project Path="libs/mauiplatforms/src/Platform.Maui.Graphics/Platform.Maui.Graphics.csproj" />
-    <Project Path="libs/mauiplatforms/src/Shiny.Maui.Controls.Camera.Graphics/Shiny.Maui.Controls.Camera.Graphics.csproj" />
-    <Project Path="libs/mauiplatforms/src/Shiny.Maui.Controls.Graphics.Handlers/Shiny.Maui.Controls.Graphics.Handlers.csproj" />
-    <Project Path="libs/mauiplatforms/src/Shiny.Maui.Controls.Graphics.Web/Shiny.Maui.Controls.Graphics.Web.csproj" />
-    <Project Path="libs/mauiplatforms/src/Shiny.Maui.Controls.Graphics/Shiny.Maui.Controls.Graphics.csproj" />
-    <Project Path="libs/mauiplatforms/src/Shiny.Maui.Controls.MediaElement.Graphics/Shiny.Maui.Controls.MediaElement.Graphics.csproj" />
   </Folder>
   <Folder Name="/mauiplatforms/samples/SampleGraphics/">
     <Project Path="libs/mauiplatforms/samples/SampleGraphics/SampleGraphics.Android/SampleGraphics.Android.csproj" />
@@ -719,6 +704,21 @@
     <Project Path="libs/mauiplatforms/tests/Platform.Maui.Impeller.Tests/Platform.Maui.Impeller.Tests.csproj" />
     <Project Path="libs/mauiplatforms/src/Shiny.Maui.Controls.TvOS/Shiny.Maui.Controls.TvOS.csproj" />
     <Project Path="libs/mauiplatforms/src/Shiny.Maui.Controls.TvOS.TopShelf/Shiny.Maui.Controls.TvOS.TopShelf.csproj" />
+    <Project Path="libs/mauiplatforms/src/Platform.Maui.Themes/Platform.Maui.Themes.csproj" />
+    <Project Path="libs/mauiplatforms/src/Platform.Maui.Themes.Skia/Platform.Maui.Themes.Skia.csproj" />
+    <Project Path="libs/mauiplatforms/src/Platform.Maui.Themes.Impeller/Platform.Maui.Themes.Impeller.csproj" />
+    <Project Path="libs/mauiplatforms/src/Platform.Maui.Themes.Graphics/Platform.Maui.Themes.Graphics.csproj" />
+    <Project Path="libs/mauiplatforms/src/Platform.Maui.Themes.Web/Platform.Maui.Themes.Web.csproj" />
+    <Project Path="libs/mauiplatforms/tests/Platform.Maui.Themes.Tests/Platform.Maui.Themes.Tests.csproj" />
+    <Project Path="libs/mauiplatforms/src/Platform.Maui.Drawn/Platform.Maui.Drawn.csproj" />
+    <Project Path="libs/mauiplatforms/src/Platform.Maui.Drawn.Skia/Platform.Maui.Drawn.Skia.csproj" />
+    <Project Path="libs/mauiplatforms/src/Platform.Maui.Drawn.Impeller/Platform.Maui.Drawn.Impeller.csproj" />
+    <Project Path="libs/mauiplatforms/src/Platform.Maui.Drawn.Graphics/Platform.Maui.Drawn.Graphics.csproj" />
+    <Project Path="libs/mauiplatforms/src/Platform.Maui.Drawn.DevFlow/Platform.Maui.Drawn.DevFlow.csproj" />
+    <Project Path="libs/mauiplatforms/src/Shiny.Maui.Controls.Drawn/Shiny.Maui.Controls.Drawn.csproj" />
+    <Project Path="libs/mauiplatforms/tests/Platform.Maui.Graphics.Tests/Platform.Maui.Graphics.Tests.csproj" />
+    <Project Path="libs/mauiplatforms/src/Shiny.Maui.Controls.Camera.Drawn/Shiny.Maui.Controls.Camera.Drawn.csproj" />
+    <Project Path="libs/mauiplatforms/src/Shiny.Maui.Controls.MediaElement.Drawn/Shiny.Maui.Controls.MediaElement.Drawn.csproj" />
     <File Path="libs/mauiplatforms/Directory.Build.props" />
     <File Path="libs/mauiplatforms/maui_appletv.mp4" />
     <File Path="libs/mauiplatforms/readme.md" />

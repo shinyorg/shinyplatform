@@ -59,16 +59,23 @@ release run only for a tag, so a manual run never publishes anything.
 
 ## Library specifics
 
-- **mauiplatforms** releases from `mauiplatforms-build.yml`, not a `-release.yml`. A `mauiplatforms/v*` tag publishes;
-  builds of `main` produce preview-labelled artifacts only. `NextVersion` in its props names untagged builds. It has a
-  second line: a `mauiplatforms/skia-vX.Y.Z` tag publishes only the Skia-drawn backend's packages (`Platform.Maui.Skia*`,
-  `mauiplatforms.skia.build.slnf`) at that version, and a `mauiplatforms/v*` tag never publishes them
-  (`SkiaNextVersion` names their untagged builds). Two more lines work the same way: `mauiplatforms/mg-vX.Y.Z` for the
-  Microsoft.Maui.Graphics backend (`Platform.Maui.Graphics*`, `mauiplatforms.graphics.build.slnf`, `MgNextVersion`) and
-  `mauiplatforms/impeller-vX.Y.Z` for the Impeller backend (`Platform.Maui.Impeller*`, `mauiplatforms.impeller.build.slnf`,
-  `ImpellerNextVersion`, natives from the `shinyorg/impeller-natives` release pinned in
-  `libs/mauiplatforms/eng/impeller/impeller.lock.json`). Its web samples deploy only when `mauiplatforms: Web Samples`
-  is run by hand.
+- **mauiplatforms** releases from `mauiplatforms-build.yml`, not a `-release.yml`, and has eight release lines, each
+  with its own tag prefix, filter and version property (`<X>NextVersion` names its untagged builds). A tag publishes
+  only its own line's packages:
+  - `mauiplatforms/vX.Y.Z`: the web packages (`Platform.Maui.Web*`, `mauiplatforms.build.slnf`, `NextVersion`). Builds
+    of `main` produce preview-labelled artifacts only.
+  - `mauiplatforms/tvos-vX.Y.Z`: the tvOS backend (`Platform.Maui.TvOS`, `Platform.Maui.Essentials.TvOS`,
+    `mauiplatforms.tvos.build.slnf`, `TvOSNextVersion`). Up to 0.9.4-beta the `v` tags released tvOS with web.
+  - `mauiplatforms/skia-vX.Y.Z`, `mauiplatforms/mg-vX.Y.Z`, `mauiplatforms/impeller-vX.Y.Z`: the Skia, Microsoft.Maui.Graphics
+    and Impeller backends (`mauiplatforms.skia.build.slnf`, `mauiplatforms.graphics.build.slnf`,
+    `mauiplatforms.impeller.build.slnf`; Impeller's natives come from the `shinyorg/impeller-natives` release pinned in
+    `libs/mauiplatforms/eng/impeller/impeller.lock.json`).
+  - `mauiplatforms/drawn-vX.Y.Z` and `mauiplatforms/themes-vX.Y.Z`: the drawn controls layer (`Platform.Maui.Drawn*`)
+    and the themes (`Platform.Maui.Themes*`), built on the backends' newest released tags, so release the backends first.
+  - `mauiplatforms/controls-vX.Y.Z`: the library's `Shiny.Maui.Controls.*` packages (`mauiplatforms.controls.build.slnf`),
+    built on the newest `v`, `tvos-v`, `skia-v` and `drawn-v` releases, so release those first.
+
+  Its web samples deploy only when `mauiplatforms: Web Samples` is run by hand.
 - **documentdb** also publishes the admin Docker image and extension (`documentdb-admin-*.yml`) on a tag, under the
   same version.
 - **msbuildpermissions** pushes with the `NUGETAPIKEY` secret; every other library uses NuGet trusted publishing.

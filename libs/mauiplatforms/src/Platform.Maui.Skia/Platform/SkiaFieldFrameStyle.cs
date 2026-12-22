@@ -27,6 +27,11 @@ public enum SkiaFieldFrame
 	/// height or more draws a capsule.
 	/// </summary>
 	Filled,
+	/// <summary>
+	/// Material 3's filled text field: a tinted container with rounded top corners and a square bottom, and a line along
+	/// its bottom edge, 2 wide and in the primary color while focused or open, in the text color under the pointer.
+	/// </summary>
+	FilledUnderline,
 }
 
 /// <summary>
@@ -84,16 +89,16 @@ public sealed record SkiaFieldFrameStyle
 	/// True when the frame fills the field (a box): the field's own Background is drawn as the frame's fill. Otherwise the
 	/// field draws its Background as any view does and the frame (an underline) over it.
 	/// </summary>
-	internal bool FillsField => Kind is SkiaFieldFrame.Outline or SkiaFieldFrame.RoundedRect or SkiaFieldFrame.Filled;
+	internal bool FillsField => Kind is SkiaFieldFrame.Outline or SkiaFieldFrame.RoundedRect or SkiaFieldFrame.Filled or SkiaFieldFrame.FilledUnderline;
 
 	/// <summary>
 	/// Draws the frame of a field of <paramref name="size"/>: <paramref name="active"/> while it is focused or open,
 	/// <paramref name="hovered"/> under the pointer; <paramref name="background"/> is the field's own Background. The
 	/// <see cref="Inset"/> is mirrored right to left.
 	/// </summary>
-	internal void Draw(SKCanvas canvas, Size size, Paint? background, bool active, bool hovered, bool rightToLeft)
+	internal void Draw(SKCanvas canvas, Size size, Paint? background, bool active, bool hovered, bool rightToLeft, SkiaTheme? theme = null)
 	{
-		var theme = SkiaTheme.Current;
+		theme ??= SkiaTheme.Current;
 		var left = rightToLeft ? Inset.Right : Inset.Left;
 		var bounds = new Rect(left, Inset.Top, Math.Max(0, size.Width - Inset.HorizontalThickness), Math.Max(0, size.Height - Inset.VerticalThickness));
 		switch (Kind)
@@ -105,6 +110,9 @@ public sealed record SkiaFieldFrameStyle
 				break;
 			case SkiaFieldFrame.Outline:
 				DrawBox(canvas, theme, bounds, background, active, hovered);
+				break;
+			case SkiaFieldFrame.FilledUnderline:
+				DrawFilledUnderline(canvas, theme, bounds, background, active, hovered);
 				break;
 			default:
 				DrawBox(canvas, theme, bounds, background, active: false, hovered: false);
@@ -135,6 +143,23 @@ public sealed record SkiaFieldFrameStyle
 		canvas.DrawRoundRect(shape, outline);
 	}
 
+	// Material 3's filled field: the container's bottom corners are clipped away, leaving only the top ones round.
+	void DrawFilledUnderline(SKCanvas canvas, SkiaTheme theme, Rect bounds, Paint? background, bool active, bool hovered)
+	{
+		var radius = (float)Math.Max(0, Math.Min(CornerRadius ?? theme.CornerRadius, Math.Min(bounds.Width, bounds.Height) / 2));
+		canvas.Save();
+		canvas.ClipRect(bounds.ToSKRect());
+		using var shape = SkiaPaints.RoundRect(new Rect(bounds.X, bounds.Y, bounds.Width, bounds.Height + radius), radius);
+		using var fill = new SKPaint { IsAntialias = true, Color = Fill ?? theme.Surface };
+		if (background is not null && !background.IsNullOrEmpty())
+			SkiaPaints.Apply(fill, background, bounds);
+		canvas.DrawRoundRect(shape, fill);
+		canvas.Restore();
+		var height = active ? 2 : Width;
+		using var line = new SKPaint { IsAntialias = true, Color = active ? theme.Primary : hovered ? theme.OnSurface : Color ?? theme.Outline };
+		canvas.DrawRect((float)bounds.Left, (float)(bounds.Bottom - height), (float)bounds.Width, height, line);
+	}
+
 	// The Material EditText underline: inset 4 from the sides, 8 above the bottom.
 	void DrawUnderline(SKCanvas canvas, SkiaTheme theme, Rect bounds, bool active)
 	{
@@ -144,11 +169,11 @@ public sealed record SkiaFieldFrameStyle
 	}
 
 	/// <summary>Draws the magnifying glass centered <see cref="IconCenter"/> from the start edge of a field <paramref name="size"/> wide.</summary>
-	internal void DrawSearchIcon(SKCanvas canvas, Size size, bool rightToLeft, float opacity)
+	internal void DrawSearchIcon(SKCanvas canvas, Size size, bool rightToLeft, float opacity, SkiaTheme? theme = null)
 	{
 		if (IconCenter <= 0)
 			return;
-		var theme = SkiaTheme.Current;
+		theme ??= SkiaTheme.Current;
 		var cx = (float)(rightToLeft ? size.Width - IconCenter : IconCenter);
 		var cy = (float)(Inset.Top + (size.Height - Inset.VerticalThickness) / 2);
 		using var paint = new SKPaint
