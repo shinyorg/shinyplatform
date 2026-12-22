@@ -228,7 +228,7 @@ the network by itself, or can be set. Call `view.Clear()` when joining another m
 
 ## Which Transport
 
-Use **HTTP** for anything real-time. The [benchmark](https://github.com/shinyorg/hubs/tree/main/tests/Shiny.UniversalHubs.Benchmarks)
+Use **HTTP** for anything real-time. The [benchmark](https://github.com/shinyorg/shinyplatform/tree/main/libs/hubs/tests/Shiny.UniversalHubs.Benchmarks)
 plays 8 players at 60 inputs and 30 states a second over WebSockets. These are ages of the state when it arrives, with host
 and clients on one Mac and the network simulated:
 
@@ -248,5 +248,5 @@ After a link stood still for 2 seconds, a player gets 2 old states, then current
 
 ## Sample
 
-[`samples/Sample.Game`](https://github.com/shinyorg/hubs/tree/main/samples/Sample.Game) is a small arena for iOS and Android:
+[`samples/Sample.Game`](https://github.com/shinyorg/shinyplatform/tree/main/libs/hubs/samples/Sample.Game) is a small arena for iOS and Android:
 one phone hosts, the others find it on the Wi-Fi, and the screen shows the round trip and how old the state is.

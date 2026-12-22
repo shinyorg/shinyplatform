@@ -6,7 +6,7 @@ description: Startup, memory, page navigation, scrolling and app size for stock 
 The same app, built from the same sources for stock .NET MAUI and for each drawn backend
 ([Skia](/mauiplatforms/skia/), [Impeller](/mauiplatforms/impeller/) and
 [Microsoft.Maui.Graphics](/mauiplatforms/graphics/)), measured by
-[`tests/Benchmarks`](https://github.com/shinyorg/mauiplatforms/tree/main/tests/Benchmarks). The app is a `Shell` with a
+[`tests/Benchmarks`](https://github.com/shinyorg/shinyplatform/tree/main/libs/mauiplatforms/tests/Benchmarks). The app is a `Shell` with a
 dashboard page (cards, progress bars, a chart, task rows), a `ScrollView` page, a `CollectionView` page and a form page.
 It measures the metrics of David Ortinau's
 [drawn backends benchmark report](https://github.com/davidortinau/telepathy/blob/davidortinau-net11-skia-migration/docs/drawn-backends-benchmark-report.md),
@@ -15,9 +15,9 @@ plus memory, page navigation, scrolling and what each frame costs to draw.
 These results were measured on 2026-12-15 on an iOS simulator and an Android emulator, from Release builds, with 20
 kept cold launches per build and no failed launches, after the rendering work described [below](#what-the-drawn-backends-do-for-speed).
 The full report is
-[`results/perf-wave2/report.md`](https://github.com/shinyorg/mauiplatforms/blob/main/tests/Benchmarks/results/perf-wave2/report.md);
+[`results/perf-wave2/report.md`](https://github.com/shinyorg/shinyplatform/blob/main/libs/mauiplatforms/tests/Benchmarks/results/perf-wave2/report.md);
 the run before that work is
-[`results/2026-12-15/report.md`](https://github.com/shinyorg/mauiplatforms/blob/main/tests/Benchmarks/results/2026-12-15/report.md).
+[`results/2026-12-15/report.md`](https://github.com/shinyorg/shinyplatform/blob/main/libs/mauiplatforms/tests/Benchmarks/results/2026-12-15/report.md).
 
 :::note[Simulator and emulator numbers]
 These numbers come from a simulator and an emulator, not from physical devices. Compare the builds with each other,
@@ -57,7 +57,7 @@ it on a background thread while MAUI starts, then hands it to the UI thread with
 (patch 0003 of [impeller-natives](https://github.com/shinyorg/impeller-natives)). The table above used a local build
 of that patch. The repository now pins the released natives that include it, `3.50.2-7ba05ddf9b-p44bab604`, and makes
 the context on the background thread unconditionally; rerun on them
-([`results/impeller-natives-p44bab604`](https://github.com/shinyorg/mauiplatforms/blob/main/tests/Benchmarks/results/impeller-natives-p44bab604/report.md)),
+([`results/impeller-natives-p44bab604`](https://github.com/shinyorg/shinyplatform/blob/main/libs/mauiplatforms/tests/Benchmarks/results/impeller-natives-p44bab604/report.md)),
 Impeller's first frame is **364 ms** against 268 ms for stock MAUI in the same run (`am start -W`: 368 against 266).
 Made on the UI thread at the first frame, as in Impeller 0.3.1-beta and earlier, it was about 445 ms here. These
 natives ship with the next Impeller release.
@@ -180,4 +180,4 @@ python3 tests/Benchmarks/report.py tests/Benchmarks/results/<date>
 ```
 
 The method and its caveats are in the benchmark's
-[readme](https://github.com/shinyorg/mauiplatforms/blob/main/tests/Benchmarks/readme.md).
+[readme](https://github.com/shinyorg/shinyplatform/blob/main/libs/mauiplatforms/tests/Benchmarks/readme.md).
