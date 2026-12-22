@@ -23,6 +23,7 @@ body:
       options:
         - "Core (Shiny.UniversalHubs)"
         - "HTTP / Wi-Fi transport (Shiny.UniversalHubs.Http)"
+        - "ASP.NET Core endpoints (Shiny.UniversalHubs.AspNetCore)"
         - "Bluetooth LE transport (Shiny.UniversalHubs.BluetoothLE)"
         - "Multipeer transport (Shiny.UniversalHubs.Multipeer)"
         - "Nearby transport (Shiny.UniversalHubs.Nearby)"

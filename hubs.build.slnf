@@ -6,6 +6,7 @@
       "libs\\hubs\\src\\Shiny.UniversalHubs\\Shiny.UniversalHubs.csproj",
       "libs\\hubs\\src\\Shiny.UniversalHubs.BluetoothLE\\Shiny.UniversalHubs.BluetoothLE.csproj",
       "libs\\hubs\\src\\Shiny.UniversalHubs.Http\\Shiny.UniversalHubs.Http.csproj",
+      "libs\\hubs\\src\\Shiny.UniversalHubs.AspNetCore\\Shiny.UniversalHubs.AspNetCore.csproj",
       "libs\\hubs\\src\\Shiny.UniversalHubs.Multipeer\\Shiny.UniversalHubs.Multipeer.csproj",
       "libs\\hubs\\src\\Shiny.UniversalHubs.Nearby\\Shiny.UniversalHubs.Nearby.csproj",
       "libs\\hubs\\src\\Shiny.UniversalHubs.Mesh\\Shiny.UniversalHubs.Mesh.csproj",
