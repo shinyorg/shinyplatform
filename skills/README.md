@@ -74,6 +74,21 @@ Each skill is a self-contained `SKILL.md` with trigger conditions, code generati
 | `shiny-appdevicebridge` | Host OTA-updated web apps (Blazor WASM, React, Vue) inside MAUI with typed C#/TypeScript device bridges |
 | `shiny-permissions-msbuild` | Android manifest permissions/features and iOS Info.plist entries for .NET MAUI apps, generated at build time |
 
+### MAUI Platforms — backends MAUI doesn't ship
+
+| Skill | What It Helps With |
+|---|---|
+| `shiny-maui-platforms` | Overview and router: which backend (web, tvOS, Skia, Impeller, Maui.Graphics), packages and themes |
+| `shiny-maui-web` | A MAUI app in the browser as real DOM elements (Platform.Maui.Web), single project or web-only |
+| `shiny-maui-tvos` | A MAUI app on Apple TV (Platform.Maui.TvOS) driven by the Siri Remote focus engine |
+| `shiny-maui-skia` | The Skia-drawn backend on macOS, iOS, Android, web, Linux and Windows hosts |
+| `shiny-maui-impeller` | The Impeller-drawn backend (Flutter's renderer, no SkiaSharp) on every host |
+| `shiny-maui-graphics` | The Microsoft.Maui.Graphics-drawn backend on each OS's own 2D API |
+| `shiny-maui-drawn` | Write a control once for every drawn backend and stock MAUI (Platform.Maui.Drawn) |
+| `shiny-maui-platform-controls` | Shiny.Maui.Controls (and Camera, MediaElement, Office) on the web, drawn and tvOS backends |
+| `shiny-maui-hotreload` | .NET Hot Reload on the MAUI Platforms backends |
+| `shiny-maui-devflow` | Drive and inspect apps on the drawn backends with MAUI DevFlow |
+
 ### Controls — shared .NET MAUI and Blazor UI
 
 | Skill | What It Helps With |
