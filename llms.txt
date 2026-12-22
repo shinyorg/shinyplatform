@@ -350,6 +350,7 @@ This file lists the available documentation pages so language models can quickly
 - [MediaElement](https://www.shinylib.net/controls/mediaelement/): Cross-platform .NET MAUI & Blazor audio/video playback with a themed, per-element-toggleable transport bar, background audio with OS lock-screen controls, Picture-in-Picture, and AirPlay / casting
 - [AirPlay & Casting](https://www.shinylib.net/controls/mediaelement/airplay-casting/): Send MediaElement playback to an Apple TV, an AirPlay speaker, a Windows cast receiver or a Chromecast, with the system AirPlay button on Apple and a cast button on Windows and Blazor
 - [Analyzers & Captions](https://www.shinylib.net/controls/mediaelement/analysis/): Frame analyzers (OCR, barcodes, faces, motion) and audio analyzers on MediaElement and CameraView — live and ahead-of-playback speech captions with CaptionView, the platform matrix, and migrating from the camera-only analyzer packages
+- [Audio Filters](https://www.shinylib.net/controls/mediaelement/audio-filters/): Equalizer, high/low-pass, compressor, noise gate, presets and custom IAudioFilter processing on what a MediaElement plays and on a CameraView's microphone and recordings
 - [Background Playback & Picture-in-Picture](https://www.shinylib.net/controls/mediaelement/background-playback/): Keep audio playing with the app backgrounded or the device locked, drive it from the lock screen and notification, and detach video into a floating Picture-in-Picture window
 - [MediaElement on Blazor](https://www.shinylib.net/controls/mediaelement/blazor/): Using the Shiny MediaElement in Blazor WebAssembly — HTML5 audio/video, a drawn transport bar, Fullscreen and Picture-in-Picture APIs, and navigator.mediaSession
 - [Transport Bar](https://www.shinylib.net/controls/mediaelement/transport-bar/): Show or hide the play/pause button, seek bar, volume control and fullscreen toggle independently, style the bar to your theme, and drive playback from commands
@@ -854,9 +855,14 @@ This file lists the available documentation pages so language models can quickly
 - [Localization Generator Release Notes](https://www.shinylib.net/localizegen/release-notes/)
 - [Usage Examples](https://www.shinylib.net/localizegen/usage/)
 - [MAUI Platforms](https://www.shinylib.net/mauiplatforms/): .NET MAUI backends for platforms MAUI doesn't officially support - the web (WebAssembly) and Apple TV (tvOS), drawn backends (Skia, Microsoft.Maui.Graphics and Impeller) for macOS, iOS, Android, Linux, Windows and the web, plus where the macOS (AppKit) backend went
+- [MAUI DevFlow on the drawn backends](https://www.shinylib.net/mauiplatforms/devflow/): Drive a .NET MAUI app running on Skia, Impeller or Microsoft.Maui.Graphics with MAUI DevFlow (maui devflow and its MCP server) - visual tree, screenshots, taps, gestures, scrolling and text entry through Platform.Maui.Drawn.DevFlow
+- [Drawn Controls (write once, every drawn backend)](https://www.shinylib.net/mauiplatforms/drawn/): Write a .NET MAUI control once with Platform.Maui.Drawn and run it on the Skia, Impeller and Microsoft.Maui.Graphics drawn backends and on stock .NET MAUI - drawing through ICanvas, with pointer, keyboard, focus, cursor, screen reader and animation support
 - [Microsoft.Maui.Graphics (web, macOS, iOS, Android, Linux, Windows)](https://www.shinylib.net/mauiplatforms/graphics/): Run a .NET MAUI app drawn through Microsoft.Maui.Graphics' ICanvas with Platform.Maui.Graphics - each platform's own 2D API (Canvas 2D, CoreGraphics, Android Canvas, Cairo, GDI+) and no native graphics library
-- [Impeller (macOS, iOS, Android, web)](https://www.shinylib.net/mauiplatforms/impeller/): Run a .NET MAUI app drawn entirely by Flutter's Impeller renderer with Platform.Maui.Impeller - one GPU surface per window on Metal, OpenGL ES and WebGL2, with no SkiaSharp in the app
-- [Skia (macOS, iOS, Android, web)](https://www.shinylib.net/mauiplatforms/skia/): Run a .NET MAUI app drawn entirely by Skia with Platform.Maui.Skia - one GPU surface per window and the same pixels on macOS, iOS, Android and the web
+- [Hot Reload](https://www.shinylib.net/mauiplatforms/hot-reload/): .NET Hot Reload (dotnet watch or your IDE) on the web (DOM), Skia, Impeller and Microsoft.Maui.Graphics backends - C# and XAML changes redraw the running app on every host, with no app setup
+- [Impeller (macOS, iOS, Android, web, Linux, Windows)](https://www.shinylib.net/mauiplatforms/impeller/): Run a .NET MAUI app drawn entirely by Flutter's Impeller renderer with Platform.Maui.Impeller - one GPU surface per window on Metal, OpenGL ES (Android, Linux, Windows on ANGLE) and WebGL2, with no SkiaSharp in the app
+- [Performance](https://www.shinylib.net/mauiplatforms/performance/): Startup, memory, page navigation, scrolling and app size for stock .NET MAUI and the Skia, Impeller and Microsoft.Maui.Graphics drawn backends, measured with one app built from the same sources
+- [Shiny Controls on MAUI Platforms](https://www.shinylib.net/mauiplatforms/shiny-controls/): The Shiny.Maui.Controls.* packages of the mauiplatforms repository - Shiny.Maui.Controls, CameraView, MediaElement, VideoText and the Office controls on the web (DOM) backend, on every drawn backend (Skia, Impeller, Microsoft.Maui.Graphics) and on Apple TV
+- [Skia (macOS, iOS, Android, web, Linux, Windows)](https://www.shinylib.net/mauiplatforms/skia/): Run a .NET MAUI app drawn entirely by Skia with Platform.Maui.Skia - one GPU surface per window and the same pixels on macOS, iOS, Android, the web, Linux and Windows
 - [Apple TV (tvOS)](https://www.shinylib.net/mauiplatforms/tvos/): Run a .NET MAUI app on Apple TV with Platform.Maui.TvOS - native UIKit views driven by the Siri Remote
 - [Web (WebAssembly)](https://www.shinylib.net/mauiplatforms/web/): Run a .NET MAUI app in the browser on WebAssembly with Platform.Maui.Web - real DOM elements, no Blazor
 - [Shell | Getting Started](https://www.shinylib.net/mauishell/): ViewModel lifecycle management, navigation, and source generation for .NET MAUI Shell
@@ -899,10 +905,13 @@ This file lists the available documentation pages so language models can quickly
 - [Custom Controls](https://www.shinylib.net/orbit/custom-controls/)
 - [.NET MAUI Integration](https://www.shinylib.net/orbit/maui/)
 - [Programs, Commands & Subscriptions](https://www.shinylib.net/orbit/mvu/)
+- [Notifications](https://www.shinylib.net/orbit/notifications/)
 - [Orbit Releases](https://www.shinylib.net/orbit/release-notes/)
+- [TV Apps (Preview)](https://www.shinylib.net/orbit/tv/)
 - [Watch Apps](https://www.shinylib.net/orbit/watch/)
 - [watchOS](https://www.shinylib.net/orbit/watchos/)
 - [Wear OS](https://www.shinylib.net/orbit/wearos/)
+- [Widgets, Complications & Tiles](https://www.shinylib.net/orbit/widgets/)
 - [MSBuild Permissions](https://www.shinylib.net/permissions/): Unified permission declaration for Android and iOS via MSBuild
 - [Android](https://www.shinylib.net/permissions/android/): Granular Android manifest permissions and hardware features via MSBuild
 - [iOS](https://www.shinylib.net/permissions/ios/): Granular iOS Info.plist entries via MSBuild
@@ -931,19 +940,23 @@ This file lists the available documentation pages so language models can quickly
 - [Stores Release Notes](https://www.shinylib.net/stores/release-notes/)
 - [Universal Hubs](https://www.shinylib.net/universalhubs/): SignalR style hubs between nearby devices, over any transport - Bluetooth LE, HTTP, Multipeer, Nearby or your own. Write the hub once and every client shares it.
 - [BluetoothLE Hubs Release Notes](https://www.shinylib.net/universalhubs/blehubs-release-notes/): Shiny.BluetoothLE.Hubs release notes up to 2.0.1. From 3.0 it is part of Universal Hubs.
-- [Bluetooth LE](https://www.shinylib.net/universalhubs/bluetoothle/): Serve hubs as GATT characteristics and join them over Bluetooth LE - no network needed - with files and media channels over L2CAP.
+- [Bluetooth LE](https://www.shinylib.net/universalhubs/bluetoothle/): Serve hubs as GATT characteristics and join them over Bluetooth LE - no network needed - with calls, files and media over one L2CAP link.
 - [Connecting Clients](https://www.shinylib.net/universalhubs/client/): Register a hub client and its transports, discover hosts over every transport in one list, connect in the order you choose, and call the hub through the generated proxy.
 - [Contracts & Source Generator](https://www.shinylib.net/universalhubs/contracts/): Describe a hub with one [UniversalHubContract] interface - the source generator builds the client proxy, hub dispatcher, typed pushes and client calls, and can export the contract for other repos.
 - [Custom Transports](https://www.shinylib.net/universalhubs/custom-transports/): Serve and join hubs over a transport of your own - LoRa, a serial link, a relay - beside Bluetooth LE, HTTP, Multipeer and Nearby.
 - [Dynamic Hubs](https://www.shinylib.net/universalhubs/dynamic-hubs/): Define hubs while the app runs - from a downloaded web app or a script - and join hubs with no compiled contract.
-- [Files & Media Channels](https://www.shinylib.net/universalhubs/files/): Move files between a hub host and its clients with progress, and stream live audio and video over a media channel - on every transport.
+- [Files, Media & Streams](https://www.shinylib.net/universalhubs/files/): Take and return files, live audio and video, and streams in hub methods, on every transport.
+- [Games](https://www.shinylib.net/universalhubs/games/): Real-time multiplayer over hubs - one object per match with ticks and no locks, players who keep their place when a link drops, join codes, the host's clock on every client, and smooth drawing between states.
 - [Hosting](https://www.shinylib.net/universalhubs/hosting/): Register hubs and their transports with AddUniversalServer, write UniversalHub<T>, push to clients and groups, and start or stop hubs and transports.
 - [How It Works](https://www.shinylib.net/universalhubs/how-it-works/): The wire protocols, discovery, limits and best practices behind Universal Hubs - Bluetooth LE frames, and the peer-link session shared by HTTP, Multipeer and Nearby.
 - [HTTP](https://www.shinylib.net/universalhubs/http/): Serve hubs over HTTP on Shiny.Net.HttpServer - as WebSockets, or without them (Server-Sent Events down, POSTs up) - found over mDNS on the local network and reachable from the internet through tunnels.
+- [Mesh](https://www.shinylib.net/universalhubs/mesh/): Devices out of each other's range talk through the ones between them - one contract every node can call on any other, over BLE, Multipeer, Nearby and HTTP, with encrypted calls, files and media across hops, and catch-up after a split.
 - [Multipeer](https://www.shinylib.net/universalhubs/multipeer/): Apple devices host and join hubs over MultipeerConnectivity - Wi-Fi speed with no shared network.
 - [Nearby](https://www.shinylib.net/universalhubs/nearby/): Android, iOS and macOS devices host and join hubs over Google's Nearby Connections - no shared network needed.
 - [Universal Hubs Release Notes](https://www.shinylib.net/universalhubs/release-notes/)
+- [Security](https://www.shinylib.net/universalhubs/security/): What protects a hub on each transport, what doesn't, and what your app has to decide.
 - [Upgrading from BluetoothLE Hubs](https://www.shinylib.net/universalhubs/upgrading/): Move from Shiny.BluetoothLE.Hubs and Universal Hubs 2 to Universal Hubs 3 - packages, registration, renamed types and transports.
+- [Upgrading to 4.0](https://www.shinylib.net/universalhubs/upgrading-v4/): What changes between Universal Hubs 3 and 4, and what to do about it.
 - [Getting Started](https://www.shinylib.net/voiceintelligence/): On-device speaker recognition for .NET — ECAPA voiceprints, vector search, and a guided enrollment wizard.
 - [Audio Capture](https://www.shinylib.net/voiceintelligence/capture/): The capture settings that quietly destroy speaker matching — measured, with the fixes.
 - [MAUI Control](https://www.shinylib.net/voiceintelligence/controls/): VoiceEnrollmentView — the guided enrollment wizard, and the IVoiceRecorder seam it records through.
