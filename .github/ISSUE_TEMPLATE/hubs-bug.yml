@@ -26,6 +26,9 @@ body:
         - "Bluetooth LE transport (Shiny.UniversalHubs.BluetoothLE)"
         - "Multipeer transport (Shiny.UniversalHubs.Multipeer)"
         - "Nearby transport (Shiny.UniversalHubs.Nearby)"
+        - "Mesh (Shiny.UniversalHubs.Mesh)"
+        - "Games (Shiny.UniversalHubs.Games)"
+        - "MessagePack serializer (Shiny.UniversalHubs.MessagePack)"
         - "Source generator (Shiny.UniversalHubs.SourceGenerators)"
         - "Not sure / other"
     validations:

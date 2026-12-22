@@ -8,6 +8,9 @@
       "libs\\hubs\\src\\Shiny.UniversalHubs.Http\\Shiny.UniversalHubs.Http.csproj",
       "libs\\hubs\\src\\Shiny.UniversalHubs.Multipeer\\Shiny.UniversalHubs.Multipeer.csproj",
       "libs\\hubs\\src\\Shiny.UniversalHubs.Nearby\\Shiny.UniversalHubs.Nearby.csproj",
+      "libs\\hubs\\src\\Shiny.UniversalHubs.Mesh\\Shiny.UniversalHubs.Mesh.csproj",
+      "libs\\hubs\\src\\Shiny.UniversalHubs.Games\\Shiny.UniversalHubs.Games.csproj",
+      "libs\\hubs\\src\\Shiny.UniversalHubs.MessagePack\\Shiny.UniversalHubs.MessagePack.csproj",
       "libs\\hubs\\tests\\Shiny.UniversalHubs.Tests\\Shiny.UniversalHubs.Tests.csproj",
       "libs\\hubs\\tests\\Shiny.UniversalHubs.Scenarios\\Shiny.UniversalHubs.Scenarios.csproj",
       "libs\\hubs\\tests\\Shiny.UniversalHubs.BluetoothLE.Tests\\Shiny.UniversalHubs.BluetoothLE.Tests.csproj"

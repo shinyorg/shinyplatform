@@ -562,14 +562,21 @@
   <Folder Name="/hubs/">
     <Project Path="libs/hubs/samples/Sample/Sample.csproj" />
     <Project Path="libs/hubs/samples/Sample.MacOS/Sample.MacOS.csproj" />
+    <Project Path="libs/hubs/samples/Sample.Mesh/Sample.Mesh.csproj" />
+    <Project Path="libs/hubs/samples/Sample.Game/Sample.Game.csproj" />
     <Project Path="libs/hubs/src/Shiny.UniversalHubs.SourceGenerators/Shiny.UniversalHubs.SourceGenerators.csproj" />
     <Project Path="libs/hubs/src/Shiny.UniversalHubs/Shiny.UniversalHubs.csproj" />
     <Project Path="libs/hubs/src/Shiny.UniversalHubs.BluetoothLE/Shiny.UniversalHubs.BluetoothLE.csproj" />
     <Project Path="libs/hubs/src/Shiny.UniversalHubs.Http/Shiny.UniversalHubs.Http.csproj" />
     <Project Path="libs/hubs/src/Shiny.UniversalHubs.Multipeer/Shiny.UniversalHubs.Multipeer.csproj" />
     <Project Path="libs/hubs/src/Shiny.UniversalHubs.Nearby/Shiny.UniversalHubs.Nearby.csproj" />
+    <Project Path="libs/hubs/src/Shiny.UniversalHubs.Mesh/Shiny.UniversalHubs.Mesh.csproj" />
+    <Project Path="libs/hubs/src/Shiny.UniversalHubs.Games/Shiny.UniversalHubs.Games.csproj" />
+    <Project Path="libs/hubs/src/Shiny.UniversalHubs.MessagePack/Shiny.UniversalHubs.MessagePack.csproj" />
     <Project Path="libs/hubs/tests/Shiny.UniversalHubs.BluetoothLE.Tests/Shiny.UniversalHubs.BluetoothLE.Tests.csproj" />
     <Project Path="libs/hubs/tests/Shiny.UniversalHubs.Tests/Shiny.UniversalHubs.Tests.csproj" />
+    <Project Path="libs/hubs/tests/Shiny.UniversalHubs.AotTests/Shiny.UniversalHubs.AotTests.csproj" />
+    <Project Path="libs/hubs/tests/Shiny.UniversalHubs.Benchmarks/Shiny.UniversalHubs.Benchmarks.csproj" />
     <Project Path="libs/hubs/tests/Shiny.UniversalHubs.Browser/Shiny.UniversalHubs.Browser.csproj" />
     <Project Path="libs/hubs/tests/Shiny.UniversalHubs.Browser.Host/Shiny.UniversalHubs.Browser.Host.csproj" />
     <Project Path="libs/hubs/tests/Shiny.UniversalHubs.Scenarios/Shiny.UniversalHubs.Scenarios.csproj" />
@@ -582,6 +589,7 @@
     <File Path="libs/hubs/Directory.Build.props" />
     <File Path="libs/hubs/nuget.config" />
     <File Path="libs/hubs/README.md" />
+    <File Path="libs/hubs/SECURITY.md" />
   </Folder>
   <Folder Name="/localizegen/">
     <Project Path="libs/localizegen/Sample/Sample.csproj" />

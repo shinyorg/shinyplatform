@@ -3,7 +3,7 @@
 ## Reporting a problem
 
 Please don't open a public issue for a security problem. Report it privately through GitHub:
-[Security → Report a vulnerability](https://github.com/shinyorg/hubs/security/advisories/new).
+[Security → Report a vulnerability](https://github.com/shinyorg/shinyplatform/security/advisories/new).
 
 Say which package, version and transport it affects, what an attacker needs (to be on the same network, in radio range,
 paired, connected), and how to reproduce it. A failing test or a small app helps most.
