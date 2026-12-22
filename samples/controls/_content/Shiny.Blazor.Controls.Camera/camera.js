@@ -3,6 +3,7 @@
 
 import { keep, encode } from './media-store.js';
 import { detectDocument, boxCenterInWindow, toOverlayBox, inScanWindow, toBarcode, drawOverlay } from '../Shiny.Blazor.Controls.Analysis/frame-analysis.js';
+import { createFilteredStream, setFilteredStreamFilters, closeFilteredStream } from '../Shiny.Blazor.Controls.Analysis/audio-analysis.js';
 
 const states = new WeakMap();
 
@@ -11,14 +12,15 @@ const states = new WeakMap();
 // to close it. stop() flags the pending start here instead, and start() releases the stream on arrival.
 const pendingStarts = new WeakMap();
 
-export async function listCameras() {
+// unnamedFormat: what a camera without a label (no permission yet) is called; {0} is its 1-based position
+export async function listCameras(unnamedFormat) {
     if (!navigator.mediaDevices?.enumerateDevices)
         return [];
     // labels are only populated after camera permission has been granted (i.e. after start())
     const devices = await navigator.mediaDevices.enumerateDevices();
     return devices
         .filter(d => d.kind === 'videoinput')
-        .map((d, i) => ({ id: d.deviceId, name: d.label || `Camera ${i + 1}` }));
+        .map((d, i) => ({ id: d.deviceId, name: d.label || (unnamedFormat || 'Camera {0}').replace('{0}', String(i + 1)) }));
 }
 
 export async function start(video, overlay, dotnetRef, facingMode, analyzerKind, showOverlay, deviceId, showBoundingBox, scanWindow) {
@@ -189,6 +191,7 @@ export function stop(video) {
         try { if (state.recorder.state !== 'inactive') state.recorder.stop(); } catch { /* already stopped */ }
     }
     state.recExtraAudio?.getTracks().forEach(t => t.stop());
+    if (state.recFilterKey) closeFilteredStream(state.recFilterKey);
     state.stream?.getTracks().forEach(t => t.stop());
     video.srcObject = null;
     const ctx = state.overlay.getContext('2d');
@@ -272,16 +275,27 @@ export function setFilter(video, css, prefix, ids, markups) {
 }
 
 
-export async function startRecording(video, includeAudio) {
+let recordingKeys = 0;
+
+// `filters`: the CameraView's AudioFilter as Web Audio node specs (audio-analysis.js). With any, the microphone is
+// recorded through them rather than straight; setRecordingFilters() changes them while recording.
+export async function startRecording(video, includeAudio, filters) {
     const state = states.get(video);
     if (!state) throw new Error('Camera is not started');
 
     let stream = state.stream;
     let extraAudio = null;
+    let filterKey = null;
     if (includeAudio) {
         try {
             extraAudio = await navigator.mediaDevices.getUserMedia({ audio: true });
-            stream = new MediaStream([...state.stream.getVideoTracks(), ...extraAudio.getAudioTracks()]);
+            let audioTracks = extraAudio.getAudioTracks();
+            if (filters && filters.length > 0) {
+                filterKey = `shiny-camera-recording-${++recordingKeys}`;
+                const filtered = await createFilteredStream(filterKey, extraAudio, filters);
+                if (filtered) audioTracks = filtered.getAudioTracks();
+            }
+            stream = new MediaStream([...state.stream.getVideoTracks(), ...audioTracks]);
         }
         catch { extraAudio = null; /* fall back to video-only */ }
     }
@@ -290,6 +304,7 @@ export async function startRecording(video, includeAudio) {
     // starting now would record a dead stream and, worse, leave the freshly granted microphone on.
     if (states.get(video) !== state || !state.running) {
         extraAudio?.getTracks().forEach(t => t.stop());
+        if (filterKey) closeFilteredStream(filterKey);
         throw new Error('Camera stopped before recording could start');
     }
 
@@ -299,8 +314,15 @@ export async function startRecording(video, includeAudio) {
     state.recorder = rec;
     state.recChunks = chunks;
     state.recExtraAudio = extraAudio;
+    state.recFilterKey = filterKey;
     state.recStartedAt = performance.now();
     rec.start();
+}
+
+// Change the filters of the recording in progress (one started with filters).
+export function setRecordingFilters(video, filters) {
+    const key = states.get(video)?.recFilterKey;
+    if (key) setFilteredStreamFilters(key, filters);
 }
 
 
@@ -314,7 +336,8 @@ function finishRecording(video) {
             const blob = new Blob(state.recChunks, { type: rec.mimeType || 'video/webm' });
             const durationMs = state.recStartedAt ? performance.now() - state.recStartedAt : -1;
             state.recExtraAudio?.getTracks().forEach(t => t.stop());
-            state.recorder = null; state.recChunks = null; state.recExtraAudio = null; state.recStartedAt = null;
+            if (state.recFilterKey) closeFilteredStream(state.recFilterKey);
+            state.recorder = null; state.recChunks = null; state.recExtraAudio = null; state.recFilterKey = null; state.recStartedAt = null;
             resolve({ blob, durationMs });
         };
         rec.stop();
