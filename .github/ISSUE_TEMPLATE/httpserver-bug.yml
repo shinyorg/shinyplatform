@@ -30,7 +30,6 @@ body:
         - "Azure Relay (Shiny.Net.HttpServer.AzureRelay)"
         - "SSH (Shiny.Net.HttpServer.Ssh)"
         - "mDNS discovery (Shiny.Net.HttpServer.Discovery)"
-        - "Switchboard & client (Shiny.Net.HttpServer.Switchboard, .Switchboard.Client)"
         - "gRPC (Shiny.Net.HttpServer.Grpc)"
         - "MCP (Shiny.Net.HttpServer.Mcp)"
         - "Mediator (Shiny.Net.HttpServer.Mediator)"
