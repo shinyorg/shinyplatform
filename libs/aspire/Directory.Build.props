@@ -8,9 +8,4 @@
         <PackageReleaseNotes>https://shinylib.net/release-notes</PackageReleaseNotes>
         <PackageTags>aspire orleans clustering persistence reminders shiny</PackageTags>
     </PropertyGroup>
-
-  <!-- moved from the library's former Directory.Packages.props -->
-  <PropertyGroup>
-    <AspireVersion>17.0.0</AspireVersion>
-  </PropertyGroup>
 </Project>
