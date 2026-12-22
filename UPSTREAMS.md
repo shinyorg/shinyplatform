@@ -14,18 +14,18 @@ merge, by patch or by hand.
 |---|---|---|---|---|---|
 | `libs/actors` | [shinyorg/actors](https://github.com/shinyorg/actors) | `main` | `53e6cf8d4ea24f6765a1e8a837f1b285b255cf10` | 2026-12-11 | Remove DocumentDb reminders through a typed query so strict stores don't need the actor type info |
 | `libs/appdevicebridge` | [shinyorg/appdevicebridge](https://github.com/shinyorg/appdevicebridge) | `main` | `9ab5faaa4ca24ebae247643d48d46db7850b33dd` | 2026-11-27 | Move the hubs bridge to Universal Hubs 3.0.0 |
-| `libs/aspire` | [shinyorg/aspire](https://github.com/shinyorg/aspire) | `main` | `11e13adf68bc2579deba0d69d9cbad1d34c8eb29` | 2026-10-21 | Add NuGet Copyright metadata |
+| `libs/aspire` | [shinyorg/aspire](https://github.com/shinyorg/aspire) | `main` | `ecd93fbb6c1bc5db861bde559876e8cce75eacd3` | 2026-12-22 | net11.0, Aspire 17 and latest packages; tag-driven releases |
 | `libs/aspnet` | [shinyorg/aspnet](https://github.com/shinyorg/aspnet) | `main` | `330efca5f6d9e82256ce5426542faeb144e0423f` | 2026-10-25 | Ask issue filers to star the repository |
-| `libs/controls` | [shinyorg/controls](https://github.com/shinyorg/controls) | `main` | `b52b763fe616f0c51bb268d46aa22b330aa11a8b` | 2026-12-11 | Fixes |
-| `libs/documentdb` | [shinyorg/DocumentDb](https://github.com/shinyorg/DocumentDb) | `main` | `39e41a0e56baedea5f83e0e8ffbb073ae7820721` | 2026-12-11 | Create StrictStoreRemoveTests.cs |
+| `libs/controls` | [shinyorg/controls](https://github.com/shinyorg/controls) | `main` | `eeffab753304f7d785a697a5cf2084af6b01aefe` | 2026-12-22 | Audio filters on MediaElement and CameraView, and a MediaElement speed button |
+| `libs/documentdb` | [shinyorg/DocumentDb](https://github.com/shinyorg/DocumentDb) | `main` | `0293a8d1c5a983f8643db94c98c74dd143814f12` | 2026-12-17 | Deploy ShinyDocDbMyAdmin 15.2.0 to the Dockhand stack |
 | `libs/efcore` | [shinyorg/efcore](https://github.com/shinyorg/efcore) | `v1` | `89c15e04ecf81fefa7b5c5c99e0b5e424bf9dcf3` | 2026-11-07 | Update readme.md |
 | `libs/extensions` | [shinyorg/extensions](https://github.com/shinyorg/extensions) | `v6` | `97dfde5ba04bf95d0e0babea9887edea1ada211a` | 2026-12-10 | Honor a registered JsonSerializerContext's own options |
 | `libs/firebase` | [shinyorg/firebase](https://github.com/shinyorg/firebase) | `main` | `e21cbbe91030549c02a6cfd05496fc75dda7e469` | 2026-12-02 | Remove the Firestore emulator samples |
-| `libs/health` | [shinyorg/Health](https://github.com/shinyorg/Health) | `main` | `7006d344887f64e8fe828ca0751a7062c04a4b3f` | 2026-11-29 | Updates |
+| `libs/health` | [shinyorg/Health](https://github.com/shinyorg/Health) | `main` | `134a0245c9c206605ea8fcb68487dedce64dde61` | 2026-12-21 | Bump version to 3.0.0 |
 | `libs/httpserver` | [shinyorg/httpserver](https://github.com/shinyorg/httpserver) | `main` | `d99d08035d9a58a0fb3a703fbff5b4a7aa45e698` | 2026-12-10 | Read mediator [Body] contracts the way the client sends them; target net11.0 |
-| `libs/hubs` | [shinyorg/hubs](https://github.com/shinyorg/hubs) | `main` | `d2e31b3fc037c3f7e0490818f21a51a9b03b584b` | 2026-12-13 | Http: Server-Sent Events fallback for hubs served on an app's own server |
+| `libs/hubs` | [shinyorg/hubs](https://github.com/shinyorg/hubs) | `main` | `889956b7c25bf4367aceac95667c14ea0a1f2f94` | 2026-12-22 | Remove the file and media API from before HubFile and HubMedia |
 | `libs/localizegen` | [shinyorg/localizegen](https://github.com/shinyorg/localizegen) | `main` | `e4e0ba4e548f5709091f76b14687f86443e04792` | 2026-11-13 | Update README.md |
-| `libs/mauiplatforms` | [shinyorg/mauiplatforms](https://github.com/shinyorg/mauiplatforms) | `main` | `b24639a99a088636080428b71d9920798e4b435a` | 2026-12-13 | Updates |
+| `libs/mauiplatforms` | [shinyorg/mauiplatforms](https://github.com/shinyorg/mauiplatforms) | `main` | `1e9cce4435c9d4bf5311bcbc4e3c56673eb57797` | 2026-12-22 | Bump next versions after v0.9.5, tvos-v0.9.5, skia/impeller 0.3.11 and mg 0.2.8 releases; release table and version notes in the skills |
 | `libs/mauishell` | [shinyorg/mauishell](https://github.com/shinyorg/mauishell) | `main` | `e285580fac9ce9c8dbd11cd0d1a3a817c79f62cf` | 2026-11-24 | Generator: trim-safe AI tools, nullable optional reference parameters; docs: AI extensions are opt-in |
 | `libs/mediator` | [shinyorg/mediator](https://github.com/shinyorg/mediator) | `main` | `5469dd35b13da727afd6dbba1e6a5c5ae12e2afe` | 2026-12-10 | HTTP contracts: records, value formatting, diagnostics; OpenAPI enums/decimal/byte[]; Blazor JS initializer |
 | `libs/msbuildpermissions` | [shinyorg/msbuildpermissions](https://github.com/shinyorg/msbuildpermissions) | `main` | `e8e25d2b54aabb7c0e3405abaa74c730c9c476c5` | 2026-03-25 | Update Shiny.Permissions.MSBuild.slnx |
@@ -34,9 +34,9 @@ merge, by patch or by hand.
 | `libs/pushextensions` | [shinyorg/pushextensions](https://github.com/shinyorg/pushextensions) | `main` | `c325f46adcbde8df2aede62e96d026b71a1d242d` | 2026-10-26 | Add cross-platform notification images |
 | `libs/recogintelligence` | [shinyorg/recogintelligence](https://github.com/shinyorg/recogintelligence) | `main` | `8ce66845d40ae312027b7a3dae57eecc797116a2` | 2026-12-04 | Target .NET 11 and update to the latest packages |
 | `libs/shiny` | [shinyorg/shiny](https://github.com/shinyorg/shiny) | `main` | `6adb26a50a9b36431601ba5e8b9e83a2ef6106ff` | 2026-12-14 | Discovery: managed mDNS publishing no longer mistakes its own probe for a rival |
-| `libs/speech` | [shinyorg/speech](https://github.com/shinyorg/speech) | `main` | `8c7a86373e71fcbf1de06bb6aba45b59a2872f5d` | 2026-12-10 | Restart Apple audio after route changes |
-| `docs` | [shinyorg/documentation](https://github.com/shinyorg/documentation) | `main` | `548a7b78c4de860d95bd2ae8fcb97b3bc0a3ca49` | 2026-12-14 | Release notes: Shiny 7.3.2 dated, with its Network Discovery fix; Universal Hubs 3.2.2 |
-| `skills` | [shinyorg/skills](https://github.com/shinyorg/skills) | `main` | `b42595cd7c902f6e09f56757c172b66f6da76bca` | 2026-12-12 | Merge pull request #546 from shinyorg/update-skills-controls-main |
+| `libs/speech` | [shinyorg/speech](https://github.com/shinyorg/speech) | `main` | `5fef985060cd16b8aa6eca1a09cbbf02447461d1` | 2026-12-16 | Choose microphones and speakers: ordered lists, the first one connected used, else the system default |
+| `docs` | [shinyorg/documentation](https://github.com/shinyorg/documentation) | `main` | `c9291904bc96754a5f1e1f2c9fa0cd94d50b4f34` | 2026-12-22 | Updates |
+| `skills` | [shinyorg/skills](https://github.com/shinyorg/skills) | `main` | `fc3d12991abc6cd5e30722d02433dbfd2d31fc07` | 2026-12-22 | Merge pull request #569 from shinyorg/update-skills-controls-main |
 
 Notes:
 
@@ -66,11 +66,37 @@ Notes:
   here, its `graphics.slnf` / `impeller-release.slnf` / `impeller.slnf` are `mauiplatforms.graphics.build.slnf` /
   `mauiplatforms.impeller.build.slnf` / `mauiplatforms.impeller.slnf`, and `web-samples.yml` is
   `mauiplatforms-web-samples.yml` (publishing to `samples/mauiplatforms` through `_pages-publish.yml`).
+- **mauiplatforms**' next 98 commits (`b24639a9..1e9cce44`, 15 of them merges) also came in as one snapshot commit: tvOS,
+  the drawn controls layer, the themes and the Shiny control packages each became a release line of their own
+  (`mauiplatforms/tvos-v`, `drawn-v`, `themes-v` and `controls-v` tags, `mauiplatforms.tvos.build.slnf`,
+  `mauiplatforms.drawn.build.slnf`, `mauiplatforms.themes.build.slnf` and `mauiplatforms.controls.build.slnf` here, their
+  jobs in `mauiplatforms-build.yml`), and upstream's own skills (`skills/shiny-maui-*`) now publish to the shiny plugin.
+  Upstream's root `Directory.Build.props` pack items are `Version` / `ShinyPackageReadme` groups here.
+- **docs** were synced through `c9291904` with upstream's blobs fetched in, so `git am -3` merged them; the conflicts were
+  the monorepo's links, which stay (`shinyorg/mauiplatforms` → `shinyorg/shinyplatform/tree/main/libs/mauiplatforms`,
+  `shinyorg.github.io/mauiplatforms` → `www.shinylib.net/samples/mauiplatforms`, the same for hubs).
 
-## Pending upstream (checked 2026-12-14)
+## Pending upstream (checked 2026-12-22)
 
-Nothing: every folder is synced through its row above. shinyorg/skills' #546 (controls' camera skill) already came in with controls `b52b763f`. Left out on purpose: shinyorg/documentation's `AGENTS.md` (a
-copy of its `CLAUDE.md`, which [.agents/docs.md](.agents/docs.md) covers here) and extensions' `version.json` bump.
+Every folder is synced through its row above. Left out on purpose or adapted:
+
+- **aspire**'s transitive security pins (`Microsoft.Bcl.Cryptography` 11.0.1, `YamlDotNet` 18.1.2, through
+  `CentralPackageTransitivePinningEnabled`): turning transitive pinning on for aspire against the shared root props
+  downgrades ~37 of its dependencies (the Microsoft.Extensions 11.0.1 line, Roslyn analyzers pinned low on purpose), so
+  aspire still restores with NU1903 warnings for those two. Needs a decision: a library-scoped pin, or moving those
+  root pins forward.
+- **health** moved to Microsoft.Maui.Controls 11.0.20 and Shiny.Maui.Controls 3.1.11 upstream; the root keeps MAUI at
+  11.0.10 (every library's `MauiVersion`) and controls at 3.0.1, and health builds on them.
+- **hubs** samples follow Shiny.Audio 4.1 and the Shiny controls 3.1.8 camera API through a hubs-scoped exception at the
+  bottom of the root `Directory.Packages.props` (appdevicebridge and speech are still on Shiny.Audio 3 / controls 3.0.x).
+  Its `v4` CI branch triggers and AGENTS.md's "3.3.0 is skipped / v4" note are upstream-only.
+- shinyorg/documentation's `AGENTS.md`, its generated `src/data/skills.json` (regenerated here from `skills/`), and
+  extensions' `version.json` bump.
+- **Release tags made upstream since the import aren't in this repo** (for example `controls/v3.1.12`, `hubs/v4.0.1`,
+  `mauiplatforms/skia-v0.3.11-beta`, `mauiplatforms/drawn-v0.1.0-beta.2`, `speech/v4.1.0`, `shiny/v7.3.2`).
+  mauiplatforms' `drawn-release`, `themes-release` and `controls-release` jobs read the newest `mauiplatforms/<line>-v`
+  tags, so import those before releasing a drawn, themes or controls line from here.
+
 When you check again and find newer upstream commits, list here what's left and why.
 
 ## Syncing a library
