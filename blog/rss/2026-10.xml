@@ -226,7 +226,7 @@ transports may be used at all. A refusal (host full, &lt;code dir=&quot;auto&quo
 &lt;code dir=&quot;auto&quot;&gt;Disconnected&lt;/code&gt;, streams and file methods work the same over either transport.&lt;/li&gt;
 &lt;/ul&gt;
 &lt;div&gt;&lt;h2 id=&quot;wi-fi-blips-dont-end-the-game&quot;&gt;Wi-Fi blips don’t end the game&lt;/h2&gt;&lt;/div&gt;
-&lt;p&gt;Over Wi-Fi, each client holds a &lt;a href=&quot;https://www.shinylib.net/httpserver/switchboard/&quot;&gt;Switchboard&lt;/a&gt; line from Shiny.Net.HttpServer: server-sent
+&lt;p&gt;Over Wi-Fi, each client holds a &lt;a href=&quot;https://www.shinylib.net/universalhubs/http/#moving-from-the-switchboard&quot;&gt;Switchboard&lt;/a&gt; line from Shiny.Net.HttpServer: server-sent
 events down, POSTs up, with a resume window. If a phone’s Wi-Fi drops for a moment, the line comes back with the same
 id, the same groups, and the pushes it missed are replayed. The hub never sees a disconnect. Only a line that’s gone
 for good runs &lt;code dir=&quot;auto&quot;&gt;OnDisconnectedAsync&lt;/code&gt;, as &lt;code dir=&quot;auto&quot;&gt;ClientTimeout&lt;/code&gt;.&lt;/p&gt;

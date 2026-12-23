@@ -831,7 +831,6 @@ This file lists the available documentation pages so language models can quickly
 - [Server-Sent Events](https://www.shinylib.net/httpserver/sse/): text/event-stream responses that stay open — framing, resumption with Last-Event-ID, and heartbeats
 - [SSH & Quick Tunnels](https://www.shinylib.net/httpserver/ssh/): ssh -R in library form, and a zero-account public HTTPS address for a phone
 - [Static Files](https://www.shinylib.net/httpserver/static-files/): Serving web assets from disk, from embedded resources, or from both — with ranges, ETags, SPA fallback and precompressed sidecars
-- [Switchboard](https://www.shinylib.net/httpserver/switchboard/): SignalR-shaped real-time calls over Server-Sent Events and plain HTTP — switchboards, groups, an operator, client results, resumable lines, and typed clients, all source-generated and AOT-clean
 - [Testing](https://www.shinylib.net/httpserver/testing/): An HttpClient wired to the server through memory — no port, no listener, and the real parser, router and middleware
 - [Request Timeouts](https://www.shinylib.net/httpserver/timeouts/): Bounding how long a handler may take — the half of the exchange your own code is responsible for
 - [TLS & Certificates](https://www.shinylib.net/httpserver/tls/): HTTPS endpoints, self-signed certificates generated in managed code, client certificates, and pinning
@@ -939,6 +938,7 @@ This file lists the available documentation pages so language models can quickly
 - [Persistent Properties](https://www.shinylib.net/stores/persistent-services/)
 - [Stores Release Notes](https://www.shinylib.net/stores/release-notes/)
 - [Universal Hubs](https://www.shinylib.net/universalhubs/): SignalR style hubs between nearby devices, over any transport - Bluetooth LE, HTTP, Multipeer, Nearby or your own. Write the hub once and every client shares it.
+- [ASP.NET Core](https://www.shinylib.net/universalhubs/aspnetcore/): Serve hubs as ASP.NET Core endpoints on Kestrel - WebSockets, or Server-Sent Events and POSTs - behind the app's own authentication, authorization and middleware, for the same HTTP clients.
 - [BluetoothLE Hubs Release Notes](https://www.shinylib.net/universalhubs/blehubs-release-notes/): Shiny.BluetoothLE.Hubs release notes up to 2.0.1. From 3.0 it is part of Universal Hubs.
 - [Bluetooth LE](https://www.shinylib.net/universalhubs/bluetoothle/): Serve hubs as GATT characteristics and join them over Bluetooth LE - no network needed - with calls, files and media over one L2CAP link.
 - [Connecting Clients](https://www.shinylib.net/universalhubs/client/): Register a hub client and its transports, discover hosts over every transport in one list, connect in the order you choose, and call the hub through the generated proxy.
