@@ -21,6 +21,7 @@ body:
       options:
         - "Core & transports (Shiny.Extensions.Push)"
         - "DocumentDb persistence (Shiny.Extensions.Push.DocumentDb)"
+        - "ASP.NET Core endpoints (Shiny.Extensions.Push.AspNetCore)"
         - "Not sure / other"
     validations:
       required: true

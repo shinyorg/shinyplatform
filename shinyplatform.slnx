@@ -819,6 +819,7 @@
   <Folder Name="/pushextensions/">
     <Project Path="libs/pushextensions/samples/AotSmokeTest/AotSmokeTest.csproj" />
     <Project Path="libs/pushextensions/samples/Push.Api/Push.Api.csproj" />
+    <Project Path="libs/pushextensions/src/Shiny.Extensions.Push.AspNetCore/Shiny.Extensions.Push.AspNetCore.csproj" />
     <Project Path="libs/pushextensions/src/Shiny.Extensions.Push.DocumentDb/Shiny.Extensions.Push.DocumentDb.csproj" />
     <Project Path="libs/pushextensions/src/Shiny.Extensions.Push/Shiny.Extensions.Push.csproj" />
     <Project Path="libs/pushextensions/tests/Shiny.Extensions.Push.Tests/Shiny.Extensions.Push.Tests.csproj" />
