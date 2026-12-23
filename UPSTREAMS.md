@@ -13,7 +13,7 @@ merge, by patch or by hand.
 | Folder | Upstream repo | Branch | Synced through | Date | Upstream subject |
 |---|---|---|---|---|---|
 | `libs/actors` | [shinyorg/actors](https://github.com/shinyorg/actors) | `main` | `53e6cf8d4ea24f6765a1e8a837f1b285b255cf10` | 2026-12-11 | Remove DocumentDb reminders through a typed query so strict stores don't need the actor type info |
-| `libs/appdevicebridge` | [shinyorg/appdevicebridge](https://github.com/shinyorg/appdevicebridge) | `main` | `9ab5faaa4ca24ebae247643d48d46db7850b33dd` | 2026-11-27 | Move the hubs bridge to Universal Hubs 3.0.0 |
+| `libs/appdevicebridge` | [shinyorg/appdevicebridge](https://github.com/shinyorg/appdevicebridge) | `main` | `21c63f7156c4759267d40759fcaff890c9c40382` | 2026-12-22 | Move to Universal Hubs 4.0.0 and update every package |
 | `libs/aspire` | [shinyorg/aspire](https://github.com/shinyorg/aspire) | `main` | `ecd93fbb6c1bc5db861bde559876e8cce75eacd3` | 2026-12-22 | net11.0, Aspire 17 and latest packages; tag-driven releases |
 | `libs/aspnet` | [shinyorg/aspnet](https://github.com/shinyorg/aspnet) | `main` | `330efca5f6d9e82256ce5426542faeb144e0423f` | 2026-10-25 | Ask issue filers to star the repository |
 | `libs/controls` | [shinyorg/controls](https://github.com/shinyorg/controls) | `main` | `eeffab753304f7d785a697a5cf2084af6b01aefe` | 2026-12-22 | Audio filters on MediaElement and CameraView, and a MediaElement speed button |
@@ -22,8 +22,8 @@ merge, by patch or by hand.
 | `libs/extensions` | [shinyorg/extensions](https://github.com/shinyorg/extensions) | `v6` | `97dfde5ba04bf95d0e0babea9887edea1ada211a` | 2026-12-10 | Honor a registered JsonSerializerContext's own options |
 | `libs/firebase` | [shinyorg/firebase](https://github.com/shinyorg/firebase) | `main` | `e21cbbe91030549c02a6cfd05496fc75dda7e469` | 2026-12-02 | Remove the Firestore emulator samples |
 | `libs/health` | [shinyorg/Health](https://github.com/shinyorg/Health) | `main` | `134a0245c9c206605ea8fcb68487dedce64dde61` | 2026-12-21 | Bump version to 3.0.0 |
-| `libs/httpserver` | [shinyorg/httpserver](https://github.com/shinyorg/httpserver) | `main` | `d99d08035d9a58a0fb3a703fbff5b4a7aa45e698` | 2026-12-10 | Read mediator [Body] contracts the way the client sends them; target net11.0 |
-| `libs/hubs` | [shinyorg/hubs](https://github.com/shinyorg/hubs) | `main` | `889956b7c25bf4367aceac95667c14ea0a1f2f94` | 2026-12-22 | Remove the file and media API from before HubFile and HubMedia |
+| `libs/httpserver` | [shinyorg/httpserver](https://github.com/shinyorg/httpserver) | `main` | `a256a8fa464fc98e261e9b32f48dfbea46425589` | 2026-12-22 | 4.0: metrics for rate limiting, tunnels, gRPC and MCP; remove Switchboard |
+| `libs/hubs` | [shinyorg/hubs](https://github.com/shinyorg/hubs) | `main` | `bedff2ec5539cc834f92e44daf63e8f3c31dc790` | 2026-12-22 | Telemetry, ASP.NET Core and WebSockets over HTTP/2 (traces on every transport, metrics on the app's IMeterFactory, Shiny.UniversalHubs.AspNetCore); move to Shiny.Net.HttpServer 4.0 |
 | `libs/localizegen` | [shinyorg/localizegen](https://github.com/shinyorg/localizegen) | `main` | `e4e0ba4e548f5709091f76b14687f86443e04792` | 2026-11-13 | Update README.md |
 | `libs/mauiplatforms` | [shinyorg/mauiplatforms](https://github.com/shinyorg/mauiplatforms) | `main` | `1e9cce4435c9d4bf5311bcbc4e3c56673eb57797` | 2026-12-22 | Bump next versions after v0.9.5, tvos-v0.9.5, skia/impeller 0.3.11 and mg 0.2.8 releases; release table and version notes in the skills |
 | `libs/mauishell` | [shinyorg/mauishell](https://github.com/shinyorg/mauishell) | `main` | `e285580fac9ce9c8dbd11cd0d1a3a817c79f62cf` | 2026-11-24 | Generator: trim-safe AI tools, nullable optional reference parameters; docs: AI extensions are opt-in |
@@ -35,8 +35,8 @@ merge, by patch or by hand.
 | `libs/recogintelligence` | [shinyorg/recogintelligence](https://github.com/shinyorg/recogintelligence) | `main` | `8ce66845d40ae312027b7a3dae57eecc797116a2` | 2026-12-04 | Target .NET 11 and update to the latest packages |
 | `libs/shiny` | [shinyorg/shiny](https://github.com/shinyorg/shiny) | `main` | `6adb26a50a9b36431601ba5e8b9e83a2ef6106ff` | 2026-12-14 | Discovery: managed mDNS publishing no longer mistakes its own probe for a rival |
 | `libs/speech` | [shinyorg/speech](https://github.com/shinyorg/speech) | `main` | `5fef985060cd16b8aa6eca1a09cbbf02447461d1` | 2026-12-16 | Choose microphones and speakers: ordered lists, the first one connected used, else the system default |
-| `docs` | [shinyorg/documentation](https://github.com/shinyorg/documentation) | `main` | `c9291904bc96754a5f1e1f2c9fa0cd94d50b4f34` | 2026-12-22 | Updates |
-| `skills` | [shinyorg/skills](https://github.com/shinyorg/skills) | `main` | `fc3d12991abc6cd5e30722d02433dbfd2d31fc07` | 2026-12-22 | Merge pull request #569 from shinyorg/update-skills-controls-main |
+| `docs` | [shinyorg/documentation](https://github.com/shinyorg/documentation) | `main` | `8b16938a92f33dec3de65680ae01e4d037ce27c7` | 2026-12-22 | Update astro.config.mjs |
+| `skills` | [shinyorg/skills](https://github.com/shinyorg/skills) | `main` | `4c1e5fd28b871d4c973867b8fa5c11928500f976` | 2026-12-22 | Merge pull request #574 from shinyorg/update-skills-appdevicebridge-v4.2.1 |
 
 Notes:
 
@@ -76,7 +76,7 @@ Notes:
   the monorepo's links, which stay (`shinyorg/mauiplatforms` → `shinyorg/shinyplatform/tree/main/libs/mauiplatforms`,
   `shinyorg.github.io/mauiplatforms` → `www.shinylib.net/samples/mauiplatforms`, the same for hubs).
 
-## Pending upstream (checked 2026-12-22)
+## Pending upstream (checked 2026-12-22, again after the httpserver 4.0, hubs 4.1 and appdevicebridge 4.2.1 releases)
 
 Every folder is synced through its row above. Left out on purpose or adapted:
 
@@ -85,15 +85,15 @@ Every folder is synced through its row above. Left out on purpose or adapted:
   downgrades ~37 of its dependencies (the Microsoft.Extensions 11.0.1 line, Roslyn analyzers pinned low on purpose), so
   aspire still restores with NU1903 warnings for those two. Needs a decision: a library-scoped pin, or moving those
   root pins forward.
-- **health** moved to Microsoft.Maui.Controls 11.0.20 and Shiny.Maui.Controls 3.1.11 upstream; the root keeps MAUI at
-  11.0.10 (every library's `MauiVersion`) and controls at 3.0.1, and health builds on them.
-- **hubs** samples follow Shiny.Audio 4.1 and the Shiny controls 3.1.8 camera API through a hubs-scoped exception at the
-  bottom of the root `Directory.Packages.props` (appdevicebridge and speech are still on Shiny.Audio 3 / controls 3.0.x).
-  Its `v4` CI branch triggers and AGENTS.md's "3.3.0 is skipped / v4" note are upstream-only.
+- **health** and **appdevicebridge** moved to Microsoft.Maui.Controls 11.0.20 upstream; the root keeps MAUI at 11.0.10
+  (every library's `MauiVersion`), and both build on it. The Shiny packages they moved to (controls 3.1.12,
+  Shiny.Audio / Speech / AiConversation 4.1.0, Health 3.0.0, DocumentDb 15.2.0, Universal Hubs 4.1.0, HttpServer 4.0.0)
+  are the root pins now, so the hubs and recogintelligence exceptions are gone.
+- **hubs**' `v4` CI branch triggers and AGENTS.md's "3.3.0 is skipped / v4" note are upstream-only.
 - shinyorg/documentation's `AGENTS.md`, its generated `src/data/skills.json` (regenerated here from `skills/`), and
   extensions' `version.json` bump.
 - **Release tags made upstream since the import aren't in this repo** (for example `controls/v3.1.12`, `hubs/v4.0.1`,
-  `mauiplatforms/skia-v0.3.11-beta`, `mauiplatforms/drawn-v0.1.0-beta.2`, `speech/v4.1.0`, `shiny/v7.3.2`).
+  `mauiplatforms/skia-v0.3.11-beta`, `mauiplatforms/drawn-v0.1.0-beta.2`, `speech/v4.1.0`, `shiny/v7.3.2`, `httpserver/v4.0.0`, `hubs/v4.1.0`, `appdevicebridge/v4.2.1`).
   mauiplatforms' `drawn-release`, `themes-release` and `controls-release` jobs read the newest `mauiplatforms/<line>-v`
   tags, so import those before releasing a drawn, themes or controls line from here.
 
