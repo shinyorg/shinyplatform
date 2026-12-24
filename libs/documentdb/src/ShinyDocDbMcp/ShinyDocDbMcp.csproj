@@ -36,4 +36,9 @@
         <PackageReference Include="Microsoft.Extensions.Configuration"/>
         <PackageReference Include="Microsoft.Extensions.Configuration.EnvironmentVariables"/>
     </ItemGroup>
+
+    <ItemGroup>
+        <InternalsVisibleTo Include="Shiny.DocumentDb.Mcp.Tests" />
+    </ItemGroup>
+
 </Project>
