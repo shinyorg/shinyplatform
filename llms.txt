@@ -59,7 +59,7 @@ This file lists the available documentation pages so language models can quickly
 - [Android Foreground Services](https://www.shinylib.net/client/core/android-foreground/)
 - [App Startup Installer](https://www.shinylib.net/client/core/app-startup-installer/): Install the app into the operating system's launch-at-login list on Windows, macOS and Linux, or as a systemd service
 - [Avalonia Hosting](https://www.shinylib.net/client/core/avalonia/): Run Shiny in an Avalonia app on Android, iOS and desktop with Shiny.Hosting.Avalonia
-- [Device Monitoring](https://www.shinylib.net/client/core/device-monitoring/): Network connectivity and battery state with IConnectivity and IBattery
+- [Device Monitoring](https://www.shinylib.net/client/core/device-monitoring/): Network connectivity (including metered networks), battery state and thermal state with IConnectivity, IBattery and IThermalMonitor
 - [Lifecycle Hooks](https://www.shinylib.net/client/core/lifecycle/)
 - [Access & Permissions](https://www.shinylib.net/client/core/permissions/): AccessState, Assert, and PermissionException - the permission model shared by every Shiny module
 - [Platform](https://www.shinylib.net/client/core/platform/): IPlatform directories, main-thread marshalling, device and app info, culture and time-zone change events, plus the Android and Apple platform helpers in Shiny.Core
@@ -113,6 +113,7 @@ This file lists the available documentation pages so language models can quickly
 - [Reverse Geocoding](https://www.shinylib.net/client/locations/geocoding/)
 - [Geofencing](https://www.shinylib.net/client/locations/geofencing/)
 - [GPS](https://www.shinylib.net/client/locations/gps/)
+- [Location Push](https://www.shinylib.net/client/locations/location-push/): Ask a device "where are you right now?" with a push and get its location back with no UI - native iOS location push and FCM on Android
 - [Motion Activity](https://www.shinylib.net/client/locations/motionactivity/)
 - [Platform GPS Requests](https://www.shinylib.net/client/locations/platform-requests/)
 - [Region Geofencing](https://www.shinylib.net/client/locations/region-geofencing/): GPS-driven geofencing over unlimited polygon, radius or reverse-geocoded regions, with a Shiny.DocumentDb SQLite provider
@@ -135,7 +136,7 @@ This file lists the available documentation pages so language models can quickly
 - [Azure Push Notifications](https://www.shinylib.net/client/push/azure/)
 - [Frequently Asked Questions](https://www.shinylib.net/client/push/faq/)
 - [Firebase (iOS)](https://www.shinylib.net/client/push/firebase-ios/)
-- [Push Images](https://www.shinylib.net/client/push/images/): Show an image with a push notification - an iOS Notification Service Extension built by dotnet build with no Xcode project, and Android big picture notifications
+- [Push Images](https://www.shinylib.net/client/push/images/): Show an image with a push notification - an iOS Notification Service Extension built by dotnet build with no Xcode project, Android big picture notifications - and communication (chat) pushes with the sender's avatar
 - [Native](https://www.shinylib.net/client/push/native/)
 - [Platform Specific](https://www.shinylib.net/client/push/platform/)
 - [Platform Setup](https://www.shinylib.net/client/push/setup/): End-to-end push setup for Apple (APNs), Android (Firebase), Firebase on iOS, Windows (WNS), Web Push and Azure Notification Hubs, covering the platform consoles, the app, and the server
@@ -353,6 +354,7 @@ This file lists the available documentation pages so language models can quickly
 - [Audio Filters](https://www.shinylib.net/controls/mediaelement/audio-filters/): Equalizer, high/low-pass, compressor, noise gate, presets and custom IAudioFilter processing on what a MediaElement plays and on a CameraView's microphone and recordings
 - [Background Playback & Picture-in-Picture](https://www.shinylib.net/controls/mediaelement/background-playback/): Keep audio playing with the app backgrounded or the device locked, drive it from the lock screen and notification, and detach video into a floating Picture-in-Picture window
 - [MediaElement on Blazor](https://www.shinylib.net/controls/mediaelement/blazor/): Using the Shiny MediaElement in Blazor WebAssembly — HTML5 audio/video, a drawn transport bar, Fullscreen and Picture-in-Picture APIs, and navigator.mediaSession
+- [RTSP & IP Cameras](https://www.shinylib.net/controls/mediaelement/rtsp/): Play live rtsp:// streams from IP cameras, NVRs and encoders in a MAUI MediaElement on Android, iOS, Mac Catalyst, macOS, Windows and Linux, and give your own source types their own player
 - [Transport Bar](https://www.shinylib.net/controls/mediaelement/transport-bar/): Show or hide the play/pause button, seek bar, volume control and fullscreen toggle independently, style the bar to your theme, and drive playback from commands
 - [MediaElement | Try It In Blazor](https://www.shinylib.net/controls/mediaelement/try-blazor/): Run the live MediaElement demo from the Shiny Controls Blazor gallery, right in the page
 - [Mermaid Diagrams | Getting Started](https://www.shinylib.net/controls/mermaid-diagrams/): Mermaid flowchart diagram rendering for .NET MAUI
@@ -746,6 +748,7 @@ This file lists the available documentation pages so language models can quickly
 - [Client Apps](https://www.shinylib.net/extensions-push/client-apps/): Connecting Shiny.Push apps to Shiny.Extensions.Push — what each platform's token looks like and how to turn it into a DeviceRegistration
 - [FCM](https://www.shinylib.net/extensions-push/fcm/)
 - [Live Activities](https://www.shinylib.net/extensions-push/live-activities/)
+- [Location Queries](https://www.shinylib.net/extensions-push/location-queries/)
 - [Metrics](https://www.shinylib.net/extensions-push/metrics/)
 - [Persistence](https://www.shinylib.net/extensions-push/persistence/)
 - [Push (Server) Releases](https://www.shinylib.net/extensions-push/release-notes/)
@@ -770,6 +773,7 @@ This file lists the available documentation pages so language models can quickly
 - [Native Hosting](https://www.shinylib.net/foundation/hosting/native/): Use Shiny with .NET native platforms without MAUI
 - [NuGets](https://www.shinylib.net/foundation/nugets/): Every Shiny NuGet package covered by these docs, with its latest version and total downloads straight from nuget.org.
 - [Help & Commercial Support](https://www.shinylib.net/foundation/support/): Where to ask questions, report bugs and reach the maintainers across the Shiny libraries — Discussions, Discord, per-repo issues — and commercial support plans from ShinySoft with guaranteed response times on bug fixes.
+- [Videos & Talks](https://www.shinylib.net/foundation/videos/): Conference talks, community standups, live streams and podcasts about Shiny and the libraries built on it.
 - [Xamarin Plugins to .NET MAUI](https://www.shinylib.net/foundation/xamarin-migration/): A replacement map for the Xamarin.Forms and Xamarin plugin ecosystem on .NET MAUI: what is now built into MAUI, what moved to Shiny, and what to check before you migrate.
 - [Getting Started](https://www.shinylib.net/health/)
 - [AI Tools](https://www.shinylib.net/health/ai-tools/)
