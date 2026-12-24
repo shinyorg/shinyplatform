@@ -45,6 +45,7 @@
       "libs\\shiny\\src\\Shiny.Notifications.Linux\\Shiny.Notifications.Linux.csproj",
       "libs\\shiny\\src\\Shiny.Notifications.Extensions.AI\\Shiny.Notifications.Extensions.AI.csproj",
       "libs\\shiny\\src\\Shiny.Push\\Shiny.Push.csproj",
+      "libs\\shiny\\src\\Shiny.Locations.Push\\Shiny.Locations.Push.csproj",
       "libs\\shiny\\src\\Shiny.Push.AzureNotificationHubs\\Shiny.Push.AzureNotificationHubs.csproj",
       "libs\\shiny\\src\\Shiny.Data.Sync\\Shiny.Data.Sync.csproj",
       "libs\\shiny\\src\\Shiny.ScreenRecorder\\Shiny.ScreenRecorder.csproj",

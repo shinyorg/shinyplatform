@@ -6,8 +6,12 @@ on:
     branches:
       - 'main'
     paths:
+      # the sample, and the browser code of the libraries it references (C# interop + the JS it imports from
+      # _content/). Shared net11.0 code isn't listed - run the workflow by hand when a change there should go live.
       - 'libs/shiny/samples/Sample.Blazor/**'
-      - 'libs/shiny/src/**/*.Blazor/**'
+      - 'libs/shiny/src/**/Platforms/Net/Browser/**'
+      - 'libs/shiny/src/Shiny.Printers/Browser/**'
+      - 'libs/shiny/src/**/wwwroot/**'
       - 'libs/shiny/Directory.Build.props'
       - 'libs/shiny/Directory.Packages.props'
       - 'libs/shiny/Directory.Build.targets'

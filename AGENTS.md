@@ -75,7 +75,7 @@ skills/                  the `shiny` plugin, the ONLY copy of every skill (skill
 
 | Library | Folder | Notes | Docs (`docs/src/content/docs/…`) | Skills (`skills/plugins/shiny/skills/`) | Version comes from | Ships when |
 |---|---|---|---|---|---|---|
-| Shiny client (BLE, GPS, push, jobs, …) | [`libs/shiny`](libs/shiny) | [notes](.agents/libraries/shiny.md) | `client/` | 31 `shiny-*` skills (core, bluetoothle, jobs, push, …) | tag | tag `shiny/vX.Y.Z` |
+| Shiny client (BLE, GPS, push, jobs, …) | [`libs/shiny`](libs/shiny) | [notes](.agents/libraries/shiny.md) | `client/` | 33 `shiny-*` skills (core, bluetoothle, jobs, push, …) | tag | tag `shiny/vX.Y.Z` |
 | Actors | [`libs/actors`](libs/actors) | [notes](.agents/libraries/actors.md) | `actors/` | shiny-actors | tag | tag `actors/vX.Y.Z` |
 | AppDeviceBridge | [`libs/appdevicebridge`](libs/appdevicebridge) | [notes](.agents/libraries/appdevicebridge.md) | `appdevicebridge/` | shiny-appdevicebridge | tag | tag `appdevicebridge/vX.Y.Z` |
 | Aspire | [`libs/aspire`](libs/aspire) | — | `aspire/` | shiny-aspire-orleans | tag | tag `aspire/vX.Y.Z` |

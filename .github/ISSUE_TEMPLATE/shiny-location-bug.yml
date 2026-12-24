@@ -24,6 +24,7 @@ body:
         - "GPS, motion activity & geocoding (Shiny.Gps)"
         - "Geofencing (Shiny.Geofencing)"
         - "Region geofencing (Shiny.Geofencing.Regions, Shiny.Geofencing.Regions.DocumentDb)"
+        - "Location query pushes (Shiny.Locations.Push)"
         - "Meta package (Shiny.Locations)"
         - "Not sure / other"
     validations:

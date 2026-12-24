@@ -35,6 +35,7 @@ Each skill is a self-contained `SKILL.md` with trigger conditions, code generati
 | `shiny-beacons` | iBeacon & Eddystone ranging, background region monitoring, broadcasting |
 | `shiny-jobs` | Background job scheduling — native iOS/Android schedulers plus in-process jobs |
 | `shiny-locations` | GPS tracking, geofencing, motion activity recognition |
+| `shiny-locations-push` | Location query pushes — a server asks a device for its location by push (iOS location push extension, Android FCM data message) |
 | `shiny-notifications` | Local notification scheduling, channels, badges, interactive actions |
 | `shiny-push` | Push notifications — native FCM/APNs and Azure Notification Hubs |
 | `shiny-liveactivities` | iOS Live Activities (Lock Screen, Dynamic Island) and Android 16 Live Updates |
