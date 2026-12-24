@@ -205,6 +205,11 @@ triggers:
   - Reconnecting
   - ResumeWindow
   - AutomaticReconnect
+  - KeepConnected
+  - KeepTrying
+  - WaitForConnected
+  - KeepAliveTimeout
+  - reconnect after host restart
   - HubTransferProgress
   - BluetoothLETransportOptions
   - HttpTransportOptions
@@ -660,7 +665,7 @@ await client.Disable<BleClientTransport>();       // Enable / Solo / IsEnabled /
   retried. `Allow<T>()` restricts, `Only<T>()` = just that one.
 - `client.Transport` is the transport in use; `Status`, `StatusChanged`, `Disconnected`, `Rename`, files and
   media work on every transport.
-- HTTP client options: `UseHttp(type, h => { h.ConnectTimeout; h.RediscoverTimeout; h.MessageHandlerFactory; h.MaxMessageSize; })`.
+- HTTP client options: `UseHttp(type, h => { h.ConnectTimeout; h.RediscoverTimeout; h.MessageHandlerFactory; h.MaxMessageSize; h.KeepAliveInterval; h.KeepAliveTimeout; })`.
 - Several connections to one contract (one per host): `services.AddUniversalHubClientFactory<IGameHub>("game", o => ...)`,
   then `IUniversalHubClientFactory<IGameHub>.Create()` - a new client with its own transports each call. Disconnect each
   when done.
@@ -780,6 +785,23 @@ your `JsonSerializerContext` with `Json.AddContext(...)`). Per transport: `hub.S
 
 - Dropped links resume as the same connection within `UniversalServerOptions.ResumeWindow` (30 s), missed pushes
   replayed (`ResumeBufferSize` 128). Client status `Reconnecting` meanwhile; `AutomaticReconnect` on the client options.
+- A client the host disconnected while it was away learns it on its return: `Disconnected` is `ServerDisconnect` (or
+  `SignInExpired`), not `ClientTimeout`.
+- When a resume can't happen (host restarted or stopped, window ran out) the client is `Disconnected`.
+  `o.KeepConnected = true` connects to the same host again as a new connection (1 s, doubling to 30 s, through
+  refusals), until the app calls `Disconnect` / `Connect`s to another host; not after `ServerDisconnect`, `SignInExpired`, a refused
+  sign-in or a failed pairing. Disabling the transport in use goes on over the others. Rejoin groups and re-subscribe in `Connected`. Don't write a ping watchdog for this.
+- `Connect` is safe to call from anywhere, repeatedly: to the host it is connected or connecting to (same
+  `HubHostInfo.Key`, incl. a resume or KeepConnected's tries) it waits and returns once connected; to another host it
+  replaces a connect under way (that one throws `OperationCanceledException`) but throws `InvalidOperationException`
+  over a live connection. After `Disconnect`, no earlier `Connect` succeeds. Don't write connect gates, retry loops or
+  "generation" counters around it.
+- `new HubConnectOptions(...) { KeepTrying = true }`: a first connect retries (KeepConnected's waits) until the host
+  answers instead of throwing. `client.WaitForConnected(ct)` waits through any connect/resume/retry, throws
+  `HubDisconnectedException` when nothing is trying.
+- HTTP notices a silent host: after `h.KeepAliveInterval` (15 s) of quiet the client asks for an answer, and gives the
+  link up with nothing back in `h.KeepAliveTimeout` (20 s). WebSocket and SSE, browser too; any data counts.
+  `Timeout.InfiniteTimeSpan` turns it off.
 - `HubDisconnect(Reason, Message)`: `ClientDisconnect`, `ClientTimeout`, `ServerDisconnect`, `ServerShutdown`,
   `ConnectionFailed`.
 - Link quality: `client.MeasureLatency()` / `Latency` / `LatencyChanged` on every transport (or
