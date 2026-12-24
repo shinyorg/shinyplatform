@@ -689,6 +689,53 @@
     <Project Path="libs/mauiplatforms/samples/SampleGraphics/SampleGraphics.Windows/SampleGraphics.Windows.csproj" />
     <Project Path="libs/mauiplatforms/samples/SampleGraphics/SampleGraphics.iOS/SampleGraphics.iOS.csproj" />
   </Folder>
+  <Folder Name="/mauiplatforms/benchmarks/">
+    <Project Path="libs/mauiplatforms/tests/Benchmarks/Heads/Bench.Dom.Web/Bench.Dom.Web.csproj" />
+    <Project Path="libs/mauiplatforms/tests/Benchmarks/Heads/Bench.Graphics.Android/Bench.Graphics.Android.csproj" />
+    <Project Path="libs/mauiplatforms/tests/Benchmarks/Heads/Bench.Graphics.iOS/Bench.Graphics.iOS.csproj" />
+    <Project Path="libs/mauiplatforms/tests/Benchmarks/Heads/Bench.Graphics.MacOS/Bench.Graphics.MacOS.csproj" />
+    <Project Path="libs/mauiplatforms/tests/Benchmarks/Heads/Bench.Graphics.Web/Bench.Graphics.Web.csproj" />
+    <Project Path="libs/mauiplatforms/tests/Benchmarks/Heads/Bench.Impeller.Android/Bench.Impeller.Android.csproj" />
+    <Project Path="libs/mauiplatforms/tests/Benchmarks/Heads/Bench.Impeller.iOS/Bench.Impeller.iOS.csproj" />
+    <Project Path="libs/mauiplatforms/tests/Benchmarks/Heads/Bench.Impeller.MacOS/Bench.Impeller.MacOS.csproj" />
+    <Project Path="libs/mauiplatforms/tests/Benchmarks/Heads/Bench.Impeller.Web/Bench.Impeller.Web.csproj" />
+    <Project Path="libs/mauiplatforms/tests/Benchmarks/Heads/Bench.Native/Bench.Native.csproj" />
+    <Project Path="libs/mauiplatforms/tests/Benchmarks/Heads/Bench.Skia.Android/Bench.Skia.Android.csproj" />
+    <Project Path="libs/mauiplatforms/tests/Benchmarks/Heads/Bench.Skia.iOS/Bench.Skia.iOS.csproj" />
+    <Project Path="libs/mauiplatforms/tests/Benchmarks/Heads/Bench.Skia.MacOS/Bench.Skia.MacOS.csproj" />
+    <Project Path="libs/mauiplatforms/tests/Benchmarks/Heads/Bench.Skia.Web/Bench.Skia.Web.csproj" />
+  </Folder>
+  <Folder Name="/mauiplatforms/impeller/PackageSmoke/">
+    <Project Path="libs/mauiplatforms/tests/Impeller.PackageSmoke/Smoke.Android/Smoke.Android.csproj">
+      <Build Project="false" />
+    </Project>
+    <Project Path="libs/mauiplatforms/tests/Impeller.PackageSmoke/Smoke.iOS/Smoke.iOS.csproj">
+      <Build Project="false" />
+    </Project>
+    <Project Path="libs/mauiplatforms/tests/Impeller.PackageSmoke/Smoke.MacOS/Smoke.MacOS.csproj">
+      <Build Project="false" />
+    </Project>
+    <Project Path="libs/mauiplatforms/tests/Impeller.PackageSmoke/Smoke.Web/Smoke.Web.csproj">
+      <Build Project="false" />
+    </Project>
+  </Folder>
+  <Folder Name="/mauiplatforms/tools/MauiWebRunner/">
+    <Project Path="libs/mauiplatforms/tools/MauiWebRunner/Cli/Cli.csproj" />
+    <Project Path="libs/mauiplatforms/tools/MauiWebRunner/Runner.Core/Runner.Core.csproj" />
+    <Project Path="libs/mauiplatforms/tools/MauiWebRunner/Runner.Graphics/Runner.Graphics.csproj" />
+    <Project Path="libs/mauiplatforms/tools/MauiWebRunner/Runner.Impeller/Runner.Impeller.csproj" />
+    <Project Path="libs/mauiplatforms/tools/MauiWebRunner/Runner.Skia/Runner.Skia.csproj" />
+    <Project Path="libs/mauiplatforms/tools/MauiWebRunner/Runner.Web/Runner.Web.csproj" />
+    <Project Path="libs/mauiplatforms/tools/MauiWebRunner/TestApp/TestApp.csproj" />
+  </Folder>
+  <Folder Name="/mauiplatforms/templates/">
+    <Project Path="libs/mauiplatforms/templates/Platform.Maui.Web.Templates/content/maui-browser/MauiBrowserApp.csproj">
+      <Build Project="false" />
+    </Project>
+    <Project Path="libs/mauiplatforms/templates/Platform.Maui.Web.Templates/content/mauiweb/MauiWebApp.csproj">
+      <Build Project="false" />
+    </Project>
+  </Folder>
   <Folder Name="/mauiplatforms/Solution/">
     <Project Path="libs/mauiplatforms/samples/SampleTv.TopShelf/SampleTv.TopShelf.csproj" />
     <Project Path="libs/mauiplatforms/samples/SampleImpeller/SampleImpeller.Windows/SampleImpeller.Windows.csproj" />
