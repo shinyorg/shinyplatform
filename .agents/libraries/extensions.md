@@ -75,9 +75,16 @@ Release notes live at `docs/src/content/docs/<area>/release-notes.mdx`.
 
 **Where to put the note:**
 
-- **Beta/preview version** (still in development, not yet released):
-  - If that version's heading does **not** exist in the release notes → create a new version entry with the release date set to **`TBD`**.
-  - If it **already** exists → append the new `<RN>` line to that existing entry.
-- **Non-beta version** (a real release) that does **not** yet exist in the release notes → create a new version entry with the release date set to **today** (`2026-06-14` form → `June 14, 2026`).
+- If a `### <version> - TBD` heading exists at the top of the file → append the new `<RN>` line to it.
+- If not (the top entry already has a date, so it shipped) → create the next version's entry with the date set to **`TBD`**: bump the patch for fixes, the minor for features, and the major only when that's the planned release (currently **v7**).
+- Create the `## v{major}` group heading too if this is the first entry for a new major version.
+- When a release is tagged, its `TBD` headings (in every area that has one) get promoted to the release date (`2026-06-14` form → `June 14, 2026`).
 
-Create the `## v{major}` group heading too if this is the first entry for a new major version.
+## Releasing
+
+Versions come from git tags (see [RELEASING.md](../../RELEASING.md)):
+
+- Push an `extensions/v7.0.0` (or `extensions/v7.0.0-beta.1`) tag on a `main` commit, or run **extensions: Release** by hand (a dry run). `extensions-release.yml` runs every `tests/*.Tests` project, builds `extensions.build.slnf` with `-p:Version=<tag>`, pushes every package (`.nupkg` + `.snupkg`) to NuGet and creates a GitHub release. A `-suffix` makes both prerelease. Every package ships at the same version.
+- **CI** (`extensions-ci.yml`) tests and builds pushes and PRs that touch `libs/extensions/**`, and publishes nothing.
+- Skills live in `skills/plugins/shiny/skills/` at the repo root; merging to `main` publishes them.
+- Untagged builds are `0.0.0-dev` (root `Directory.Build.props`).

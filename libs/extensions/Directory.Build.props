@@ -8,10 +8,6 @@
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)' == 'Release'">
     <GenerateDocumentationFile></GenerateDocumentationFile>
-    <IncludeSource></IncludeSource>
-    <PublishRepositoryUrl></PublishRepositoryUrl>
-    <EmbedUntrackedSources></EmbedUntrackedSources>
-    <SymbolPackageFormat></SymbolPackageFormat>
   </PropertyGroup>
 
     <PropertyGroup>

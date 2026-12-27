@@ -467,6 +467,9 @@
     <Project Path="libs/extensions/src/Shiny.Extensions.Reactive/Shiny.Extensions.Reactive.csproj" />
     <Project Path="libs/extensions/src/Shiny.Extensions.Serialization/Shiny.Extensions.Serialization.csproj" />
     <Project Path="libs/extensions/src/Shiny.Extensions.Serialization.SourceGenerators/Shiny.Extensions.Serialization.SourceGenerators.csproj" />
+    <Project Path="libs/extensions/src/Shiny.Extensions.Serialization.Cbor/Shiny.Extensions.Serialization.Cbor.csproj" />
+    <Project Path="libs/extensions/src/Shiny.Extensions.Serialization.MessagePack/Shiny.Extensions.Serialization.MessagePack.csproj" />
+    <Project Path="libs/extensions/src/Shiny.Extensions.Serialization.Bson/Shiny.Extensions.Serialization.Bson.csproj" />
     <Project Path="libs/extensions/src/Shiny.Extensions.DependencyInjection.SourceGenerators/Shiny.Extensions.DependencyInjection.SourceGenerators.csproj" />
     <Project Path="libs/extensions/src/Shiny.Extensions.DependencyInjection/Shiny.Extensions.DependencyInjection.csproj" />
     <Project Path="libs/extensions/src/Shiny.Extensions.Reflector.SourceGenerators/Shiny.Extensions.Reflector.SourceGenerators.csproj" />
@@ -487,6 +490,7 @@
     <Project Path="libs/extensions/tests/Shiny.Extensions.Reflector.Benchmarks/Shiny.Extensions.Reflector.Benchmarks.csproj" />
     <Project Path="libs/extensions/tests/Shiny.Extensions.Reactive.Tests/Shiny.Extensions.Reactive.Tests.csproj" />
     <Project Path="libs/extensions/tests/Shiny.Extensions.Reflector.Tests/Shiny.Extensions.Reflector.Tests.csproj" />
+    <Project Path="libs/extensions/tests/Shiny.Extensions.Serialization.Binary.Tests/Shiny.Extensions.Serialization.Binary.Tests.csproj" />
     <Project Path="libs/extensions/tests/Shiny.Extensions.Serialization.Tests/Shiny.Extensions.Serialization.Tests.csproj" />
     <Project Path="libs/extensions/tests/Shiny.Extensions.Stores.Tests/Shiny.Extensions.Stores.Tests.csproj" />
   </Folder>
