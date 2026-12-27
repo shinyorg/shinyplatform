@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:sample="clr-namespace:Sample"
+             x:DataType="sample:PrivacyDemoViewModel"
+             x:Class="Sample.PrivacyDemoPage"
+             Title="Privacy Screen">
+
+    <VerticalStackLayout Padding="20" Spacing="16">
+        <Label Text="Open the app switcher (swipe up and hold, or double-press home). With the privacy screen on, the app shows the purple bot instead of this page."
+               TextColor="{AppThemeBinding Light=Gray, Dark=LightGray}" />
+
+        <Label Text="On Android 13+ the Recents card is blank instead - the system screenshot is turned off rather than covered."
+               FontSize="12"
+               TextColor="{AppThemeBinding Light=Gray, Dark=LightGray}" />
+
+        <HorizontalStackLayout Spacing="12">
+            <Label Text="Privacy screen" VerticalOptions="Center" />
+            <Switch IsToggled="{Binding IsEnabled}" AutomationId="PrivacySwitch" />
+        </HorizontalStackLayout>
+
+        <HorizontalStackLayout Spacing="12">
+            <Label Text="Block screenshots (Android)" VerticalOptions="Center" />
+            <Switch IsToggled="{Binding BlockScreenshots}" AutomationId="BlockScreenshotsSwitch" />
+        </HorizontalStackLayout>
+
+        <Label Text="Not supported on this platform"
+               IsVisible="{Binding IsNotSupported}"
+               TextColor="OrangeRed" />
+
+        <Label Text="Sensitive: account 1234-5678, balance $9,999.99"
+               FontSize="20"
+               FontAttributes="Bold" />
+
+        <Button Text="Run self-test" Command="{Binding SelfTestCommand}" AutomationId="PrivacySelfTest" />
+        <Label Text="{Binding SelfTestResult}" AutomationId="PrivacySelfTestResult" FontSize="12" />
+    </VerticalStackLayout>
+</ContentPage>

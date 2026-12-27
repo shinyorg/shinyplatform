@@ -27,6 +27,7 @@ public partial class HomeViewModel(INavigator navigator) : ObservableObject
             new("Overlay Host", "Dialogs raised from a ShinyContentPage", () => navigator.NavigateTo(nameof(OverlayHostDemoPage))),
             new("Tab Badges", "Set and clear tab and toolbar badges", () => navigator.NavigateTo(nameof(BadgeDemoPage))),
             new("Lifecycle", "Page lifecycle and navigation events", () => navigator.NavigateTo(nameof(LifecycleDemoPage))),
+            new("Privacy Screen", "Hide the app in the app switcher", () => navigator.NavigateTo(nameof(PrivacyDemoPage))),
         },
         new("AI")
         {

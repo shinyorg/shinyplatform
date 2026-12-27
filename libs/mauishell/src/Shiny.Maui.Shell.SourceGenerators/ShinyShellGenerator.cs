@@ -610,53 +610,80 @@ public class ShinyShellGenerator : IIncrementalGenerator
         {
             sb.AppendLine($"        builder.AddAppLink<{cls.ViewModelFullName}>(");
             sb.AppendLine($"            \"{EscapeString(template)}\",");
-            sb.AppendLine("            static (vm, values) =>");
-            sb.AppendLine("            {");
-
-            var index = 0;
-            foreach (var prop in cls.Properties)
-            {
-                var raw = $"__raw{index}";
-                var parsed = $"__val{index}";
-                index++;
-
-                var parse = GetAppLinkParse(prop, raw, parsed);
-                var isString = IsStringType(prop);
-
-                if (prop.IsRequired)
-                {
-                    if (isString)
-                    {
-                        sb.AppendLine($"                if (!values.TryGetValue(\"{EscapeString(prop.Name)}\", out var {raw}))");
-                        sb.AppendLine("                    return false;");
-                        sb.AppendLine($"                vm.{prop.Name} = {raw};");
-                    }
-                    else if (parse != null)
-                    {
-                        sb.AppendLine($"                if (!values.TryGetValue(\"{EscapeString(prop.Name)}\", out var {raw}) || !{parse})");
-                        sb.AppendLine("                    return false;");
-                        sb.AppendLine($"                vm.{prop.Name} = {parsed};");
-                    }
-                }
-                else
-                {
-                    if (isString)
-                    {
-                        sb.AppendLine($"                if (values.TryGetValue(\"{EscapeString(prop.Name)}\", out var {raw}))");
-                        sb.AppendLine($"                    vm.{prop.Name} = {raw};");
-                    }
-                    else if (parse != null)
-                    {
-                        sb.AppendLine($"                if (values.TryGetValue(\"{EscapeString(prop.Name)}\", out var {raw}) && {parse})");
-                        sb.AppendLine($"                    vm.{prop.Name} = {parsed};");
-                    }
-                }
-            }
-
-            sb.AppendLine("                return true;");
-            sb.AppendLine("            }");
+            AppendStringBinder(sb, cls);
             sb.AppendLine("        );");
         }
+    }
+
+
+    /// <summary>
+    /// Emits the AddRouteBinder call for one route - the string-to-property binder notification
+    /// taps (and anything else that only has strings) use to fill a route's [ShellProperty] values.
+    /// Routes with no properties need no binder.
+    /// </summary>
+    static void GenerateRouteBinderRegistration(StringBuilder sb, ShellMapInfo cls)
+    {
+        if (cls.Properties.IsDefaultOrEmpty)
+            return;
+
+        sb.AppendLine($"        builder.AddRouteBinder<{cls.ViewModelFullName}>(");
+        AppendStringBinder(sb, cls);
+        sb.AppendLine("        );");
+    }
+
+
+    /// <summary>
+    /// The <c>static (vm, values) =&gt; bool</c> lambda shared by app links and route binders. A value
+    /// is looked up by property name in a case-insensitive dictionary; a missing or unparseable
+    /// required value returns false.
+    /// </summary>
+    static void AppendStringBinder(StringBuilder sb, ShellMapInfo cls)
+    {
+        sb.AppendLine("            static (vm, values) =>");
+        sb.AppendLine("            {");
+
+        var index = 0;
+        foreach (var prop in cls.Properties)
+        {
+            var raw = $"__raw{index}";
+            var parsed = $"__val{index}";
+            index++;
+
+            var parse = GetAppLinkParse(prop, raw, parsed);
+            var isString = IsStringType(prop);
+
+            if (prop.IsRequired)
+            {
+                if (isString)
+                {
+                    sb.AppendLine($"                if (!values.TryGetValue(\"{EscapeString(prop.Name)}\", out var {raw}))");
+                    sb.AppendLine("                    return false;");
+                    sb.AppendLine($"                vm.{prop.Name} = {raw};");
+                }
+                else if (parse != null)
+                {
+                    sb.AppendLine($"                if (!values.TryGetValue(\"{EscapeString(prop.Name)}\", out var {raw}) || !{parse})");
+                    sb.AppendLine("                    return false;");
+                    sb.AppendLine($"                vm.{prop.Name} = {parsed};");
+                }
+            }
+            else
+            {
+                if (isString)
+                {
+                    sb.AppendLine($"                if (values.TryGetValue(\"{EscapeString(prop.Name)}\", out var {raw}))");
+                    sb.AppendLine($"                    vm.{prop.Name} = {raw};");
+                }
+                else if (parse != null)
+                {
+                    sb.AppendLine($"                if (values.TryGetValue(\"{EscapeString(prop.Name)}\", out var {raw}) && {parse})");
+                    sb.AppendLine($"                    vm.{prop.Name} = {parsed};");
+                }
+            }
+        }
+
+        sb.AppendLine("                return true;");
+        sb.AppendLine("            }");
     }
 
     /// <summary>
@@ -712,10 +739,10 @@ public class ShinyShellGenerator : IIncrementalGenerator
             sb.Append($"    public static global::System.Uri Create{cls.GeneratedName}AppLink(this global::Shiny.INavigator navigator");
 
             foreach (var prop in pathProps)
-                sb.Append($", {prop.TypeName} {ToCamelCase(prop.Name)}");
+                sb.Append($", {prop.TypeName} {ToParameterName(prop.Name)}");
 
             foreach (var prop in queryProps)
-                sb.Append($", {OptionalParameterType(prop)} {ToCamelCase(prop.Name)} = {GetDefaultValue(prop)}");
+                sb.Append($", {OptionalParameterType(prop)} {ToParameterName(prop.Name)} = {GetDefaultValue(prop)}");
 
             sb.AppendLine(")");
             sb.AppendLine("    {");
@@ -731,7 +758,7 @@ public class ShinyShellGenerator : IIncrementalGenerator
                 if (IsToken(segment))
                 {
                     var prop = pathProps.First(p => string.Equals(p.Name, TokenName(segment), StringComparison.OrdinalIgnoreCase));
-                    sb.AppendLine($"        __sb.Append(global::System.Uri.EscapeDataString(global::System.Convert.ToString({ToCamelCase(prop.Name)}, global::System.Globalization.CultureInfo.InvariantCulture) ?? string.Empty));");
+                    sb.AppendLine($"        __sb.Append(global::System.Uri.EscapeDataString(global::System.Convert.ToString({ToParameterName(prop.Name)}, global::System.Globalization.CultureInfo.InvariantCulture) ?? string.Empty));");
                 }
                 else
                 {
@@ -744,7 +771,7 @@ public class ShinyShellGenerator : IIncrementalGenerator
                 sb.AppendLine("        var __first = true;");
                 foreach (var prop in queryProps)
                 {
-                    var name = ToCamelCase(prop.Name);
+                    var name = ToParameterName(prop.Name);
                     sb.AppendLine($"        if (!global::System.Collections.Generic.EqualityComparer<{prop.TypeName}>.Default.Equals({name}, default))");
                     sb.AppendLine("        {");
                     sb.AppendLine("            __sb.Append(__first ? '?' : '&');");
@@ -861,7 +888,7 @@ public class ShinyShellGenerator : IIncrementalGenerator
                 foreach (var prop in requiredParams.Concat(optionalParams))
                 {
                     var paramDesc = prop.Description != null ? EscapeXml(prop.Description) : "";
-                    sb.AppendLine($"    /// <param name=\"{ToCamelCase(prop.Name)}\">{paramDesc}</param>");
+                    sb.AppendLine($"    /// <param name=\"{ToDocParameterName(prop.Name)}\">{paramDesc}</param>");
                 }
 
                 sb.AppendLine($"    /// <param name=\"relativeNavigation\">If true, it will navigate/stack from where the application currently is otherwise, it will reset the stack to this new route</param>");
@@ -880,9 +907,9 @@ public class ShinyShellGenerator : IIncrementalGenerator
             foreach (var prop in requiredParams)
             {
                 if (prop.Description != null)
-                    sb.Append($", [global::System.ComponentModel.Description(\"{EscapeString(prop.Description)}\")] {prop.TypeName} {ToCamelCase(prop.Name)}");
+                    sb.Append($", [global::System.ComponentModel.Description(\"{EscapeString(prop.Description)}\")] {prop.TypeName} {ToParameterName(prop.Name)}");
                 else
-                    sb.Append($", {prop.TypeName} {ToCamelCase(prop.Name)}");
+                    sb.Append($", {prop.TypeName} {ToParameterName(prop.Name)}");
             }
 
             // Add optional parameters last
@@ -890,9 +917,9 @@ public class ShinyShellGenerator : IIncrementalGenerator
             {
                 var defaultValue = GetDefaultValue(prop);
                 if (prop.Description != null)
-                    sb.Append($", [global::System.ComponentModel.Description(\"{EscapeString(prop.Description)}\")] {OptionalParameterType(prop)} {ToCamelCase(prop.Name)} = {defaultValue}");
+                    sb.Append($", [global::System.ComponentModel.Description(\"{EscapeString(prop.Description)}\")] {OptionalParameterType(prop)} {ToParameterName(prop.Name)} = {defaultValue}");
                 else
-                    sb.Append($", {OptionalParameterType(prop)} {ToCamelCase(prop.Name)} = {defaultValue}");
+                    sb.Append($", {OptionalParameterType(prop)} {ToParameterName(prop.Name)} = {defaultValue}");
             }
 
             if (cls.Description != null)
@@ -957,70 +984,100 @@ public class ShinyShellGenerator : IIncrementalGenerator
 
         foreach (var cls in dialogs)
         {
-            var methodName = $"Show{cls.GeneratedName}Dialog";
-            var resultType = cls.DialogResultTypeFullName!;
-            var requiredParams = cls.Properties.Where(p => p.IsRequired).ToList();
-            var optionalParams = cls.Properties.Where(p => !p.IsRequired).ToList();
+            AppendResultMethod(sb, cls, isPush: false);
 
-            sb.AppendLine("    /// <summary>");
-            sb.AppendLine(cls.Description != null
-                ? $"    /// {EscapeXml(cls.Description)}"
-                : $"    /// Presents {EscapeXml(cls.ViewModelName)} as a dialog and awaits its result.");
-            sb.AppendLine("    /// </summary>");
-
-            foreach (var prop in requiredParams.Concat(optionalParams))
-            {
-                var paramDesc = prop.Description != null ? EscapeXml(prop.Description) : "";
-                sb.AppendLine($"    /// <param name=\"{ToCamelCase(prop.Name)}\">{paramDesc}</param>");
-            }
-            sb.AppendLine("    /// <param name=\"cancellationToken\">Dismisses the dialog and throws OperationCanceledException. Distinct from the user cancelling, which returns a cancelled DialogResult.</param>");
-
-            if (cls.Description != null)
-                sb.AppendLine($"    [global::System.ComponentModel.Description(\"{EscapeString(cls.Description)}\")]");
-
-            sb.Append($"    public static global::System.Threading.Tasks.Task<global::Shiny.DialogResult<{resultType}>> {methodName}(this global::Shiny.INavigator navigator");
-
-            foreach (var prop in requiredParams)
-            {
-                if (prop.Description != null)
-                    sb.Append($", [global::System.ComponentModel.Description(\"{EscapeString(prop.Description)}\")] {prop.TypeName} {ToCamelCase(prop.Name)}");
-                else
-                    sb.Append($", {prop.TypeName} {ToCamelCase(prop.Name)}");
-            }
-
-            foreach (var prop in optionalParams)
-            {
-                var defaultValue = GetDefaultValue(prop);
-                if (prop.Description != null)
-                    sb.Append($", [global::System.ComponentModel.Description(\"{EscapeString(prop.Description)}\")] {OptionalParameterType(prop)} {ToCamelCase(prop.Name)} = {defaultValue}");
-                else
-                    sb.Append($", {OptionalParameterType(prop)} {ToCamelCase(prop.Name)} = {defaultValue}");
-            }
-
-            sb.Append(", global::System.Threading.CancellationToken cancellationToken = default");
-            sb.AppendLine(")");
-            sb.AppendLine("    {");
-
-            if (cls.Properties.Any())
-            {
-                sb.Append($"        return navigator.ShowDialog<{cls.ViewModelFullName}, {resultType}>(x => ");
-                sb.Append("{ ");
-                sb.Append(string.Join("; ", cls.Properties.Select(p => Assignment(p, "x"))));
-                sb.Append(";");
-                sb.AppendLine(" }, cancellationToken);");
-            }
-            else
-            {
-                sb.AppendLine($"        return navigator.ShowDialog<{cls.ViewModelFullName}, {resultType}>(configure: null, cancellationToken: cancellationToken);");
-            }
-
-            sb.AppendLine("    }");
-            sb.AppendLine();
+            // A ShellContent route (registerRoute: false) can be selected but never pushed, so a
+            // push wrapper for it would only ever throw.
+            if (cls.RegisterRoute)
+                AppendResultMethod(sb, cls, isPush: true);
         }
 
         sb.AppendLine("}");
 
         context.AddSource("DialogExtensions.g.cs", sb.ToString());
+    }
+
+    /// <summary>
+    /// One typed wrapper over ShowDialog (a modal) or NavigateForResult (a push) - the same
+    /// ViewModel contract, so every dialog-aware route gets both.
+    /// </summary>
+    static void AppendResultMethod(StringBuilder sb, ShellMapInfo cls, bool isPush)
+    {
+        var methodName = isPush ? $"NavigateTo{cls.GeneratedName}ForResult" : $"Show{cls.GeneratedName}Dialog";
+        var targetMethod = isPush ? "NavigateForResult" : "ShowDialog";
+        var resultType = cls.DialogResultTypeFullName!;
+        var requiredParams = cls.Properties.Where(p => p.IsRequired).ToList();
+        var optionalParams = cls.Properties.Where(p => !p.IsRequired).ToList();
+
+        sb.AppendLine("    /// <summary>");
+        sb.AppendLine(cls.Description != null
+            ? $"    /// {EscapeXml(cls.Description)}"
+            : isPush
+                ? $"    /// Pushes {EscapeXml(cls.ViewModelName)} and awaits its result."
+                : $"    /// Presents {EscapeXml(cls.ViewModelName)} as a dialog and awaits its result.");
+        sb.AppendLine("    /// </summary>");
+
+        foreach (var prop in requiredParams.Concat(optionalParams))
+        {
+            var paramDesc = prop.Description != null ? EscapeXml(prop.Description) : "";
+            sb.AppendLine($"    /// <param name=\"{ToDocParameterName(prop.Name)}\">{paramDesc}</param>");
+        }
+        if (isPush)
+        {
+            sb.AppendLine("    /// <param name=\"bypassInterceptors\">Skips the registered INavigationInterceptors for the push</param>");
+            sb.AppendLine("    /// <param name=\"cancellationToken\">Pops the page and throws OperationCanceledException. Distinct from the user cancelling, which returns a cancelled DialogResult.</param>");
+        }
+        else
+        {
+            sb.AppendLine("    /// <param name=\"cancellationToken\">Dismisses the dialog and throws OperationCanceledException. Distinct from the user cancelling, which returns a cancelled DialogResult.</param>");
+        }
+
+        if (cls.Description != null)
+            sb.AppendLine($"    [global::System.ComponentModel.Description(\"{EscapeString(cls.Description)}\")]");
+
+        sb.Append($"    public static global::System.Threading.Tasks.Task<global::Shiny.DialogResult<{resultType}>> {methodName}(this global::Shiny.INavigator navigator");
+
+        foreach (var prop in requiredParams)
+        {
+            if (prop.Description != null)
+                sb.Append($", [global::System.ComponentModel.Description(\"{EscapeString(prop.Description)}\")] {prop.TypeName} {ToParameterName(prop.Name)}");
+            else
+                sb.Append($", {prop.TypeName} {ToParameterName(prop.Name)}");
+        }
+
+        foreach (var prop in optionalParams)
+        {
+            var defaultValue = GetDefaultValue(prop);
+            if (prop.Description != null)
+                sb.Append($", [global::System.ComponentModel.Description(\"{EscapeString(prop.Description)}\")] {OptionalParameterType(prop)} {ToParameterName(prop.Name)} = {defaultValue}");
+            else
+                sb.Append($", {OptionalParameterType(prop)} {ToParameterName(prop.Name)} = {defaultValue}");
+        }
+
+        if (isPush)
+            sb.Append(", bool bypassInterceptors = false");
+
+        sb.Append(", global::System.Threading.CancellationToken cancellationToken = default");
+        sb.AppendLine(")");
+        sb.AppendLine("    {");
+
+        if (cls.Properties.Any())
+        {
+            sb.Append($"        return navigator.{targetMethod}<{cls.ViewModelFullName}, {resultType}>(x => ");
+            sb.Append("{ ");
+            sb.Append(string.Join("; ", cls.Properties.Select(p => Assignment(p, "x"))));
+            sb.Append(";");
+            sb.AppendLine(isPush ? " }, bypassInterceptors, cancellationToken);" : " }, cancellationToken);");
+        }
+        else
+        {
+            sb.AppendLine(isPush
+                ? $"        return navigator.NavigateForResult<{cls.ViewModelFullName}, {resultType}>(configure: null, bypassInterceptors: bypassInterceptors, cancellationToken: cancellationToken);"
+                : $"        return navigator.ShowDialog<{cls.ViewModelFullName}, {resultType}>(configure: null, cancellationToken: cancellationToken);");
+        }
+
+        sb.AppendLine("    }");
+        sb.AppendLine();
     }
 
     static void GenerateNavigationBuilderExtensions(SourceProductionContext context, ImmutableArray<ShellMapInfo> classes)
@@ -1057,6 +1114,9 @@ public class ShinyShellGenerator : IIncrementalGenerator
         foreach (var cls in classes)
             GenerateAppLinkRegistrations(sb, cls);
 
+        foreach (var cls in classes)
+            GenerateRouteBinderRegistration(sb, cls);
+
         foreach (var cls in classes.OrderBy(x => x.ShortcutOrder).ThenBy(x => x.Route, StringComparer.Ordinal))
             GenerateAppShortcutRegistrations(sb, cls);
 
@@ -1086,12 +1146,12 @@ public class ShinyShellGenerator : IIncrementalGenerator
                 sb.Append($"    public static global::Shiny.INavigationBuilder {methodName}(this global::Shiny.INavigationBuilder builder");
 
                 foreach (var prop in requiredParams)
-                    sb.Append($", {prop.TypeName} {ToCamelCase(prop.Name)}");
+                    sb.Append($", {prop.TypeName} {ToParameterName(prop.Name)}");
 
                 foreach (var prop in optionalParams)
                 {
                     var defaultValue = GetDefaultValue(prop);
-                    sb.Append($", {OptionalParameterType(prop)} {ToCamelCase(prop.Name)} = {defaultValue}");
+                    sb.Append($", {OptionalParameterType(prop)} {ToParameterName(prop.Name)} = {defaultValue}");
                 }
 
                 sb.AppendLine(")");
@@ -1386,6 +1446,33 @@ public class ShinyShellGenerator : IIncrementalGenerator
         // The caller adds the final "}" to close this class
     }
 
+    /// <summary>
+    /// A property name as a C# parameter: camel cased, and escaped when that makes it a keyword -
+    /// a property called <c>Ref</c> or <c>Class</c> would otherwise generate uncompilable code.
+    /// </summary>
+    static string ToParameterName(string text)
+    {
+        var name = ToDocParameterName(text);
+        return SyntaxFacts.GetKeywordKind(name) != SyntaxKind.None ? "@" + name : name;
+    }
+
+
+    // Parameters and locals the generated methods declare themselves. A property whose parameter
+    // would take one of these names (eg. a [ShellProperty] called CancellationToken or X) is given a
+    // "Value" suffix instead of a duplicate declaration that does not compile.
+    static readonly HashSet<string> GeneratedNames = new(StringComparer.Ordinal)
+    {
+        "navigator", "builder", "x", "args", "relativeNavigation", "bypassInterceptors", "cancellationToken"
+    };
+
+
+    /// <summary>The parameter name as XML docs spell it - <see cref="ToParameterName"/> without the '@' escape.</summary>
+    static string ToDocParameterName(string text)
+    {
+        var name = ToCamelCase(text);
+        return GeneratedNames.Contains(name) ? name + "Value" : name;
+    }
+
     static string ToCamelCase(string text)
     {
         if (string.IsNullOrEmpty(text) || char.IsLower(text[0]))
@@ -1427,7 +1514,7 @@ public class ShinyShellGenerator : IIncrementalGenerator
     /// </summary>
     static string Assignment(ShellPropertyInfo prop, string target)
     {
-        var name = ToCamelCase(prop.Name);
+        var name = ToParameterName(prop.Name);
         return IsUnsetReference(prop)
             ? $"if ({name} is not null) {target}.{prop.Name} = {name}"
             : $"{target}.{prop.Name} = {name}";

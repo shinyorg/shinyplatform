@@ -30,6 +30,14 @@ public static class MauiProgram
                 // back, app links, shortcuts, and tab taps.
                 .AddNavigationInterceptor<LoggingNavigationInterceptor>()
                 .AddNavigationInterceptor<AskFirstNavigationInterceptor>()
+                // spans + metrics on the "Shiny.Maui.Shell" source / meter - NavigationLogger prints them
+                .AddNavigationTelemetry()
+                // the app switcher shows the bot instead of the last screen
+                .UsePrivacyScreen(x =>
+                {
+                    x.Image = "dotnet_bot.png";
+                    x.BackgroundColor = Color.FromArgb("#512BD4");
+                })
             )
             .ConfigureFonts(fonts =>
             {

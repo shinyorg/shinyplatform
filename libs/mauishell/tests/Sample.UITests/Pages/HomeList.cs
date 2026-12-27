@@ -17,7 +17,8 @@ public sealed class HomeList(NativeUi ui)
         ("Overlay Host", "OverlayHostDemoPage"),
         ("Tab Badges", "BadgeDemoPage"),
         ("Lifecycle", "LifecycleDemoPage"),
-        ("Shell Switching", "ShellTestPage")
+        ("Shell Switching", "ShellTestPage"),
+        ("Privacy Screen", "PrivacyDemoPage")
     ];
 
     /// <summary>Taps a row and waits for the page it opens.</summary>

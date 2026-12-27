@@ -15,7 +15,9 @@ public sealed class ShinyAppBuilder(MauiAppBuilder builder)
     readonly Dictionary<string, GeneratedRouteInfo> routeInfo = new();
     readonly List<(string Template, Type ViewModelType, Func<object, IReadOnlyDictionary<string, string>, bool> Apply)> appLinks = new();
     readonly List<(string? Id, Type ViewModelType, string Title, string? Subtitle, string? Icon, int Order, Action<object>? Configure)> appShortcuts = new();
+    readonly Dictionary<Type, Func<object, IReadOnlyDictionary<string, string>, bool>> routeBinders = new();
     Action<AppLinkOptions>? appLinkOptions;
+    Action<NotificationNavigationOptions>? notificationOptions;
 
     /// <summary>
     /// Maps the Page <=> ViewModel and optionally registers the route
@@ -148,6 +150,51 @@ public sealed class ShinyAppBuilder(MauiAppBuilder builder)
 
 
     /// <summary>
+    /// Hides the app's content when it leaves the foreground - the app switcher shows a solid colour,
+    /// a blur or your logo instead of the last screen, the way banking apps behave. Inject
+    /// <see cref="IPrivacyScreen"/> to switch it on and off while the app runs.
+    /// </summary>
+    /// <param name="configure">What the overlay shows - see <see cref="PrivacyScreenOptions"/>.</param>
+    public ShinyAppBuilder UsePrivacyScreen(Action<PrivacyScreenOptions>? configure = null)
+    {
+        var options = new PrivacyScreenOptions();
+        configure?.Invoke(options);
+
+        builder.Services.RemoveAll<PrivacyScreenOptions>();
+        builder.Services.AddSingleton(options);
+        if (!builder.Services.Any(x => x.ServiceType == typeof(PrivacyScreen)))
+        {
+            builder.Services.AddSingleton<PrivacyScreen>();
+            builder.Services.AddSingleton<IPrivacyScreen>(sp => sp.GetRequiredService<PrivacyScreen>());
+            builder.Services.AddSingleton<IMauiInitializeService>(sp => sp.GetRequiredService<PrivacyScreen>());
+            PrivacyScreen.Register(builder);
+        }
+        return this;
+    }
+
+
+    /// <summary>
+    /// Records a span and a duration metric for every navigation and every
+    /// <see cref="INavigator.ShowDialog{TViewModel, T}"/> dialog, on the
+    /// <see cref="NavigationTelemetry.ActivitySourceName"/> source and
+    /// <see cref="NavigationTelemetry.MeterName"/> meter. Subscribe to those in your telemetry
+    /// pipeline (OpenTelemetry, Aspire, Application Insights) to see them.
+    /// </summary>
+    /// <remarks>Calling it more than once registers it once.</remarks>
+    public ShinyAppBuilder AddNavigationTelemetry()
+    {
+        builder.Services.TryAddSingleton<NavigationTelemetryObserver>();
+        builder.Services.TryAddEnumerable(ServiceDescriptor.Singleton<INavigationObserver, NavigationTelemetryObserver>(
+            sp => sp.GetRequiredService<NavigationTelemetryObserver>()
+        ));
+        builder.Services.TryAddEnumerable(ServiceDescriptor.Singleton<IDialogObserver, NavigationTelemetryObserver>(
+            sp => sp.GetRequiredService<NavigationTelemetryObserver>()
+        ));
+        return this;
+    }
+
+
+    /// <summary>
     /// Registers a dialog observer, which is told when each <see cref="INavigator.ShowDialog{TViewModel, T}"/>
     /// dialog is presented and how it closed, and can close it programmatically.
     /// </summary>
@@ -254,6 +301,47 @@ public sealed class ShinyAppBuilder(MauiAppBuilder builder)
     ) where TViewModel : class
     {
         this.appLinks.Add((template, typeof(TViewModel), (vm, values) => apply((TViewModel)vm, values)));
+        return this;
+    }
+
+
+    /// <summary>
+    /// Registers how a route's <c>[ShellProperty]</c> values are filled from strings - used when a
+    /// notification tap names a route and carries its values as payload entries. Called by the
+    /// source-generated <c>AddGeneratedMaps()</c> for every <c>[ShellMap]</c> with properties; there
+    /// is no need to call it by hand unless the route is mapped without source generation.
+    /// </summary>
+    /// <param name="bind">
+    /// Assigns the values (keyed case-insensitively by property name) onto the ViewModel, returning
+    /// false when a required value is missing or cannot be converted.
+    /// </param>
+    public ShinyAppBuilder AddRouteBinder<TViewModel>(
+        Func<TViewModel, IReadOnlyDictionary<string, string>, bool> bind
+    ) where TViewModel : class
+    {
+        ArgumentNullException.ThrowIfNull(bind);
+
+        this.routeBinders[typeof(TViewModel)] = (vm, values) => bind((TViewModel)vm, values);
+        return this;
+    }
+
+
+    /// <summary>
+    /// The binder registered with <see cref="AddRouteBinder{TViewModel}"/> for a ViewModel, if any.
+    /// </summary>
+    public Func<object, IReadOnlyDictionary<string, string>, bool>? GetRouteBinder(Type viewModelType)
+        => this.routeBinders.TryGetValue(viewModelType, out var binder) ? binder : null;
+
+
+    /// <summary>
+    /// Optional tuning for <see cref="INotificationNavigator"/> - which payload keys carry the link
+    /// or route. The navigator itself is always registered; this is only needed to change the defaults.
+    /// </summary>
+    public ShinyAppBuilder UseNotificationNavigation(Action<NotificationNavigationOptions> configure)
+    {
+        ArgumentNullException.ThrowIfNull(configure);
+
+        this.notificationOptions = configure;
         return this;
     }
 
@@ -382,6 +470,20 @@ public sealed class ShinyAppBuilder(MauiAppBuilder builder)
 
         this.RegisterAppLinks();
         this.RegisterAppShortcuts();
+        this.RegisterNotificationNavigation();
+    }
+
+
+    void RegisterNotificationNavigation()
+    {
+        var options = new NotificationNavigationOptions();
+        this.notificationOptions?.Invoke(options);
+
+        builder.Services.AddSingleton(options);
+        builder.Services.TryAddSingleton(this.CreateAppLinkOptions());
+        builder.Services.AddSingleton<NotificationRouter>();
+        builder.Services.AddSingleton<INotificationNavigator>(sp => sp.GetRequiredService<NotificationRouter>());
+        builder.Services.AddSingleton<IMauiInitializeService>(sp => sp.GetRequiredService<NotificationRouter>());
     }
 
 
@@ -411,11 +513,8 @@ public sealed class ShinyAppBuilder(MauiAppBuilder builder)
             ));
         }
 
-        var options = new AppLinkOptions();
-        this.appLinkOptions?.Invoke(options);
-
         builder.Services.AddSingleton(registry);
-        builder.Services.AddSingleton(options);
+        builder.Services.AddSingleton(this.CreateAppLinkOptions());
         builder.Services.AddSingleton<AppLinkRouter>();
         builder.Services.AddSingleton<IAppLinks>(sp => sp.GetRequiredService<AppLinkRouter>());
         builder.Services.AddSingleton<IMauiInitializeService>(sp => sp.GetRequiredService<AppLinkRouter>());
@@ -423,6 +522,18 @@ public sealed class ShinyAppBuilder(MauiAppBuilder builder)
         // Declaring a template is the opt-in. Installing the platform hooks here rather than
         // behind a second call removes a whole class of "declared it but nothing happens".
         AppLinkLifecycle.Register(builder);
+    }
+
+
+    /// <summary>
+    /// <see cref="UseAppLinks"/>'s options. Shortcuts and notification taps share them (eg.
+    /// <see cref="AppLinkOptions.DefaultRoot"/>) even in an app that declares no link templates.
+    /// </summary>
+    AppLinkOptions CreateAppLinkOptions()
+    {
+        var options = new AppLinkOptions();
+        this.appLinkOptions?.Invoke(options);
+        return options;
     }
 
 
@@ -457,7 +568,7 @@ public sealed class ShinyAppBuilder(MauiAppBuilder builder)
         builder.Services.AddSingleton(registry);
         builder.Services.AddSingleton<AppShortcutRouter>();
         builder.Services.AddSingleton<IAppShortcuts>(sp => sp.GetRequiredService<AppShortcutRouter>());
-        builder.Services.TryAddSingleton(new AppLinkOptions());
+        builder.Services.TryAddSingleton(this.CreateAppLinkOptions());
         builder.Services.TryAddSingleton<IAppShortcutText, DeclaredAppShortcutText>();
 
         // Hand the declared set to MAUI and let it own platform delivery. The activation callback

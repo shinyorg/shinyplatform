@@ -10,9 +10,32 @@ public class ShinyShellNavigator(
     ShellNavigationConfigurator configurator,
     NavigationInterceptorPipeline interceptors,
     NavigationObservers observers,
-    DialogObservers dialogObservers
+    DialogObservers dialogObservers,
+    PageInitializer pageInitializer
 ) : INavigator, IMauiInitializeService, IDisposable
 {
+    /// <summary>The v8.0 constructor - <see cref="IPageInitialize"/> runs with an initializer of its own.</summary>
+    [System.ComponentModel.EditorBrowsable(System.ComponentModel.EditorBrowsableState.Never)]
+    public ShinyShellNavigator(
+        ILogger<ShinyShellNavigator> logger,
+        ShinyAppBuilder navBuilder,
+        ShellTabBadgeManager tabBadgeManager,
+        ShellNavigationConfigurator configurator,
+        NavigationInterceptorPipeline interceptors,
+        NavigationObservers observers,
+        DialogObservers dialogObservers
+    ) : this(
+        logger,
+        navBuilder,
+        tabBadgeManager,
+        configurator,
+        interceptors,
+        observers,
+        dialogObservers,
+        new PageInitializer(Microsoft.Extensions.Logging.Abstractions.NullLogger<PageInitializer>.Instance)
+    ) { }
+
+
     public event EventHandler<NavigationEventArgs>? Navigating;
     public event EventHandler<NavigatedEventArgs>? Navigated;
     IServiceProvider services = null!;
@@ -23,6 +46,10 @@ public class ShinyShellNavigator(
     record PendingNavigation(string ToUri, NavigationType NavigationType, IReadOnlyDictionary<string, object> Parameters);
     PendingNavigation? pendingNavigation;
     bool isProgrammaticNavigation;
+
+    // NavigateForResult: what to do when a result page leaves the stack without producing a result.
+    // Weak on the ViewModel so an abandoned await can never pin a popped page in memory.
+    readonly System.Runtime.CompilerServices.ConditionalWeakTable<object, Action> resultPages = new();
 
     public void Initialize(IServiceProvider serviceProvider)
     {
@@ -493,6 +520,12 @@ public class ShinyShellNavigator(
                 {
                     var resolved = (Page)services.GetRequiredService(pageType);
                     resolved.BindingContext = vm;
+
+                    // Here rather than on PageAppearing: a presenter that shows the page's content in
+                    // a popup or overlay never puts the page in the tree, so it never appears. Before
+                    // Present, so it still runs ahead of the dialog's first OnAppearing; the modal
+                    // page appearing afterwards finds it already started.
+                    _ = pageInitializer.TryStart(vm);
                     return Task.FromResult(resolved);
                 })
                 .ConfigureAwait(false);
@@ -540,8 +573,184 @@ public class ShinyShellNavigator(
         {
             vm.Completed -= OnCompleted;
             vm.Cancelled -= OnCancelled;
+
+            // The dialog is gone (or never showed) - a load still running has nobody to show it to.
+            pageInitializer.Cancel(vm);
         }
     }
+
+
+    public async Task<DialogResult<T>> NavigateForResult<TViewModel, T>(
+        Action<TViewModel>? configure = null,
+        bool bypassInterceptors = false,
+        CancellationToken cancellationToken = default
+    ) where TViewModel : class, IDialogAware<T>
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+
+        var route = navBuilder.GetRouteForViewModel(typeof(TViewModel))
+            ?? throw new InvalidOperationException($"Could not find a route for viewmodel '{typeof(TViewModel)}'");
+
+        // A ShellContent declared in AppShell XAML is a Shell item - it can be selected, never
+        // pushed, so there would be no page to pop when the result arrives.
+        if (navBuilder.GetRouteInfo(route)?.RegisterRoute != true)
+            throw new InvalidOperationException(
+                $"'{typeof(TViewModel)}' is mapped to the Shell item '{route}' (registerRoute: false), which cannot be pushed. NavigateForResult needs a registered route - or use ShowDialog."
+            );
+
+        var vm = (TViewModel)services.GetRequiredService(typeof(TViewModel));
+        var completion = new TaskCompletionSource<DialogResult<T>>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var finished = 0;
+        var popRequested = false;
+
+        // Exactly one of the paths below finishes the call. The ones where the page may still be on
+        // the stack (a result, caller cancellation) ask for it to be popped - which happens below,
+        // only once the push itself has completed, so a result raised while the page is still
+        // appearing (from OnAppearing or OnInitialize) never starts a back navigation in the middle
+        // of the push. The caller waits for the pop - the same "it is gone when you resume"
+        // guarantee ShowDialog gives.
+        void Finish(Action<TaskCompletionSource<DialogResult<T>>> complete, bool pop)
+        {
+            if (Interlocked.Exchange(ref finished, 1) == 1)
+                return;
+
+            popRequested = pop;
+            complete(completion);
+        }
+
+        void OnCompleted(object? sender, T value) => Finish(x => x.TrySetResult(DialogResult<T>.Complete(value)), true);
+        void OnCancelled(object? sender, EventArgs args) => Finish(x => x.TrySetResult(DialogResult<T>.Cancel()), true);
+
+        // Subscribed before configure so a ViewModel that completes during configuration is captured.
+        vm.Completed += OnCompleted;
+        vm.Cancelled += OnCancelled;
+        this.resultPages.AddOrUpdate(vm, () => Finish(x => x.TrySetResult(DialogResult<T>.Cancel()), false));
+
+        try
+        {
+            using var registration = cancellationToken.Register(
+                () => Finish(x => x.TrySetCanceled(cancellationToken), true)
+            );
+
+            configure?.Invoke(vm);
+
+            // Finished during configure (a result, or the caller's token) - there is nothing left to
+            // show the page for, so it is never pushed.
+            var navigated = false;
+            if (Volatile.Read(ref finished) == 0)
+            {
+                navigated = await this
+                    .RunNavigation(new NavigationRequest(route, NavigationType.Push, new Dictionary<string, object>())
+                    {
+                        Pins = [new PinnedViewModel(typeof(TViewModel), vm)],
+                        ViewModel = vm,
+                        ViewModelType = typeof(TViewModel),
+                        BypassInterceptors = bypassInterceptors,
+                        CancellationToken = cancellationToken
+                    })
+                    .ConfigureAwait(false);
+            }
+
+            // An interceptor turned it away - the page never showed, so nobody can pick anything.
+            if (!navigated)
+                Finish(x => x.TrySetResult(DialogResult<T>.Cancel()), false);
+
+            try
+            {
+                return await completion.Task.ConfigureAwait(false);
+            }
+            finally
+            {
+                // Also covers a result or cancellation that arrived while the push was still running
+                // (an interceptor asking the user, the page appearing) - the page went on afterwards.
+                if (navigated && popRequested)
+                {
+                    try
+                    {
+                        await this.PopResultPage(vm).ConfigureAwait(false);
+                    }
+                    catch (Exception ex)
+                    {
+                        // The result is real whether or not the page could be removed - do not swap
+                        // it for the pop's exception.
+                        logger.LogError(ex, "[Result] Failed to remove the result page for '{type}'", typeof(TViewModel));
+                    }
+                }
+            }
+        }
+        finally
+        {
+            vm.Completed -= OnCompleted;
+            vm.Cancelled -= OnCancelled;
+            this.resultPages.Remove(vm);
+        }
+    }
+
+
+    /// <summary>
+    /// Removes a result page once it has produced its result - along with anything pushed above
+    /// it, because those pages were reached through it.
+    /// </summary>
+    Task PopResultPage(object viewModel)
+        => MainThread.InvokeOnMainThreadAsync(async () =>
+        {
+            var navigation = Shell.Current?.Navigation;
+            if (navigation == null)
+                return;
+
+            var backCount = CountPopsTo(navigation, viewModel);
+
+            // Already gone - the user went back at the same moment the result arrived.
+            if (backCount < 1)
+                return;
+
+            // The app asked for this page to close; a guard on back navigation is not there to
+            // stop a page handing its answer back.
+            await this
+                .DoGoBack(backCount, NavigationType.GoBack, true, default, [])
+                .ConfigureAwait(true);
+        });
+
+
+    /// <summary>
+    /// How many ".." it takes to remove the page bound to <paramref name="viewModel"/> and everything
+    /// above it - 0 when it is not there. A page presented modally (<c>Shell.PresentationMode</c>)
+    /// lives on the modal stack, where each ".." closes one modal.
+    /// </summary>
+    internal static int CountPopsTo(INavigation navigation, object viewModel)
+    {
+        var modals = navigation.ModalStack;
+        var modalIndex = LastIndexOf(modals, viewModel);
+        if (modalIndex >= 0)
+            return modals.Count - modalIndex;
+
+        // Below a modal, a ".." would close the modal first rather than reach the page.
+        if (modals.Count > 0)
+            return 0;
+
+        var stack = navigation.NavigationStack;
+        var index = LastIndexOf(stack, viewModel);
+
+        // index 0 is the root - a result page is always pushed, so it is never there.
+        return index < 1 ? 0 : stack.Count - index;
+    }
+
+
+    static int LastIndexOf(IReadOnlyList<Page> pages, object viewModel)
+    {
+        var index = pages.Count - 1;
+        while (index >= 0 && !IsBoundTo(pages[index], viewModel))
+            index--;
+
+        return index;
+    }
+
+
+    static bool IsBoundTo(Page? page, object viewModel)
+        => page != null && (
+            ReferenceEquals(page.BindingContext, viewModel) ||
+            (page is NavigationPage nav && ReferenceEquals(nav.CurrentPage?.BindingContext, viewModel))
+        );
 
 
     public Task<bool> PopToRoot(params IEnumerable<(string Key, object Value)> args)
@@ -912,7 +1121,24 @@ public class ShinyShellNavigator(
     
     void AppOnDescendantRemoved(object? sender, ElementEventArgs args)
     {
-        if (args.Element is Page { BindingContext: IDisposable disposable })
+        if (args.Element is not Page page)
+            return;
+
+        // Only the page's own ViewModel. A page with none inherits its parent's BindingContext (the
+        // Shell's, a TabbedPage's) - that ViewModel belongs to a page that is still there, so popping
+        // this one must neither cancel its load nor dispose it.
+        var vm = OwnViewModel(page);
+        if (vm == null)
+            return;
+
+        // The page is gone, so a load still running for it has nobody to show its result to.
+        pageInitializer.Cancel(vm);
+
+        // A result page the user backed out of - the awaiting NavigateForResult completes as cancelled.
+        if (this.resultPages.TryGetValue(vm, out var onRemoved))
+            onRemoved();
+
+        if (vm is IDisposable disposable)
         {
             logger.LogDebug("[Dispose] ViewModel '{type}'", disposable.GetType());
             disposable.Dispose();
@@ -935,6 +1161,12 @@ public class ShinyShellNavigator(
             logger.LogDebug("[Binding] ViewModel {type} set on page", viewModelType);
         }
 
+        // Started before OnAppearing so the synchronous part of OnInitialize (typically setting
+        // IsBusy) has run by the time OnAppearing sees the ViewModel. Only the first appearance
+        // starts it - the initializer remembers every ViewModel it has seen. An inherited
+        // BindingContext is skipped: the page it belongs to starts it.
+        _ = pageInitializer.TryStart(OwnViewModel(page));
+
         if (page.BindingContext is IPageLifecycleAware lc)
         {
             logger.LogDebug("[OnAppearing] ViewModel '{type}' ", lc.GetType());
@@ -944,6 +1176,14 @@ public class ShinyShellNavigator(
         tabBadgeManager.ReapplyAll();
         this.RaiseNavigated(page.BindingContext);
     }
+
+
+    /// <summary>
+    /// The page's BindingContext when it was set on the page itself (by Shiny, XAML or code), or null
+    /// when it is only inherited from a parent.
+    /// </summary>
+    static object? OwnViewModel(Page page)
+        => page.IsSet(BindableObject.BindingContextProperty) ? page.BindingContext : null;
 
 
     void AppOnPageDisappearing(object? sender, Page page)

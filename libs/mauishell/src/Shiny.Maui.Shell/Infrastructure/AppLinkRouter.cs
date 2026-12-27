@@ -104,7 +104,11 @@ public class AppLinkRouter(
     }
 
 
-    async Task<AppLinkResult> Navigate(Uri uri, bool coldStart)
+    /// <summary>
+    /// Matches, binds and navigates. Shared with <see cref="NotificationRouter"/>, which owns its own
+    /// cold-start queue and passes its own <paramref name="source"/>.
+    /// </summary>
+    internal async Task<AppLinkResult> Navigate(Uri uri, bool coldStart, NavigationSource source = NavigationSource.AppLink)
     {
         try
         {
@@ -133,7 +137,7 @@ public class AppLinkRouter(
                 logger.LogInformation("[AppLink] '{uri}' -> '{route}'", uri, route);
 
                 var navigated = await navigator
-                    .NavigateToAppLink(link.ViewModelType, vm, route, NavigationSource.AppLink)
+                    .NavigateToAppLink(link.ViewModelType, vm, route, source)
                     .ConfigureAwait(false);
 
                 if (navigated)

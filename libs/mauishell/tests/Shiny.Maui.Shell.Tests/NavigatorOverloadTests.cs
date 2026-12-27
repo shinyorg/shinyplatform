@@ -10,6 +10,14 @@ namespace Shiny.Maui.Shell.Tests;
 /// </summary>
 public class NavigatorOverloadTests
 {
+    class PickViewModel : IDialogAware<string>
+    {
+#pragma warning disable CS0067
+        public event EventHandler<string>? Completed;
+        public event EventHandler? Cancelled;
+#pragma warning restore CS0067
+    }
+
     static async Task EveryDocumentedCallShape(INavigator navigator)
     {
         await navigator.NavigateTo("detail");
@@ -24,6 +32,12 @@ public class NavigatorOverloadTests
         await navigator.NavigateTo<object>(relativeNavigation: false);
         await navigator.NavigateTo<object>(bypassInterceptors: true);
         await navigator.NavigateTo<object>(args: [("Id", 42)]);
+
+        await navigator.NavigateForResult<PickViewModel, string>();
+        await navigator.NavigateForResult<PickViewModel, string>(x => x.ToString());
+        await navigator.NavigateForResult<PickViewModel, string>(bypassInterceptors: true);
+        await navigator.NavigateForResult<PickViewModel, string>(cancellationToken: CancellationToken.None);
+        await navigator.ShowDialog<PickViewModel, string>();
 
         await navigator.GoBack();
         await navigator.GoBack(("Result", "ok"));

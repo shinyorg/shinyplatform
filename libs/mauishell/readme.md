@@ -25,6 +25,8 @@ Inspired by [Prism Library](https://prismlibrary.com) by Dan Siegel and Brian La
 | Shell switching | `SwitchShell(new MainShell())` or `SwitchShell<TShell>()` via DI |
 | Tab badges | Count, text or dot badges on tabs via route or ViewModel — `SetTabBadge<InboxViewModel>(3)` (MAUI 11 `BadgeText`) |
 | XAML navigation | Attached properties on `Button`, `MenuItem`, and `ToolbarItem` |
+| Results from pushed pages | `await NavigateToPickColorForResult()` — push a page, get a typed value back when it pops itself |
+| Notification taps | `INotificationNavigator.Handle(payload)` — a tapped push or local notification lands on its page, cold start included |
 
 ### 🛡️ Navigation Interceptors — `INavigationInterceptor`
 
@@ -60,6 +62,15 @@ For anything richer than the four primitives above, present one of your own page
 > Both packages also ship an `IDialogPresenter`, so your *ViewModel* dialogs render as a card over a
 > dimmed backdrop instead of a modal page — see [Changing how dialogs appear](#changing-how-dialogs-appear).
 
+### 🔒 Privacy Screen — `IPrivacyScreen`
+
+| Capability | Description |
+|:-----------|:------------|
+| Hide the app switcher snapshot | `UsePrivacyScreen()` — like a banking app, the last screen never shows in the app switcher |
+| Configurable | Solid colour, blur (iOS), your logo, or a fully custom view |
+| Screenshot blocking | `BlockScreenshots = true` on Android (`FLAG_SECURE`) |
+| Runtime toggle | `IPrivacyScreen.IsEnabled` and `BlockScreenshots` — eg. only once the user has signed in |
+
 ### 📡 Navigation Events
 
 | Event | Fires | Key Properties |
@@ -70,12 +81,15 @@ For anything richer than the four primitives above, present one of your own page
 `NavigationType`: `Push` · `SetRoot` · `GoBack` · `PopToRoot` · `SwitchShell`
 
 For every navigation - tabs, flyout and back button included - with its outcome, see
-[Observing Navigation, Routes and Dialogs](#observing-navigation-routes-and-dialogs).
+[Observing Navigation, Routes and Dialogs](#observing-navigation-routes-and-dialogs). For traces and
+metrics in OpenTelemetry / Aspire / Application Insights, call `AddNavigationTelemetry()` - see
+[Telemetry](#telemetry---opentelemetry-spans-and-metrics).
 
 ### ♻️ ViewModel Lifecycle
 
 | Interface | Method | Purpose |
 |:----------|:-------|:--------|
+| `IPageInitialize` | `Task OnInitialize(CancellationToken)` | Load data once, asynchronously, the first time the page appears - cancelled if the user leaves first |
 | `IPageLifecycleAware` | `OnAppearing()` / `OnDisappearing()` | Page visibility hooks |
 | `INavigationConfirmation` | `Task<bool> CanNavigate()` | Guard leaving the page - user-driven navigation only (tab tap, flyout, hardware back) |
 | `INavigationAware` | `OnNavigatingFrom(params)` | Mutate parameters before leaving |
@@ -93,6 +107,10 @@ For every navigation - tabs, flyout and back button included - with its outcome,
 | `AiExtensions.g.cs` | Route metadata — `GetGeneratedRouteInfo()`, plus `AiMauiShellTools` class with `Prompt`, `Tools`, `GetAiToolApplicableGeneratedRoutes()`, and `NavigateToRoute()` when AI extensions are enabled. Also generates `AddAiTools()` extension on `ShinyAppBuilder` for DI registration |
 
 > Invalid route names produce **SHINY001** compiler errors. Disable individual outputs via MSBuild properties.
+>
+> An analyzer also checks your navigation calls: **SHINY013** suggests the generated method over a
+> string route, **SHINY014** flags a route name that is declared nowhere, and **SHINY015** flags a typed
+> navigation that never sets a required `[ShellProperty]` - see [Navigation analyzers](#navigation-analyzers).
 
 ### 🔌 Custom Handlers
 
@@ -490,6 +508,41 @@ The dialog ViewModel is disposed as the page detaches, which happens marginally 
 returns. The `DialogResult<T>` you get back is captured at the moment the ViewModel raised its event
 and is unaffected — but don't hold on to the ViewModel instance after the await.
 
+#### Pushed pages that return a result
+
+The same `IDialogAware<T>` ViewModel can also be **pushed** as an ordinary page - "pick a customer,
+then come back" - with `NavigateForResult`. The generator emits `NavigateTo{Route}ForResult` next to
+`Show{Route}Dialog` for every dialog-aware route:
+
+```csharp
+var result = await navigator.NavigateToPickColorForResult(preset: "Blue");
+if (result.TryGetValue(out var colour))
+    this.Selected = colour;
+
+// the underlying method
+var result = await navigator.NavigateForResult<PickColorViewModel, string>(x => x.Preset = "Blue");
+```
+
+| Outcome | Result |
+|:--------|:-------|
+| ViewModel raised `Completed` | the page (and anything pushed above it) is popped, then `IsCancelled == false`, `Value` set |
+| ViewModel raised `Cancelled` | the page is popped, then `IsCancelled == true` |
+| The page left the stack another way (back button, back gesture, pop to root) | `IsCancelled == true` |
+| An `INavigationInterceptor` refused the push | `IsCancelled == true` |
+| The `CancellationToken` you passed fired | the page is popped, then `OperationCanceledException` |
+
+The page pops itself, so the ViewModel should only raise the event - calling `GoBack()` as well would
+pop the page underneath too. Switching to another tab leaves the page where it is, so the `await`
+stays pending until the user comes back and finishes. A modal presentation (`Shell.PresentationMode`)
+works the same way.
+
+Unlike a dialog, a pushed result page *is* navigation: it goes through the interceptors (pass
+`bypassInterceptors: true` to skip them), raises `Navigating` / `Navigated`, and gets the normal page
+lifecycle. Popping it once it has produced its result bypasses the interceptors - a guard on back
+navigation is not there to stop a page handing its answer back. The route must be registered: a
+`ShellContent` declared in AppShell XAML (`registerRoute: false`) cannot be pushed, so no
+`...ForResult` method is generated for it and calling `NavigateForResult` for it throws.
+
 #### Changing how dialogs appear
 
 *How* a dialog appears is decided by the registered `IDialogPresenter` — the ViewModel, the
@@ -614,7 +667,7 @@ builder.UseShinyShell(x => x
 
 | | |
 |:--|:--|
-| `NavigationStarted.Source` | `Navigator` · `Shell` (tab, flyout, back - `ShellSource` says which) · `AppLink` · `Shortcut` |
+| `NavigationStarted.Source` | `Navigator` · `Shell` (tab, flyout, back - `ShellSource` says which) · `AppLink` · `Shortcut` · `Notification` |
 | `NavigationFinished.Outcome` | `Completed` · `Cancelled` · `Redirected` · `Failed` |
 | `CancelledBy` | The `INavigationInterceptor` that cancelled, or the `INavigationConfirmation` ViewModel that refused. Null when Shell, or a handler outside Shiny, cancelled a Shell-driven navigation |
 | `Redirects` | Every redirect, in order, with the interceptor that made it |
@@ -670,6 +723,35 @@ builder.UseShinyShell(x => x.AddDialogObserver<AutoAnswer>());
 `Completed` / `Cancelled` would - the first result wins, and a value of the wrong type throws.
 `DialogObservers.Open` (in DI) lists the dialogs currently open. Only `ShowDialog` dialogs are
 reported; `IDialogs` alerts belong to whichever `IDialogs` implementation is registered.
+
+### Telemetry - OpenTelemetry spans and metrics
+
+```csharp
+builder.UseShinyShell(x => x
+    .AddGeneratedMaps()
+    .AddNavigationTelemetry()
+);
+
+builder.Services.AddOpenTelemetry()
+    .WithTracing(t => t.AddSource(NavigationTelemetry.ActivitySourceName))
+    .WithMetrics(m => m.AddMeter(NavigationTelemetry.MeterName));
+```
+
+`AddNavigationTelemetry()` registers a built-in observer that records, on the `Shiny.Maui.Shell`
+`ActivitySource` and `Meter`:
+
+| Signal | Name | Tags |
+|:-------|:-----|:-----|
+| Span per navigation | `navigate {route}` | `shiny.navigation.route` · `.source` · `.type` · `.direction` · `.outcome` · `.uri` · `.from` · `.shell_source` · `.redirects` · `.cancelled_by`; error status + exception event on failure |
+| Span per `ShowDialog` | `dialog {ViewModel}` | `shiny.dialog.viewmodel` · `shiny.dialog.outcome` |
+| Histogram (s) | `shiny.navigation.duration` | route · source · type · outcome |
+| Histogram (s) | `shiny.dialog.duration` | viewmodel · outcome |
+
+The library needs no OpenTelemetry package - it uses `System.Diagnostics` only, and records nothing
+until a listener subscribes. Routes are recorded without query strings or parameter values, so
+metric cardinality stays low and parameter values never leave the device. Spans are root spans,
+back-dated to when the navigation started, and never become `Activity.Current`. The names are
+constants on `NavigationTelemetry`.
 
 ### Tab badge values
 
@@ -932,6 +1014,70 @@ public partial class DetailViewModel(INavigator navigator, IDialogs dialogs) : O
 }
 ```
 
+### Android back gestures and `INavigationConfirmation`
+
+`CanNavigate` is asked for the Android back button and the back *gesture* alike, including Android 13+
+predictive back: MAUI 11 routes the gesture to Shell whenever there is something in the app to go back
+to - a pushed page, an open modal, an open flyout - and Shiny asks the guard while Shell waits.
+
+At a tab's **root page** there is nothing to go back to, so Android handles the gesture itself (with its
+back-to-home animation) and the app goes to the background without asking - exactly as the hardware back
+button always did there. To ask at the root as well, override `OnBackButtonPressed` on that page, which
+makes MAUI take the gesture:
+
+```csharp
+protected override bool OnBackButtonPressed()
+{
+    // true = handled here, the app stays; decide asynchronously, then leave yourself if you want to
+    _ = this.ConfirmExit();
+    return true;
+}
+```
+
+### Loading data once - `IPageInitialize`
+
+`OnAppearing` is synchronous and fires every time the page comes back into view - returning from a
+pushed page, switching back to a tab. `IPageInitialize` is the hook for "load my data":
+
+```csharp
+[ShellMap<OrderPage>]
+public partial class OrderViewModel(IOrderService orders) : ObservableObject, IPageInitialize
+{
+    [ShellProperty] public int OrderId { get; set; }
+    [ObservableProperty] Order? order;
+    [ObservableProperty] bool isBusy;
+
+    public async Task OnInitialize(CancellationToken cancellationToken)
+    {
+        this.IsBusy = true;
+        try
+        {
+            this.Order = await orders.Get(this.OrderId, cancellationToken);
+        }
+        finally
+        {
+            this.IsBusy = false;
+        }
+    }
+}
+```
+
+- Runs **once per ViewModel instance**, the first time its page appears - after the ViewModel is bound
+  and its `[ShellProperty]` values are set, immediately before the first `OnAppearing`. Coming back to
+  the page (from a pushed page, from another tab) does not run it again.
+- The token is **cancelled when the page leaves the navigation stack** (the user backs out while the
+  load is still running), just before the ViewModel is disposed. A cancellation is expected and is not
+  logged.
+- A load that was cancelled before it finished **runs again** the next time that same instance is shown
+  (a singleton, or a pinned instance) - it never stays half-loaded. One that completed, or threw, does not.
+- Navigation does not wait for it - the page is already showing - and any other exception is logged
+  rather than crashing the app. Bind an `IsBusy` flag to show that it is loading.
+- **Dialogs** get it too, whichever presenter shows them (a modal page, a popup, an overlay): it starts
+  before the dialog's first `OnAppearing`, and is cancelled when the dialog closes.
+- Only the page's **own** ViewModel counts. A page with no ViewModel inherits its parent's (the Shell's,
+  a `TabbedPage`'s) BindingContext - it neither starts that ViewModel's load nor cancels or disposes it
+  when it leaves.
+
 ---
 
 ## Source Generation
@@ -1107,6 +1253,10 @@ The `route` parameter in `[ShellMap]` drives the generated constant and method n
 // → NavigateToHome(...)
 ```
 
+Each `[ShellProperty]` becomes a camelCase parameter. A C# keyword is escaped (`Ref` → `@ref`), and a
+name the generated method already uses for its own parameters (`CancellationToken`, `BypassInterceptors`,
+`RelativeNavigation`, `Navigator`, `Args`, `X`) gets a `Value` suffix (`cancellationTokenValue`).
+
 ### Configuring Source Generation
 
 Turn individual generated files on or off via MSBuild properties:
@@ -1148,6 +1298,27 @@ Turn individual generated files on or off via MSBuild properties:
 `NavigationBuilderExtensions.g.cs` (`AddGeneratedMaps()`) is only generated when `[ShellMap]` attributes are detected and `ShinyMauiShell_GenerateNavExtensions` is not set to `false`. A **SHINY002** warning is emitted if maps are detected but nav extensions are disabled.
 
 `DialogExtensions.g.cs` is only generated when at least one `[ShellMap]` ViewModel also implements `IDialogAware<T>`. Dialog methods are deliberately excluded from the AI tool surface — an AI agent should be driving navigation, not blocking on a modal awaiting human input.
+
+### Navigation analyzers
+
+An analyzer ships with the source generator and checks navigation calls at build time:
+
+| Diagnostic | Severity | Meaning |
+|:-----------|:---------|:--------|
+| **SHINY013** | Info | `NavigateTo("Detail")` / `builder.Add("Detail")` names a route that has a generated method - use `NavigateToDetail(...)` / `AddDetail(...)` so the route and its parameters are compiler-checked |
+| **SHINY014** | Warning | A string route names something that is not on any `[ShellMap]`, not mapped with `Add<TPage, TViewModel>()`, not registered with `Routing.RegisterRoute` and not declared in Shell XAML |
+| **SHINY015** | Warning | `NavigateTo<T>()`, `NavigateForResult<T, R>()`, `ShowDialog<T, R>()` or `builder.Add<T>()` never sets a required `[ShellProperty]` of `T` in its `configure` lambda |
+
+They err on the side of saying nothing. SHINY014 knows routes from `[ShellMap]`, `Add<TPage, TViewModel>()`,
+`Routing.RegisterRoute` / `Routing.SetRoute`, `Route = "..."` on Shell items in C#, and `Route` in Shell
+XAML - and it stays quiet altogether whenever a route could exist that it cannot see: the project's XAML
+is not visible to it (MAUI projects pass it by default), a route is computed at runtime (a variable
+passed to `RegisterRoute`, `Add<,>` or `Route`, or a XAML markup extension), or the project references
+another project that uses Shiny MAUI Shell (a feature module, which may register its routes in code).
+SHINY015 stays quiet when `configure` is not an inline lambda, when the lambda hands the ViewModel to a
+method (which could set anything), or when `args` are passed to a ViewModel that implements
+`IQueryAttributable`. SHINY013 is not reported when `ShinyMauiShell_GenerateNavExtensions` is `false`. Silence one in the
+usual way - `#pragma warning disable SHINY014` or `<NoWarn>$(NoWarn);SHINY013</NoWarn>`.
 
 ---
 
@@ -1355,6 +1526,109 @@ await appShortcuts.Refresh();   // IAppShortcuts
 
 `AddAppShortcut` logs the SHINY011 equivalent at runtime, since hand-registered shortcuts get no
 compile-time check.
+
+---
+
+## Notification Taps
+
+A tapped push or local notification should land the user on the page it is about - including when
+the tap is what launched the app. `INotificationNavigator` does that from the notification's payload.
+It is library neutral: call it from whatever owns the tap.
+
+```csharp
+// Shiny.Push
+public class MyPushDelegate(INotificationNavigator navigator) : IPushDelegate
+{
+    public Task OnEntry(PushNotification notification) => navigator.Handle(notification.Data);
+}
+
+// Shiny.Notifications
+public class MyNotificationDelegate(INotificationNavigator navigator) : INotificationDelegate
+{
+    public Task OnEntry(NotificationResponse response) => navigator.Handle(response.Notification.Payload);
+}
+```
+
+The payload says where to go in one of two ways:
+
+| Payload | Example | Resolved through |
+|:--------|:--------|:-----------------|
+| `link` | `{ "link": "product/42?tab=reviews" }` or a full `myapp://` / `https://` URL | The [App Links](#app-links) templates, exactly like an inbound deep link |
+| `route` + values | `{ "route": "order", "orderId": "42", "tab": "lines" }` | The route name; every other key is matched to a `[ShellProperty]` by name (case-insensitive) and converted by the binder the generator emits for each route |
+
+```csharp
+[ShellMap<OrderPage>("order")]
+public partial class OrderViewModel : ObservableObject
+{
+    [ShellProperty] public int OrderId { get; set; }                 // "42" -> 42
+    [ShellProperty(required: false)] public string? Tab { get; set; }
+}
+```
+
+- **Cold start** - a tap that launches the app is held until the first page appears, then navigated,
+  pushed onto `AppLinkOptions.DefaultRoot` when that is set (`UseAppLinks(o => o.DefaultRoot = "//home")` -
+  it applies even with no link templates declared).
+- A `route` may be spelled `order`, `/order` or as its Shell path `//main/order` - only the last
+  segment is used.
+- **Push or reset** follows the route's declaration, as for app links: a `ShellContent` route
+  (`registerRoute: false`) is selected, a registered route is pushed.
+- **Interceptors and observers** see it like any other navigation (`NavigationSource.Notification`).
+- `Handle` returns an `AppLinkResult` - `Navigated`, `Blocked` (an interceptor said no) or `Unhandled`
+  (no `link`/`route` key, an unknown route, or a required value missing or unconvertible).
+  `CanHandle(payload)` answers without navigating.
+- Change the keys with `UseNotificationNavigation(o => { o.LinkKey = "url"; o.RouteKey = "screen"; })`.
+
+Routes mapped by hand get no generated binder - register one with `ShinyAppBuilder.AddRouteBinder<TViewModel>(...)`,
+or the route is navigated without its values.
+
+---
+
+## Privacy Screen
+
+Banking apps hide their content when they leave the foreground, so the app switcher - and anyone
+glancing at it - never shows the last screen. One call does the same:
+
+```csharp
+builder.UseShinyShell(x => x
+    .AddGeneratedMaps()
+    .UsePrivacyScreen(o =>
+    {
+        o.BackgroundColor = Color.FromArgb("#512BD4");
+        o.Image = "logo.png";                // a MauiImage - .svg sources are referenced as .png
+        // o.Style = PrivacyScreenStyle.Blur; // iOS
+        // o.Content = () => new MyPrivacyView();
+        // o.BlockScreenshots = true;         // Android
+    })
+);
+```
+
+| Option | Default | |
+|:-------|:--------|:--|
+| `Enabled` | `true` | Whether it starts on |
+| `Style` | `Solid` | `Solid`, or `Blur` (a system blur of the screen underneath; iOS only, Android falls back to solid) |
+| `BackgroundColor` | system background | The overlay colour - follows light/dark mode when unset |
+| `Image` | none | Centred on the overlay |
+| `Content` | none | A fully custom MAUI view, built each time the overlay shows (return a new one every time) |
+| `BlockScreenshots` | `false` | Android only: also block screenshots and screen recording (`FLAG_SECURE`) while enabled |
+
+Inject `IPrivacyScreen` to change it while the app runs - eg. only once the user has signed in:
+
+```csharp
+public class LoginViewModel(IPrivacyScreen privacy)
+{
+    async Task SignedIn() => privacy.IsEnabled = true;
+}
+```
+
+`IPrivacyScreen.BlockScreenshots` works the same way for Android's screenshot blocking - eg. only while a
+page showing card details is open (it applies to the current activity straight away).
+
+| Platform | Behaviour |
+|:---------|:----------|
+| iOS | The overlay covers the app as soon as it stops being active - the app switcher, Control Center, Notification Center, an incoming call - and is removed when it becomes active again. With several windows (iPad), each scene is covered and uncovered on its own, so backgrounding one window never covers another that is still in use |
+| Android 13+ | The Recents screenshot is turned off, so the card is blank. No overlay is needed, and the app is never covered while it is still visible (a permission prompt, multi-window). One exception: swiping straight from the app into Overview shows the *live* app for a moment (the activity is still running, so there is nothing to capture or cover) - set `BlockScreenshots` to blank that too |
+| Android 12 and earlier | An overlay is added when the activity pauses. Best effort - some launchers take their screenshot first; set `BlockScreenshots` for a guarantee |
+| Mac Catalyst, macOS, Windows | Not supported (`IsSupported` is false) - a desktop window resigns active whenever another window takes focus |
 
 ---
 

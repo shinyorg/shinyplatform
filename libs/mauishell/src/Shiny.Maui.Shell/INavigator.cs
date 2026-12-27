@@ -87,6 +87,45 @@ public interface INavigator
 
 
     /// <summary>
+    /// Pushes the page mapped to <typeparamref name="TViewModel"/> and asynchronously returns the
+    /// value it produces - "pick a customer, then come back". The pushed-page counterpart of
+    /// <see cref="ShowDialog{TViewModel, T}"/>, and it uses the same <see cref="IDialogAware{T}"/>
+    /// contract, so one ViewModel can be pushed or shown as a dialog.
+    /// </summary>
+    /// <remarks>
+    /// When the ViewModel raises <see cref="IDialogAware{T}.Completed"/> or
+    /// <see cref="IDialogAware{T}.Cancelled"/>, the page (and anything pushed above it) is popped
+    /// before the returned task completes - do not also navigate back from the ViewModel. If the page
+    /// leaves the navigation stack without either event - the back button, the back gesture, a pop to
+    /// root - the result is a cancellation. Switching to another tab does not remove the page, so the
+    /// task stays pending until the user returns and finishes. If an
+    /// <see cref="INavigationInterceptor"/> refuses the push, the result is also a cancellation.
+    /// The page may be pushed normally or presented modally (<c>Shell.PresentationMode</c>).
+    ///
+    /// <para>
+    /// The ViewModel must be mapped to a registered route. A route declared as a <c>ShellContent</c>
+    /// in AppShell XAML (<c>registerRoute: false</c>) cannot be pushed and throws.
+    /// </para>
+    ///
+    /// <para>
+    /// The source generator emits a typed <c>NavigateTo{Route}ForResult</c> extension for every
+    /// dialog-aware <c>[ShellMap]</c> ViewModel - prefer that over calling this directly.
+    /// </para>
+    /// </remarks>
+    /// <typeparam name="TViewModel">The result page's ViewModel type.</typeparam>
+    /// <typeparam name="T">The type of value the page returns.</typeparam>
+    /// <param name="configure">An optional action to configure the ViewModel before the page is pushed.</param>
+    /// <param name="bypassInterceptors">Skips the registered <see cref="INavigationInterceptor"/>s for the push.</param>
+    /// <param name="cancellationToken">Pops the page and throws <see cref="OperationCanceledException"/>. Distinct from the user cancelling, which returns a cancelled <see cref="DialogResult{T}"/>.</param>
+    /// <returns>The value the ViewModel produced, or a cancelled <see cref="DialogResult{T}"/>.</returns>
+    Task<DialogResult<T>> NavigateForResult<TViewModel, T>(
+        Action<TViewModel>? configure = null,
+        bool bypassInterceptors = false,
+        CancellationToken cancellationToken = default
+    ) where TViewModel : class, IDialogAware<T>;
+
+
+    /// <summary>
     /// Returns to the root page regardless of how far up the stack you are
     /// </summary>
     /// <param name="args">A collection of key-value pairs representing parameters to pass to the target view or state.  Each key must be a

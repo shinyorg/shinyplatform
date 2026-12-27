@@ -221,6 +221,44 @@ public sealed class DialogTests(AppFixture app) : UiTest(app)
         await this.Ui.WaitForLabel("OverlayHostDemoPage", "Red (over loading overlay)");
     }
 
+    // --- NavigateForResult: the same ViewModel, pushed -------------------------------------------
+
+    [Fact]
+    public async Task A_pushed_result_page_returns_the_value_and_pops_itself()
+    {
+        await this.Ui.TapButton("Same ViewModel, pushed (NavigateForResult)");
+        await this.Ui.WaitForLabel("PickColorPage", "Preset: Blue");
+        await this.Ui.TapButton("Green");
+
+        await this.Ui.WaitForPageGone("PickColorPage");
+        (await this.Bench.WaitForResult("Pushed page result")).ShouldBe("'Green'");
+    }
+
+    [Fact]
+    public async Task A_pushed_result_page_reports_cancel_as_IsCancelled()
+    {
+        await this.Ui.TapButton("Same ViewModel, pushed (NavigateForResult)");
+        await this.Ui.WaitForLabel("PickColorPage", "Preset: Blue");
+        await this.Ui.TapButton("Cancel");
+
+        await this.Ui.WaitForPageGone("PickColorPage");
+        (await this.Bench.WaitForResult("Pushed page result")).ShouldBe("IsCancelled");
+    }
+
+    [Fact]
+    public async Task Leaving_a_pushed_result_page_without_a_result_is_IsCancelled()
+    {
+        await this.Ui.TapButton("Same ViewModel, pushed (NavigateForResult)");
+        await this.Ui.WaitForLabel("PickColorPage", "Preset: Blue");
+
+        // back, without the ViewModel raising anything
+        await this.Ui.Navigate("..");
+
+        await this.Ui.WaitForPageGone("PickColorPage");
+        (await this.Bench.WaitForResult("Pushed page result")).ShouldBe("IsCancelled");
+    }
+
+
     /// <summary>
     /// ShellModal presents PickColorPage itself; ShinyOverlay puts its content into the bench page.
     /// Either way the preset label shows once the dialog is up.

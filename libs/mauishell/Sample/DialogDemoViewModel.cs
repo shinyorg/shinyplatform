@@ -87,6 +87,20 @@ public partial class DialogDemoViewModel(
     }
 
 
+    // The same PickColorViewModel, pushed as a normal page instead of shown as a dialog.
+    // NavigateToPickColorForResult is generated alongside ShowPickColorDialog.
+    [RelayCommand]
+    async Task PushForResult()
+    {
+        var result = await navigator.NavigateToPickColorForResult(preset: "Blue");
+        this.Record(
+            "Pushed page result",
+            "the colour you picked (the page pops itself); IsCancelled for Cancel, back button or back gesture",
+            Describe(result)
+        );
+    }
+
+
     [RelayCommand]
     async Task ShowTallDialog()
     {

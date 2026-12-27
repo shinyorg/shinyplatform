@@ -41,9 +41,28 @@ public sealed class LifecycleTests(AppFixture app) : UiTest(app)
     }
 
     [Fact]
+    public async Task OnInitialize_runs_once_before_the_first_OnAppearing_and_not_on_return()
+    {
+        await this.WaitForEvent("OnInitialize finished");
+
+        var first = (await this.Events()).Select(e => e.Split(' ')[0]).ToList();
+        first.IndexOf("OnInitialize").ShouldBeLessThan(first.IndexOf("OnAppearing"));
+
+        await this.Ui.TapButton("Push Detail");
+        await this.Ui.WaitForPage("DetailPage");
+        await this.Ui.TapButton("Go Back");
+        await this.Ui.WaitForPageGone("DetailPage");
+        await this.WaitForEvent("OnAppearing", 2);
+
+        (await this.Events()).Count(e => e.StartsWith("OnInitialize started", StringComparison.Ordinal)).ShouldBe(1);
+    }
+
+    [Fact]
     public async Task Pushing_on_top_runs_OnNavigatingFrom_and_OnDisappearing_then_OnAppearing_on_return()
     {
         await this.WaitForEvent("OnAppearing");
+        // the 2s OnInitialize load would otherwise log "finished" into the cleared list
+        await this.WaitForEvent("OnInitialize finished");
         await this.Ui.TapButton("Clear Log");
 
         await this.Ui.TapButton("Push Detail");

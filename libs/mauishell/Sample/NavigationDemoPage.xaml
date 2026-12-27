@@ -30,6 +30,16 @@
 
             <Label Text="{Binding BackResult, StringFormat='Back result: {0}'}"
                    IsVisible="{Binding HasBackResult}" />
+
+            <Label Text="Notification taps (INotificationNavigator)" FontAttributes="Bold" FontSize="16" Padding="0,10,0,0" />
+
+            <Button Text="Tap: route + values"
+                    Command="{Binding NotificationRouteCommand}" />
+
+            <Button Text="Tap: link"
+                    Command="{Binding NotificationLinkCommand}" />
+
+            <Label Text="{Binding NotificationResult, StringFormat='Result: {0}'}" />
         </VerticalStackLayout>
     </ScrollView>
 </ContentPage>

@@ -138,6 +138,68 @@ public sealed class Adb(string serial) : IAppDevice
         await this.Device("pull", onDevice, path);
     }
 
+    // -- outside the app: what the system shows ---------------------------------------------
+
+    /// <summary>Leaves the app for the home screen; it keeps running in the background.</summary>
+    public async Task PressHome()
+    {
+        await this.Device("shell", "input", "keyevent", "KEYCODE_HOME");
+        await Task.Delay(1500);
+    }
+
+    /// <summary>Opens Overview (Recents), which shows the app's stored task snapshot as a card.</summary>
+    public async Task OpenOverview()
+    {
+        await this.Device("shell", "input", "keyevent", "KEYCODE_APP_SWITCH");
+        await Task.Delay(2500);
+    }
+
+    /// <summary>Brings the running app's task back to the front - the same process, so the DevFlow session survives.</summary>
+    public async Task BringToFront()
+    {
+        this.launchComponent ??= await this.ResolveLaunchComponent();
+        var r = await this.Device("shell", "am", "start", "-W", "-n", this.launchComponent);
+        if (!r.Ok)
+            throw new InvalidOperationException($"am start failed:\n{r.Combined}");
+        await Task.Delay(1000);
+    }
+
+    /// <summary>The screen as raw RGBA (no PNG decoding needed): <c>screencap</c> without <c>-p</c>.</summary>
+    public async Task<RawScreen> CaptureRaw()
+    {
+        const string onDevice = "/data/local/tmp/uitest-screen.raw";
+        var local = Path.Combine(Path.GetTempPath(), $"uitest-screen-{Guid.NewGuid():N}.raw");
+        try
+        {
+            await this.Device("shell", "screencap", onDevice);
+            var r = await this.Device("pull", onDevice, local);
+            if (!r.Ok)
+                throw new InvalidOperationException($"adb pull failed:\n{r.Combined}");
+            return RawScreen.Parse(await File.ReadAllBytesAsync(local));
+        }
+        finally
+        {
+            File.Delete(local);
+        }
+    }
+
+    /// <summary>The window flags (<c>fl=</c>) of the app's activity window, as <c>dumpsys window</c> prints them.</summary>
+    public async Task<string> AppWindowFlags()
+    {
+        var r = await this.Device("shell", "dumpsys", "window", "windows");
+        var lines = r.StdOut.Split('\n');
+        var start = Array.FindIndex(lines, x => x.Contains("Window{", StringComparison.Ordinal) && x.Contains(TestConfig.BundleId + "/", StringComparison.Ordinal));
+        if (start < 0)
+            throw new InvalidOperationException($"No window of {TestConfig.BundleId} in dumpsys window.");
+
+        return lines
+            .Skip(start + 1)
+            .Take(10)
+            .Select(x => x.Trim())
+            .FirstOrDefault(x => x.StartsWith("fl=", StringComparison.Ordinal)) ?? "";
+    }
+
+
     // -- device discovery -------------------------------------------------------------------
 
     /// <summary>

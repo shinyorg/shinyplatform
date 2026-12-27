@@ -60,6 +60,7 @@ namespace Shiny
         Task NavigateTo<TViewModel>(Action<TViewModel> configure = null, bool relativeNavigation = true);
         Task NavigateTo<TViewModel>(Action<TViewModel> configure = null, bool relativeNavigation = true, params IEnumerable<(string Key, object Value)> args);
         Task<DialogResult<T>> ShowDialog<TViewModel, T>(Action<TViewModel> configure = null, System.Threading.CancellationToken cancellationToken = default) where TViewModel : class, IDialogAware<T>;
+        Task<DialogResult<T>> NavigateForResult<TViewModel, T>(Action<TViewModel> configure = null, bool bypassInterceptors = false, System.Threading.CancellationToken cancellationToken = default) where TViewModel : class, IDialogAware<T>;
     }
 
     public sealed class ShinyAppBuilder
@@ -68,6 +69,7 @@ namespace Shiny
         public ShinyAppBuilder AddAppLink<TViewModel>(string template, System.Func<TViewModel, System.Collections.Generic.IReadOnlyDictionary<string, string>, bool> apply) where TViewModel : class => this;
         public ShinyAppBuilder AddAppShortcut<TViewModel>(string title, string subtitle = null, string icon = null, int order = 0, string id = null, System.Action<TViewModel> configure = null) where TViewModel : class => this;
         public ShinyAppBuilder AddRouteInfo(Shiny.Infrastructure.GeneratedRouteInfo info) => this;
+        public ShinyAppBuilder AddRouteBinder<TViewModel>(System.Func<TViewModel, System.Collections.Generic.IReadOnlyDictionary<string, string>, bool> bind) where TViewModel : class => this;
     }
 }
 
@@ -1494,6 +1496,141 @@ namespace TestApp
 
     #endregion
 
+    #region Route Binders
+
+    [Fact]
+    public void RouteBinder_EmittedForRouteWithProperties()
+    {
+        var source = StubTypes + @"
+
+namespace TestApp
+{
+    public class OrderPage : Microsoft.Maui.Controls.Page { }
+
+    [ShellMap<OrderPage>(""order"")]
+    public class OrderViewModel : System.ComponentModel.INotifyPropertyChanged
+    {
+        public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged;
+
+        [ShellProperty]
+        public int OrderId { get; set; }
+
+        [ShellProperty(required: false)]
+        public string? Tab { get; set; }
+    }
+}";
+        var result = RunGenerator(source);
+        var maps = GetGeneratedSource(result, "NavigationBuilderExtensions.g.cs");
+
+        maps.ShouldContain("builder.AddRouteBinder<TestApp.OrderViewModel>(");
+        maps.ShouldContain("if (!values.TryGetValue(\"OrderId\", out var __raw0) || !global::System.Int32.TryParse(__raw0, global::System.Globalization.CultureInfo.InvariantCulture, out var __val0))");
+        maps.ShouldContain("if (values.TryGetValue(\"Tab\", out var __raw1))");
+    }
+
+    [Fact]
+    public void RouteBinder_NotEmittedForRouteWithoutProperties()
+    {
+        var source = StubTypes + @"
+
+namespace TestApp
+{
+    public class HomePage : Microsoft.Maui.Controls.Page { }
+
+    [ShellMap<HomePage>]
+    public class HomeViewModel : System.ComponentModel.INotifyPropertyChanged
+    {
+        public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged;
+    }
+}";
+        var result = RunGenerator(source);
+
+        GetGeneratedSource(result, "NavigationBuilderExtensions.g.cs").ShouldNotContain("AddRouteBinder");
+    }
+
+    [Fact]
+    public void RouteBinder_GeneratedCodeCompiles()
+    {
+        var source = @"
+
+namespace TestApp
+{
+    public class OrderPage : Microsoft.Maui.Controls.Page { }
+
+    public enum Priority { Low, High }
+
+    [ShellMap<OrderPage>(""order"")]
+    public class OrderViewModel : System.ComponentModel.INotifyPropertyChanged
+    {
+        public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged;
+
+        [ShellProperty] public int OrderId { get; set; }
+        [ShellProperty] public Priority Priority { get; set; }
+        [ShellProperty(required: false)] public System.Guid? Ref { get; set; }
+        [ShellProperty(required: false)] public string? Tab { get; set; }
+    }
+}";
+        var compilation = RunGeneratorAndCompile(source);
+        var generated = compilation.SyntaxTrees.Where(t => t.FilePath.EndsWith(".g.cs")).ToList();
+
+        // Every generated file must at least parse - a property named like a keyword (Ref) used to
+        // produce "ref ref" parameters. Semantic errors are checked only where the binders live:
+        // the stub INavigator is deliberately thinner than the real one.
+        var syntax = generated.SelectMany(t => t.GetDiagnostics()).Where(d => d.Severity == DiagnosticSeverity.Error).ToList();
+        syntax.ShouldBeEmpty(string.Join("\n", syntax.Select(e => e.ToString())));
+
+        var errors = compilation.GetDiagnostics()
+            .Where(d => d.Severity == DiagnosticSeverity.Error && d.Location.SourceTree?.FilePath.EndsWith("NavigationBuilderExtensions.g.cs") == true)
+            .ToList();
+        errors.ShouldBeEmpty(string.Join("\n", errors.Select(e => e.ToString())));
+    }
+
+    [Fact]
+    public void PropertiesNamedLikeGeneratedParameters_AreRenamed_AndCompile()
+    {
+        // CancellationToken, BypassInterceptors, X, Navigator, Args and RelativeNavigation would each
+        // become a second declaration of a parameter (or the configure lambda's x) the generated
+        // methods already declare.
+        var source = @"
+
+namespace TestApp
+{
+    public class PickPage : Microsoft.Maui.Controls.Page { }
+
+    [ShellMap<PickPage>(""pick"")]
+    public class PickViewModel : System.ComponentModel.INotifyPropertyChanged, Shiny.IDialogAware<string>
+    {
+        public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged;
+        public event System.EventHandler<string>? Completed;
+        public event System.EventHandler? Cancelled;
+
+        [ShellProperty(""the token"")] public string CancellationToken { get; set; } = string.Empty;
+        [ShellProperty] public bool BypassInterceptors { get; set; }
+        [ShellProperty] public int X { get; set; }
+        [ShellProperty(required: false)] public string? Navigator { get; set; }
+        [ShellProperty(required: false)] public string? Args { get; set; }
+        [ShellProperty(required: false)] public bool RelativeNavigation { get; set; }
+    }
+}";
+        var compilation = RunGeneratorAndCompile(source);
+        var generated = compilation.SyntaxTrees.Where(t => t.FilePath.EndsWith(".g.cs")).ToList();
+
+        // duplicate parameter / local / lambda parameter names
+        var duplicates = compilation.GetDiagnostics()
+            .Where(d => d.Severity == DiagnosticSeverity.Error && d.Location.SourceTree?.FilePath.EndsWith(".g.cs") == true)
+            .Where(d => d.Id is "CS0100" or "CS0128" or "CS0136" or "CS0412")
+            .ToList();
+        duplicates.ShouldBeEmpty(string.Join("\n", duplicates.Select(e => e.ToString())));
+
+        var all = string.Join("\n", generated.Select(t => t.ToString()));
+        all.ShouldContain("string cancellationTokenValue");
+        all.ShouldContain("bool bypassInterceptorsValue");
+        all.ShouldContain("int xValue");
+        all.ShouldContain("x.CancellationToken = cancellationTokenValue");
+        all.ShouldContain("<param name=\"cancellationTokenValue\">");
+    }
+
+    #endregion
+
     #region Dialog Extensions
 
     const string PickColorSource = @"
@@ -1601,6 +1738,68 @@ namespace TestApp
 
         dialogSource.ShouldContain("global::Shiny.DialogResult<int>");
         dialogSource.ShouldContain("navigator.ShowDialog<TestApp.PickViewModel, int>");
+    }
+
+    [Fact]
+    public void ResultExtensions_DialogAwareViewModel_GeneratesPushWrapper()
+    {
+        var result = RunGenerator(StubTypes + PickColorSource);
+        var dialogSource = GetGeneratedSource(result, "DialogExtensions.g.cs");
+
+        dialogSource.ShouldContain("global::System.Threading.Tasks.Task<global::Shiny.DialogResult<string>> NavigateToPickColorForResult(this global::Shiny.INavigator navigator, bool bypassInterceptors = false, global::System.Threading.CancellationToken cancellationToken = default)");
+        dialogSource.ShouldContain("navigator.NavigateForResult<TestApp.PickColorViewModel, string>(configure: null, bypassInterceptors: bypassInterceptors, cancellationToken: cancellationToken)");
+    }
+
+    [Fact]
+    public void ResultExtensions_ShellProperties_BecomeMethodParameters()
+    {
+        var source = StubTypes + @"
+
+namespace TestApp
+{
+    public class ConfirmPage : Microsoft.Maui.Controls.Page { }
+
+    [ShellMap<ConfirmPage>(""Confirm"")]
+    public class ConfirmViewModel : System.ComponentModel.INotifyPropertyChanged, Shiny.IDialogAware<bool>
+    {
+        public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged;
+        public event System.EventHandler<bool>? Completed;
+        public event System.EventHandler? Cancelled;
+
+        [ShellProperty(required: true)]
+        public string Message { get; set; }
+    }
+}";
+        var result = RunGenerator(source);
+        var dialogSource = GetGeneratedSource(result, "DialogExtensions.g.cs");
+
+        dialogSource.ShouldContain("NavigateToConfirmForResult(this global::Shiny.INavigator navigator, string message, bool bypassInterceptors = false, global::System.Threading.CancellationToken cancellationToken = default)");
+        dialogSource.ShouldContain("navigator.NavigateForResult<TestApp.ConfirmViewModel, bool>(x => { x.Message = message; }, bypassInterceptors, cancellationToken);");
+    }
+
+    [Fact]
+    public void ResultExtensions_ShellContentRoute_NoPushWrapper()
+    {
+        var source = StubTypes + @"
+
+namespace TestApp
+{
+    public class PickPage : Microsoft.Maui.Controls.Page { }
+
+    [ShellMap<PickPage>(""Pick"", registerRoute: false)]
+    public class PickViewModel : System.ComponentModel.INotifyPropertyChanged, Shiny.IDialogAware<int>
+    {
+        public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged;
+        public event System.EventHandler<int>? Completed;
+        public event System.EventHandler? Cancelled;
+    }
+}";
+        var result = RunGenerator(source);
+        var dialogSource = GetGeneratedSource(result, "DialogExtensions.g.cs");
+
+        // a Shell item can be shown as a dialog but never pushed
+        dialogSource.ShouldContain("ShowPickDialog(");
+        dialogSource.ShouldNotContain("NavigateToPickForResult");
     }
 
     [Fact]

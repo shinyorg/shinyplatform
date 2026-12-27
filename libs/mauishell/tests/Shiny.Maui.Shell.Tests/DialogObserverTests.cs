@@ -116,7 +116,8 @@ public class DialogObserverTests
                 new NavigationContextAccessor()
             ),
             new NavigationObservers(NullLogger<NavigationObservers>.Instance, sp),
-            dialogs
+            dialogs,
+            new PageInitializer(NullLogger<PageInitializer>.Instance)
         );
         navigator.Initialize(sp);
         return new Fixture(navigator, presenter, observer, dialogs);

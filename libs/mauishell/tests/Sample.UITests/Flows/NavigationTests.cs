@@ -103,4 +103,28 @@ public sealed class NavigationTests(AppFixture app) : UiTest(app)
         await this.Ui.WaitForPageGone(Detail);
         (await new Dialogs(this.Ui).IsShowing(LeaveQuestion)).ShouldBeFalse();
     }
+
+    // --- INotificationNavigator: what a push delegate does with a tapped notification ------------
+
+    [Fact]
+    public async Task A_notification_route_binds_its_payload_onto_the_page()
+    {
+        await this.Ui.Fill(Page, "Pushed");
+        await this.Ui.TapButton("Tap: route + values");
+
+        await this.Ui.WaitForPage(Detail);
+        await this.Ui.WaitForLabel(Detail, "Text: Pushed (from a notification route)");
+        (await this.Ui.Labels(Detail)).ShouldContain("Highlight: 3");
+    }
+
+    [Fact]
+    public async Task A_notification_link_goes_through_the_app_link_templates()
+    {
+        await this.Ui.Fill(Page, "Linked");
+        await this.Ui.TapButton("Tap: link");
+
+        await this.Ui.WaitForPage(Detail);
+        await this.Ui.WaitForLabel(Detail, "Text: Linked");
+        (await this.Ui.Labels(Detail)).ShouldContain("Highlight: 7");
+    }
 }

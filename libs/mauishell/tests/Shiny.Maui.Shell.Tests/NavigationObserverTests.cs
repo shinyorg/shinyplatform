@@ -101,7 +101,8 @@ public class NavigationObserverTests
                 new NavigationContextAccessor()
             ),
             new NavigationObservers(NullLogger<NavigationObservers>.Instance, sp),
-            new DialogObservers(NullLogger<DialogObservers>.Instance, sp)
+            new DialogObservers(NullLogger<DialogObservers>.Instance, sp),
+            new PageInitializer(NullLogger<PageInitializer>.Instance)
         );
         return (navigator, observer);
     }

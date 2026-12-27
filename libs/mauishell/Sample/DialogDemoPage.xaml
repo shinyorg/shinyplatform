@@ -36,6 +36,9 @@
             <Button Text="ViewModel dialog (awaits a typed result)"
                     Command="{Binding ShowViewModelDialogCommand}" />
 
+            <Button Text="Same ViewModel, pushed (NavigateForResult)"
+                    Command="{Binding PushForResultCommand}" />
+
             <Button Text="Tall dialog (card sizing)"
                     Command="{Binding ShowTallDialogCommand}" />
 

@@ -11,9 +11,10 @@
         <VerticalStackLayout Spacing="4">
             <Label Text="Lifecycle events are logged below as they fire on this ViewModel."
                    TextColor="{AppThemeBinding Light=Gray, Dark=LightGray}" />
-            <Label Text="Interfaces: IPageLifecycleAware, INavigationAware, INavigationConfirmation, IDisposable"
+            <Label Text="Interfaces: IPageInitialize, IPageLifecycleAware, INavigationAware, INavigationConfirmation, IDisposable"
                    FontSize="11"
                    TextColor="{AppThemeBinding Light=Gray, Dark=LightGray}" />
+            <ActivityIndicator IsRunning="{Binding IsBusy}" IsVisible="{Binding IsBusy}" HorizontalOptions="Start" />
         </VerticalStackLayout>
 
         <CollectionView Grid.Row="1" ItemsSource="{Binding Events}">

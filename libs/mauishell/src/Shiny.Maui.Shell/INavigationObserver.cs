@@ -19,7 +19,10 @@ public enum NavigationSource
     AppLink,
 
     /// <summary>A home screen quick action.</summary>
-    Shortcut
+    Shortcut,
+
+    /// <summary>A tapped push or local notification, handed to <see cref="INotificationNavigator"/>.</summary>
+    Notification
 }
 
 
