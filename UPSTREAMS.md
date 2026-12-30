@@ -34,7 +34,7 @@ merge, by patch or by hand.
 | `libs/pushextensions` | [shinyorg/pushextensions](https://github.com/shinyorg/pushextensions) | `main` | `eb1a0db2b3415704a19e0bc2f5e39a867d5590ff` | 2026-12-23 | APNs broadcast channels, location queries and Shiny.Extensions.Push.AspNetCore |
 | `libs/recogintelligence` | [shinyorg/recogintelligence](https://github.com/shinyorg/recogintelligence) | `main` | `8ce66845d40ae312027b7a3dae57eecc797116a2` | 2026-12-04 | Target .NET 11 and update to the latest packages |
 | `libs/shiny` | [shinyorg/shiny](https://github.com/shinyorg/shiny) | `main` | `4f384e057b735d546ea0277f27b75247c9edfae1` | 2026-12-23 | Run CI pushes and releases on the self-hosted Mac runner |
-| `libs/speech` | [shinyorg/speech](https://github.com/shinyorg/speech) | `main` | `5fef985060cd16b8aa6eca1a09cbbf02447461d1` | 2026-12-16 | Choose microphones and speakers: ordered lists, the first one connected used, else the system default |
+| `libs/speech` | [shinyorg/speech](https://github.com/shinyorg/speech) | `main` | `1b8dda158bcd695024f43924543bbdda295fb21f` | 2026-12-30 | Linux capture and monitoring stop without crashing (v4.1.1) |
 | `docs` | [shinyorg/documentation](https://github.com/shinyorg/documentation) | `main` | `a38002bddb6e902f97430619e020257c6ea7e4b2` | 2026-12-24 | Updates |
 | `skills` | [shinyorg/skills](https://github.com/shinyorg/skills) | `main` | `57cd381a344830f749c6a081a9dc951781d00bc7` | 2026-12-24 | Merge pull request #582 from shinyorg/update-skills-shiny |
 
