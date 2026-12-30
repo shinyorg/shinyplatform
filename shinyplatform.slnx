@@ -1027,6 +1027,7 @@
     <Project Path="libs/shiny/tests/Shiny.Mobile.CallDirectory.Tests/Shiny.Mobile.CallDirectory.Tests.csproj" />
     <Project Path="libs/shiny/tests/Shiny.DeviceTests/Shiny.DeviceTests.csproj" />
     <Project Path="libs/shiny/tests/Shiny.DeviceTests.Runner/Shiny.DeviceTests.Runner.csproj" />
+    <Project Path="libs/shiny/tests/Shiny.Notifications.Smoke/Shiny.Notifications.Smoke.csproj" />
   </Folder>
   <Folder Name="/shiny/tools/">
     <Project Path="libs/shiny/tools/Shiny.Geofencing.Regions.DocumentDb.DataSeeder/Shiny.Geofencing.Regions.DocumentDb.DataSeeder.csproj" />

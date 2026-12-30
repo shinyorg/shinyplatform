@@ -55,6 +55,7 @@
       "libs\\shiny\\tests\\Shiny.Mobile.CallDirectory.Tests\\Shiny.Mobile.CallDirectory.Tests.csproj",
       "libs\\shiny\\tests\\Shiny.DeviceTests\\Shiny.DeviceTests.csproj",
       "libs\\shiny\\tests\\Shiny.DeviceTests.Runner\\Shiny.DeviceTests.Runner.csproj",
+      "libs\\shiny\\tests\\Shiny.Notifications.Smoke\\Shiny.Notifications.Smoke.csproj",
       "libs\\shiny\\tools\\Shiny.Geofencing.Regions.DocumentDb.DataSeeder\\Shiny.Geofencing.Regions.DocumentDb.DataSeeder.csproj",
       "libs\\shiny\\src\\Shiny.BluetoothLE.Linux\\Shiny.BluetoothLE.Linux.csproj",
       "libs\\shiny\\src\\Shiny.Bluetooth.Linux\\Shiny.Bluetooth.Linux.csproj",
