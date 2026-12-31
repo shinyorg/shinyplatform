@@ -16,32 +16,33 @@ merge, by patch or by hand.
 | `libs/appdevicebridge` | [shinyorg/appdevicebridge](https://github.com/shinyorg/appdevicebridge) | `main` | `21c63f7156c4759267d40759fcaff890c9c40382` | 2026-12-22 | Move to Universal Hubs 4.0.0 and update every package |
 | `libs/aspire` | [shinyorg/aspire](https://github.com/shinyorg/aspire) | `main` | `ecd93fbb6c1bc5db861bde559876e8cce75eacd3` | 2026-12-22 | net11.0, Aspire 17 and latest packages; tag-driven releases |
 | `libs/aspnet` | [shinyorg/aspnet](https://github.com/shinyorg/aspnet) | `main` | `330efca5f6d9e82256ce5426542faeb144e0423f` | 2026-10-25 | Ask issue filers to star the repository |
-| `libs/controls` | [shinyorg/controls](https://github.com/shinyorg/controls) | `main` | `1ce9d8ac76c87c9f9dfd9f1d6d55ab5e78593503` | 2026-12-23 | MediaElement plays RTSP on MAUI: an rtsp:// Source becomes an RtspMediaSource; MediaPlayerBackends.Register<TSource> picks a player per source type; RTSP Camera sample page |
+| `libs/controls` | [shinyorg/controls](https://github.com/shinyorg/controls) | `main` | `1414acac42991e282215f8489c66b8cdd4b11083` | 2026-12-30 | Fix tabs |
 | `libs/documentdb` | [shinyorg/DocumentDb](https://github.com/shinyorg/DocumentDb) | `main` | `050971a8a0d1948072c266d37a6d71a7fd03f9aa` | 2026-12-24 | Deploy ShinyDocDbMyAdmin 15.3.0 to the Dockhand stack |
 | `libs/efcore` | [shinyorg/efcore](https://github.com/shinyorg/efcore) | `v1` | `89c15e04ecf81fefa7b5c5c99e0b5e424bf9dcf3` | 2026-11-07 | Update readme.md |
-| `libs/extensions` | [shinyorg/extensions](https://github.com/shinyorg/extensions) | `v6` | `97dfde5ba04bf95d0e0babea9887edea1ada211a` | 2026-12-10 | Honor a registered JsonSerializerContext's own options |
+| `libs/extensions` | [shinyorg/extensions](https://github.com/shinyorg/extensions) | `main` | `b5293e0b7c9d1537cda8db42a1f98aa78a77c42c` | 2026-12-27 | Fix bugs from code review: binary codecs, release workflow, JSON context ownership |
 | `libs/firebase` | [shinyorg/firebase](https://github.com/shinyorg/firebase) | `main` | `e21cbbe91030549c02a6cfd05496fc75dda7e469` | 2026-12-02 | Remove the Firestore emulator samples |
 | `libs/health` | [shinyorg/Health](https://github.com/shinyorg/Health) | `main` | `134a0245c9c206605ea8fcb68487dedce64dde61` | 2026-12-21 | Bump version to 3.0.0 |
 | `libs/httpserver` | [shinyorg/httpserver](https://github.com/shinyorg/httpserver) | `main` | `a256a8fa464fc98e261e9b32f48dfbea46425589` | 2026-12-22 | 4.0: metrics for rate limiting, tunnels, gRPC and MCP; remove Switchboard |
-| `libs/hubs` | [shinyorg/hubs](https://github.com/shinyorg/hubs) | `main` | `1a26c208f516217723bf02d1b132a3ea7944cf75` | 2026-12-24 | A Connect canceled by its token while a try is dialing throws OperationCanceledException, not the transport's Could not connect: 4.1.3 |
+| `libs/hubs` | [shinyorg/hubs](https://github.com/shinyorg/hubs) | `main` | `d50c765391fbf1e836786686721916772c1f3fdb` | 2026-12-30 | Create browser-viewers.md |
 | `libs/localizegen` | [shinyorg/localizegen](https://github.com/shinyorg/localizegen) | `main` | `e4e0ba4e548f5709091f76b14687f86443e04792` | 2026-11-13 | Update README.md |
-| `libs/mauiplatforms` | [shinyorg/mauiplatforms](https://github.com/shinyorg/mauiplatforms) | `main` | `197d7764f0c97f0a1a08a9634f40ec90eb70eacd` | 2026-12-24 | Update MAUI Platforms.slnx |
-| `libs/mauishell` | [shinyorg/mauishell](https://github.com/shinyorg/mauishell) | `main` | `e285580fac9ce9c8dbd11cd0d1a3a817c79f62cf` | 2026-11-24 | Generator: trim-safe AI tools, nullable optional reference parameters; docs: AI extensions are opt-in |
-| `libs/mediator` | [shinyorg/mediator](https://github.com/shinyorg/mediator) | `main` | `5469dd35b13da727afd6dbba1e6a5c5ae12e2afe` | 2026-12-10 | HTTP contracts: records, value formatting, diagnostics; OpenAPI enums/decimal/byte[]; Blazor JS initializer |
+| `libs/mauiplatforms` | [shinyorg/mauiplatforms](https://github.com/shinyorg/mauiplatforms) | `main` | `5a66fe9cbeaf7d2829ff0d1ac38d04e7173d3e5a` | 2026-12-30 | Bump next versions after skia 0.4.0, impeller 0.3.15, mg 0.2.12, web 0.9.7, tvOS 0.9.6, drawn 0.1.0-beta.3 and themes 0.1.3 releases |
+| `libs/mauishell` | [shinyorg/mauishell](https://github.com/shinyorg/mauishell) | `main` | `2eaeaea177fc977c3c5eef3973130d3aa6fb8559` | 2026-12-27 | IPageInitialize, NavigateForResult, notification taps, privacy screen, telemetry, navigation analyzers |
+| `libs/mediator` | [shinyorg/mediator](https://github.com/shinyorg/mediator) | `main` | `f5052c2f33e8c7637cd66b6ea7edc97ee415f3ab` | 2026-12-30 | Telemetry middleware, mediator spans last the whole call, primitive JSON resolver; Blazor sample refresh |
 | `libs/msbuildpermissions` | [shinyorg/msbuildpermissions](https://github.com/shinyorg/msbuildpermissions) | `main` | `e8e25d2b54aabb7c0e3405abaa74c730c9c476c5` | 2026-03-25 | Update Shiny.Permissions.MSBuild.slnx |
 | `libs/music` | [shinyorg/music](https://github.com/shinyorg/music) | `v4` | `49f1386b4a8f7521dc8689c764c45aec11bed6e6` | 2026-10-26 | Update README.md |
 | `libs/obd` | [shinyorg/obd](https://github.com/shinyorg/obd) | `main` | `c47fd117ca6f7d53df9d3272e9c006b5aff2b803` | 2026-11-24 | Updates |
 | `libs/pushextensions` | [shinyorg/pushextensions](https://github.com/shinyorg/pushextensions) | `main` | `eb1a0db2b3415704a19e0bc2f5e39a867d5590ff` | 2026-12-23 | APNs broadcast channels, location queries and Shiny.Extensions.Push.AspNetCore |
 | `libs/recogintelligence` | [shinyorg/recogintelligence](https://github.com/shinyorg/recogintelligence) | `main` | `8ce66845d40ae312027b7a3dae57eecc797116a2` | 2026-12-04 | Target .NET 11 and update to the latest packages |
-| `libs/shiny` | [shinyorg/shiny](https://github.com/shinyorg/shiny) | `main` | `4f384e057b735d546ea0277f27b75247c9edfae1` | 2026-12-23 | Run CI pushes and releases on the self-hosted Mac runner |
+| `libs/shiny` | [shinyorg/shiny](https://github.com/shinyorg/shiny) | `main` | `50bf4d6b72e1f81a907f7665cbff72c47667ca33` | 2026-12-30 | Add a Windows/Linux notification smoke test |
 | `libs/speech` | [shinyorg/speech](https://github.com/shinyorg/speech) | `main` | `1b8dda158bcd695024f43924543bbdda295fb21f` | 2026-12-30 | Linux capture and monitoring stop without crashing (v4.1.1) |
-| `docs` | [shinyorg/documentation](https://github.com/shinyorg/documentation) | `main` | `a38002bddb6e902f97430619e020257c6ea7e4b2` | 2026-12-24 | Updates |
-| `skills` | [shinyorg/skills](https://github.com/shinyorg/skills) | `main` | `57cd381a344830f749c6a081a9dc951781d00bc7` | 2026-12-24 | Merge pull request #582 from shinyorg/update-skills-shiny |
+| `docs` | [shinyorg/documentation](https://github.com/shinyorg/documentation) | `main` | `edb45933242f7244893aad409197d6710877d04d` | 2026-12-30 | Update release-notes.mdx |
+| `skills` | [shinyorg/skills](https://github.com/shinyorg/skills) | `main` | `c3e23930c18d345c8b6c562b3a5d976320f3b95e` | 2026-12-30 | Merge pull request #591 from shinyorg/update-skills-mediator |
 
 Notes:
 
-- **efcore, extensions and music** track their repo's default branch, which is a version branch (`v1`, `v6`, `v4`),
-  not `main`.
+- **efcore and music** track their repo's default branch, which is a version branch (`v1`, `v4`), not `main`.
+  **extensions** tracked `v6` (its default branch) through `97dfde5b`; its v7 work (split serializers, CBOR /
+  MessagePack / BSON) landed on `main`, which it is synced from since.
 - **mediator** was imported from `v6.0` and later synced from `main`; `v6.0` holds nothing that `main` doesn't.
   **speech** was imported from `v3` and later synced from `main` (where it now releases from); `v3` is contained in `main`.
 - **shiny**'s `v6` branch is the old maintenance line and isn't tracked here.
@@ -76,23 +77,37 @@ Notes:
   the monorepo's links, which stay (`shinyorg/mauiplatforms` → `shinyorg/shinyplatform/tree/main/libs/mauiplatforms`,
   `shinyorg.github.io/mauiplatforms` → `www.shinylib.net/samples/mauiplatforms`, the same for hubs).
 
-## Pending upstream (checked 2026-12-24, after the shiny 7.4.0, controls 3.2.0, DocumentDb 15.3, hubs 4.1.3 and pushextensions syncs)
+## Pending upstream (checked 2026-12-30, after the extensions v7, shiny 7.5.0, mauiplatforms skia 0.4.0 / web 0.9.7, controls 3.2.3, mediator 7.1.0 and mauishell syncs)
 
 Every folder is synced through its row above. Left out on purpose or adapted:
 
-- **shiny**'s move of CI pushes, manual runs and releases to a **self-hosted Mac runner** (`runs-on: ${{ github.event_name
-  == 'pull_request' && 'xcode-27' || 'self-hosted' }}`, `DOTNET_INSTALL_DIR` in the runner's tool cache, `Select Xcode`
-  only on hosted images) and the matching note in its CLAUDE.md. That runner is registered to shinyorg/shiny; this repo
-  would need its own (repo or org runner) first. Needs a decision. The runner-independent parts came in: the release
-  regenerates the Live Activities Xcode project like CI, `command -v xcodegen ||`, and the Blazor sample deploys on the
-  libraries' browser code (`Platforms/Net/Browser`, `Shiny.Printers/Browser`, `wwwroot`).
-- **mauiplatforms**' `MAUI Platforms.slnx` now lists the benchmark heads, MauiWebRunner, the Impeller package smoke apps
+- **The self-hosted Mac runner**, now in two repos. shiny moved CI pushes, manual runs and releases there
+  (`runs-on: ${{ github.event_name == 'pull_request' && 'xcode-27' || 'self-hosted' }}`, `DOTNET_INSTALL_DIR` in the
+  runner's tool cache, `Select Xcode` only on hosted images), then same-repo pull requests and the Blazor sample deploy
+  too (`4fd27747`, fork PRs stay hosted through a `head.repo.full_name != github.repository` guard; `0c08b400` installs
+  GNU tar there for upload-pages-artifact), with matching notes in its CLAUDE.md. mauiplatforms moved every macOS job
+  the same way (`7e69c2b`). Those runners are registered to shinyorg/shiny and shinyorg/mauiplatforms; this repo would
+  need its own (repo or org runner) first. Needs a decision. The runner-independent parts came in: the release
+  regenerates the Live Activities Xcode project like CI, `command -v xcodegen ||`, the Blazor sample deploys on the
+  libraries' browser code, and mauiplatforms' new Skia core, Impeller core, templates and Impeller Windows test steps.
+- **shiny**'s `tests/Shiny.Notifications.Smoke` isn't in upstream's solution; here it's in `shinyplatform.slnx` and
+  `shiny.slnf` (not `shiny.build.slnf`). Its `run-vm.sh` copies the monorepo's top-level files and `libs/shiny` to the
+  VM instead of upstream's whole repo.
+- **mauiplatforms**' `MAUI Platforms.slnx` doesn't list the new Linux and Windows Impeller package smoke apps; they're
+  in `shinyplatform.slnx` and `mauiplatforms.slnf` with `Build Project="false"`, like the other smoke apps. Upstream's
+  new `AGENTS.md` is `.agents/libraries/mauiplatforms.md`.
+- **extensions**' Binary.Tests pin `MessagePack` 4.1.2 and `MongoDB.Bson` 3.14.2 upstream; here they use the root's
+  4.1.1 (what hubs and shiny ship with) and 3.14.1 (matching `MongoDB.Driver`). They're only interop checks. The
+  library's root-default resets for symbol packages are gone, as upstream now ships `.snupkg`s.
+- **Unmerged upstream branches**, not synced: controls' and documentation's `theming-v2`, and mauiplatforms'
+  `fix/web-map-batch-pin-updates`.
+- **mauiplatforms**' `MAUI Platforms.slnx` also lists the benchmark heads, MauiWebRunner, the Impeller package smoke apps
   and the web template content projects; they're in `shinyplatform.slnx` and `mauiplatforms.slnf` here (smoke and
   template projects with `Build Project="false"`, as upstream).
 - **docs**: `client/airplay/index.mdx` was rewritten in the monorepo (Dec 3), so upstream's two AirPlay bug-fix edits
   (owner-only credential file, `Replace` closes the previous sender's connection) were ported into it by hand. The
   pre-existing `shinyorg/skills` links in `AgentPrompt.astro` / `agentPrompt.ts` and the `shinyorg/documentation` link
-  on `foundation/support.mdx` are unchanged.
+  on `foundation/support.mdx` are unchanged. Links to old upstream PRs (`shinyorg/controls/pull/88`) stay as they are.
 - **aspire**'s transitive security pins (`Microsoft.Bcl.Cryptography` 11.0.1, `YamlDotNet` 18.1.2, through
   `CentralPackageTransitivePinningEnabled`): turning transitive pinning on for aspire against the shared root props
   downgrades ~37 of its dependencies (the Microsoft.Extensions 11.0.1 line, Roslyn analyzers pinned low on purpose), so
@@ -104,8 +119,10 @@ Every folder is synced through its row above. Left out on purpose or adapted:
 - shinyorg/documentation's `AGENTS.md`, its generated `src/data/skills.json` (regenerated here from `skills/`), and
   extensions' `version.json` bump.
 - **Release tags made upstream since the import aren't in this repo** (for example `controls/v3.1.12`, `hubs/v4.0.1`,
-  `mauiplatforms/skia-v0.3.11-beta`, `mauiplatforms/drawn-v0.1.0-beta.2`, `speech/v4.1.0`, `shiny/v7.3.2`, `httpserver/v4.0.0`,
-  `hubs/v4.1.0`, `appdevicebridge/v4.2.1`, and since then the skia/impeller 0.3.12, mg 0.2.9 and `themes-v0.1.2-beta` releases).
+  `speech/v4.1.0`, `shiny/v7.3.2`, `httpserver/v4.0.0`, `hubs/v4.1.0`, `appdevicebridge/v4.2.1`, and since the last
+  check `controls/v3.2.1`-`v3.2.3`, `shiny/v7.4.0` and `v7.5.0`, `mediator/v7.1.0`, `hubs/v4.1.3`, `speech/v4.1.1` and
+  mauiplatforms' `v0.9.6-beta`, `v0.9.7-beta`, `skia-v0.3.13`-`v0.4.0-beta`, `impeller-v0.3.13`-`v0.3.15-beta`,
+  `mg-v0.2.10`-`v0.2.12-beta`, `tvos-v0.9.6-beta`, `drawn-v0.1.0-beta.3` and `themes-v0.1.3-beta`).
   mauiplatforms' `drawn-release`, `themes-release` and `controls-release` jobs read the newest `mauiplatforms/<line>-v`
   tags, so import those before releasing a drawn, themes or controls line from here.
 
