@@ -69,9 +69,7 @@ public abstract class LinuxImpellerApplication : ImpellerMauiApplication
 		try
 		{
 			ConfigureFonts();
-			// TODO(accessibility, Linux wave): feed ImpellerAccessibilitySettings.Update(...) from GtkSettings
-			// (gtk-enable-animations for reduce motion, a high-contrast gtk-theme-name or org.gnome.desktop.a11y.interface
-			// high-contrast, org.gnome.desktop.interface text-scaling-factor) and again on their notify:: signals.
+			LinuxAccessibilitySettings.Start();
 			StartMaui();
 			LinuxTheme.Observe(this);
 		}
@@ -170,6 +168,8 @@ public static class LinuxImpellerAppHostBuilderExtensions
 		builder.UseMauiApp(createApp);
 		builder.ConfigureImpellerBackend();
 		builder.Services.TryAddSingleton<IAppInfo>(static _ => new LinuxAppInfo());
+		// Players and cameras on GStreamer (loaded when the first one starts).
+		builder.Services.TryAddSingleton<Microsoft.Maui.Platform.Impeller.Media.IImpellerMediaPlatform>(static _ => new LinuxHost.LinuxMediaPlatform());
 		builder.Services.AddSingleton<IDispatcherProvider>(static _ => new LinuxDispatcherProvider());
 		builder.Services.AddScoped(svc =>
 		{

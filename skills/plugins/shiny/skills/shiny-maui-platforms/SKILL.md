@@ -102,8 +102,8 @@ Cross-cutting skills: `shiny-maui-drawn` (write a control once for every drawn b
 
 | Backend | macOS | iOS | Android | Web | Linux | Windows |
 |---|---|---|---|---|---|---|
-| Web (DOM) | | | | `UseMauiAppWeb<App>()` | | |
-| tvOS | | `UseTvOSMauiApp<App>()` (tvOS) | | | | |
+| Web (DOM) | | | | `UseMauiAppWeb(_ => new App())` | | |
+| tvOS | | `UseTvOSMauiApp(_ => new App())` (tvOS) | | | | |
 | Skia | `UseMauiAppSkiaMacOS` | `UseMauiAppSkiaIos` | `UseMauiAppSkiaAndroid` | `UseMauiAppSkiaWeb` | `UseMauiAppSkiaLinux` | `UseMauiAppSkiaWindows` |
 | Impeller | `UseMauiAppImpellerMacOS` | `UseMauiAppImpellerIos` | `UseMauiAppImpellerAndroid` | `UseMauiAppImpellerWeb` | `UseMauiAppImpellerLinux` | `UseMauiAppImpellerWindows` |
 | Maui.Graphics | `UseMauiAppMgMacOS` | `UseMauiAppMgIos` | `UseMauiAppMgAndroid` | `UseMauiAppMgWeb` | `UseMauiAppMgLinux` | `UseMauiAppMgWindows` |
@@ -164,13 +164,13 @@ Every family has its own version and its own git tag; only tags publish to nuget
 
 | Family | Packages | Tag | Latest tag at the time of writing |
 |---|---|---|---|
-| Web | `Platform.Maui.Web*` (with `Platform.Maui.Web.Essentials`, `.Maps`, `.SkiaSharp`, `.Templates`, `.Sdk`) | `vX.Y.Z` | `v0.9.5-beta` |
-| tvOS | `Platform.Maui.TvOS`, `Platform.Maui.Essentials.TvOS` | `tvos-vX.Y.Z` (released by `v` tags with web up to `v0.9.4-beta`) | `tvos-v0.9.5-beta` |
-| Skia | `Platform.Maui.Skia*` | `skia-vX.Y.Z` | `skia-v0.3.12-beta` |
-| Impeller | `Platform.Maui.Impeller*` | `impeller-vX.Y.Z` | `impeller-v0.3.12-beta` |
-| Maui.Graphics | `Platform.Maui.Graphics*` | `mg-vX.Y.Z` | `mg-v0.2.9-beta` |
-| Drawn layer | `Platform.Maui.Drawn`, `.Skia`, `.Impeller`, `.Graphics` `.DevFlow` | `drawn-vX.Y.Z` | `drawn-v0.1.0-beta.2` |
-| Themes | `Platform.Maui.Themes`, `.Skia`, `.Impeller`, `.Graphics`, `.Web` | `themes-vX.Y.Z` | `themes-v0.1.2-beta` |
+| Web | `Platform.Maui.Web*` (with `Platform.Maui.Web.Essentials`, `.Maps`, `.SkiaSharp`, `.Templates`, `.Sdk`) | `vX.Y.Z` | `v0.9.7-beta` |
+| tvOS | `Platform.Maui.TvOS`, `Platform.Maui.Essentials.TvOS` | `tvos-vX.Y.Z` (released by `v` tags with web up to `v0.9.4-beta`) | `tvos-v0.9.6-beta` |
+| Skia | `Platform.Maui.Skia*` | `skia-vX.Y.Z` | `skia-v0.4.0-beta` |
+| Impeller | `Platform.Maui.Impeller*` | `impeller-vX.Y.Z` | `impeller-v0.3.15-beta` |
+| Maui.Graphics | `Platform.Maui.Graphics*` | `mg-vX.Y.Z` | `mg-v0.2.12-beta` |
+| Drawn layer | `Platform.Maui.Drawn`, `.Skia`, `.Impeller`, `.Graphics` `.DevFlow` | `drawn-vX.Y.Z` | `drawn-v0.1.0-beta.3` |
+| Themes | `Platform.Maui.Themes`, `.Skia`, `.Impeller`, `.Graphics`, `.Web` | `themes-vX.Y.Z` | `themes-v0.1.3-beta` |
 | Shiny controls for these backends | the 10 `Shiny.Maui.Controls.*` packages of this repo | `controls-vX.Y.Z` | `controls-v1.0.0-beta.1` |
 
 Rules for generated project files:

@@ -82,6 +82,7 @@ permission for Battery, iOS `LSApplicationQueriesSchemes` for `CanOpen`).
 | | |
 |---|---|
 | Start | `IosSkiaApplication.Run<TApp>(args)`; `TApp : IosSkiaApplication` overrides `CreateMauiApp` with `UseMauiAppSkiaIos(_ => new App())`. UIKit's scene life cycle: the package merges a scene manifest declaring `SkiaSceneDelegate` into the app's Info.plist (`PartialAppManifest`; `SkiaIosSceneManifest=false` opts out), so apps don't write one; each connected `UIWindowScene` is one MAUI window (the first starts MAUI). |
+| Windows | Every MAUI window is a scene of its own. `Application.OpenWindow` asks UIKit for a new scene (`ActivateSceneSession`, iOS 17+; `RequestSceneSessionActivation` before) with an `NSUserActivity` carrying the request's state, and the window opens when the scene connects; a scene the user opens from the system (the dock, App Exposé, a drag) opens a new window too. `Application.CloseWindow` destroys the scene's session, `ActivateWindow` brings its scene to the front. Each scene reports its own Activated / Deactivated (active / inactive) and Stopped / Resumed (background / foreground). State restoration: the scene's `stateRestorationActivity` holds what MAUI's `Window.Backgrounding` saved, and it comes back as the window's activation state when the scene reconnects. As on MAUI's iOS backend, more than one scene needs `UIApplicationSupportsMultipleScenes` (off by default): set `<SkiaIosMultipleWindows>true</SkiaIosMultipleWindows>` in the project, or the key in the app's own `UIApplicationSceneManifest` (its keys win over the package's manifest). Without it, and on an iPhone, `OpenWindow` does nothing and logs why. Essentials' sheets and pickers open over the active window. Verified on an iPad simulator with `SKIA_WINDOWS` (below). |
 | Splash screen | As in MAUI: a `MauiSplashScreen` becomes the launch screen (MAUI's Resizetizer makes the `MauiSplash` storyboard, or an asset catalog and `UILaunchScreen` with a `DarkColor` on iOS 14+, and its Info.plist keys). Without one, the package adds a blank `UILaunchScreen`; don't put `UILaunchScreen` in the app's own Info.plist if it has a `MauiSplashScreen`. |
 | Surface | `MTKView` with Skia Ganesh on Metal (the macOS host's drawing code). A frame the scene asks for is drawn at the next display refresh by a paused `CADisplayLink`, not with `setNeedsDisplay`: a page that asks for frames while drawing (an animation) otherwise kept Core Animation's commit busy and starved the main queue (the first tour hung on the Scheduler page). UIKit's own redraws (resizes) still come through `setNeedsDisplay`. |
 | Safe area, keyboard | The scene covers the whole view above the docked keyboard (`UIKeyboardWillChangeFrame`); the view's `SafeAreaInsets` (status bar, notch or Dynamic Island, home indicator, landscape side rails) are reported as `ISkiaWindowHost.SafeAreaInsets` and applied per element as .NET MAUI's `SafeAreaEdges` ask (see [Safe area](#safe-area-safeareaedges)); the home indicator's inset is dropped while the keyboard covers it. Rotation and resizes relayout. |
@@ -93,7 +94,8 @@ permission for Battery, iOS `LSApplicationQueriesSchemes` for `CanOpen`).
 
 | | |
 |---|---|
-| Start | The app's main activity derives from `SkiaActivity` and overrides `CreateMauiApp` with `UseMauiAppSkiaAndroid(_ => new App())`; declare `ConfigurationChanges = SkiaActivity.HandledConfigurationChanges` so rotation and theme changes resize instead of recreating the activity. The MAUI app lives as long as the process: a recreated activity adopts the window, and after the activity finished, the next one opens a new window (as MAUI does). |
+| Start | The app's main activity derives from `SkiaActivity` and overrides `CreateMauiApp` with `UseMauiAppSkiaAndroid(_ => new App())`; declare `ConfigurationChanges = SkiaActivity.HandledConfigurationChanges` so rotation and theme changes resize instead of recreating the activity. The MAUI app lives as long as the process: a recreated activity adopts its window (found by an id in its saved instance state, else the window whose activity Android destroyed), and after the activity finished, the next one opens a new window (as MAUI does). |
+| Windows | Every MAUI window is an activity in a task of its own, as on MAUI's Android backend: `Application.OpenWindow` starts the main activity again with `FLAG_ACTIVITY_NEW_TASK | NEW_DOCUMENT | MULTIPLE_TASK` (and `LAUNCH_ADJACENT` on Android 7+, so it opens beside the current window in split screen or desktop windowing) and the request's state as an intent extra (`SkiaActivity.WindowStateExtra`); the window opens in that activity. Each window is its own entry in recents, labelled with its title (Android 13+). `Application.CloseWindow` finishes the window's activity. Each activity reports its own window's Activated / Deactivated (resumed / paused) and Resumed / Stopped (started / stopped). State restoration: `OnSaveInstanceState` keeps what MAUI's `Window.Backgrounding` saved, which becomes the window's activation state if the process was ended meanwhile. Verified on an emulator with `SKIA_WINDOWS` (below): the second window opens in split screen and closes again. |
 | Splash screen | As in MAUI: give the main activity `Theme = "@style/Maui.SplashTheme"` and list a `MauiSplashScreen`. MAUI's Resizetizer (it comes with MAUI's packages, even without `UseMaui`) makes the splash image and color, and MAUI's theme resources are in the APK. `SkiaActivity` holds the window's first draw until Skia has drawn its first frame (5 s at most), so the system splash screen (Android 12+) or the theme's window background stays up instead of an empty surface; the window background then follows the app theme. |
 | Surface | A `SurfaceView` with an EGL window surface and Skia Ganesh GL (ES 3, else 2), drawn on the UI thread (where MAUI and the scene live) at the next `Choreographer` frame after the scene asks. |
 | Insets | Edge to edge (Android 15+ enforces it): the scene covers the surface above the IME; the system bars and display cutout are `ISkiaWindowHost.SafeAreaInsets`, applied per element as `SafeAreaEdges` ask (see [Safe area](#safe-area-safeareaedges)); the bottom one is dropped while the IME covers it. Status and navigation bar icons follow the theme, also when the app forces one (`UserAppTheme`) after launch. On Android 11–14 the bars are made transparent (a vendor theme such as Samsung's DeviceDefault gives them a solid color and re-applies its light-bar flag when the window attaches, so the appearance is set again after attach). Status bar color as in a native MAUI app: when the activity's theme is a MAUI theme (`Maui.MainTheme`, `Maui.SplashTheme` or one derived from them), the strip under the status bar is drawn in the theme's `colorPrimaryDark` (the app sets it in `Platforms/Android/Resources/values/colors.xml`, MAUI's default is `#1B3147`) and the status bar icons follow that color; other themes show the scene under the bar. |
@@ -103,6 +105,51 @@ permission for Battery, iOS `LSApplicationQueriesSchemes` for `CanOpen`).
 | Camera | `AndroidCamera` (Camera2, no CameraX): the Shiny CameraView previews through the same SurfaceTexture path (the sensor's turn comes from the transform, the display's rotation is undone on top), JPEG stills turned upright, `MediaRecorder` H.264/AAC `.mp4` recordings with an orientation hint, zoom (`CONTROL_ZOOM_RATIO` or a crop region), torch, and a YUV_420_888 `ImageReader` for frame analysis (barcodes). The app's manifest needs `CAMERA` (and `RECORD_AUDIO`). Details: [media-camera-plan.md](media-camera-plan.md#android-camera-and-frame-analysis-2026-12-07). |
 | Other | `Choreographer` ticker, main-`Handler` dispatcher and timers, `ClipboardManager`, light/dark from the configuration, back (also Android 13+'s `OnBackInvokedCallback`, the only path with predictive back) to the scene (Escape: dialogs, popups) then `Window.BackButtonClicked` (navigation, closing the flyout), else the task goes to the background. |
 | Web views | Android `WebView`s over the canvas, placed and clipped like the Apple hosts' WKWebViews. HybridWebView serves the page from the app's Android assets at `https://0.0.0.1/` (MAUI's own Android origin) through `WebViewClient.ShouldInterceptRequest`, which puts .NET MAUI's `window.HybridWebView` bridge at the top of every HTML page's head and answers `_framework/hybridwebview.js`; the page's messages come back as `fetch` requests to `https://0.0.0.1/__mauihybrid?...` that the client takes itself (no `addJavascriptInterface`, whose `[Export]` binding the no-reflection rule rules out), and .NET calls into the page with `evaluateJavascript` (an awaited `InvokeJavaScriptAsync` reports back through the same channel). |
+
+## Release builds (iOS: trimmed, ReadyToRun, NativeAOT)
+
+Tried on 2026-12-29 with `SampleSkia.iOS` (the whole gallery, 163 pages) on .NET 11.0.100, iOS SDK 27.2.11039.
+.NET 11 builds iOS apps on CoreCLR only: `UseMonoRuntime=true` is refused (`NETSDK1242`), so Mono's full AOT is gone.
+An App Store build is either the default CoreCLR Release build (trimmed, composite ReadyToRun, with the interpreter
+for code that wasn't precompiled, so nothing is JIT compiled on the device) or NativeAOT (`PublishAot=true`).
+
+| Build | Result |
+|---|---|
+| Default Release (`TrimMode=partial`, ReadyToRun), `ios-arm64` | Builds with 0 warnings; 125 MB `.app`. Tour 163/163 on an iPhone 15 Pro (iOS 27.2.1) and the simulator, no backend errors. |
+| Full trimming (`TrimMode=full`, `SuppressTrimAnalysisWarnings=false`) | No trim or AOT warning from the backend's assemblies. The only errors are in `UXDivers.Popups` (the sample's dialogs, through `Shiny.Maui.Shell.UxDiversDialogs`): IL2026 for `OnIdiomExtension` in its XAML and IL2072 for an `Activator.CreateInstance`. The sample's `NoReflection.props` makes them errors; built past them, the tour passes 163/163 on the simulator. |
+| NativeAOT (`PublishAot=true`), `ios-arm64` publish | Builds; an 88 MB `.app` with no managed assemblies left (`.ipa` 125 MB). Tour 163/163 on the iPhone 15 Pro and the simulator, no backend errors. |
+
+ILC reports two methods that "will always throw", both expected:
+
+- `EssentialsInitializer.TrackAndSetAppInfoSecureStorage` in MAUI: the host uses MAUI's portable `Microsoft.Maui` with
+  MAUI's own iOS `Microsoft.Maui.Essentials`, and the portable Core calls an `AppInfoSecureStorage(string,
+  ISecureStorage)` constructor that the iOS Essentials build has with one more parameter. MAUI only takes that path when
+  an app puts its own `IAppInfo` in the container without an `ISecureStorage`. `IosEssentials` always registers
+  `ISecureStorage`, so the path never runs. The CoreCLR builds have the same mismatch; it's never reached there either.
+- `UXDivers.Popups.Maui.NativePopupManager.ShowPlatformNativeViewAsync`: it calls MAUI's UIKit `ToPlatform`, which
+  the portable Core doesn't have. That's the popups' native UIKit presenter; the drawn host doesn't use it.
+
+Recipe:
+
+```bash
+# Default CoreCLR Release, device
+dotnet build samples/SampleSkia/SampleSkia.iOS -c Release -r ios-arm64 -p:CodesignKey="Apple Development: ..." -p:CodesignProvision="..."
+xcrun devicectl device install app --device <udid> samples/SampleSkia/SampleSkia.iOS/bin/Release/net11.0-ios/ios-arm64/SampleSkia.iOS.app
+xcrun devicectl device process launch --device <udid> --console --environment-variables '{"SKIA_TOUR":"tour"}' org.shiny.skia.sample
+xcrun devicectl device copy from --device <udid> --domain-type appDataContainer --domain-identifier org.shiny.skia.sample \
+  --source Documents/tour/000-Home.png --destination /tmp/000-Home.png
+
+# Release on the simulator (same SKIA_TOUR hook through SIMCTL_CHILD_)
+dotnet build samples/SampleSkia/SampleSkia.iOS -c Release -r iossimulator-arm64
+SIMCTL_CHILD_SKIA_TOUR=tour xcrun simctl launch --console-pty <udid> org.shiny.skia.sample
+```
+
+NativeAOT: put `<PublishAot>true</PublishAot>` in the **app's** project. Passing `-p:PublishAot=true` on the command
+line reaches the backend's portable `net11.0` libraries as well, and the build fails (`NETSDK1203`). `dotnet publish`
+needs a device RID; to run NativeAOT on the simulator, build with `-p:_IsPublishing=true -r iossimulator-arm64`.
+Delete the RID's `obj` and `bin` folders when switching between trim modes or runtimes. Stale trimmed assemblies
+made crossgen2 fail (`TypeLoadException` for `IExternalScopeProvider`), and the app bundle keeps files left over
+from the earlier mode.
 
 ## Startup (Android, CoreCLR Release)
 
@@ -213,8 +260,9 @@ indicator).
 ## Running and verifying
 
 The heads share the verification hooks of `SampleSkia.Shared/SkiaVerification.cs`: `SKIA_SNAPSHOT` (first window to
-a PNG), `SKIA_PAGE` (open a gallery page), `SKIA_TOUR` (every page to a PNG, then quit). Relative paths go to the app's own
-folder. `SKIA_AUTH` (`IMPELLER_AUTH`, `MG_AUTH` on the other backends) is the gallery's own
+a PNG), `SKIA_PAGE` (open a gallery page), `SKIA_TOUR` (every page to a PNG, then quit), `SKIA_WINDOWS` (Application.OpenWindow opens a second window, both are
+written to PNGs in the given folder, the first is activated again and the second closed, each window's lifecycle logged as
+`[windows]` lines, then quit; on iOS it needs an iPad). Relative paths go to the app's own folder. `SKIA_AUTH` (`IMPELLER_AUTH`, `MG_AUTH` on the other backends) is the gallery's own
 (`SampleGallery/GalleryAuth.cs`, on every native head): a WebAuthenticator sign-in against the given provider URL,
 calling back to `skiagallery://callback` (`impellergallery://`, `mggallery://`), logged as an `[auth]` line.
 
@@ -345,10 +393,13 @@ Open problems and next steps:
 2. **iOS input still unverified**: the HybridWebView bridge, Apple Pencil, hardware Delete/Return (see above), iPad
    pointer and keyboard; the drawn menu bar shows on iPhone too (MAUI's iOS backend ignores `MenuBarItems`; iPadOS 26
    has a system menu bar the host could fill instead).
-3. **Multiple windows**: iPad scenes beyond the first and Android multi-window / `Application.OpenWindow` aren't wired
-   up (each platform shows one MAUI window).
+3. **Multiple windows**: done (see the iOS and Android tables). Not yet: multiple windows on an iPhone (UIKit allows
+   one scene there), Stage Manager's per-window size and position (`Window.X` / `Y` / `Width` / `Height` aren't
+   applied; UIKit owns the scene's geometry), and a separate activity class for secondary windows on Android (they're
+   instances of the main activity).
 4. **Accessibility**: UIAccessibility and AccessibilityNodeProvider bridges are in ([accessibility.md](accessibility.md), [accessibility-android.md](accessibility-android.md)); see those pages for what's left.
-5. **Rendering**: Vulkan or Graphite on Android, Graphite Metal on iOS; Release (trimmed / AOT) builds aren't tried yet.
+5. **Rendering**: Vulkan or Graphite on Android, Graphite Metal on iOS. iOS Release builds (trimmed, ReadyToRun and
+   NativeAOT) pass the tour on the simulator and a device: [Release builds (iOS)](#release-builds-ios-trimmed-readytorun-nativeaot).
 6. **Text**: emoji with a variation selector (U+FE0F, e.g. the gallery's 🖥️ headers) draw a missing-glyph box on
    Android; the iOS monospaced fallback isn't monospaced. Both are the core's font fallback.
 7. **Shared swap targets**: the three hosts' `SkiaPortablePackage` targets differ only in the platform name and the

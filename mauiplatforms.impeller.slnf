@@ -33,7 +33,8 @@
       "libs\\mauiplatforms\\src\\Shiny.Maui.Controls.Drawn\\Shiny.Maui.Controls.Drawn.csproj",
       "libs\\mauiplatforms\\src\\Shiny.Maui.Controls.Camera.Drawn\\Shiny.Maui.Controls.Camera.Drawn.csproj",
       "libs\\mauiplatforms\\src\\Shiny.Maui.Controls.MediaElement.Drawn\\Shiny.Maui.Controls.MediaElement.Drawn.csproj",
-      "libs\\mauiplatforms\\tests\\Platform.Maui.Impeller.Tests\\Platform.Maui.Impeller.Tests.csproj"
+      "libs\\mauiplatforms\\tests\\Platform.Maui.Impeller.Tests\\Platform.Maui.Impeller.Tests.csproj",
+      "libs\\mauiplatforms\\tests\\Platform.Maui.Impeller.Windows.Tests\\Platform.Maui.Impeller.Windows.Tests.csproj"
     ]
   }
 }

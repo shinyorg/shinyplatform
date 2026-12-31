@@ -69,9 +69,7 @@ public abstract class LinuxSkiaApplication : SkiaMauiApplication
 		try
 		{
 			ConfigureFonts();
-			// TODO(accessibility, Linux wave): feed SkiaAccessibilitySettings.Update(...) from GtkSettings
-			// (gtk-enable-animations for reduce motion, a high-contrast gtk-theme-name or org.gnome.desktop.a11y.interface
-			// high-contrast, org.gnome.desktop.interface text-scaling-factor) and again on their notify:: signals.
+			LinuxAccessibilitySettings.Start();
 			StartMaui();
 			LinuxTheme.Observe(this);
 		}
@@ -174,6 +172,8 @@ public static class LinuxSkiaAppHostBuilderExtensions
 		builder.UseMauiApp(createApp);
 		builder.ConfigureSkiaBackend();
 		builder.Services.TryAddSingleton<IAppInfo>(static _ => new LinuxAppInfo());
+		// Players and cameras on GStreamer (loaded when the first one starts).
+		builder.Services.TryAddSingleton<Microsoft.Maui.Platform.Skia.Media.ISkiaMediaPlatform>(static _ => new LinuxHost.LinuxMediaPlatform());
 		builder.Services.AddSingleton<IDispatcherProvider>(static _ => new LinuxDispatcherProvider());
 		builder.Services.AddScoped(svc =>
 		{

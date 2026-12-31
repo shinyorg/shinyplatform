@@ -314,6 +314,7 @@ public class EntryHandler : TextInputHandler<IEntry>, Microsoft.Maui.Handlers.IE
 		new PropertyMapper<IEntry, EntryHandler>(TextMapper, MauiMapperChain.Of(Microsoft.Maui.Handlers.EntryHandler.Mapper))
 		{
 			[nameof(IEntry.IsPassword)] = (h, v) => h.PlatformView.IsPassword = v.IsPassword,
+			[nameof(IEntry.ReturnType)] = (h, v) => h.PlatformView.ReturnType = v.ReturnType,
 		};
 
 	public EntryHandler() : base(Mapper)
@@ -363,7 +364,12 @@ public class SearchBarHandler : TextInputHandler<ISearchBar>, Microsoft.Maui.Han
 
 	object Microsoft.Maui.Handlers.ISearchBarHandler.QueryEditor => PlatformView;
 
-	public static IPropertyMapper<ISearchBar, SearchBarHandler> Mapper = new PropertyMapper<ISearchBar, SearchBarHandler>(TextMapper, MauiMapperChain.Of(Microsoft.Maui.Handlers.SearchBarHandler.Mapper));
+	public static IPropertyMapper<ISearchBar, SearchBarHandler> Mapper =
+		new PropertyMapper<ISearchBar, SearchBarHandler>(TextMapper, MauiMapperChain.Of(Microsoft.Maui.Handlers.SearchBarHandler.Mapper))
+		{
+			// A search field's return key searches unless the app picks another.
+			[nameof(ISearchBar.ReturnType)] = (h, v) => h.PlatformView.ReturnType = v.ReturnType == ReturnType.Default ? ReturnType.Search : v.ReturnType,
+		};
 
 	public SearchBarHandler() : base(Mapper)
 	{
@@ -436,6 +442,7 @@ public class ShapeViewHandler : ImpellerViewHandler<IShapeView, ImpellerDrawable
 			[nameof(IStroke.StrokeMiterLimit)] = MapShape,
 			[nameof(MauiControls.BoxView.Color)] = MapShape,
 			[nameof(MauiControls.BoxView.CornerRadius)] = MapShape,
+			[nameof(MauiControls.Shapes.Polygon.FillRule)] = MapShape,
 		};
 
 	public ShapeViewHandler() : base(Mapper)
@@ -447,15 +454,31 @@ public class ShapeViewHandler : ImpellerViewHandler<IShapeView, ImpellerDrawable
 	protected override void ConnectHandler(ImpellerDrawableView platformView)
 	{
 		base.ConnectHandler(platformView);
-		platformView.Drawable = new ShapeDrawable(VirtualView);
+		platformView.Drawable = CreateDrawable(VirtualView);
 	}
 
 	// A shape's size comes from its request or its layout, not its content.
 	protected override Size MeasureNative(double widthConstraint, double heightConstraint) => Size.Zero;
 
+	static ShapeDrawable CreateDrawable(IShapeView shape)
+	{
+		var drawable = new ShapeDrawable(shape);
+		drawable.UpdateWindingMode(FillRuleOf(shape) == MauiControls.Shapes.FillRule.EvenOdd ? WindingMode.EvenOdd : WindingMode.NonZero);
+		return drawable;
+	}
+
+	static MauiControls.Shapes.FillRule FillRuleOf(IShapeView shape) => shape switch
+	{
+		MauiControls.Shapes.Path { Data: MauiControls.Shapes.PathGeometry geometry } => geometry.FillRule,
+		MauiControls.Shapes.Path { Data: MauiControls.Shapes.GeometryGroup group } => group.FillRule,
+		MauiControls.Shapes.Polygon polygon => polygon.FillRule,
+		MauiControls.Shapes.Polyline polyline => polyline.FillRule,
+		_ => MauiControls.Shapes.FillRule.Nonzero,
+	};
+
 	public static void MapShape(ShapeViewHandler handler, IShapeView shape)
 	{
-		handler.PlatformView.Drawable = new ShapeDrawable(shape);
+		handler.PlatformView.Drawable = CreateDrawable(shape);
 		handler.PlatformView.Invalidate();
 	}
 }

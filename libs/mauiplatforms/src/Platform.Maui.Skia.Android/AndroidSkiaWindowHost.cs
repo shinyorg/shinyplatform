@@ -79,10 +79,17 @@ public sealed class AndroidSkiaWindowHost : ISkiaWindowHost, ISkiaNativeViews
 		_container.Post(UpdateSystemBarAppearance);
 	}
 
+	/// <summary>Names the window, so its activity can find it again when Android recreates the activity.</summary>
+	internal string WindowId { get; } = Guid.NewGuid().ToString("N");
+
+	/// <summary>Android destroyed the window's activity without finishing it: the next activity takes the window.</summary>
+	internal bool IsDetached { get; private set; }
+
 	/// <summary>Android recreated the activity: the window's views move into it.</summary>
 	internal void MoveTo(SkiaActivity activity)
 	{
 		_activity = activity;
+		IsDetached = false;
 		BuildViews(activity);
 		_root?.OnHostResized();
 	}
@@ -147,7 +154,13 @@ public sealed class AndroidSkiaWindowHost : ISkiaWindowHost, ISkiaNativeViews
 		}
 	}
 
-	public void SetTitle(string? title) => _activity.Title = title;
+	/// <summary>The activity's title, and its task's label in recents (each window is a task of its own).</summary>
+	public void SetTitle(string? title)
+	{
+		_activity.Title = title;
+		if (OperatingSystem.IsAndroidVersionAtLeast(33) && !string.IsNullOrEmpty(title))
+			_activity.SetTaskDescription(new global::Android.App.ActivityManager.TaskDescription.Builder().SetLabel(title).Build());
+	}
 
 	public void UpdateTextInput(SkiaTextInputState? state) => _view.SetTextInput(state);
 
@@ -300,11 +313,24 @@ public sealed class AndroidSkiaWindowHost : ISkiaWindowHost, ISkiaNativeViews
 			_application.OnWindowDeactivated(root);
 	}
 
+	internal void OnActivityStarted()
+	{
+		if (_root is { } root)
+			_application.OnWindowResumed(root);
+	}
+
+	internal void OnActivityStopped()
+	{
+		if (_root is { } root)
+			_application.OnWindowStopped(root);
+	}
+
 	internal void OnActivityDestroyed(SkiaActivity activity, bool finishing)
 	{
 		if (activity != _activity)
 			return;
 		_view.ReleaseGl();
+		IsDetached = !finishing;
 		if (finishing && _root is { } root)
 		{
 			SkiaTheme.Changed -= OnSkiaThemeChanged;
@@ -828,17 +854,41 @@ sealed class SkiaSurfaceView : SurfaceView, ISurfaceHolderCallback, Choreographe
 		else if (keyboard == Keyboard.Url)
 			type = InputTypes.ClassText | InputTypes.TextVariationUri;
 		else
-			type = InputTypes.ClassText | (keyboard == Keyboard.Chat || keyboard == Keyboard.Text ? InputTypes.TextFlagCapSentences : 0);
+			type = InputTypes.ClassText;
+		if (state is not null && (type & InputTypes.MaskClass) == InputTypes.ClassText)
+		{
+			// Capitalization and suggestions as the field's Keyboard and IsTextPredictionEnabled ask (a custom keyboard's flags too).
+			type |= SkiaTextInputTraits.Capitalization(state) switch
+			{
+				SkiaTextCapitalization.Characters => InputTypes.TextFlagCapCharacters,
+				SkiaTextCapitalization.Words => InputTypes.TextFlagCapWords,
+				SkiaTextCapitalization.Sentences => InputTypes.TextFlagCapSentences,
+				_ => 0,
+			};
+			if (!SkiaTextInputTraits.Suggests(state))
+				type |= InputTypes.TextFlagNoSuggestions;
+		}
 		if (state is { IsPassword: true })
 			type = InputTypes.ClassText | InputTypes.TextVariationPassword;
 		else if (state is { IsMultiline: true } && (type & InputTypes.MaskClass) == InputTypes.ClassText)
 			type |= InputTypes.TextFlagMultiLine;
 		outAttrs.InputType = type;
-		outAttrs.ImeOptions = ImeFlags.NoExtractUi | ImeFlags.NoFullscreen | (state is { IsMultiline: true } ? (ImeFlags)ImeAction.None : (ImeFlags)ImeAction.Done);
+		outAttrs.ImeOptions = ImeFlags.NoExtractUi | ImeFlags.NoFullscreen | (ImeFlags)ImeActionOf(state);
 		outAttrs.InitialSelStart = state?.SelectionStart ?? 0;
 		outAttrs.InitialSelEnd = (state?.SelectionStart ?? 0) + (state?.SelectionLength ?? 0);
 		return new SkiaInputConnection(this, _host);
 	}
+
+	/// <summary>The keyboard's action key: the field's ReturnType (Done by default); none for a multi-line field, where Enter types a new line.</summary>
+	static ImeAction ImeActionOf(SkiaTextInputState? state) => state switch
+	{
+		{ IsMultiline: true } => ImeAction.None,
+		{ ReturnType: ReturnType.Go } => ImeAction.Go,
+		{ ReturnType: ReturnType.Next } => ImeAction.Next,
+		{ ReturnType: ReturnType.Search } => ImeAction.Search,
+		{ ReturnType: ReturnType.Send } => ImeAction.Send,
+		_ => ImeAction.Done,
+	};
 }
 
 /// <summary>

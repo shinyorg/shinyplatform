@@ -406,6 +406,7 @@ sealed class MgCanvasUIView : UIView
 	long _nextTouchId = 1;
 	CADisplayLink? _frameLink;
 	MgView? _textInputTarget;
+	readonly IosLoginFields _loginFields;
 
 	public MgCanvasUIView(IosMgWindowHost host) : base(CGRect.Empty)
 	{
@@ -425,6 +426,7 @@ sealed class MgCanvasUIView : UIView
 
 		_keyInput = new MgKeyInputView(host) { Frame = new CGRect(0, 0, 1, 1), Alpha = 0 };
 		AddSubview(_keyInput);
+		_loginFields = new IosLoginFields(host, this);
 
 		// The text edit menu (cut, copy, paste, select all) for the focused drawn field: on a long press in it, and
 		// when a touch in it leaves text selected (a double tap, a drag). The recognizer only watches: the touches
@@ -708,8 +710,8 @@ sealed class MgCanvasUIView : UIView
 
 	// ── Text input ──────────────────────────────────────────────────────────
 
-	/// <summary>True while the key input view (a focused text field) is the first responder.</summary>
-	internal bool IsEditingText => _keyInput.IsFirstResponder;
+	/// <summary>True while a focused text field has the keyboard (the key input view, or a login form's hidden field).</summary>
+	internal bool IsEditingText => _keyInput.IsFirstResponder || _loginFields.IsEditing;
 
 	internal void SetTextInput(MgTextInputState? state)
 	{
@@ -724,15 +726,20 @@ sealed class MgCanvasUIView : UIView
 		}
 		if (state is null)
 		{
-			if (wasEditing && _keyInput.IsFirstResponder)
+			if (wasEditing && IsEditingText)
 			{
 				_keyInput.ResignFirstResponder();
+				_loginFields.Hide();
 				_host.ViewController.BecomeFirstResponder();
 			}
 			return;
 		}
 		var insets = _host.ContentInsets;
-		_keyInput.Frame = new CGRect(state.CaretBounds.X + insets.Left, state.CaretBounds.Y + insets.Top, 1, Math.Max(1, state.CaretBounds.Height));
+		var caret = new CGRect(state.CaretBounds.X + insets.Left, state.CaretBounds.Y + insets.Top, 1, Math.Max(1, state.CaretBounds.Height));
+		// A login form's field types into a real (hidden) UITextField: UIKit offers Password AutoFill only to those.
+		if (_loginFields.Show(state, caret))
+			return;
+		_keyInput.Frame = caret;
 		if (!_keyInput.IsFirstResponder)
 			_keyInput.BecomeFirstResponder();
 		else if (_keyInput.TraitsChanged)
@@ -756,7 +763,7 @@ sealed class MgKeyInputView : UIView, IUIKeyInput
 {
 	readonly IosMgWindowHost _host;
 	MgTextInputState? _state;
-	(UIKeyboardType, bool, UIReturnKeyType, UITextAutocapitalizationType) _appliedTraits;
+	(UIKeyboardType, bool, UIReturnKeyType, UITextAutocapitalizationType, MgTextContentKind) _appliedTraits;
 
 	public MgKeyInputView(IosMgWindowHost host) => _host = host;
 
@@ -767,19 +774,19 @@ sealed class MgKeyInputView : UIView, IUIKeyInput
 	}
 
 	/// <summary>Whether the focused field wants another keyboard than the one showing (reloadInputViews applies it).</summary>
-	public bool TraitsChanged => _appliedTraits != (KeyboardType, SecureTextEntry, ReturnKeyType, AutocapitalizationType);
+	public bool TraitsChanged => _appliedTraits != (KeyboardType, SecureTextEntry, ReturnKeyType, AutocapitalizationType, ContentKind);
 
 	public override bool CanBecomeFirstResponder => _state is not null;
 
 	public override bool BecomeFirstResponder()
 	{
-		_appliedTraits = (KeyboardType, SecureTextEntry, ReturnKeyType, AutocapitalizationType);
+		_appliedTraits = (KeyboardType, SecureTextEntry, ReturnKeyType, AutocapitalizationType, ContentKind);
 		return base.BecomeFirstResponder();
 	}
 
 	public override void ReloadInputViews()
 	{
-		_appliedTraits = (KeyboardType, SecureTextEntry, ReturnKeyType, AutocapitalizationType);
+		_appliedTraits = (KeyboardType, SecureTextEntry, ReturnKeyType, AutocapitalizationType, ContentKind);
 		base.ReloadInputViews();
 	}
 
@@ -866,7 +873,10 @@ sealed class MgKeyInputView : UIView, IUIKeyInput
 				root.Focus(null);
 			return;
 		}
-		root.OnTextInput(text);
+		if (IsAutofilledPassword(text))
+			root.OnAutofill(ContentKind, text);
+		else
+			root.OnTextInput(text);
 	}
 
 	[Export("deleteBackward")]
@@ -896,10 +906,41 @@ sealed class MgKeyInputView : UIView, IUIKeyInput
 	}
 
 	[Export("returnKeyType")]
-	public UIReturnKeyType ReturnKeyType => _state is { IsMultiline: true } ? UIReturnKeyType.Default : UIReturnKeyType.Done;
+	public UIReturnKeyType ReturnKeyType => _state switch
+	{
+		{ IsMultiline: true } => UIReturnKeyType.Default,
+		{ ReturnType: ReturnType.Go } => UIReturnKeyType.Go,
+		{ ReturnType: ReturnType.Next } => UIReturnKeyType.Next,
+		{ ReturnType: ReturnType.Search } => UIReturnKeyType.Search,
+		{ ReturnType: ReturnType.Send } => UIReturnKeyType.Send,
+		_ => UIReturnKeyType.Done,
+	};
 
 	[Export("secureTextEntry")]
 	public bool SecureTextEntry => _state?.IsPassword == true;
+
+	/// <summary>
+	/// A login form's fields as iOS's Password AutoFill knows them (the root tells them apart by the fields around
+	/// them): the QuickType bar offers saved credentials for a username or password field, and a strong password for a
+	/// new one.
+	/// </summary>
+	[Export("textContentType")]
+	// Nil for any other field: IUITextInputTraits declares it non-null, but UIKit's default is nil.
+	public NSString TextContentType => ContentKind switch
+	{
+		MgTextContentKind.Username => UITextContentType.Username,
+		MgTextContentKind.Password => UITextContentType.Password,
+		MgTextContentKind.NewPassword => UITextContentType.NewPassword,
+		_ => null!,
+	};
+
+	MgTextContentKind ContentKind => _state?.ContentKind ?? MgTextContentKind.Text;
+
+	/// <summary>
+	/// AutoFill puts a whole password in at once; typing a password goes a character at a time (password fields get
+	/// no predictions or dictation, and pastes come through paste:). A filled password replaces the field's text.
+	/// </summary>
+	bool IsAutofilledPassword(string text) => text.Length > 1 && ContentKind is MgTextContentKind.Password or MgTextContentKind.NewPassword;
 
 	// Without UITextInput the keyboard can't see the text around the caret, so its corrections can't be applied:
 	// keep them off rather than have them type over the field.
@@ -917,10 +958,13 @@ sealed class MgKeyInputView : UIView, IUIKeyInput
 
 	// As MAUI's iOS Entry: sentences for the default, chat and text keyboards, none for the others.
 	[Export("autocapitalizationType")]
-	public UITextAutocapitalizationType AutocapitalizationType
-		=> _state?.Keyboard is not { } keyboard || keyboard == Keyboard.Default || keyboard == Keyboard.Chat || keyboard == Keyboard.Text
-			? UITextAutocapitalizationType.Sentences
-			: UITextAutocapitalizationType.None;
+	public UITextAutocapitalizationType AutocapitalizationType => _state is null ? UITextAutocapitalizationType.Sentences : MgTextInputTraits.Capitalization(_state) switch
+	{
+		MgTextCapitalization.Characters => UITextAutocapitalizationType.AllCharacters,
+		MgTextCapitalization.Words => UITextAutocapitalizationType.Words,
+		MgTextCapitalization.Sentences => UITextAutocapitalizationType.Sentences,
+		_ => UITextAutocapitalizationType.None,
+	};
 
 	public override void PressesBegan(NSSet<UIPress> presses, UIPressesEvent evt)
 	{

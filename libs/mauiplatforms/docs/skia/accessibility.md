@@ -140,14 +140,17 @@ stop (the checked/selected one), and the arrow keys, Home and End move inside it
 moves, lists realize the next item). Enter/Space tap a tap-only view or select a list item. Escape closes the top
 overlay, else the top modal page (as Android's back does). Focus goes back to where it was when a dialog, menu or modal
 page closes; Tab stays inside a modal layer. Every focusable view gets the standard focus ring after keyboard use
-unless it draws its own (`SkiaView.DrawsDefaultFocusRing`).
+unless it draws its own (`SkiaView.DrawsDefaultFocusRing`). Return in an Entry whose `ReturnType` is Next focuses the
+next text field in Tab order ([text.md](text.md#on-screen-keyboard-return-keys-and-autofill)).
 
 ### System preferences
 
 `SkiaAccessibilitySettings` (`ReduceMotion`, `IncreaseContrast`, `ReduceTransparency`, `BoldText`, `TextScale`,
 `IsScreenReaderRunning`, `Update(...)`, `Changed`), filled by the hosts: macOS NSWorkspace display options, iOS
 UIAccessibility and Dynamic Type, Android animator scale / font scale / font weight adjustment / contrast / TalkBack,
-the web's media queries. **Linux and Windows have TODO hooks** (LinuxSkiaPlatform, WindowsSkiaApplication). The core
+the web's media queries, Linux's GtkSettings and GNOME GSettings (animations, contrast, text-scaling-factor or
+gtk-xft-dpi, Orca's switch) and Windows' system parameters and registry (animation effects, contrast themes,
+transparency, text size, screen reader). The core
 honors them: hosts' tickers derive from `SkiaTicker` (MAUI animations finish at once under reduce motion), page pushes,
 flyouts, SwipeView and animated scrolls jump, `SkiaTheme.Current` returns `HighContrastLight/Dark` (wider focus ring)
 and an opaque scrim, and text with `TextStyle.AutoScale` (MAUI's `FontAutoScalingEnabled`, on by default) is scaled by

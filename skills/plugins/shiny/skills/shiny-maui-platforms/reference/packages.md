@@ -7,13 +7,13 @@ registration methods live in.
 
 | Package | TFM | What | Registration (namespace) |
 |---|---|---|---|
-| `Platform.Maui.Web` | `net11.0-browser` | DOM backend | `UseMauiAppWeb<App>()` (`Microsoft.Maui.Platform.Web.Hosting`); app class `WebMauiApplication` (`Microsoft.Maui.Platform.Web`) |
+| `Platform.Maui.Web` | `net11.0-browser` | DOM backend | `UseMauiAppWeb(_ => new App())` (`Microsoft.Maui.Platform.Web.Hosting`); app class `WebMauiApplication` (`Microsoft.Maui.Platform.Web`) |
 | `Platform.Maui.Web.Essentials` (project `Platform.Maui.Essentials.Web`) | `net11.0-browser` | Browser Essentials for **every** web backend (DOM, Skia, Impeller, Maui.Graphics) | `UseWebEssentials()` (`Microsoft.Maui.Essentials.Web`) |
 | `Platform.Maui.Web.Sdk` | MSBuild SDK | `net11.0-browser` inside a MAUI single project | `<Project Sdk="Platform.Maui.Web.Sdk/<version>">` |
 | `Platform.Maui.Web.Templates` | templates | `dotnet new maui-browser` (single project), `dotnet new mauiweb` (browser only) | |
 | `Platform.Maui.Web.SkiaSharp` | `net11.0-browser` | SkiaSharp's `SKCanvasView` on the DOM backend | `UseSkiaSharpWeb()` instead of `UseSkiaSharp()` (`Microsoft.Maui.Platform.Web.Hosting`) |
 | `Platform.Maui.Web.Maps` | `net11.0-browser` | MAUI `Map` with Leaflet + OpenStreetMap | `UseMauiMapsWeb()` instead of `UseMauiMaps()` (`Microsoft.Maui.Platform.Web.Hosting`) |
-| `Platform.Maui.TvOS` | `net11.0-tvos` | Apple TV backend | `UseTvOSMauiApp<App>()` (`Microsoft.Maui.Platform.TvOS.Hosting`); app delegate `TvOSMauiApplication` |
+| `Platform.Maui.TvOS` | `net11.0-tvos` | Apple TV backend | `UseTvOSMauiApp(_ => new App())` (`Microsoft.Maui.Platform.TvOS.Hosting`); app delegate `TvOSMauiApplication` |
 | `Platform.Maui.Essentials.TvOS` | `net11.0-tvos` | tvOS Essentials | `builder.UseTvOSEssentials()` (`using Microsoft.Maui.Essentials.TvOS;`) |
 
 ## Skia family (`skia-vX.Y.Z`)
@@ -71,7 +71,7 @@ There is no `Platform.Maui.Graphics.Web.Essentials` or `Platform.Maui.Impeller.W
 every web head uses `Platform.Maui.Web.Essentials` and `UseWebEssentials()`. Never emit `UseMgWebEssentials` or
 `UseImpellerWebEssentials`.
 
-## Drawn layer (`drawn-vX.Y.Z`, latest 0.1.0-beta.1)
+## Drawn layer (`drawn-vX.Y.Z`, latest 0.1.0-beta.3)
 
 | Package | TFM | Registration (namespace) |
 |---|---|---|
@@ -81,7 +81,7 @@ every web head uses `Platform.Maui.Web.Essentials` and `UseWebEssentials()`. Nev
 | `Platform.Maui.Drawn.Graphics` | `net11.0` | `UseDrawnGraphics()` (`Microsoft.Maui.Platform.Drawn.Graphics`) |
 | `Platform.Maui.Drawn.DevFlow` | `net11.0` | `AddMauiDevFlowAgent()` (`Microsoft.Maui.Platform.Drawn.DevFlow`) |
 
-## Themes (`themes-vX.Y.Z`, latest 0.1.2-beta)
+## Themes (`themes-vX.Y.Z`, latest 0.1.3-beta)
 
 | Package | TFM | Registration (namespace) |
 |---|---|---|

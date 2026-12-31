@@ -15,7 +15,7 @@ token-driven theme (`SkiaTheme`), MAUI's own cross-platform layout.
 ## Zero reflection (an absolute rule)
 
 No project of this backend uses reflection, and the build enforces it: every Skia project (core, hosts, samples)
-imports `src/Platform.Maui.Skia/build/NoReflection.props`, which turns these into errors (BannedApiAnalyzers RS0030,
+imports `eng/NoReflection.props`, which turns these into errors (BannedApiAnalyzers RS0030,
 plus the trim and AOT analyzers):
 
 - `System.Reflection` types (`MethodInfo`, `Assembly`, `DispatchProxy`, `BindingFlags`, ...), `Activator`,
@@ -99,7 +99,7 @@ Caching across deploys: static hosts let browsers keep a script under the same U
   RemainingItemsThreshold), CarouselView and IndicatorView, RefreshView, SwipeView (Reveal and Drag transitions, from the iOS/Android platform-specifics), Label (spans), Button,
   ImageButton, Entry/Editor/SearchBar (IME, clipboard, undo), Picker/DatePicker/TimePicker (drawn popups), CheckBox,
   RadioButton, Switch, Slider, Stepper, ProgressBar, ActivityIndicator, Image (file, URI, stream, font glyph, SVG),
-  BoxView and all Shapes, GraphicsView, WebView and HybridWebView (iframes over the canvas on the web), context menus
+  BoxView and all Shapes, GraphicsView, WebView and HybridWebView (iframes over the canvas on the web, WebView2 on Windows), context menus
   and tooltips, drawn alert/action sheet/prompt dialogs, light/dark theme.
 - **Shell flyout items** follow `SkiaTheme.FlyoutItem` (`SkiaFlyoutItemStyle`). On Android and iOS the built-in
   themes use native MAUI's default item template (`BaseShellItem.CreateDefaultFlyoutItemCell`): Android rows are 50
@@ -148,14 +148,15 @@ Caching across deploys: static hosts let browsers keep a script under the same U
   repo, `Shiny.Maui.Controls.Office.Skia` (`UseShinyOfficeSkia()`: registration order, the Document/Slide/Notebook
   editors' and the Spreadsheet grid's keyboard, and the browser's Office File menu). DataGrid column drag-and-drop works
   (backend gesture arbitration). What is left (touch drags inside scrollers) is in [shiny-controls-handlers-plan.md](shiny-controls-handlers-plan.md).
-- **Video and camera in the scene** (web, macOS, iOS, Android): `SkiaVideoView` draws video frames as GPU textures
+- **Video and camera in the scene** (web, macOS, iOS, Android, Windows): `SkiaVideoView` draws video frames as GPU textures
   inside the frame (WebGPU/Graphite, WebGL2/Ganesh, zero-copy `CVMetalTextureCache` textures on Apple's Metal hosts, an
   Android `SurfaceTexture` as a GL external texture, or CPU pixels), so drawn content sits on top of them; on the web,
   sources the page can't read (cross-origin without CORS) fall back to the `<video>` placed over the canvas. macOS and
   iOS share one AVFoundation implementation (`src/Platform.Maui.Skia.Apple`: AVPlayer, AVCaptureSession); Android uses
-  the platform `MediaPlayer` and Camera2. MediaElement and VideoText work on all four (picture-in-picture on the web
+  the platform `MediaPlayer` and Camera2; Windows Media Foundation's media engine and a source reader (frames read back
+  from the GPU as CPU images, [windows.md](windows.md#web-views-and-media)). MediaElement and VideoText work on all five (picture-in-picture on the web
   and macOS; fullscreen also makes the window fullscreen on macOS, iOS and the web through the hosts' optional
-  `ISkiaFullScreenWindowHost`); CameraView works on the web, macOS and Android (iOS built, untested: the simulator
+  `ISkiaFullScreenWindowHost`); CameraView works on the web, macOS, Android and Windows (iOS built, untested: the simulator
   has no camera). Frame analyzers run on every host: the camera adapter reads each analysed frame back as a
   downscaled luminance plane (web canvas, Apple BGRA buffer, Android YUV `ImageReader`) and runs the view's
   `IFrameAnalyzer`, so Shiny's `BarcodeAnalyzer` (ZXing) reads codes unchanged. Apps need `NSCameraUsageDescription` /
@@ -355,7 +356,8 @@ from the callback to keep going. A node that isn't in a window yet ignores `Inva
 
 1. **iOS / Android**: done as a first pass (the asset swap, both hosts, both heads; iOS input exercised with
    XCUITest; see [ios-android.md](ios-android.md)). iOS text input is `UITextInput` (autocorrection, capitalization,
-   dictation, marked text for CJK input methods). Next there: the system selection UI (`UITextInteraction`), multiple windows.
+   dictation, marked text for CJK input methods). Multiple windows: iPad scenes and Android activities, one per MAUI window. Next there: the system selection UI
+   (`UITextInteraction`).
 2. **Linux** and **Windows**: hosts done ([linux.md](linux.md): GTK 4 + Ganesh GL, run in an Ubuntu container;
    [windows.md](windows.md): Win32 + Direct3D 12, cross-built and unit tested, **not yet run on Windows**). Next there:
    a Windows smoke test (checklist in windows.md), TSF instead of IMM32, WebView/media on Linux, Wayland and a real GPU.
