@@ -29833,7 +29833,7 @@ await transferManager.Queue(request);
 | Android 14+ | A user-initiated data transfer job moves the bytes with its own progress notification, instead of the shared foreground service. |
 | Everything else | A regular transfer. |
 
-It is built on [Shiny.Jobs user-initiated jobs](/client/jobs/create/#user-initiated-jobs), which `Shiny.Net.Http` references, so the setup is the same: on iOS add `com.shiny.userjob.*` to `BGTaskSchedulerPermittedIdentifiers` (one entry covers jobs and transfers), and on Android there is nothing to do.
+It is built on [Shiny.Jobs user-initiated jobs](/client/jobs/create/#user-initiated-jobs), which `Shiny.Net.Http` references, so the setup is the same: on iOS add `<your bundle id>.userjob.*` (for example `com.mycompany.myapp.userjob.*`) to `BGTaskSchedulerPermittedIdentifiers` (one entry covers jobs and transfers), and on Android there is nothing to do.
 
 - **Queue it from the foreground.** iOS and Android only accept the request from a visible app. Queued from the background, or refused by the OS, the transfer simply runs the regular way - `Queue` doesn't throw for it.
 - The title and subtitle use the same wording as [transfer progress](/client/httptransfers/progress/) (file name, direction, percent, bytes, speed, time left), and a registered `ITransferProgressDelegate` can localize them.
@@ -31429,6 +31429,7 @@ There is nothing to register for the job itself: it is created for each run with
 Things to know:
 
 - **Tell a user stop from an OS stop.** When the token fires, `context.IsStoppedByUser` is `true` if the user stopped the job from the system UI - abandon the work - and `false` if the OS took its time back or the caller cancelled - keep it for later. Android 14+ reports it from the stop reason (`USER`). On iOS 26+ it is set when the continued processing task expires and `ReportProgress` moved `completed` forward within the last 10 seconds: iOS doesn't say who ended it, but while the job keeps reporting progress, that is almost always the user. An expiry without recent progress counts as the system's, so report real, advancing progress. Jobs run in process never see it.
+- **Know what this run got.** `IsUserInitiatedSupported` says what the platform can do. `context.IsSystemSupervised` says what this run actually got: `true` when the OS runs it with its own progress UI (an iOS 26+ `BGContinuedProcessingTask`, an Android 14+ JobScheduler job), and `false` when it runs in process. On iOS 26 that includes the simulator and devices with Background App Refresh turned off, where iOS reports continued processing as unavailable.
 - **Start it from the foreground.** iOS and Android only accept the request from a visible app, so `RunUserInitiated` throws `InvalidOperationException` otherwise. It also throws when the same `Identifier` is already running, or when iOS has no room and `Strategy` is `UserInitiatedSubmitStrategy.Fail` (use `Queue` to let iOS start it later). Anything that goes wrong *inside* the job, cancellation included, comes back as the `JobRunResult`.
 - **`Identifier`** takes letters, digits, `.`, `-` and `_` only. `Title` must not be empty.
 - **Report progress often.** iOS expires a continued processing task that stops reporting. `ReportProgress(completed, total)` clamps `completed` to `0..total`, and a `total` of 0 shows indeterminate progress. Android notification updates are rate limited for you.
@@ -31436,17 +31437,23 @@ Things to know:
 
 ### iOS setup
 
-Add `com.shiny.userjob.*` to `BGTaskSchedulerPermittedIdentifiers`. Every request is submitted as `com.shiny.userjob.<Identifier>`, and one launch handler serves them all - [user-initiated HTTP transfers](/client/httptransfers/transfers/#user-initiated-transfers) included. No background mode is needed.
+Add `<your bundle id>.userjob.*` to `BGTaskSchedulerPermittedIdentifiers`. iOS only accepts continued processing identifiers that start with the app's bundle ID, so for an app whose bundle ID is `com.mycompany.myapp` the entry is `com.mycompany.myapp.userjob.*`. Every request is submitted as `<bundle id>.userjob.<Identifier>`, and the one entry covers every request - [user-initiated HTTP transfers](/client/httptransfers/transfers/#user-initiated-transfers) included. No background mode is needed.
 
 ```xml
 <key>BGTaskSchedulerPermittedIdentifiers</key>
 <array>
     <!-- the four com.shiny.job* entries, if you also schedule jobs -->
-    <string>com.shiny.userjob.*</string>
+    <string>com.mycompany.myapp.userjob.*</string>
 </array>
 ```
 
 Without it, iOS 26 runs the job in process inside `BeginBackgroundTask` and `IsUserInitiatedSupported` is `false`.
+
+:::caution[Upgrading from 7.4.0]
+7.4.0 documented `com.shiny.userjob.*`, which iOS refuses, so user-initiated jobs never ran as continued processing tasks. If you use user-initiated jobs or transfers, replace it with your bundle ID entry - when one runs in process because of the Info.plist, Shiny logs a warning naming the entry to add. Apps that don't use them need no change.
+:::
+
+On the iOS simulator, and on a device with Background App Refresh turned off, iOS reports continued processing as unavailable. The job then runs in process inside `BeginBackgroundTask`, as on older iOS.
 
 ### Android setup
 
@@ -34439,6 +34446,11 @@ Local notifications allow your app to alert users even when the app is not in th
 | Time-sensitive flag | iOS 15+ | macOS 12+ | N/A | N/A | N/A |
 | Communication notifications ([Sender](/client/notifications/sending/#communication-notifications)) | iOS 15+ | macOS 12+ | MessagingStyle + conversation shortcut | N/A | N/A |
 | Automatic group summary ([Thread](/client/notifications/sending/#grouping-and-android-group-summaries)) | OS groups | OS groups | Full | N/A | N/A |
+| Tap / action handling (`OnEntry`) | Full | Full | Full | **None** | Full (no text reply) |
+| [`LaunchResponse`](#launch-response) | Heuristic | Heuristic | Full | Always `null` | Always `null` |
+| [Delivered list](/client/notifications/sending/#delivered-notifications) | Full | Full | Full | Action center history | This process only |
+| Monthly / yearly repeats, `StartAt` / `EndAt` | Native or expanded | Native or expanded | Full | 30 ahead | Full (in-process) |
+| Geofence exit / expiry | Exit full, expiry best effort | N/A | Full | N/A | N/A |
 
 :::note[Linux]
 Linux notifications are delivered via the freedesktop `org.freedesktop.Notifications` D-Bus service (the same one used by GNOME, KDE, etc.). Scheduled notifications are tracked in-process only — the host process must be running for them to fire, since there is no OS-level scheduler equivalent to iOS/Android/Windows.
@@ -34469,8 +34481,47 @@ var access = await notifications.RequestAccess(
 | Flag | Description |
 |------|-------------|
 | `Notification` | Basic notification permission |
-| `TimeSensitivity` | iOS Time Sensitive notifications |
+| `TimeSensitivity` | iOS Time Sensitive notifications; Android exact alarm access |
 | `LocationAware` | Required for geofence-triggered notifications |
+| `FullScreenIntent` | Android 14+: opens the full-screen intent settings screen. The app must declare `USE_FULL_SCREEN_INTENT` ([full-screen intents](/client/notifications/platform/#full-screen-intents)) |
+| `DoNotDisturbAccess` | Android: opens the Do Not Disturb access screen. The app must declare `ACCESS_NOTIFICATION_POLICY` |
+
+`All` is `Notification | LocationAware | TimeSensitivity`. `FullScreenIntent` and `DoNotDisturbAccess` open settings
+screens rather than prompts, so they are only requested when you name them. Shiny never adds their permissions to your
+manifest. On Android, `GetCurrentAccess` returns `Restricted` when one of them was asked for and isn't granted.
+
+### Access status and settings
+
+`GetAccessStatus()` returns a `NotificationAccessStatus` with every permission the platform knows about, without
+prompting. A field is `null` where the platform has no such permission.
+
+```csharp
+var status = await notifications.GetAccessStatus();
+if (status.State != AccessState.Available || status.BlockedChannels?.Contains("alarms") == true)
+    await notifications.OpenSettings("alarms");
+```
+
+| Field | Platform |
+|---|---|
+| `State` | All (what `GetCurrentAccess` returns) |
+| `Alert`, `Sound`, `Badge`, `Provisional`, `CriticalAlert`, `TimeSensitive` | iOS, Mac Catalyst, macOS |
+| `CarPlay` | iOS |
+| `ExactAlarms` | Android 12+ (`true` below) |
+| `FullScreenIntent` | Android 14+ (`true` below) |
+| `DoNotDisturbAccess` | Android |
+| `BlockedChannels` | Android: Shiny ids of the channels the user turned off |
+
+Windows and Linux report `State` only.
+
+`OpenSettings(channelId)` opens the system notification settings and returns `true` when it could:
+
+| Platform | Opens |
+|---|---|
+| Android | The channel's settings when `channelId` is given, otherwise the app's notification settings |
+| iOS 15.4+ / Mac Catalyst | The app's notification settings (older iOS: the app's settings) |
+| macOS | The Notifications settings pane |
+| Windows | `ms-settings:notifications` (`channelId` ignored) |
+| Linux | Nothing - returns `false` |
 
 ## Handling Notification Taps
 
@@ -34496,7 +34547,66 @@ public class MyNotificationDelegate : INotificationDelegate
 }
 ```
 
-On Linux, `OnEntry` is raised for a body click (`ActionIdentifier` is `null`) and for action buttons; text replies are not supported there. Windows does not deliver toast taps or actions to `OnEntry`.
+On Linux, `OnEntry` is raised for a body click (`ActionIdentifier` is `null`) and for action buttons; text replies are not supported there. Windows does not deliver toast taps or actions to `OnEntry` - there is no toast activation handling on Windows.
+
+## Delegate Events
+
+Every `INotificationDelegate` member except `OnEntry` has a default implementation, so override only the ones you need.
+
+```csharp
+public class MyNotificationDelegate : INotificationDelegate
+{
+    public Task OnEntry(NotificationResponse response) => Task.CompletedTask;
+
+    // A notification was delivered - also when OnPresenting hid it
+    public Task OnReceived(Notification notification) => Task.CompletedTask;
+
+    // The user swiped it away or cleared all - never routed to OnEntry
+    public Task OnDismissed(Notification notification) => Task.CompletedTask;
+
+    // Decide how it is shown; return Hidden to skip showing it
+    public ValueTask<NotificationPresentation> OnPresenting(Notification notification, NotificationPresentation proposed)
+    {
+        if (notification.Channel == "chat" && ChatPage.IsVisible)
+            return ValueTask.FromResult(NotificationPresentation.Hidden);
+
+        return ValueTask.FromResult(proposed);
+    }
+
+    // The user blocked or allowed notifications (or an Android channel) in the system settings
+    public Task OnAccessChanged(AccessState state) => Task.CompletedTask;
+}
+```
+
+| Event | Android | iOS / Mac Catalyst / macOS | Windows | Linux |
+|---|---|---|---|---|
+| `OnReceived` | Always, also in the background (inside a broadcast receiver - keep it short) | Only while the app is running - the OS shows background deliveries without telling the app | Immediate sends only | After the daemon shows it |
+| `OnPresenting` | Every notification | Foreground only | Immediate sends only | Immediate and in-process scheduled |
+| `OnDismissed` | Always (a removal by `ExpiresAfter` is not a dismissal) | Through the category's custom dismiss action, which Shiny sets on every channel | Toasts shown by the running process | When the daemon reports a user dismissal |
+| `OnAccessChanged` | System broadcast (Android 9+) and app foreground; also when the set of blocked channels changes | When the app becomes active | Once, at app start | Never |
+
+`OnPresenting` is proposed the notification's own [`Presentation`](/client/notifications/sending/#presentation-and-silent-notifications),
+`List | Badge` when it is `Silent`, or the platform default (on Apple, the configured `PresentationOptions`). Scheduled
+toasts on Windows get no callbacks at all. `OnAccessChanged` compares against the last state Shiny saw, so the first
+check after install only records it.
+
+## Launch Response
+
+`LaunchResponse` is the notification tap (or action) that started the process, or `null`. Read it at startup to route
+straight to the right page instead of flashing the home page first - `OnEntry` still runs as usual.
+
+```csharp
+var launch = notifications.LaunchResponse;
+if (launch != null && launch.Notification.Payload.TryGetValue("orderId", out var orderId))
+    await navigator.GoTo($"orders/{orderId}");
+```
+
+| Platform | Behavior |
+|---|---|
+| Android | Set from the intent that created the first activity (not from a later `OnNewIntent` or from history) |
+| iOS / Mac Catalyst / macOS | **A heuristic**: the first tap or action response that arrives before the app first becomes active, or within 5 seconds of it. A foreground banner tap in the first 5 seconds after an ordinary launch can be mistaken for a launch response |
+| Windows | Always `null` - Windows has no toast tap handling |
+| Linux | Always `null` |
 
 ## Registration
 
@@ -34664,12 +34774,16 @@ notifications.AddChannel(channel);
 
 ## ChannelImportance
 
-| Value | Description |
-|-------|-------------|
-| `Low` | No sound, minimal visual |
-| `Normal` | Default sound and visual |
-| `High` | Sound, may peek on screen |
-| `Critical` | Urgent, may override DND |
+| Value | Description | Apple interruption level |
+|-------|-------------|---|
+| `Low` | No sound, minimal visual | Passive |
+| `Normal` | Default sound and visual | Active |
+| `High` | Sound, may peek on screen | Time Sensitive |
+| `Critical` | Urgent, may override DND | Critical |
+
+On Apple platforms, `AppleNotification.InterruptionLevel` overrides this mapping for one notification
+([AppleNotification](/client/notifications/platform/#applenotification)). Before 7.5, `Critical` channels were
+delivered as Active because of wrong enum values in the binding.
 
 ## ChannelSound
 
@@ -34679,6 +34793,13 @@ notifications.AddChannel(channel);
 | `Default` | System default sound |
 | `High` | High-priority sound |
 | `Custom` | Custom sound file (set `CustomSoundPath`) |
+
+On Android, a `CustomSoundPath` that is a real file (rather than a raw resource name) is copied into Shiny's own folder
+and served to the system through Shiny's content provider (`content://`), with read access granted to the system UI.
+No manifest change is needed. Earlier versions handed the channel a `file://` URI that the system couldn't read.
+To play a different sound for a single notification, see
+[Per-notification sound](/client/notifications/sending/#per-notification-sound) (not on Android, where the channel
+owns the sound).
 
 ## Channel Actions
 
@@ -34697,6 +34818,41 @@ ChannelAction.Create("open", "View", ChannelActionType.OpenApp);
 // Default (no special behavior)
 ChannelAction.Create("ack", "OK", ChannelActionType.None);
 ```
+
+### Icons and reply options
+
+```csharp
+notifications.AddChannel(new Channel
+{
+    Identifier = "chat",
+    Actions =
+    {
+        new ChannelAction
+        {
+            Identifier = "reply",
+            Title = "Reply",
+            ActionType = ChannelActionType.TextReply,
+            Icon = "arrowshape.turn.up.left",              // see the table below
+            TextInputPlaceholder = "Write a message",
+            TextInputButtonTitle = "Send",
+            ReplyChoices = ["On my way", "Running late"],
+            AllowFreeFormInput = true
+        },
+        new ChannelAction { Identifier = "mute", Title = "Mute", Icon = "bell.slash" }
+    }
+});
+```
+
+| Property | Android | iOS / Mac Catalyst / macOS | Windows | Linux |
+|---|---|---|---|---|
+| `Icon` | A drawable resource name (falls back to a drawable named like the `Identifier`) | iOS 15 / macOS 12+: an SF Symbol name, or `asset:<name>` for a template image in the asset catalog | An image path (the `imageUri` attribute) | Ignored |
+| `TextInputPlaceholder` | The `RemoteInput` label | The reply field's placeholder | The input's placeholder | - |
+| `TextInputButtonTitle` | - | The send button's title | - | - |
+| `ReplyChoices` | `RemoteInput` choices (also smart replies on Wear OS and Android Auto) | Ignored | Ignored | Ignored |
+| `AllowFreeFormInput` | `false` allows only `ReplyChoices` (ignored, with a log, when there are none) | - | - | - |
+
+`TextInputPlaceholder` and `TextInputButtonTitle` default to the action's `Title`. A chosen reply arrives in
+`NotificationResponse.Text`, like a typed one. Text replies aren't supported on Linux.
 
 ### Requiring an unlock
 
@@ -34738,7 +34894,45 @@ notifications.ClearChannels();
 ```
 
 :::caution
-On Android, once a channel is created with a certain importance level, the user controls it. Your app cannot programmatically change the importance after creation.
+On Android, once a channel is created with a certain importance level, the user controls it. Your app cannot programmatically change the importance after creation - unless you opt into `AndroidChannel.RecreateOnChange` (below).
+:::
+
+## Android Channel Options
+
+`AndroidChannel` adds vibration patterns, lights, the audio usage and channel groups. The full property list is on
+[Platform Specific](/client/notifications/platform/#androidchannel).
+
+```csharp
+#if ANDROID
+notifications.AddChannelGroup(new AndroidChannelGroup("work", "Work", "Notifications from work accounts"));
+
+notifications.AddChannel(new AndroidChannel
+{
+    Identifier = "work-alarms",
+    Description = "Pager alerts",
+    Group = "work",                                   // listed under "Work" in the system settings
+    Importance = ChannelImportance.Critical,
+    VibrationPattern = [0, 500, 250, 500],            // delay, on, off, on... (ms) - turns vibration on
+    LightColorResourceName = "alert_red",             // a color resource - turns the light on
+    AudioUsage = Android.Media.AudioUsageKind.Alarm,  // null: Alarm for Critical, otherwise Notification
+    RecreateOnChange = true
+});
+
+var groups = notifications.GetChannelGroups();        // what Android has for the app
+notifications.RemoveChannelGroup("work");             // Android deletes its channels too - Shiny drops them as well
+#endif
+```
+
+### RecreateOnChange
+
+Android fixes a channel's sound, vibration, lights, importance and audio usage when the channel is first created, and
+ignores later changes. With `RecreateOnChange = true`, adding the channel again with different values deletes the
+Android channel and creates a new one with the id `<Identifier>.<hash>`. Shiny keeps using your `Identifier` everywhere
+(sending, `GetChannel`, `OpenSettings`), so nothing else changes in your code.
+
+:::caution
+Recreating a channel throws away the user's own settings for it, and Android's settings screen shows a count of deleted
+channels. Channels created before 7.5 start recreating from their next change.
 :::
 
 ---
@@ -34784,10 +34978,137 @@ await notifications.Send(new AndroidNotification
 | `Ticker` | `string?` | `null` | Ticker text shown briefly in the status bar |
 | `LaunchActivityType` | `Type?` | `null` | Specific activity to launch when tapped. `null` uses the `AndroidConfiguration` value. For a scheduled, repeating or geofence notification it is stored by its Java class name and opened when the notification fires |
 | `LaunchActivityFlags` | `ActivityFlags?` | `null` | Intent flags for the launch activity. `null` uses the `AndroidConfiguration` value |
+| `LaunchAppOnTap` | `bool` | `true` | `false`: a tap goes to Shiny's broadcast receiver instead of opening the app - `OnEntry` still runs, in the background |
+| `Progress` | `AndroidProgress?` | `null` | A progress bar - `new AndroidProgress(Max, Current, Indeterminate = false)` ([Progress](#progress-notifications)) |
+| `FullScreenIntent` | `bool` | `false` | Launch the activity full screen on a locked or idle device ([Full-screen intents](#full-screen-intents)) |
+| `UsesChronometer` | `bool` | `false` | Show a running timer from `When` (or the post time) instead of the time |
+| `ChronometerCountDown` | `bool` | `false` | With `UsesChronometer`, count down to `When` (Android 7+) |
+| `When` | `DateTimeOffset?` | `null` | The time shown on the notification and the chronometer base; `null` uses the post time |
+| `ShowWhen` | `bool` | `true` | Show the time |
+| `Colorized` | `bool` | `false` | Fill the background with `ColorResourceName` (Android honours it for foreground-service and media notifications) |
+| `InboxLines` | `List<string>?` | `null` | Show the lines as an `InboxStyle` notification |
+| `Visibility` | `NotificationVisibility?` | `null` | How it shows on a secure lock screen; `null` uses the channel's |
+| `Tag` | `string?` | `null` | The Android tag - posted and cancelled as (tag, id); Shiny still treats it as its own |
+| `OnlyAlertOnce` | `bool` | `false` | Sound and vibrate only the first time, not when re-posted with the same id |
+| `ShortcutId` | `string?` | `null` | A published shortcut the notification belongs to. Ignored for a conversation (`Sender`), which publishes its own |
+| `AlarmMode` | `AndroidAlarmMode` | `Auto` | How `AlarmManager` schedules it ([Alarm modes](/client/notifications/scheduling/#alarm-modes)) |
+| `WakeDevice` | `bool` | `true` | `RTC_WAKEUP` when the alarm fires; `false` uses `RTC` |
+| `MaxDeliveryDelay` | `TimeSpan?` | `null` | Drop a scheduled notification whose alarm fires later than its schedule date plus this |
+
+When more than one style applies, the precedence is `Sender` (MessagingStyle), then an image (BigPictureStyle), then
+`InboxLines`, then `UseBigTextStyle`; the ignored one is logged. `Notification.Subtitle` becomes the sub-text, `ExpiresAfter` the timeout,
+and `Notification.Sound` is ignored (the channel owns the sound).
 
 :::tip
 Use `OnGoing = true` for notifications that represent ongoing tasks like music playback or active downloads. The user won't be able to swipe them away.
 :::
+
+### Progress notifications
+
+Show a progress bar with `Progress`, then move it with the `UpdateProgress` extension:
+
+```csharp
+#if ANDROID
+await notifications.Send(new AndroidNotification
+{
+    Id = 20,
+    Title = "Uploading",
+    Message = "holiday.mp4",
+    OnGoing = true,
+    OnlyAlertOnce = true,
+    Progress = new AndroidProgress(Max: 100, Current: 0)
+});
+
+await notifications.UpdateProgress(20, current: 45);            // max: null keeps the notification's Max
+await notifications.UpdateProgress(20, current: 3, max: 10);
+#endif
+```
+
+A notification that is showing is re-posted quietly (alerting only once) from what is on screen. For a pending one the
+progress is stored and used when it fires. `Indeterminate: true` shows an animated bar and ignores `Max` / `Current`.
+
+### Foreground service
+
+`StartForeground` starts a foreground service that shows an `AndroidNotification` as its ongoing notification, keeping
+the app running in the background until `StopForeground`:
+
+```csharp
+#if ANDROID
+await notifications.StartForeground(
+    new AndroidNotification
+    {
+        Id = 30,
+        Title = "Syncing",
+        Message = "Starting...",
+        Progress = new AndroidProgress(100, 0, Indeterminate: true)
+    },
+    Android.Content.PM.ForegroundService.TypeDataSync
+);
+
+// update it with UpdateProgress, or by sending the same Id again
+await notifications.UpdateProgress(30, current: 60);
+
+notifications.StopForeground();                         // removeNotification: false leaves it as an ordinary notification
+#endif
+```
+
+On Android 10+ the app manifest must declare Shiny's service with the type you pass, plus the matching permission:
+
+```xml
+<uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+<uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+
+<application>
+    <service android:name="com.shiny.notifications.ShinyNotificationForegroundService"
+             android:foregroundServiceType="dataSync"
+             android:exported="false" />
+</application>
+```
+
+Before starting the service, `StartForeground` checks that the manifest declares `FOREGROUND_SERVICE` (Shiny adds it),
+that the service's declared `foregroundServiceType` covers the type you pass, that the type is not `None` on Android 14+,
+and that each type's `FOREGROUND_SERVICE_*` permission is declared. When a check fails, or Android refuses the start
+(for example from the background on Android 12+), it throws an `InvalidOperationException` carrying the reason.
+
+On Android 15, `dataSync` and `mediaProcessing` services may run for 6 hours a day. Shiny stops the service when Android
+reports the timeout; pick another type for longer work. The service notification does not go through `OnPresenting` or
+`OnReceived`.
+
+### Full-screen intents
+
+`FullScreenIntent = true` launches your activity full screen when the notification arrives on a locked or idle device -
+an alarm or incoming-call screen. It also sets high priority and, when `Category` is empty, the alarm category.
+
+```csharp
+#if ANDROID
+await notifications.RequestAccess(AccessRequestFlags.Notification | AccessRequestFlags.FullScreenIntent);
+
+await notifications.Send(new AndroidNotification
+{
+    Title = "Alarm",
+    Message = "07:00",
+    Channel = "alarms",
+    ScheduleDate = tomorrowAt7,
+    FullScreenIntent = true,
+    AlarmMode = AndroidAlarmMode.AlarmClock
+});
+#endif
+```
+
+The app must declare the permission itself (Shiny doesn't add it):
+
+```xml
+<uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+```
+
+On Android 14+ the user must also allow it - `AccessRequestFlags.FullScreenIntent` opens that settings screen, and
+`GetAccessStatus().FullScreenIntent` reports it. Without the permission the notification is posted as a normal heads-up
+with a warning. The full-screen launch is not reported as a tap: the activity receives the notification id as the
+`ShinyFullScreenNotificationId` int extra (`AndroidNotificationProcessor.IntentFullScreenNotificationIdKey`).
+
+`AccessRequestFlags.DoNotDisturbAccess` works the same way: declare
+`<uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />` and request the flag to open the
+Do Not Disturb access screen.
 
 ## AndroidConfiguration
 
@@ -34870,6 +35191,19 @@ notifications.AddChannel(new AndroidChannel
 | `EnableVibration` | `bool?` | `null` | Enable vibration |
 | `BypassDnd` | `bool?` | `null` | Bypass Do Not Disturb mode |
 | `LockscreenVisibility` | `NotificationVisibility?` | `null` | Visibility on the lock screen |
+| `VibrationPattern` | `long[]?` | `null` | Off/on durations in milliseconds, starting with a delay - also turns vibration on |
+| `LightColorResourceName` | `string?` | `null` | A color resource for the notification light - also turns the light on |
+| `AudioUsage` | `AudioUsageKind?` | `null` | The audio usage the channel's sound plays as; `null` is `Alarm` for a `Critical` channel, otherwise `Notification` |
+| `Group` | `string?` | `null` | The channel group (`AddChannelGroup`) it is listed under in the system settings |
+| `RecreateOnChange` | `bool` | `false` | Recreate the Android channel when its fixed settings change ([RecreateOnChange](/client/notifications/channels/#recreateonchange)) |
+
+### Channel groups
+
+```csharp
+notifications.AddChannelGroup(new AndroidChannelGroup("work", "Work", "Work accounts")); // Description: Android 9+
+IList<AndroidChannelGroup> groups = notifications.GetChannelGroups();
+notifications.RemoveChannelGroup("work");   // Android deletes the group's channels; Shiny removes them too
+```
 
 ### NotificationVisibility
 
@@ -34880,20 +35214,23 @@ notifications.AddChannel(new AndroidChannel
 | `Secret` | Notification not shown on lock screen at all |
 
 :::caution
-Android notification channels are immutable after creation. Once a channel is created with certain settings, the user controls those settings. Your app cannot programmatically change channel behavior after initial creation. To apply new settings, create a new channel with a different identifier.
+Android notification channels are immutable after creation. Once a channel is created with certain settings, the user controls those settings. Your app cannot programmatically change channel behavior after initial creation. To apply new settings, create a new channel with a different identifier, or set `RecreateOnChange` and let Shiny do it.
 :::
 
 ## AppleNotification
 
-Extends `Notification` with iOS-specific features including subtitles, media attachments, and relevance scoring.
+Extends `Notification` with iOS-specific features including interruption levels, media attachments, thumbnails and
+relevance scoring.
 
 ```csharp
 await notifications.Send(new AppleNotification
 {
     Title = "New Photo",
-    Subtitle = "From John",
+    Subtitle = "From John",              // now a base Notification property
     Message = "Check out this sunset!",
     Channel = "photos",
+    ImageUri = "https://cdn.example.com/sunset.jpg",
+    ThumbnailClippingRect = new AppleClipRect(0.25, 0.25, 0.5, 0.5),
     RelevanceScore = 0.8,
     TargetContentIdentifier = "photo-123",
     FilterCriteria = "photos"
@@ -34904,12 +35241,42 @@ await notifications.Send(new AppleNotification
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
-| `Subtitle` | `string?` | `null` | Additional subtitle text displayed below the title |
 | `RelevanceScore` | `double` | `0.0` | Relevance score (0.0 to 1.0) for notification summary ranking |
 | `FilterCriteria` | `string?` | `null` | Criteria for filtering in Notification Service Extensions |
 | `TargetContentIdentifier` | `string?` | `null` | Identifier for the content the notification references |
-| `Attachments` | `UNNotificationAttachment[]` | `null` | Media attachments (images, audio, video) |
+| `Attachments` | `UNNotificationAttachment[]?` | `null` | Media attachments (images, audio, video). Not persisted - occurrences scheduled later for an expanded repeat don't carry them |
+| `InterruptionLevel` | `UNNotificationInterruptionLevel?` | `null` | Overrides the level mapped from the channel's importance |
+| `CriticalSoundVolume` | `float?` | `null` | Volume (0-1) of a critical alert's sound - only when the notification is critical and critical alerts are authorized |
+| `HideThumbnail` | `bool?` | `null` | Hide the image attachment's thumbnail in the collapsed notification |
+| `ThumbnailClippingRect` | `AppleClipRect?` | `null` | The part of the image used for the thumbnail, as a unit rectangle (0-1 on each axis) |
 
+:::caution[Subtitle moved]
+`AppleNotification.Subtitle` is gone - `Subtitle` is now on the base `Notification` and works on every platform. Source
+that sets it on an `AppleNotification` compiles unchanged; assemblies compiled against the old property must be rebuilt.
+:::
+
+### Interruption level and critical alerts
+
+```csharp
+await notifications.Send(new AppleNotification
+{
+    Title = "Tornado warning",
+    Message = "Take shelter now",
+    InterruptionLevel = UNNotificationInterruptionLevel.Critical2,
+    CriticalSoundVolume = 0.8f
+});
+```
+
+:::warning[Use the `*2` members]
+Use `Active2`, `Passive2`, `TimeSensitive2` and `Critical2`. The binding's original `UNNotificationInterruptionLevel`
+members carry the wrong native values.
+:::
+
+Without `InterruptionLevel` the channel decides: `Low` is Passive, `High` Time Sensitive, `Critical` Critical, anything
+else Active. Until 7.5, a `Critical` channel was delivered as Active because of those wrong values. Time Sensitive
+needs the Time Sensitive Notifications entitlement; Critical needs the Critical Alerts entitlement and
+`UNAuthorizationOptions.CriticalAlert` in `IosConfiguration`. A `Presentation` without `Banner` becomes Passive unless
+`InterruptionLevel` is set.
 :::note
 `RelevanceScore` is used by iOS to rank notifications in the notification summary (Focus modes). Higher values (closer to 1.0) are more likely to be featured.
 :::
@@ -34941,7 +35308,7 @@ notifications.AddChannel(new AppleChannel
 | Value | Description |
 |-------|-------------|
 | `None` | No special behavior |
-| `CustomDismissAction` | Send dismiss actions to your app |
+| `CustomDismissAction` | Send dismiss actions to your app. Shiny now adds it to every category so dismissals reach `OnDismissed` |
 | `AllowInCarPlay` | Show notifications in CarPlay |
 | `HiddenPreviewsShowTitle` | Show title even when previews are hidden |
 | `HiddenPreviewsShowSubtitle` | Show subtitle even when previews are hidden |
@@ -35069,12 +35436,92 @@ await notifications.Send(new Notification
 - **Windows:** there is no repeating toast, so Shiny schedules the next 30 occurrences and tops them up each time the app starts - a short `Interval` runs out if the app is not opened.
 
 :::note[Linux]
-Linux has no OS-level scheduler, so repeating notifications fire from an in-process timer that checks every 30 seconds while the host is running - expect up to ~30 seconds of lateness. An `Interval` repeats every interval from the moment you call `Send`. `TimeOfDay` is local time and fires today if that time is still ahead, otherwise on the next day (or the next matching `DayOfWeek`).
+Linux has no OS-level scheduler, so repeating notifications fire from an in-process timer that checks every 30 seconds while the host is running - expect up to ~30 seconds of lateness. An `Interval` repeats every interval from the moment you call `Send` (or from `StartAt`). `TimeOfDay` is local time and fires today if that time is still ahead, otherwise on the next day (or the next matching `DayOfWeek`).
+:::
+
+### Monthly and Yearly
+
+With `TimeOfDay`, set `DayOfMonth` (1-31) for a monthly repeat, and add `Month` (1-12) for a yearly one.
+
+```csharp
+// The 1st of every month at 9:00 AM
+RepeatInterval = new IntervalTrigger
+{
+    DayOfMonth = 1,
+    TimeOfDay = new TimeSpan(9, 0, 0)
+}
+
+// Every April 15 at 8:00 AM
+RepeatInterval = new IntervalTrigger
+{
+    Month = 4,
+    DayOfMonth = 15,
+    TimeOfDay = new TimeSpan(8, 0, 0)
+}
+```
+
+Months without that day are skipped (a `DayOfMonth = 31` rule fires seven times a year), as iOS and cron do.
+`DayOfMonth` requires `TimeOfDay` and can't be combined with `DayOfWeek` or `Interval`; `Month` requires `DayOfMonth`,
+and a month that never has the day (February 30) is rejected.
+
+### StartAt and EndAt
+
+`StartAt` and `EndAt` bound any repeat:
+
+```csharp
+// Every 8 hours, starting tomorrow at 6:00 AM, for two weeks
+var start = DateTimeOffset.Now.Date.AddDays(1).AddHours(6);
+RepeatInterval = new IntervalTrigger
+{
+    Interval = TimeSpan.FromHours(8),
+    StartAt = start,
+    EndAt = start.AddDays(14)
+}
+```
+
+- With `Interval`, `StartAt` is the first fire, and every later one is a whole number of intervals after it - a late
+  wake-up doesn't shift the rest. Without it, the interval counts from `Send`.
+- With a time-of-day rule (daily, weekly, monthly, yearly), nothing fires before `StartAt`.
+- Nothing fires after `EndAt`. Once the last occurrence has fired, the notification is no longer pending.
+- `EndAt` must be in the future and after `StartAt`.
+
+`IntervalTrigger.GetNextOccurrence()` returns the next fire time, or `null` once the trigger is finished.
+`CalculateNextAlarm()` still exists but throws after `EndAt`, so prefer `GetNextOccurrence()`.
+
+### Occurrence Expansion
+
+Each platform repeats what it can natively and schedules the rest one occurrence at a time:
+
+| Platform | Monthly / yearly | `StartAt` / `EndAt` |
+|---|---|---|
+| Android | Next alarm computed each time it fires | Same |
+| iOS / Mac Catalyst / macOS | Native repeating calendar trigger when open-ended | **Occurrence expansion** (below) |
+| Windows | Within the 30 occurrences scheduled ahead | Same |
+| Linux | In-process timer | Same |
+
+On Apple platforms a trigger with `EndAt`, an `Interval` anchored with `StartAt`, or a calendar rule with a future
+`StartAt` can't be expressed as one repeating request. Shiny schedules the next occurrences as individual requests -
+`MaxExpandedOccurrences` of them, 16 by default - and tops them up when the app starts, becomes active, receives a
+notification in the foreground or the user taps one. `GetPendingNotifications` still shows one entry per notification.
+
+:::caution[Expanded repeats stop if the app is never opened]
+The top-up needs the app to run. If the user never opens it, an expanded repeat stops after the occurrences already
+scheduled. iOS also allows only **64 pending requests per app**, counted across every notification - Shiny logs a
+warning when it has to schedule fewer. Raise or lower the look-ahead with the configuration:
+
+```csharp
+#if IOS || MACCATALYST
+services.AddNotifications<MyNotificationDelegate>(new IosConfiguration { MaxExpandedOccurrences = 32 });
+#elif MACOS
+services.AddSingleton(new MacConfiguration { MaxExpandedOccurrences = 32 });   // before AddNotifications
+services.AddNotifications<MyNotificationDelegate>();
+#endif
+```
 :::
 
 ## Geofence Notifications
 
-Trigger a notification when the user enters a geographic area. Requires `AccessRequestFlags.LocationAware`. Geofence notifications work on iOS and Android only - Mac Catalyst, macOS and Windows have no location trigger, so `Send` throws `NotSupportedException` there.
+Trigger a notification when the user enters or leaves a geographic area. Requires `AccessRequestFlags.LocationAware`. Geofence notifications work on iOS and Android only - Mac Catalyst, macOS and Windows have no location trigger, so `Send` throws `NotSupportedException` there.
 
 ```csharp
 // First, request location-aware access
@@ -35094,6 +35541,28 @@ await notifications.Send(new Notification
     }
 });
 ```
+
+### Exit and Expiry
+
+```csharp
+Geofence = new GeofenceTrigger
+{
+    Center = new Position(43.6532, -79.3832),
+    Radius = Distance.FromMeters(200),
+    NotifyOnEntry = false,                        // default true
+    NotifyOnExit = true,                          // default false
+    ExpiresAt = DateTimeOffset.Now.AddDays(7),    // stop watching after a week
+    Repeat = true
+}
+```
+
+At least one of `NotifyOnEntry` / `NotifyOnExit` must be set, and `ExpiresAt` must be in the future - `Send` throws
+otherwise.
+
+| | Android | iOS |
+|---|---|---|
+| `NotifyOnExit` | Fires on leaving the region | `CLCircularRegion.NotifyOnExit` |
+| `ExpiresAt` | Monitoring stops; checked when the geofence fires and at start / boot, so an expired trigger never shows | **Best effort**: iOS has no expiring location trigger, so it is removed the next time the app is active and can still fire until then |
 
 ## iOS Time Sensitive Notifications
 
@@ -35148,6 +35617,37 @@ Do **not** cap `SCHEDULE_EXACT_ALARM` with `android:maxSdkVersion="32"` *unless*
 `USE_EXACT_ALARM` is restricted by Google Play to apps whose core function is alarms, timers, or calendar reminders. If your app does not qualify, use the first (uncapped `SCHEDULE_EXACT_ALARM`) setup and rely on the `TimeSensitivity` settings prompt or the inexact fallback.
 :::
 
+### Alarm Modes
+
+`AndroidNotification.AlarmMode` picks the `AlarmManager` call for a scheduled or repeating notification:
+
+| `AndroidAlarmMode` | `AlarmManager` | Exact alarm access |
+|---|---|---|
+| `Auto` (default) | `setExactAndAllowWhileIdle` when granted, otherwise `setAndAllowWhileIdle` (the behavior above) | Optional |
+| `Inexact` | `set` - batched, deferred while the device dozes | No |
+| `InexactAllowWhileIdle` | `setAndAllowWhileIdle` | No |
+| `Exact` | `setExact` - deferred while dozing | Yes |
+| `ExactAllowWhileIdle` | `setExactAndAllowWhileIdle` | Yes |
+| `AlarmClock` | `setAlarmClock` - a user-visible alarm in the status bar and lock screen, exempt from doze | Yes |
+
+An exact mode without exact alarm access falls back to `Auto`, with a warning. `WakeDevice` (default `true`) uses
+`RTC_WAKEUP`; `false` uses `RTC` and waits for the device to wake. `MaxDeliveryDelay` drops a notification whose alarm
+fires later than its schedule date plus that delay (the device was off, dozing or force-stopped) - logged, and a
+repeating one moves to its next occurrence.
+
+```csharp
+#if ANDROID
+await notifications.Send(new AndroidNotification
+{
+    Title = "Wake up",
+    Message = "07:00",
+    ScheduleDate = tomorrowAt7,
+    AlarmMode = AndroidAlarmMode.AlarmClock,
+    MaxDeliveryDelay = TimeSpan.FromMinutes(10)
+});
+#endif
+```
+
 ---
 
 # Sending Notifications
@@ -35193,9 +35693,15 @@ await notifications.Send(new Notification
 | `Id` | `int` | Unique notification ID |
 | `Title` | `string?` | Notification title |
 | `Message` | `string?` | Notification body (required) |
+| `Subtitle` | `string?` | A secondary line ([Subtitle](#subtitle)) |
 | `Channel` | `string?` | Channel identifier |
 | `Payload` | `IDictionary<string, string>` | Custom key/value data |
-| `ImageUri` | `string?` | Image to show: an https URL, a `file://` URI or a local path ([Images](#images)) |
+| `ImageUri` | `string?` | Image to show: an https URL, a `file://` URI, a local path or `resource://<name>` ([Images](#images)) |
+| `ImageData` | `byte[]?` | Image bytes, used when `ImageUri` isn't set. Not persisted ([Images](#images)) |
+| `Silent` | `bool` | In the list only - no sound, vibration or banner ([Presentation](#presentation-and-silent-notifications)) |
+| `Presentation` | `NotificationPresentation?` | How it is shown; wins over `Silent` ([Presentation](#presentation-and-silent-notifications)) |
+| `Sound` | `string?` | A sound for this notification only ([Sound](#per-notification-sound)) |
+| `ExpiresAfter` | `TimeSpan?` | Removed from the list this long after it is shown ([Expiry](#expiry)) |
 | `BadgeCount` | `int?` | App icon badge number |
 | `Thread` | `string?` | Thread ID for grouping ([Grouping](#grouping-and-android-group-summaries)) |
 | `ScheduleDate` | `DateTimeOffset?` | When to display |
@@ -35205,6 +35711,73 @@ await notifications.Send(new Notification
 | `ConversationId` | `string?` | The conversation the message belongs to - defaults to `Sender.Id` |
 | `ConversationTitle` | `string?` | A group conversation's name |
 | `Recipients` | `IReadOnlyList<NotificationPerson>?` | The other members of a group conversation |
+
+## Subtitle
+
+`Subtitle` adds a secondary line. It used to be `AppleNotification.Subtitle` and now lives on `Notification`, so it
+works everywhere (existing source compiles unchanged).
+
+| Platform | Shown as |
+|---|---|
+| iOS / Mac Catalyst / macOS | The subtitle |
+| Android | The sub-text (`SetSubText`) |
+| Windows | The second text line of the toast (the message moves to the third) |
+| Linux | Appended to the body after a blank line |
+
+## Presentation and Silent Notifications
+
+`Presentation` is a `NotificationPresentation` flags value: `Banner`, `List`, `Sound`, `Badge`, `Default` (all four) or
+`Hidden`. It is the proposal handed to
+[`INotificationDelegate.OnPresenting`](/client/notifications/#delegate-events), which has the final say. `Silent = true`
+is shorthand for `List | Badge`; when `Presentation` is set it wins. Leave both alone and the platform default applies
+(on Apple, `IosConfiguration.PresentationOptions`).
+
+```csharp
+await notifications.Send(new Notification
+{
+    Title = "Sync complete",
+    Message = "42 items updated",
+    Silent = true                                  // into the list, nothing else
+});
+
+await notifications.Send(new Notification
+{
+    Title = "Download ready",
+    Message = "video.mp4",
+    Presentation = NotificationPresentation.List | NotificationPresentation.Sound   // sound, but no banner
+});
+```
+
+| Platform | No `Sound` | No `Banner` | `Hidden` |
+|---|---|---|---|
+| Android | Silent (`SetSilent`) | Silent - no heads-up | Not posted |
+| iOS / Mac Catalyst / macOS | No sound | Passive interruption level (unless `AppleNotification.InterruptionLevel` is set) | Not shown; foreground only for `OnPresenting` |
+| Windows | `<audio silent="true"/>` | `SuppressPopup` - straight to the action center | Not shown (neither `Banner` nor `List`) |
+| Linux | `suppress-sound` hint | Low urgency - a popup can't be suppressed | Not sent |
+
+Without `Badge` on Apple, `BadgeCount` is not applied. `OnReceived` still runs for a hidden notification.
+
+## Per-notification Sound
+
+`Sound` overrides the channel's sound for one notification:
+
+| Platform | Value |
+|---|---|
+| iOS / Mac Catalyst / macOS | A sound file in the app bundle or `Library/Sounds` (the critical variant when the notification is critical and critical alerts are authorized) |
+| Windows | An `ms-appx:///` or `ms-winsoundevent:` source |
+| Linux | A sound file path (`sound-file` hint) or a themed sound name (`sound-name`) |
+| Android | **Ignored** (logged). Since Android 8 the channel owns the sound - use a channel per sound |
+
+## Expiry
+
+`ExpiresAfter` removes the notification from the list this long after it is shown:
+
+| Platform | How |
+|---|---|
+| Android | `SetTimeoutAfter` - not reported as a dismissal |
+| Windows | The toast's `ExpirationTime` (immediate, scheduled and every repeat occurrence) |
+| Linux | The `expire_timeout`, and Shiny closes it itself when the time is up while the app is running - GNOME Shell ignores `expire_timeout` and keeps the notification in its list |
+| iOS / Mac Catalyst / macOS | **Best effort.** Apple has no expiring notification, so Shiny removes it when the app is next active after it expired, plus a timer while the app is running. A notification can stay on screen past its expiry if the app isn't opened |
 
 ## Images
 
@@ -35220,7 +35793,28 @@ await notificationManager.Send(new Notification
 });
 ```
 
-`ImageUri` takes an http(s) URL, a `file://` URI or a local file path. The image is downloaded or copied into the app's
+`ImageUri` takes an http(s) URL, a `file://` URI, a local file path, or `resource://<name>` for an image shipped with the
+app. To pass the image as bytes (JPEG, PNG, GIF, HEIC), set `ImageData` instead - it is used when `ImageUri` is not set.
+`ImageData` is never persisted with a scheduled notification; the file Shiny writes from it is.
+
+```csharp
+await notificationManager.Send(new Notification
+{
+    Title = "Chart ready",
+    Message = "Weekly totals",
+    ImageData = await File.ReadAllBytesAsync(chartPath)
+});
+```
+
+| `resource://<name>` on | Reads |
+|---|---|
+| Android | A drawable resource |
+| iOS / Mac Catalyst | A bundle or asset catalog image (`UIImage.FromBundle`) |
+| macOS | `NSImage.ImageNamed` |
+| Windows | The file at `AppContext.BaseDirectory/<name>` |
+| Linux | Not supported - logged, and the notification is sent without the image |
+
+The image is downloaded or copied into the app's
 own storage when `Send` runs, so a scheduled, repeating or geofence notification needs no network when it fires. It
 shows the image as it was at send time. Your source file is never moved or changed.
 
@@ -35229,7 +35823,7 @@ shows the image as it was at send time. Your source file is never moved or chang
 | iOS / Mac Catalyst / macOS | An attachment: a thumbnail that expands when long-pressed (JPEG, PNG, GIF, HEIC, up to 10 MB) |
 | Android | A big picture with the image as the large icon. This takes the place of `UseBigTextStyle` |
 | Windows | The toast's hero image |
-| Linux | Ignored |
+| Linux | The `image-path` hint (a cached copy of the file) |
 
 If the image can't be read (a missing file, an HTTP error, an unrecognized type, more than 10 MB), a warning is logged
 and the notification is sent without it. `Send` never fails because of the image. For an image that needs
@@ -35384,17 +35978,49 @@ foreach (var notification in pending)
 var notification = await notifications.GetNotification(1);
 ```
 
+## Delivered Notifications
+
+`GetDeliveredNotifications()` returns what is in the notification list right now, each as a `DeliveredNotification`
+(the `Notification` plus `DeliveredAt`).
+
+```csharp
+var delivered = await notifications.GetDeliveredNotifications();
+foreach (var d in delivered)
+    Console.WriteLine($"{d.Notification.Id} {d.Notification.Title} at {d.DeliveredAt}");
+```
+
+Notifications another library posted (a push, for example) are included with only `Id`, `Title`, `Message` and
+`Channel`.
+
+| Platform | Source |
+|---|---|
+| Android | The active notifications, joined with what Shiny recorded when it posted them (the group summary is excluded) |
+| iOS / Mac Catalyst / macOS | The notification center |
+| Windows | The action center history (group `shiny`) joined with Shiny's records; a repeat occurrence without a record reports its `ScheduleDate` |
+| Linux | Only notifications this process showed (the daemon has no list) |
+
 ## Cancelling Notifications
 
 ```csharp
-// Cancel a specific notification
+// Cancel a specific notification (displayed and pending)
 await notifications.Cancel(1);
+
+// Cancel one notification within a scope
+await notifications.Cancel(1, CancelScope.DisplayedOnly); // off the list - a repeating schedule carries on
+await notifications.Cancel(1, CancelScope.Pending);       // stop the schedule - leave it on screen
 
 // Cancel by scope
 await notifications.Cancel(CancelScope.All);            // Everything
 await notifications.Cancel(CancelScope.DisplayedOnly);   // Only displayed notifications
 await notifications.Cancel(CancelScope.Pending);          // Only pending (scheduled/triggered)
+
+// Helpers
+await notifications.Cancel(new[] { 1, 2, 3 });                                          // several ids (scope defaults to All)
+var count = await notifications.Cancel(n => n.Channel == "chat", CancelScope.DisplayedOnly); // by predicate
 ```
+
+The predicate helper looks at the pending and/or delivered notifications (depending on the scope), cancels every
+match and returns how many distinct notifications it cancelled.
 
 ## Badge Management
 
@@ -37876,7 +38502,36 @@ Every package in the [Shiny client repository](https://github.com/shinyorg/shiny
 
 ## v7
 
-### 7.4.0 - TBD
+### 7.5.0 - December 30, 2026
+
+#### Jobs
+User-initiated jobs never ran as a `BGContinuedProcessingTask` on iOS 26+: iOS refused the documented `com.shiny.userjob.*` identifier, which doesn't start with the bundle ID, and Shiny registered its launch handler for the wildcard itself, which iOS also refuses. `IsUserInitiatedSupported` was always `false`, and every job (and every `UserInitiated` HTTP transfer) fell back to about 30 seconds of `BeginBackgroundTask`. **If you use `RunUserInitiated` or `UserInitiated` transfers, replace `com.shiny.userjob.*` with `<your bundle id>.userjob.*` in `BGTaskSchedulerPermittedIdentifiers`**; apps that don't use them have nothing to change, and a leftover old entry is harmless. Shiny now registers a handler for each concrete identifier when it is first submitted, logs a warning naming the right entry when a user-initiated job runs in process because of the Info.plist, and runs the job in process when iOS reports continued processing as unavailable (the simulator, Background App Refresh off) instead of failing it.
+`IUserInitiatedJobContext.IsSystemSupervised` says whether this run is supervised by the OS (iOS 26+ `BGContinuedProcessingTask`, Android 14+ JobScheduler job) or runs in process. It is a default interface member, so existing implementations keep compiling.
+
+#### HTTP Transfers
+`UserInitiated` transfers now get the iOS 26+ system progress UI (see the Jobs fix above - they share its Info.plist entry). Without the `<bundle id>.userjob.*` entry they run as regular transfers, as before, and log a warning naming the entry to add. When iOS reports continued processing unavailable (the simulator, Background App Refresh off), the transfer stays a regular transfer and keeps its Live Activity.
+
+#### Local Notifications
+`INotificationManager` gained `GetDeliveredNotifications()`, `Cancel(id, CancelScope)`, `LaunchResponse` and `OpenSettings(channelId)`, plus a default `GetAccessStatus()` - custom implementations and test fakes must add the four new members.
+`INotificationDelegate` has new default members: `OnReceived` (delivered), `OnDismissed` (swiped away, never routed to `OnEntry`), `OnPresenting` (return a `NotificationPresentation`, or `Hidden` to skip showing it) and `OnAccessChanged` (the user changed access in settings). When each one fires differs by platform - see the docs.
+`GetDeliveredNotifications()` lists what is on screen with its delivery time, `Cancel(id, CancelScope)` clears one from the list while keeping its schedule (or the reverse), and the `Cancel(ids)` / `Cancel(predicate)` helpers cancel several at once.
+`LaunchResponse` is the tap that started the process, so an app can route before its first page. Android reads the launch intent; Apple uses a heuristic (the first response within 5 s of becoming active); Windows and Linux return `null`.
+`GetAccessStatus()` reports each permission (Apple alert/sound/badge/provisional/critical/time-sensitive/CarPlay; Android exact alarms, full-screen intents, Do Not Disturb access and blocked channels), and `OpenSettings(channelId)` opens the system notification settings.
+`IntervalTrigger` repeats monthly (`DayOfMonth`) and yearly (`Month`), and `StartAt` / `EndAt` bound any repeat; `GetNextOccurrence()` returns null once it is finished.
+Repeats iOS can't express natively (an `EndAt`, an anchored interval) are scheduled as individual occurrences (`MaxExpandedOccurrences`, default 16) and topped up whenever the app is active - they stop after those if the app is never opened.
+`GeofenceTrigger.NotifyOnExit` (with `NotifyOnEntry`) fires on leaving a region, and `ExpiresAt` retires the trigger - natively on Android, best effort (the next time the app is active) on iOS.
+New content options on `Notification`: `Subtitle`, `Silent`, `Presentation`, a per-notification `Sound` (ignored on Android, where the channel owns the sound), `ExpiresAfter` (best effort on Apple), `ImageData` and `resource://<name>` images.
+`ChannelAction.Icon` (Android drawable, SF Symbol or `asset:<name>`, Windows image), `TextInputPlaceholder` and `TextInputButtonTitle`, plus Android `ReplyChoices` and `AllowFreeFormInput` for canned replies.
+`AndroidNotification` adds `Progress` (with `UpdateProgress(id, current)`), `FullScreenIntent` (the app declares `USE_FULL_SCREEN_INTENT`), chronometer, `When`, `Colorized`, `InboxLines`, `Visibility`, `Tag`, `OnlyAlertOnce`, `LaunchAppOnTap` and `ShortcutId`.
+`AndroidNotification.AlarmMode` chooses the `AlarmManager` call (inexact through `AlarmClock`), with `WakeDevice` and `MaxDeliveryDelay` for late alarms.
+`StartForeground(notification, serviceType)` / `StopForeground()` keep the app running behind an ongoing notification; the app declares `ShinyNotificationForegroundService` with its service type in the manifest.
+`AndroidChannel` adds `VibrationPattern`, `LightColorResourceName`, `AudioUsage` and `Group` (`AddChannelGroup` / `RemoveChannelGroup` / `GetChannelGroups`), and `RecreateOnChange` recreates the native channel so a changed sound or importance takes effect.
+`AppleNotification` adds `InterruptionLevel` (overrides the channel mapping), `CriticalSoundVolume`, `HideThumbnail` and `ThumbnailClippingRect`.
+`AppleNotification.Subtitle` moved to the base `Notification.Subtitle`. Source compiles unchanged, but assemblies built against the old property must be rebuilt.
+Channel importance was mapped to interruption levels through enum members with the wrong native values, so `Critical` channels were delivered as Active. The mapping now sends the right level.
+A custom channel sound given as a file path was handed to the channel as a `file://` URI the system couldn't read. The file is now served through Shiny's own content provider, with no manifest change.
+
+### 7.4.0 - December 24, 2026
 
 #### Core & Hosting
 `IThermalMonitor` (`services.AddThermalMonitor()`) reports the device's `ThermalState` (`Nominal`, `Fair`, `Serious`, `Critical`) with a `Changed` event, and `IsThrottled()` for backing off optional work - `NSProcessInfo.ThermalState` on iOS, Mac Catalyst, tvOS and macOS, `PowerManager` thermal status on Android 10+, `Unknown` elsewhere
@@ -67649,6 +68304,26 @@ inside. `ThumbCornerRadius` turns the default pill into any other shape.
 
 Source: https://www.shinylib.net/controls/release-notes/
 
+## 3.2.4 - December 30, 2026
+
+ **Docking: the active tab no longer looks cut off.** The active tab's accent bar ran the full width of the tab with square ends, so on a group's first tab the frame's rounded corner curved the bar's left end while its right end stopped square, and the tab, a shade off the strip's colour with no sides, seemed to fade into the strip where it ended. The bar is now inset from the tab's sides by the frame's corner radius and has rounded ends, and the active tab has a thin line down each side (except the first tab's left, where the frame's stroke already is) that meets the strip's bottom rule, so it reads as a closed page. See [Docking](/controls/docking/).
+
+## 3.2.3 - December 30, 2026
+
+ **TreeView: compact rows.** Every piece of space before a row's content can now be set, so a tree can be as tight as a mail app's folder list. `ChevronPadding` is what the chevron's tap target adds to `ChevronSize` (6 by default, as before), `ChevronSpacing` the gap after the chevron and `CheckBoxSpacing` the gap after the multi-select checkbox (both 4). `ChevronSpace` decides which rows keep room for the chevron: `Always` (the default, every row), `WhenSiblingsHaveChildren` (a row that has children or has a sibling that does, so each level still lines up) or `WhenHasChildren` (only rows with children); rows re-evaluate on every expand, lazy load, `Refresh` and `ItemsSource` change. A part a row doesn't have no longer takes a gap with it: on MAUI a root row lost 4 points to its empty indent and a tree without checkboxes another 4 between the chevron and the content, so rows start 4 points further left and, without checkboxes, the content sits 4 points closer to the chevron. On Blazor the gap after a checkbox was 8 pixels and is now `CheckBoxSpacing`. See [TreeView](/controls/treeview/#compact-rows).
+
+## 3.2.2 - December 30, 2026
+
+ **TableView (MAUI): a hidden cell takes its separator with it.** A cell hidden after the table drew it hid itself but left the line under it, so a section whose cells were filtered at run time, such as a long list narrowed by a search, showed a band of lines where the hidden cells had been, and hiding the last cell left a line under the new last one. Separators now follow the cells that show, in place and without a re-render: one between each two shown cells and none after the last, with drag-sort rows too. See [TableView](/controls/tableview/).
+
+ **Tests: TableView's header and footer view, section separator and value text tests pass when run on their own.** They relied on an earlier test having set up a dispatcher.
+
+## 3.2.1 - December 27, 2026
+
+ **ProgressBar and ProgressLine (MAUI): an indeterminate bar no longer freezes the app when animations are off.** With system animations turned off (Remove animations, Battery Saver on some devices, or an animator duration scale of 0), MAUI finishes each sweep at once, so the indeterminate loop never gave the UI thread back and Android reported the app as not responding. The bar now stands still in the middle of the track instead. An indeterminate bar that started before it had a width also starts sweeping once it is laid out, where it could stay invisible. Thanks to [@gsgou](https://github.com/gsgou) ([#88](https://github.com/shinyorg/controls/pull/88)). See [ProgressBar](/controls/progressbar/).
+
+ **BadgeView and SkeletonView (MAUI): no freeze when animations are off.** A pulsing badge and a busy skeleton's shimmer looped the same way, and froze the app the same way, with system animations off. The pulse now stops with the badge at full size, and the skeleton shows its plain placeholders without the sheen.
+
 ## 3.2.0 - December 23, 2026
 
  **MediaElement plays RTSP: IP cameras, NVRs and encoders.** An `rtsp://` or `rtsps://` `Source` now plays like any other. A string in XAML becomes the new `RtspMediaSource`, which also takes `UserName`/`Password` (Basic and Digest), `Transport` (`Auto`, `Tcp`, `Udp`), a no-data `Timeout`, `LowLatency` and `IncludeAudio`. Android plays it with ExoPlayer's RTSP module, Windows with Media Foundation and Linux with GStreamer. AVPlayer has no RTSP, so on iOS, Mac Catalyst and macOS Shiny connects to the camera itself and decodes H.264/H.265 video and AAC/G.711 audio with VideoToolbox and AudioToolbox. A live stream hides the scrubber, duration and speed button; `Pause` then `Play` goes back to live. Not on Blazor, because a browser can't open an RTSP connection. See [RTSP & IP Cameras](/controls/mediaelement/rtsp/).
@@ -80148,6 +80823,7 @@ A hierarchical TreeView for .NET MAUI and Blazor with lazy-loaded branches, conf
 - **Events + Commands (MAUI)** for `ItemSelected`, `ItemExpanded`, `ItemCollapsed`, `LoadFailed`, `ItemDropped`
 - **Programmatic API**: `ExpandAll` / `ExpandAllAsync` / `CollapseAll` / `Expand` / `Collapse` / `SelectAll` / `DeselectAll` / `SetBranchSelected` / `Refresh` / `ReloadAsync`
 - **Indent + guide lines** — configurable `IndentSize`, toggleable `ShowGuideLines`
+- **Compact rows** — every piece of space before the content is configurable, and leaves can give back the chevron's column (`ChevronSpace`)
 - **Drag/drop reorder** — above/below/into drop positions with visual drop indicators; event-only (the control never mutates your data)
 - **Virtualization** — opt in with `IsVirtualized` (MAUI) or `Virtualize` (Blazor) and only the rows in view are built, so tens of thousands of rows stay fast
 - **Blazor keyboard navigation** — arrow keys, Enter, Home/End
@@ -80403,9 +81079,36 @@ var node = Tree.FindNode(item); // locate the wrapper node for any source item
 | `GuideLineColor` | `#E0E0E0` | Color of the guide lines |
 | `ChevronColor` | `Gray` | Color of the default glyph chevron |
 | `ChevronSize` | `16` | Size of the chevron in pixels |
+| `ChevronPadding` | `6` | Added to `ChevronSize` for the chevron's tap target (half each side) |
+| `ChevronSpacing` | `4` | Gap after the chevron, before the checkbox or content |
+| `CheckBoxSpacing` | `4` | Gap after the multi-select checkbox |
+| `ChevronSpace` | `Always` | Which rows keep room for the chevron (see [Compact rows](#compact-rows)) |
 | `SelectedBackgroundColor` | `#E3F2FD` | Background tint of the selected row |
 | `RowBackgroundColor` | `Transparent` | Background of unselected rows |
 | `RowHeight` | `40` | Fixed row height while `IsVirtualized` (see [Virtualization](#virtualization)) |
+
+## Compact rows
+
+Everything before a row's content can be set, so a tree can be as tight as a mail app's folder list: the indent (`IndentSize` per level, nothing on a root row), the chevron's tap target (`ChevronSize + ChevronPadding` square), the gap after it (`ChevronSpacing`), the gap after the multi-select checkbox (`CheckBoxSpacing`) and the row's `RowPadding`. A part a row doesn't have takes no gap with it.
+
+`ChevronSpace` decides which rows keep room for the chevron:
+
+| Value | Rows that keep it |
+|---|---|
+| `Always` (default) | Every row, leaves too, so content lines up by depth across the tree |
+| `WhenSiblingsHaveChildren` | A row that has children or has a sibling that does, so the rows under one parent line up and a level of leaves gives the width back |
+| `WhenHasChildren` | Only rows that have children; a leaf's content starts right after its indent |
+
+"Has children" is the same answer that draws the chevron (`HasChildrenSelector`, a `ChildrenLoader`, or `ChildrenSelector` returning items). Rows re-evaluate whenever the tree rebuilds: an expand or lazy load, `Refresh`, a new or changed `ItemsSource`, or a new `HasChildrenSelector`.
+
+```xml
+<shiny:TreeView ChevronSpace="WhenSiblingsHaveChildren"
+                IndentSize="14"
+                ChevronSize="12"
+                ChevronPadding="2"
+                ChevronSpacing="2"
+                RowPadding="4,4" />
+```
 
 ## Next Steps
 
@@ -80646,6 +81349,10 @@ The Blazor TreeView is focusable (`tabindex="0"`) and supports:
 | `ShowSelectionCheckBoxes` | `bool` | `true` | Checkbox on every row while in `Multiple` mode |
 | `IndentSize` | `double` | `20` | Pixels of indent per depth level |
 | `ChevronSize` | `double` | `14` | Pixels |
+| `ChevronPadding` | `double` | `6` | Added to `ChevronSize` for the chevron's click target (half each side) |
+| `ChevronSpacing` | `double` | `4` | Gap after the chevron, before the checkbox or content |
+| `CheckBoxSpacing` | `double` | `4` | Gap after the multi-select checkbox |
+| `ChevronSpace` | `BlazorTreeChevronSpace` | `Always` | Which rows keep room for the chevron: `Always`, `WhenSiblingsHaveChildren` (a row or a sibling has children), `WhenHasChildren`. See [Compact rows](/controls/treeview/#compact-rows) |
 | `ChevronColor` | `string` | `"#666"` | CSS color used for glyph fallbacks |
 | `ShowGuideLines` | `bool` | `false` | Vertical connector lines |
 | `EnableDragDrop` | `bool` | `false` | Enables native HTML5 drag/drop (via JS interop) with the `ItemDropped` event |
@@ -127627,6 +128334,48 @@ returns. The `DialogResult<T>` you get back was captured when the ViewModel rais
 unaffected — but don't hold on to the ViewModel instance after the await.
 :::
 
+### Pushed pages that return a result
+
+The same `IDialogAware<T>` ViewModel can be **pushed** as an ordinary page — "pick a customer, then
+come back" — and awaited with `NavigateForResult`. The generator emits `NavigateTo{Route}ForResult`
+next to `Show{Route}Dialog` for every dialog-aware route with a registered route:
+
+```csharp
+var result = await navigator.NavigateToPickColorForResult(preset: "Blue");
+if (result.TryGetValue(out var colour))
+    this.Selected = colour;
+
+// the underlying method
+var result = await navigator.NavigateForResult<PickColorViewModel, string>(x => x.Preset = "Blue");
+```
+
+| Outcome | Result |
+|:--------|:-------|
+| ViewModel raised `Completed` | The page (and anything pushed above it) is popped, then `IsCancelled == false` with `Value` set |
+| ViewModel raised `Cancelled` | The page is popped, then `IsCancelled == true` |
+| The page left the stack another way (back button, back gesture, pop to root) | `IsCancelled == true` |
+| An `INavigationInterceptor` refused the push | `IsCancelled == true` |
+| The `CancellationToken` you passed fired | The page is popped, then `OperationCanceledException` |
+
+- The page pops itself, so the ViewModel only raises the event — calling `GoBack()` as well would pop
+  the page underneath too.
+- A result raised while the page is still appearing (from `OnAppearing` or `OnInitialize`) is popped
+  once the push has finished, and a result raised during `configure` never pushes the page at all.
+- Switching to another tab leaves the page where it is, so the `await` stays pending until the user
+  comes back and finishes.
+- A modal presentation (`Shell.PresentationMode="Modal"`) works the same way.
+
+Unlike a dialog, a pushed result page *is* navigation: it goes through the interceptors (pass
+`bypassInterceptors: true` to skip them), raises `Navigating` / `Navigated`, and gets the normal page
+lifecycle. Popping it once it has produced its result bypasses the interceptors — a guard on back
+navigation is not there to stop a page handing its answer back.
+
+:::caution
+The route must be registered. A `ShellContent` declared in AppShell XAML (`registerRoute: false`)
+cannot be pushed, so no `…ForResult` method is generated for it and calling `NavigateForResult` for it
+throws. Use `ShowDialog` for those.
+:::
+
 ### Changing how dialogs appear
 
 *How* a dialog appears is decided by the registered `IDialogPresenter`. The ViewModel, the
@@ -128177,6 +128926,50 @@ Source: https://www.shinylib.net/mauishell/lifecycle/
 
 Shiny Shell provides lifecycle management for your ViewModels by implementing simple interfaces. These work similarly to [Prism Library](https://prismlibrary.com) — implement the interface and the behavior is automatic.
 
+## IPageInitialize
+
+The hook for "load my data". `OnAppearing` is synchronous and fires every time the page comes back
+into view — returning from a pushed page, switching back to a tab. `OnInitialize` is asynchronous and
+runs **once per ViewModel instance**.
+
+```csharp
+[ShellMap<OrderPage>]
+public partial class OrderViewModel(IOrderService orders) : ObservableObject, IPageInitialize
+{
+    [ShellProperty] public int OrderId { get; set; }
+    [ObservableProperty] Order? order;
+    [ObservableProperty] bool isBusy;
+
+    public async Task OnInitialize(CancellationToken cancellationToken)
+    {
+        this.IsBusy = true;
+        try
+        {
+            this.Order = await orders.Get(this.OrderId, cancellationToken);
+        }
+        finally
+        {
+            this.IsBusy = false;
+        }
+    }
+}
+```
+
+| | |
+|:--|:--|
+| When | The first time the page appears — after the ViewModel is bound and its `[ShellProperty]` values are set, immediately before the first `OnAppearing` |
+| How often | Once per ViewModel instance. Coming back to the page does not run it again |
+| Cancellation | The token is cancelled when the page leaves the navigation stack before the load finishes, just before the ViewModel is disposed. Not logged — it is expected |
+| Re-used instances | A load that was cancelled runs again the next time the same instance (a singleton, a pinned ViewModel) is shown. One that completed, or threw, does not |
+| Errors | Logged, never rethrown — navigation does not wait for the load, so there is nobody to throw to |
+| Dialogs | Runs for [ViewModel dialogs](/mauishell/dialogs#viewmodel-dialogs) under every presenter (modal page, popup, overlay), before the dialog's first `OnAppearing`; cancelled when the dialog closes |
+
+:::note
+Only a page's **own** ViewModel is initialized. A page with no ViewModel inherits its parent's
+BindingContext (the Shell's, a `TabbedPage`'s); that ViewModel belongs to the parent, so the child
+page neither starts its load nor cancels or disposes it when it leaves.
+:::
+
 ## IPageLifecycleAware
 
 Notifies your ViewModel when the page becomes visible or hidden.
@@ -128231,6 +129024,26 @@ screen shortcuts) does not consult it, and never has. It is asked before the
 [navigation interceptors](/mauishell/interceptors), which is where an app-wide rule — or one that
 must also cover programmatic navigation — belongs.
 :::
+
+### Android back gestures
+
+`CanNavigate` is asked for the Android back button and the back **gesture** alike, including Android
+13+ predictive back. MAUI 11 routes the gesture to Shell whenever there is something in the app to go
+back to — a pushed page, an open modal, an open flyout — and Shiny asks the guard while Shell waits.
+
+At a tab's **root page** there is nothing to go back to, so Android handles the gesture itself (with
+its back-to-home animation) and the app goes to the background without asking — just as the hardware
+back button always did there. To ask at the root as well, override `OnBackButtonPressed` on that
+page; MAUI then takes the gesture:
+
+```csharp
+protected override bool OnBackButtonPressed()
+{
+    // true = handled here and the app stays; decide asynchronously, then leave yourself
+    _ = this.ConfirmExit();
+    return true;
+}
+```
 
 ## INavigationAware
 
@@ -128813,6 +129626,103 @@ The recommended approach is to use `[ShellProperty]` with the source-generated n
 
 ---
 
+# Shell | Notification Taps
+
+Source: https://www.shinylib.net/mauishell/notifications/
+
+> Navigate to the right page when the user taps a push or local notification, cold start included
+
+A tapped push or local notification should land the user on the page it is about — including when the
+tap is what launched the app. `INotificationNavigator` does that from the notification's payload. It
+is always registered and library neutral: call it from whatever owns the tap.
+
+```csharp
+// Shiny.Push
+public class MyPushDelegate(INotificationNavigator navigator) : IPushDelegate
+{
+    public Task OnEntry(PushNotification notification) => navigator.Handle(notification.Data);
+}
+
+// Shiny.Notifications
+public class MyNotificationDelegate(INotificationNavigator navigator) : INotificationDelegate
+{
+    public Task OnEntry(NotificationResponse response) => navigator.Handle(response.Notification.Payload);
+}
+```
+
+## Where to go
+
+The payload says where to go in one of two ways.
+
+| Payload | Example | Resolved through |
+|:--------|:--------|:-----------------|
+| `link` | `{ "link": "product/42?tab=reviews" }` or a full `myapp://` / `https://` URL | The [App Links](/mauishell/applinks) templates, exactly like an inbound deep link |
+| `route` + values | `{ "route": "order", "orderId": "42", "tab": "lines" }` | The route name; every other key is matched to a `[ShellProperty]` by name (case-insensitive) and converted by the binder the generator emits for each route |
+
+```csharp
+[ShellMap<OrderPage>("order")]
+public partial class OrderViewModel : ObservableObject
+{
+    [ShellProperty] public int OrderId { get; set; }                 // "42" -> 42
+    [ShellProperty(required: false)] public string? Tab { get; set; }
+}
+```
+
+A `route` may be spelled `order`, `/order` or as its Shell path `//main/order` — only the last segment
+is used. When a payload has both keys, `link` wins.
+
+## Behavior
+
+- **Cold start** — a tap that launches the app is held until the first page appears, then navigated,
+  pushed onto `AppLinkOptions.DefaultRoot` when that is set (`UseAppLinks(o => o.DefaultRoot = "//home")`
+  — it applies even with no link templates declared). A second tap before the app is up replaces the
+  first. `Handle` is safe to call from any thread.
+- **Push or reset** follows the route's declaration, as for app links: a `ShellContent` route
+  (`registerRoute: false`) is selected, a registered route is pushed.
+- **Interceptors and observers** see it like any other navigation, with `NavigationSource.Notification`.
+- The same tap delivered twice (some platforms do) navigates once.
+
+`Handle` returns an `AppLinkResult`:
+
+| Result | When |
+|:-------|:-----|
+| `Navigated` | It navigated (or queued the cold-start tap) |
+| `Blocked` | An interceptor refused the navigation |
+| `Unhandled` | No `link` or `route` key, an unknown route or link, or a required value missing or unconvertible |
+
+`CanHandle(payload)` answers the same question without navigating.
+
+## Configuring
+
+Change the payload keys:
+
+```csharp
+builder.UseShinyShell(x => x
+    .AddGeneratedMaps()
+    .UseNotificationNavigation(o =>
+    {
+        o.LinkKey = "url";
+        o.RouteKey = "screen";
+    })
+);
+```
+
+Routes mapped by hand with `Add<TPage, TViewModel>()` get no generated binder. Register one, or the
+route is navigated without its values:
+
+```csharp
+x.AddRouteBinder<OrderViewModel>((vm, values) =>
+{
+    if (!values.TryGetValue("orderId", out var id) || !int.TryParse(id, out var orderId))
+        return false; // Unhandled
+
+    vm.OrderId = orderId;
+    return true;
+});
+```
+
+---
+
 # Shell | Observing Navigation
 
 Source: https://www.shinylib.net/mauishell/observers/
@@ -129012,18 +129922,156 @@ If you run `NavigationInterceptorPipeline` yourself, the `NavigationInterception
 says who decided: `CancelledBy` is the interceptor that cancelled, and `Redirects` is the redirect
 chain.
 
+## Telemetry: OpenTelemetry spans and metrics
+
+For traces and metrics in OpenTelemetry, Aspire or Application Insights you don't need to write an
+observer. `AddNavigationTelemetry()` registers a built-in one:
+
+```csharp
+builder.UseShinyShell(x => x
+    .AddGeneratedMaps()
+    .AddNavigationTelemetry()
+);
+
+builder.Services.AddOpenTelemetry()
+    .WithTracing(t => t.AddSource(NavigationTelemetry.ActivitySourceName))
+    .WithMetrics(m => m.AddMeter(NavigationTelemetry.MeterName));
+```
+
+It records on the `Shiny.Maui.Shell` `ActivitySource` and `Meter`:
+
+| Signal | Name | Tags |
+|:-------|:-----|:-----|
+| Span per navigation | `navigate {route}` | `shiny.navigation.route` · `.source` · `.type` · `.direction` · `.outcome` · `.uri` · `.from` · `.shell_source` · `.redirects` · `.cancelled_by`; error status and an exception event on failure |
+| Span per `ShowDialog` | `dialog {ViewModel}` | `shiny.dialog.viewmodel` · `shiny.dialog.outcome` |
+| Histogram (seconds) | `shiny.navigation.duration` | route · source · type · outcome |
+| Histogram (seconds) | `shiny.dialog.duration` | viewmodel · outcome |
+
+- No OpenTelemetry package is needed by the library: it uses `System.Diagnostics` only, and records
+  nothing until a listener subscribes.
+- Routes are recorded without query strings or parameter values, so metric cardinality stays low and
+  values never leave the device.
+- Spans are root spans, back-dated to when the navigation started, and never become `Activity.Current`
+  — the navigation's own async work is not parented under them.
+- The names are constants on `NavigationTelemetry`. Calling `AddNavigationTelemetry()` twice registers
+  it once.
+
 ## Behavior notes
 
 - With no observer registered, nothing changes. Shiny does no observer work at all.
+- `NavigationSource.Notification` marks navigation started by a [notification tap](/mauishell/notifications).
 - `ShinyShellNavigator`'s constructor gained `NavigationObservers` and `DialogObservers` parameters.
   This only matters if you construct it by hand, for example in a test. Apps that use
   `UseShinyShell` are unaffected.
 
 ---
 
+# Shell | Privacy Screen
+
+Source: https://www.shinylib.net/mauishell/privacy/
+
+> Hide the app's content in the app switcher when it leaves the foreground, like a banking app
+
+Banking apps hide their content when they leave the foreground, so the app switcher — and anyone
+glancing at it — never shows the last screen. One call does the same:
+
+```csharp
+builder.UseShinyShell(x => x
+    .AddGeneratedMaps()
+    .UsePrivacyScreen(o =>
+    {
+        o.BackgroundColor = Color.FromArgb("#512BD4");
+        o.Image = "logo.png";
+    })
+);
+```
+
+## Options
+
+| Option | Default | |
+|:-------|:--------|:--|
+| `Enabled` | `true` | Whether it starts on |
+| `Style` | `Solid` | `Solid`, or `Blur` — a system blur of the screen underneath. iOS only; Android falls back to solid |
+| `BackgroundColor` | system background | The overlay colour. Follows light/dark mode when unset |
+| `Image` | none | Centred on the overlay. A `MauiImage` name — `.svg` sources are referenced as `.png` |
+| `Content` | none | A fully custom MAUI view, built each time the overlay shows — return a new one every call |
+| `BlockScreenshots` | `false` | Android only: also block screenshots and screen recording (`FLAG_SECURE`) while enabled |
+
+```csharp
+.UsePrivacyScreen(o =>
+{
+    o.Style = PrivacyScreenStyle.Blur;
+    o.Content = () => new VerticalStackLayout
+    {
+        VerticalOptions = LayoutOptions.Center,
+        Children = { new Image { Source = "logo.png" }, new Label { Text = "Locked" } }
+    };
+    o.BlockScreenshots = true;
+})
+```
+
+## Turning it on and off
+
+Inject `IPrivacyScreen` to change it while the app runs — for example, only once the user has signed in:
+
+```csharp
+builder.UseShinyShell(x => x.UsePrivacyScreen(o => o.Enabled = false));
+
+public class LoginViewModel(IPrivacyScreen privacy)
+{
+    void SignedIn() => privacy.IsEnabled = true;
+}
+```
+
+`BlockScreenshots` can be changed the same way, for example only while a page showing card details is open:
+
+```csharp
+public class CardDetailsViewModel(IPrivacyScreen privacy) : IPageLifecycleAware
+{
+    public void OnAppearing() => privacy.BlockScreenshots = true;
+    public void OnDisappearing() => privacy.BlockScreenshots = false;
+}
+```
+
+Turning it off lifts an overlay that is up right now. `IsShowing` says whether one is, and
+`IsSupported` whether the platform does anything at all.
+
+## Platforms
+
+| Platform | Behaviour |
+|:---------|:----------|
+| iOS | The overlay covers the app as soon as it stops being active — the app switcher, Control Center, Notification Center, an incoming call — and is removed when it becomes active again. With several windows (iPad), each scene is covered and uncovered on its own, so backgrounding one window never covers another that is still in use |
+| Android 13+ | The Recents screenshot is turned off, so the card is blank. No overlay is needed, and the app is never covered while it is still visible — a permission prompt, multi-window |
+| Android 12 and earlier | An overlay is added when the activity pauses. Best effort — some launchers take their screenshot first, and an in-app activity (a picker, a permission prompt) pauses it too. Set `BlockScreenshots` for a guarantee |
+| Mac Catalyst, macOS, Windows | Not supported (`IsSupported` is false) — a desktop window resigns active whenever another window takes focus |
+
+:::caution[Android: the live tile]
+Swiping straight from the app into Overview shows the app's **live** window for a moment — Android
+has not paused the activity yet, so there is no screenshot to suppress and no lifecycle event to cover
+it on. The card is blank once the app has actually left the foreground. To blank the live tile too,
+set `BlockScreenshots = true` (`FLAG_SECURE`), which also blocks screenshots and screen recording.
+:::
+
+---
+
 # Shell Releases
 
 Source: https://www.shinylib.net/mauishell/release-notes/
+
+### v8.1.0 - TBD
+
+**`IPageInitialize`: load data once, asynchronously.** `Task OnInitialize(CancellationToken)` runs the first time a ViewModel's page appears, after its `[ShellProperty]` values are set and before the first `OnAppearing`, and never again for that instance. The token is cancelled if the page leaves the stack before the load finishes, and a cancelled load runs again if the same instance (a singleton, a pinned ViewModel) is shown again. ViewModel dialogs get it under every presenter. Exceptions are logged, never rethrown. See [IPageInitialize](/mauishell/lifecycle#ipageinitialize).
+**Pushed pages that return a result: `NavigateForResult`.** An `IDialogAware<T>` ViewModel can now be pushed as a normal page and awaited: `await navigator.NavigateToPickColorForResult(preset: "Blue")`, generated for every dialog-aware route with a registered route. The page pops itself, along with anything above it, when the ViewModel raises `Completed` or `Cancelled`. Backing out, or an interceptor refusing the push, returns `IsCancelled`. Modal presentation works too. See [Pushed pages that return a result](/mauishell/dialogs#pushed-pages-that-return-a-result).
+**Notification taps: `INotificationNavigator`.** `Handle(payload)` navigates from a tapped notification's data. A `link` is resolved through the app link templates; a `route` plus values is bound onto `[ShellProperty]`s by a binder the generator emits for each route. A cold-start tap is held until the first page appears. Works with Shiny.Push, Shiny.Notifications or any other library. See [Notification Taps](/mauishell/notifications).
+**Privacy screen: `UsePrivacyScreen()`.** Hides the app's content in the app switcher, the way banking apps do. You can choose a solid colour, a blur (iOS), your logo or a custom view, and turn on optional Android screenshot blocking (`FLAG_SECURE`). `IPrivacyScreen.IsEnabled` and `IPrivacyScreen.BlockScreenshots` toggle it at runtime. On iOS each scene is covered while it is inactive; on Android 13+ the Recents screenshot is turned off. See [Privacy Screen](/mauishell/privacy).
+**OpenTelemetry tracing and metrics: `AddNavigationTelemetry()`.** A built-in observer records a span per navigation and per `ShowDialog`, plus `shiny.navigation.duration` and `shiny.dialog.duration` histograms, on the `Shiny.Maui.Shell` `ActivitySource` and `Meter`. It needs no OpenTelemetry package and records no query strings or parameter values. See [Telemetry](/mauishell/observers#telemetry-opentelemetry-spans-and-metrics).
+**Navigation analyzers.** **SHINY013** suggests the generated method over a string route, **SHINY014** warns when a route name is declared nowhere, and **SHINY015** warns when a typed navigation never sets a required `[ShellProperty]`. They stay silent whenever they cannot see the whole picture: runtime routes, feature-module projects, helper methods. See [Navigation analyzers](/mauishell/sourcegen#navigation-analyzers).
+**`NavigationSource.Notification`.** Observers and telemetry can tell navigation started by a notification tap apart from other sources.
+**A `[ShellProperty]` named after a C# keyword, or after a generated parameter, no longer breaks the build.** A property such as `Ref` or `Class` became the parameter `ref` / `class` in the generated `NavigateTo…`, `Show…Dialog` and builder methods, which does not compile. It is now escaped (`@ref`). A property whose parameter would repeat one the generated method already has — `CancellationToken`, `BypassInterceptors`, `RelativeNavigation`, `Navigator`, `Args`, or `X` (the configure lambda's `x`) — is now given a `Value` suffix (`cancellationTokenValue`) instead of a duplicate declaration.
+**A page without its own ViewModel no longer disposes its parent's.** A page that inherited its BindingContext (from the Shell, or a `TabbedPage`) disposed that ViewModel when it was popped, even though the parent was still showing it. Only a ViewModel set on the page itself is disposed now.
+**`UseAppLinks(o => o.DefaultRoot = ...)` applies to app shortcuts without any link templates.** An app with shortcuts but no `appLinks` templates ignored the configured options and launched a cold-start shortcut with no back stack. Notification taps share the same options.
+**Docs: Android predictive back.** `INavigationConfirmation` is asked for the back gesture, predictive back included, whenever there is a page to go back to. At a tab's root page the gesture leaves the app without asking, as the hardware back button always did there. See [Android back gestures](/mauishell/lifecycle#android-back-gestures).
+**`ShinyShellNavigator`'s constructor gained a `PageInitializer` parameter.** The v8.0 constructor is kept, so code that constructs the navigator by hand (tests) still compiles. `UseShinyShell` wires it up as before.
 
 ### v8.0.1 - November 24, 2026
 
@@ -129750,6 +130798,16 @@ var result = await navigator.ShowPickColorDialog(preset: "Violet");
 
 These wrappers exist because C# cannot infer a type argument from a constraint — calling `INavigator.ShowDialog<TViewModel, T>` directly always requires *both* type arguments spelled out. The generated method closes both of them and surfaces `[ShellProperty]` values as parameters, in the same required-then-optional order as `NavigateTo{Route}`.
 
+For a dialog-aware route that is registered (not a `ShellContent`), a pushed counterpart is emitted alongside — see [Pushed pages that return a result](/mauishell/dialogs#pushed-pages-that-return-a-result):
+
+```csharp
+public static Task<DialogResult<string>> NavigateToPickColorForResult(this INavigator navigator,
+    string? preset = null,
+    bool bypassInterceptors = false,
+    CancellationToken cancellationToken = default)
+    => navigator.NavigateForResult<PickColorViewModel, string>(x => { if (preset is not null) x.Preset = preset; }, bypassInterceptors, cancellationToken);
+```
+
 Dialog methods are deliberately excluded from the AI tool surface — an AI agent should be driving navigation, not blocking on a modal awaiting human input.
 
 ### AiExtensions.g.cs
@@ -129784,6 +130842,30 @@ Each `GeneratedRouteParameter` contains:
 All `[ShellProperty]` properties are included in the parameters array, even those without descriptions.
 
 When AI extensions are enabled (`ShinyMauiShell_GenerateAiExtensions=true`), the generator also produces `GetAiToolApplicableGeneratedRoutes()`, `NavigateToRoute()`, `GetAiTools()`, and `AiRoutePrompt` for AI integration. `NavigateToRoute` automatically converts string values from the AI to the target property type — `int`, `bool`, `double`, enums (case-insensitive), `DateTime`, `Guid`, and more. See [AI Integration](/mauishell/ai/) for details.
+
+## Navigation analyzers
+
+An analyzer ships with the source generator and checks navigation calls at build time.
+
+| Diagnostic | Severity | Meaning |
+|:-----------|:---------|:--------|
+| **SHINY013** | Info | `NavigateTo("Detail")` / `builder.Add("Detail")` names a route that has a generated method — use `NavigateToDetail(...)` / `AddDetail(...)` so the route and its parameters are compiler-checked |
+| **SHINY014** | Warning | A string route names something that is not on any `[ShellMap]`, not mapped with `Add<TPage, TViewModel>()`, not registered with `Routing.RegisterRoute` / `Routing.SetRoute`, not set with `Route = "..."` on a Shell item in C#, and not declared in Shell XAML |
+| **SHINY015** | Warning | `NavigateTo<T>()`, `NavigateForResult<T, R>()`, `ShowDialog<T, R>()` or `builder.Add<T>()` never sets a required `[ShellProperty]` of `T` in its `configure` lambda |
+
+They err on the side of saying nothing:
+
+- **SHINY014** stays quiet altogether whenever a route could exist that it cannot see: the project's
+  XAML is not visible to it (MAUI projects pass it by default), a route is computed at runtime (a
+  variable passed to `RegisterRoute`, `Add<,>` or `Route`, or a XAML markup extension), or the project
+  references another project that uses Shiny MAUI Shell — a feature module, which may register its
+  routes in code.
+- **SHINY015** stays quiet when `configure` is not an inline lambda, when the lambda hands the
+  ViewModel to a method (which could set anything), or when `args` are passed to a ViewModel that
+  implements `IQueryAttributable`. Deconstruction (`(x.Id, x.Name) = ...`) counts as setting.
+- **SHINY013** is not reported when `ShinyMauiShell_GenerateNavExtensions` is `false`.
+
+Silence one the usual way — `#pragma warning disable SHINY014` or `$(NoWarn);SHINY013`.
 
 ## Configuring Source Generation
 
@@ -129974,7 +131056,7 @@ Inspired by [MediatR](https://github.com/jbogard/mediatr), Shiny Mediator drops 
 - **AOT & trimming ready** — ahead-of-time compilation and trimming support
 - **Source generated** — registrations wired up automatically, no assembly scanning
 - **Lightweight** — no external dependencies
-- **Telemetry & observability** — built-in via `Microsoft.Extensions.Diagnostics`
+- **[Telemetry & observability](/mediator/middleware/telemetry)** — metrics (`IMeterFactory`) and traces (`ActivitySource`) via `Microsoft.Extensions.Diagnostics`, ready for OpenTelemetry
 - **Easy to unit test**
 - **[MAUI](/mediator/extensions/maui), [Blazor](/mediator/extensions/blazor), & [Uno Platform](/mediator/extensions/unoplatform)** — ViewModels and pages implement `IEventHandler` without DI registration; includes app-specific middleware for caching, offline, and more
 - **[ASP.NET Core](/mediator/extensions/aspnet)** — Map contracts directly to HTTP endpoints
@@ -130469,7 +131551,7 @@ Some examples of what the context gives you:
 | `ClearHeaders()` | Clear all headers |
 | `TryGetValue<T>(string key)` | Retrieve and cast a header value, or `null` |
 | `CreateChild(object? newMessage, bool newScope)` | Create a child context, optionally with a new service scope |
-| `StartActivity(string activityName)` | Start a tracing activity |
+| `StartActivity(string activityName)` | Start a child span of the context's `Activity` on the `shiny.mediator` source (dispose it to end the span). See [Telemetry](/mediator/middleware/telemetry) |
 
 ## How to Use
 
@@ -133140,6 +134222,11 @@ Below is an example of essentially every configuration option we have available.
                 "ErrorThresholdMilliseconds": 5000
             }
         },
+        "Telemetry": {
+            "My.Contracts.HealthCheckRequest": {
+                "Enabled": false
+            }
+        },
         "Offline": {
             "Sample.Handlers.OfflineRequestHandler": {
                 "AvailableAcrossSessions": true
@@ -134344,6 +135431,127 @@ You can only have one command scheduler registered
 
 ---
 
+# Telemetry
+
+Source: https://www.shinylib.net/mediator/middleware/telemetry/
+
+:::note
+Telemetry middleware is applied to [Requests](/mediator/requests), [Commands](/mediator/commands), [Events](/mediator/events) and [Streams](/mediator/streams)
+:::
+
+The telemetry middleware records **metrics** and **traces** for every mediator execution with the in-box .NET diagnostics APIs:
+a `System.Diagnostics.Metrics.Meter` created through `IMeterFactory` (`Microsoft.Extensions.Diagnostics`), and spans on the mediator's
+`ActivitySource`. Nothing else to install: it ships in the core `Shiny.Mediator` package, and it works with OpenTelemetry, .NET Aspire,
+`dotnet-counters`, or any `MeterListener` / `ActivityListener`. It is trim and Native AOT safe.
+
+## Setup
+
+```csharp
+services.AddShinyMediator(cfg => cfg.AddTelemetry());
+```
+
+`AddTelemetry()` registers `IMeterFactory` (`services.AddMetrics()`) if your host hasn't already. Then subscribe to the meter and the activity
+source. Both are named `shiny.mediator`:
+
+```csharp
+builder.Services
+    .AddOpenTelemetry()
+    .WithMetrics(metrics => metrics.AddMeter(MediatorTelemetry.MeterName))
+    .WithTracing(tracing => tracing.AddSource(MediatorActivitySource.Name));
+```
+
+The middleware runs first in the pipeline (`[MiddlewareOrder(-1000)]`), so a measurement covers every other middleware and the handler.
+
+## Metrics
+
+Durations are in seconds, following the OpenTelemetry semantic conventions, with the same bucket boundaries as `http.server.request.duration`.
+
+| Instrument | Type | Unit | Description |
+|------------|------|------|-------------|
+| `shiny.mediator.request.duration` | Histogram | `s` | Duration of request executions |
+| `shiny.mediator.request.executions` | Counter | `{execution}` | Request executions |
+| `shiny.mediator.request.failures` | Counter | `{execution}` | Request executions that threw |
+| `shiny.mediator.command.duration` / `.executions` / `.failures` | | | The same, for commands |
+| `shiny.mediator.event.duration` / `.executions` / `.failures` | | | The same, for event handlers - an event with three handlers records three measurements |
+| `shiny.mediator.stream.duration` / `.executions` / `.failures` | | | The same, for stream requests - from the first `MoveNextAsync` until the stream ends, throws, or the consumer stops |
+| `shiny.mediator.stream.items` | Counter | `{item}` | Items yielded by stream requests |
+
+Every measurement is tagged with:
+
+| Tag | Value |
+|-----|-------|
+| `shiny.mediator.contract` | Full type name of the contract, e.g. `MyApp.Contracts.GetUserRequest` |
+| `shiny.mediator.handler` | Full type name of the handler that ran it |
+| `error.type` | Full type name of the exception, only when the execution threw |
+
+Contract and handler names come from your own types, so the tag cardinality stays bounded.
+
+## Traces
+
+Each execution gets a span named `{operation} {Contract}`, e.g. `request GetUserRequest`, `command SaveUserCommand`, `event UserChanged` or
+`stream TickerRequest`, with these tags:
+
+| Tag | Value |
+|-----|-------|
+| `shiny.mediator.operation` | `request`, `command`, `event` or `stream` |
+| `shiny.mediator.contract` | Full type name of the contract |
+| `shiny.mediator.handler` | Full type name of the handler |
+| `shiny.mediator.context_id` | `IMediatorContext.Id` of the execution |
+| `error.type` | Full type name of the exception, when it threw |
+
+When a handler throws, the exception is added to the span as an `exception` event and the status is set to `Error` with the exception message.
+
+`IMediator` already starts an activity on `shiny.mediator` for every `Request`, `Send` and `Publish`, so the middleware doesn't add a second
+span for the same call: it names and tags that one. A nested call made through the context (`context.Request(...)`, `context.Send(...)`) gets a
+child span of the call that made it, and each event handler gets its own span under the publish span:
+
+```text
+Publish                              <- IMediator.Publish
+├── event UserChanged   (handler A)
+└── event UserChanged   (handler B)
+    └── command SendEmailCommand     <- context.Send(...) inside handler B
+```
+
+:::tip
+Without `AddTelemetry()` the root `Request` / `Send` / `Publish` spans are still emitted to anyone listening to `shiny.mediator`; the middleware
+adds the names, tags, error status, per-handler spans and metrics.
+:::
+
+## Opting Out
+
+Telemetry is on for every contract once `AddTelemetry()` is called. To turn it off for a contract, a handler or a namespace, use configuration:
+
+```json
+{
+    "Mediator": {
+        "Telemetry": {
+            "MyApp.Contracts.HealthCheckRequest": {
+                "Enabled": false
+            },
+            "MyApp.Chatty.*": {
+                "Enabled": false
+            }
+        }
+    }
+}
+```
+
+Or put `[NoTelemetry]` on the handler method (the handler class must be `partial`):
+
+```csharp
+public partial class HealthCheckHandler : IRequestHandler<HealthCheckRequest, bool>
+{
+    [NoTelemetry]
+    public Task<bool> Handle(HealthCheckRequest request, IMediatorContext context, CancellationToken cancellationToken)
+        => Task.FromResult(true);
+}
+```
+
+A matching configuration section wins over the attribute, so `"Enabled": true` turns telemetry back on for a handler marked `[NoTelemetry]`.
+Configuration is looked up in the [usual order](/mediator/middleware/#configuration): contract type, handler type, contract namespace, handler namespace, `*`.
+
+---
+
 # Event Throttle
 
 Source: https://www.shinylib.net/mediator/middleware/throttle/
@@ -134572,6 +135780,11 @@ if (!result.IsValid)
 # Mediator Releases
 
 Source: https://www.shinylib.net/mediator/release-notes/
+
+## 7.1.0 - December 30, 2026
+**Telemetry middleware: metrics and traces for every request, command, event and stream.** `cfg.AddTelemetry()` records `shiny.mediator.{request|command|event|stream}.duration` histograms (seconds), `.executions` and `.failures` counters, and `shiny.mediator.stream.items`, tagged with `shiny.mediator.contract`, `shiny.mediator.handler` and `error.type`, on a `shiny.mediator` meter created through `IMeterFactory`. Each execution also gets a span on the existing `shiny.mediator` `ActivitySource`: the root `Request`/`Send`/`Publish` span is named (`request GetUserRequest`) and tagged rather than duplicated, nested calls and each event handler get child spans, and failures record the exception and set the `Error` status. It ships in the core package, is AOT/trim safe, and works with OpenTelemetry (`AddMeter(MediatorTelemetry.MeterName)`, `AddSource(MediatorActivitySource.Name)`). Turn it off per contract, handler or namespace with `Mediator:Telemetry` configuration (`"Enabled": false`) or `[NoTelemetry]` on the handler method. See [Telemetry](/mediator/middleware/telemetry).
+**Mediator spans now last the whole call.** The executors wrapped each middleware and handler call in `context.StartActivity(...)`, which handed back the call's own root activity instead of a child, so disposing it stopped the root `Request`/`Send`/`Publish` span as soon as the first middleware or handler returned its task. Traces showed spans far shorter than the call, and the rest of the work ran with no current activity. `IMediatorContext.StartActivity` now starts a real child span on `MediatorActivitySource.Value`, and the executors no longer emit the empty per-step spans.
+**Handlers that return a primitive work with offline storage, caching and other serialized paths.** A request returning `int`, `string`, `Guid`, `DateTimeOffset` or another primitive or common BCL value type threw `NoMetadataForType` from `[OfflineAvailable]` (and anywhere else the result went through the strict `Shiny.Json` chain), because nothing registered JSON metadata for those types. Core now registers a built-in `PrimitivesJsonResolver` covering them and their nullable forms, AOT/trim safe, with nothing to opt into.
 
 ## 7.0.0 - December 10, 2026
 **.NET 11.** `Shiny.Mediator.Maui` and `Shiny.Mediator.Blazor` now target `net11.0` only and build against MAUI 11 (`Microsoft.Maui.Controls` 11.0.10) and Blazor 11. Every other package ships `net10.0` and `net11.0` builds. Dependencies move to their latest stable releases: Microsoft.Extensions 11, Shiny.Extensions.DependencyInjection / Serialization 6, Sentry 7, Avalonia 12.2, Uno.Sdk 7 and FluentValidation 12.2. `Shiny.Mediator.AppFunctions` uses Shiny.AppFunctions 7 on `net11.0` and 6.6 on `net10.0`.
@@ -142305,7 +143518,7 @@ Initial Public Release
 
 Source: https://www.shinylib.net/serialization/
 
-Centralize every `JsonSerializerContext` in your app behind a single AOT-safe `ISerializer`. Decorate a context with `[ShinyJsonContext]` and the source generator auto-registers it. Decorate an element type with `[ShinyJsonInclude]` and `List<T>`, `T[]`, `IEnumerable<T>` and friends round-trip without reflection — even when the element carries an inline `[JsonConverter]`.
+Centralize every `JsonSerializerContext` in your app behind a single AOT-safe serializer, and add zero-reflection [CBOR, MessagePack and BSON](/serialization/binary) when you need bytes instead of text. Decorate a context with `[ShinyJsonContext]` and the source generator auto-registers it. Decorate an element type with `[ShinyJsonInclude]` and `List<T>`, `T[]`, `IEnumerable<T>` and friends round-trip without reflection — even when the element carries an inline `[JsonConverter]`.
 
 | | |
 |---------|---------|
@@ -142314,13 +143527,14 @@ Centralize every `JsonSerializerContext` in your app behind a single AOT-safe `I
 
 ## Features
 
-- Single shared `ISerializer` backed by one `JsonSerializerOptions` whose `TypeInfoResolverChain` collects every contributed context
+- Two contracts: `IStringSerializer` (text) and `IBinarySerializer` (bytes, buffers, streams). JSON implements both. CBOR, MessagePack and BSON implement `IBinarySerializer` with [source-generated, zero-reflection codecs](/serialization/binary)
+- Single shared JSON serializer backed by one `JsonSerializerOptions` whose `TypeInfoResolverChain` collects every contributed context
 - `Shiny.Json` static accessor — self-bootstrapping, sibling to `Shiny.Stores`. Works before DI exists (mobile cold-start)
 - Primitives and common BCL value types (`string`, `bool`, numerics, `decimal`, `char`, `Guid`, `DateTime`, `DateTimeOffset`, `DateOnly`, `TimeOnly`, `TimeSpan`, `Uri`, `byte[]` and their nullable forms) work out of the box — no context needed. Registered contexts still take precedence
 - `[ShinyJsonContext]` source-generator marker on any user-declared `JsonSerializerContext` → emits a `[ModuleInitializer]` that auto-registers it. No `services.AddJsonContext(...)` calls needed
 - `[ShinyJsonInclude]` source-generator marker on element types → AOT-safe collection wrappers (`List<T>`, `T[]`, `IEnumerable<T>`, `IReadOnlyList<T>`, `IList<T>`, `ICollection<T>`, `IAsyncEnumerable<T>`) using `JsonMetadataServices.CreateListInfo<,>` and friends
 - Composes with inline `[JsonConverter(typeof(MyConverter))]` — the converter handles the element, the generated wrappers handle the collection
-- DI: `services.AddJsonSerialization()` / `AddJsonContext(...)` / `ConfigureJsonSerializer(...)` / `AddSerializer<T>()` / `UseSerializer()`
+- DI: `services.AddJsonSerialization()` / `AddJsonContext(...)` / `ConfigureJsonSerializer(...)` / `AddStringSerializer(...)` / `AddBinarySerializer(key, ...)`
 - Test isolation: `Shiny.Json.CreateTestScope(...)` adds extras for the scope and resets the cached serializer on dispose
 
 ## Setup
@@ -142330,7 +143544,7 @@ Centralize every `JsonSerializerContext` in your app behind a single AOT-safe `I
    dotnet add package Shiny.Extensions.Serialization
    ```
 
-2. Optionally register `ISerializer` in DI (not required for the static accessor):
+2. Optionally register it in DI (not required for the static accessor). This adds `IStringSerializer`, `IBinarySerializer` and the keyed `"json"` `IBinarySerializer`:
    ```csharp
    builder.Services.AddJsonSerialization();
    ```
@@ -142346,7 +143560,7 @@ Centralize every `JsonSerializerContext` in your app behind a single AOT-safe `I
    internal partial class MyAppJsonContext : JsonSerializerContext;
    ```
 
-4. Done. `Shiny.Json.Default` and any DI-resolved `ISerializer` both see your types. **You do not need `services.AddJsonContext(...)` anywhere.**
+4. Done. `Shiny.Json.Default` and any DI-resolved `IStringSerializer` both see your types. **You do not need `services.AddJsonContext(...)` anywhere.**
 
 ## Auto-Registering With `[ShinyJsonContext]`
 
@@ -142413,7 +143627,7 @@ public sealed class BoxedIntConverter : JsonConverter<BoxedInt>
 ## DI Patterns
 
 ```csharp
-public class MyService(ISerializer serializer)
+public class MyService(IStringSerializer serializer)
 {
     public string Save(MyDto d) => serializer.Serialize(d);
     public MyDto Load(string j) => serializer.Deserialize<MyDto>(j);
@@ -142425,9 +143639,12 @@ services.ConfigureJsonSerializer(o => o.WriteIndented = false);
 // Hand-add a 3rd-party context you can't decorate
 services.AddJsonContext(ThirdPartyJsonContext.Default);
 
-// Swap the whole serializer (MessagePack, MemoryPack, etc.)
-services.AddSerializer<MyMessagePackSerializer>();
-host.Services.UseSerializer();   // snapshot DI-resolved instance into Shiny.Json.Default
+// The same JSON as bytes (UTF-8): Json.Default is also an IBinarySerializer
+public class Uploader(IBinarySerializer serializer) { }
+
+// Replace the text serializer, or add another binary format under a key
+services.AddStringSerializer<MyCustomJsonSerializer>();
+services.AddBinarySerializer("protobuf", new MyProtobufSerializer());
 ```
 
 ## Static Patterns
@@ -142441,6 +143658,22 @@ var back = Shiny.Json.Default.Deserialize<MyDto>(json);
 Shiny.Json.AddContext(SomeOtherContext.Default);
 Shiny.Json.Configure(o => o.WriteIndented = false);
 ```
+
+## The two contracts
+
+```csharp
+public interface IStringSerializer
+{
+    string ContentType { get; }
+    string Serialize<T>(T value);
+    string Serialize(object? value);             // the value's runtime type
+    string Serialize(object? value, Type type);
+    T Deserialize<T>(string content);
+    object? Deserialize(string content, Type type);
+}
+```
+
+`IBinarySerializer` has the same shape over `byte[]`, `IBufferWriter<byte>`, `ReadOnlyMemory<byte>`, `ReadOnlySequence<byte>` and `Stream` (see [Binary Serializers](/serialization/binary)). `Shiny.Json.Default` is a `DefaultJsonSerializer`, which implements both: `application/json` text, or its UTF-8 bytes.
 
 ## Diagnostics
 
@@ -142475,9 +143708,353 @@ Tests touching `Shiny.Json` must share an xUnit collection (`[Collection("ShinyJ
 
 ---
 
+# Binary Serializers
+
+Source: https://www.shinylib.net/serialization/binary/
+
+Shiny ships three binary formats, [CBOR](/serialization/cbor), [MessagePack](/serialization/messagepack) and [BSON](/serialization/bson), behind one contract, `IBinarySerializer`. Their codecs are written by a source generator at build time: there is no runtime reflection, no `Type` scanning and no third-party serializer underneath. They work unchanged under Native AOT and full trimming.
+
+| Package | Downloads |
+|---------|---------|
+| `Shiny.Extensions.Serialization.Cbor` |  |
+| `Shiny.Extensions.Serialization.MessagePack` |  |
+| `Shiny.Extensions.Serialization.Bson` |  |
+
+## Setup
+
+1. Install the formats you want. Each one brings `Shiny.Extensions.Serialization` (and its source generator) with it:
+   ```bash
+   dotnet add package Shiny.Extensions.Serialization.Cbor
+   dotnet add package Shiny.Extensions.Serialization.MessagePack
+   dotnet add package Shiny.Extensions.Serialization.Bson
+   ```
+
+2. Mark the types you serialize at the top level with `[ShinySerializable]`:
+   ```csharp
+   using System.Text.Json.Serialization;
+   using Shiny;
+
+   [ShinySerializable]
+   public record Order(Guid Id, DateTimeOffset Placed, List<Line> Lines)
+   {
+       public Payment? Payment { get; init; }
+       public Dictionary<int, string> Tags { get; init; } = new();
+   }
+
+   public record Line(string Sku, int Quantity, decimal Price);
+
+   [JsonDerivedType(typeof(Card), "card")]
+   [JsonDerivedType(typeof(Cash), "cash")]
+   public abstract class Payment { }
+   public class Card : Payment { public string Last4 { get; set; } = ""; }
+   public class Cash : Payment { public decimal Tendered { get; set; } }
+   ```
+
+3. Serialize:
+   ```csharp
+   byte[] bytes = Shiny.Cbor.Default.Serialize(order);
+   Order back = Shiny.Cbor.Default.Deserialize<Order>(bytes);
+   ```
+
+`[ShinySerializable]` is generated into your project only when it references at least one format package, and its doc comment names the formats that are present. Without one, the attribute doesn't exist: the build fails with `SBIN000`, which names the packages to add, so a missing package can't quietly generate nothing.
+
+One attribute covers every format. For each format package the project references, the generator writes a codec per type and a `[ModuleInitializer]` that registers them before `Main`. A type reached from a root comes along without its own attribute. That includes member types, `[JsonDerivedType]` subtypes, and a root's `List<T>`, `IList<T>`, `ICollection<T>`, `IEnumerable<T>`, `IReadOnlyList<T>`, `IReadOnlyCollection<T>` and `T[]`. In the example, `Line`, `Card`, `Cash` and `List<Order>` all just work.
+
+For types you don't own, and for closed generics, use the assembly form:
+
+```csharp
+[assembly: ShinySerializable(typeof(Vendor.Payload))]
+[assembly: ShinySerializable(typeof(Page<Order>))]
+```
+
+## The `IBinarySerializer` contract
+
+```csharp
+public interface IBinarySerializer
+{
+    string ContentType { get; }
+
+    byte[] Serialize<T>(T value);
+    byte[] Serialize(object? value);              // the value's runtime type
+    byte[] Serialize(object? value, Type type);
+    void Serialize<T>(IBufferWriter<byte> writer, T value);
+
+    T Deserialize<T>(ReadOnlyMemory<byte> data);
+    T Deserialize<T>(ReadOnlySequence<byte> data);
+    object? Deserialize(ReadOnlyMemory<byte> data, Type type);
+
+    Task SerializeAsync<T>(Stream stream, T value, CancellationToken cancellationToken = default);
+    ValueTask<T?> DeserializeAsync<T>(Stream stream, CancellationToken cancellationToken = default);
+    IAsyncEnumerable<T?> DeserializeAsyncEnumerable<T>(Stream stream, CancellationToken cancellationToken = default);
+}
+```
+
+`Shiny.Json.Default` implements it too (as UTF-8 JSON), so code written against `IBinarySerializer` can switch between JSON and a binary format with no changes. The generic methods find their codec through a static generic cache, with no lookup at all. The `object`/`Type` overloads use a dictionary of the registered codecs.
+
+## Dependency injection
+
+Each format registers itself as a keyed `IBinarySerializer`. JSON stays the unkeyed default unless you choose otherwise:
+
+```csharp
+services.AddJsonSerialization();                        // IStringSerializer + unkeyed IBinarySerializer (+ keyed "json")
+services.AddCborSerialization();                        // keyed "cbor"
+services.AddMessagePackSerialization(asDefault: true);  // keyed "msgpack", and now the unkeyed IBinarySerializer
+services.AddBsonSerialization();                        // keyed "bson"
+
+public class SyncClient(
+    [FromKeyedServices(MsgPack.Key)] IBinarySerializer wire,
+    IStringSerializer json
+) { }
+```
+
+JSON is the unkeyed default whether you register it before or after the formats; only `asDefault: true` takes its place. If JSON isn't registered at all, the first binary format you add becomes the unkeyed `IBinarySerializer`. The keys are also constants: `Cbor.Key`, `MsgPack.Key`, `Bson.Key` and `SerializerExtensions.JsonKey`. To add your own format, call `services.AddBinarySerializer("protobuf", mySerializer, asDefault: false)`.
+
+## Your System.Text.Json attributes still apply
+
+The generator reads the same attributes System.Text.Json does, so one model can serve JSON and every binary format:
+
+| Attribute / feature | Effect |
+|---|---|
+| `[JsonPropertyName("n")]` | The member's name on the wire |
+| `[JsonPropertyOrder(n)]` | Write order |
+| `[JsonIgnore]` | Never written or read. `Condition = WhenWritingNull` / `WhenWritingDefault` skip only those values |
+| `[JsonInclude]` | Includes fields, non-public properties, and private or internal getters and setters. Generated `[UnsafeAccessor]` stubs reach them, with no reflection |
+| `[JsonConstructor]` | The constructor to build with. Otherwise `new T()` when there is a public parameterless constructor (always for structs), else the only public constructor |
+| Constructor parameters | Bound to members by name, case-insensitively. A missing value takes the parameter's default |
+| `required` | Set in an object initializer. Data without it throws `SerializationFormatException`, as System.Text.Json does |
+| `init` | Set after construction, only when the data has it, so an absent one keeps its initializer |
+| `[JsonConverter(typeof(JsonStringEnumConverter))]` on an enum | Writes names. `[JsonStringEnumMemberName]` renames them. Other enums, `[Flags]` included, write their number |
+| `[JsonPolymorphic]` / `[JsonDerivedType]` | String or integer discriminators (default key `$type`). The discriminator can appear anywhere in the incoming map. A concrete base without one reads as itself |
+| `[JsonExtensionData]` | Skipped |
+
+On read, members the type doesn't have are skipped, and members missing from the data keep their defaults and initializers.
+
+## Supported types
+
+- **Built in:** every primitive, `decimal`, `char`, `string`, `byte[]`, `Guid`, `DateTime`, `DateTimeOffset`, `DateOnly`, `TimeOnly`, `TimeSpan`, `Uri` and their nullable forms. Also enums and nullable enums.
+- **Sequences:** `T[]`, `List`, `IList`, `ICollection`, `IEnumerable`, `IReadOnlyList`, `IReadOnlyCollection`, `HashSet`, `ISet`, `IReadOnlySet`, `Queue`, `Collection`, `ObservableCollection`, `ReadOnlyCollection`.
+- **Dictionaries:** `Dictionary`, `IDictionary`, `IReadOnlyDictionary`, `SortedDictionary`, `ConcurrentDictionary`, `ReadOnlyDictionary`.
+- **Objects:** classes, structs, records and record structs, including nested, recursive, generic (closed) and polymorphic ones.
+
+## Errors
+
+| Exception | When |
+|---|---|
+| `Shiny.Serialization.CodecNotRegisteredException` | No codec was generated for the type: mark it `[ShinySerializable]` |
+| `Shiny.Serialization.SerializationFormatException` (a `FormatException`) | Malformed, truncated or trailing data, or an unknown polymorphic discriminator |
+| `NotSupportedException` | BSON only: a top-level value that isn't a document |
+
+## Diagnostics
+
+| ID | Severity | Meaning |
+|---|---|---|
+| `SBIN000` | Error | `[ShinySerializable]` is used, but no format package is referenced. Add one: the attribute only exists when a format package is present |
+| `SBIN001` | Error | A member's type can't be serialized: `object`, a pointer, `dynamic`, a multi-dimensional array, or a BCL generic with no codec (such as `Stack<T>` or immutable collections), or any other BCL type without a codec (`Int128`, `Half`, `nint`, `BigInteger`, `Version`...). Use a supported type, or mark the member `[JsonIgnore]` |
+| `SBIN002` | Error | No usable constructor: add a public parameterless constructor or mark one `[JsonConstructor]` |
+| `SBIN003` | Error | An open generic was registered: register a closed type such as `typeof(Page<Order>)` |
+| `SBIN004` | Error | The type isn't accessible to generated code (it's private, or nested in a private type) |
+| `SBIN005` | Warning | BSON: a dictionary key type has no string form, so no BSON codec is generated for that dictionary |
+
+Mark the roots, not everything. `[ShinySerializable]` on the types you pass to `Serialize` at the top level is enough. And avoid reflection-based serializers (MessagePack-CSharp's dynamic resolvers, MongoDB.Bson class maps) in AOT apps: the generated codecs are the AOT-safe path.
+
+## Choosing a format
+
+| | [CBOR](/serialization/cbor) | [MessagePack](/serialization/messagepack) | [BSON](/serialization/bson) |
+|---|---|---|---|
+| Best for | Standards-based interchange, IoT/COSE/WebAuthn ecosystems | The most compact payloads, RPC and caches, MessagePack-CSharp interop | MongoDB-shaped documents |
+| Standard | RFC 8949 | msgpack.org spec | bsonspec.org |
+| Content type | `application/cbor` | `application/vnd.msgpack` | `application/bson` |
+| Top-level value | anything | anything | a document only |
+
+---
+
+# BSON
+
+Source: https://www.shinylib.net/serialization/bson/
+
+[BSON](https://bsonspec.org) is the binary document format MongoDB stores and speaks. `Shiny.Extensions.Serialization.Bson` has its own reader and writer and source-generated codecs. It doesn't depend on MongoDB.Bson, but it writes the representations MongoDB expects, so documents move between the two. See [Binary Serializers](/serialization/binary) for setup, attributes and diagnostics shared by every format.
+
+| | |
+|---|---|
+| Package | `Shiny.Extensions.Serialization.Bson`  |
+| Static accessor | `Shiny.Bson.Default` (a `BsonBinarySerializer`) |
+| DI | `services.AddBsonSerialization(asDefault: false)`, keyed `"bson"` (`Bson.Key`) |
+| Content type | `application/bson` |
+
+```csharp
+[ShinySerializable]
+public class Customer
+{
+    public Guid Id { get; set; }
+    public string Name { get; set; } = "";
+    public decimal Balance { get; set; }
+}
+
+var document = Shiny.Bson.Default.Serialize(customer);
+var back = Shiny.Bson.Default.Deserialize<Customer>(document);
+```
+
+A BSON value is always a document. The top-level value must be an object or a dictionary with string keys. A number, a string, a list or `null` at the top level throws `NotSupportedException`, so wrap it in an object. Inside a document, anything goes.
+
+## Encoding
+
+| .NET type | BSON |
+|---|---|
+| `bool` | boolean |
+| `byte`, `sbyte`, `short`, `ushort`, `int` | int32 |
+| `uint`, `long`, `ulong` | int64 (a `ulong` above `long.MaxValue` throws `OverflowException`) |
+| `float`, `double` | double |
+| `decimal` | Decimal128 |
+| `string`, `char` | string |
+| `byte[]` | binary (subtype 0) |
+| `Guid` | binary subtype 4 (standard UUID) |
+| `DateTime` | UTC datetime (milliseconds) |
+| `DateTimeOffset` | "O" string, which keeps the offset |
+| `DateOnly`, `TimeOnly`, `Uri` | string |
+| `TimeSpan` | int64 ticks |
+| enum | its number, or its name with `JsonStringEnumConverter` |
+| collections | array |
+| objects, dictionaries | embedded document |
+| `null` | null |
+
+Reading is lenient across numeric types (an int64 into an `int` works when it fits, and a double into a `decimal`). Unknown elements are skipped, including ones Shiny never writes, such as ObjectId, regex and JavaScript.
+
+## Dictionary keys
+
+Element names are strings, so dictionaries with `string` keys map directly. Keys of type `int`, `long` and the other integers, `char`, `bool`, `Guid` and enums are converted to and from their invariant string form. Any other key type gets warning `SBIN005`, and no BSON codec is generated for that dictionary.
+
+## Streams
+
+BSON has no top-level array. Instead, `DeserializeAsyncEnumerable<T>` reads documents written back to back, the way `mongodump` files and many logs store them:
+
+```csharp
+await foreach (var customer in Shiny.Bson.Default.DeserializeAsyncEnumerable<Customer>(stream))
+    Console.WriteLine(customer!.Name);
+```
+
+---
+
+# CBOR
+
+Source: https://www.shinylib.net/serialization/cbor/
+
+[CBOR](https://www.rfc-editor.org/rfc/rfc8949) (Concise Binary Object Representation, RFC 8949) is an IETF standard binary format with a JSON-like data model. `Shiny.Extensions.Serialization.Cbor` writes it with `System.Formats.Cbor` through source-generated codecs. See [Binary Serializers](/serialization/binary) for setup, attributes and diagnostics shared by every format.
+
+| | |
+|---|---|
+| Package | `Shiny.Extensions.Serialization.Cbor`  |
+| Static accessor | `Shiny.Cbor.Default` (a `CborBinarySerializer`) |
+| DI | `services.AddCborSerialization(asDefault: false)`, keyed `"cbor"` (`Cbor.Key`) |
+| Content type | `application/cbor` |
+
+```csharp
+[ShinySerializable]
+public record Reading(string Sensor, double Value, DateTimeOffset At);
+
+var bytes = Shiny.Cbor.Default.Serialize(new Reading("t1", 21.5, DateTimeOffset.UtcNow));
+var back = Shiny.Cbor.Default.Deserialize<Reading>(bytes);
+```
+
+## Encoding
+
+Objects are maps keyed by text strings. Values use the standard CBOR tags, so any conforming decoder understands them:
+
+| .NET type | CBOR |
+|---|---|
+| `bool`, integers, `float`, `double` | major types 0/1, simple values, floats |
+| `decimal` | tag 4 (decimal fraction) |
+| `string`, `char` | text string |
+| `byte[]` | byte string |
+| `Guid` | tag 37 over 16 bytes (RFC 9562 order). A UUID text string is also accepted on read |
+| `DateTime`, `DateTimeOffset` | tag 0 (RFC 3339 string). `DateTimeOffset` keeps its offset, and an `Unspecified` `DateTime` is written as UTC |
+| `DateOnly` | tag 1004 (RFC 8943 full-date) |
+| `TimeOnly` | text string |
+| `TimeSpan` | integer ticks |
+| `Uri` | tag 32 |
+| enum | its number, or its name with `JsonStringEnumConverter` |
+| `null` | simple value null |
+
+The writer uses lax conformance with definite lengths. The reader accepts indefinite-length arrays, maps and strings, keys in any order, and unknown keys (their values are skipped). Object keys must be text strings: anything else, like trailing bytes after the top-level value, throws `SerializationFormatException`.
+
+## Streams
+
+`DeserializeAsyncEnumerable<T>` reads a top-level CBOR array one element at a time:
+
+```csharp
+await foreach (var reading in Shiny.Cbor.Default.DeserializeAsyncEnumerable<Reading>(stream))
+    Console.WriteLine(reading!.Value);
+```
+
+---
+
+# MessagePack
+
+Source: https://www.shinylib.net/serialization/messagepack/
+
+[MessagePack](https://msgpack.org) is a compact binary format popular for RPC, caches and real-time messaging. `Shiny.Extensions.Serialization.MessagePack` has its own spec-complete reader and writer and source-generated codecs. It doesn't depend on MessagePack-CSharp, but it follows that library's conventions, so the two interoperate. See [Binary Serializers](/serialization/binary) for setup, attributes and diagnostics shared by every format.
+
+| | |
+|---|---|
+| Package | `Shiny.Extensions.Serialization.MessagePack`  |
+| Static accessor | `Shiny.MsgPack.Default` (a `MsgPackBinarySerializer`) |
+| DI | `services.AddMessagePackSerialization(asDefault: false)`, keyed `"msgpack"` (`MsgPack.Key`) |
+| Content type | `application/vnd.msgpack` |
+
+```csharp
+[ShinySerializable]
+public record ChatMessage(string From, string Text, DateTime Sent);
+
+var bytes = Shiny.MsgPack.Default.Serialize(new ChatMessage("allan", "hi", DateTime.UtcNow));
+var back = Shiny.MsgPack.Default.Deserialize<ChatMessage>(bytes);
+```
+
+## Encoding
+
+Objects are maps keyed by member name (contractless, the same shape as MessagePack-CSharp's `ContractlessStandardResolver`). Integers use the smallest encoding that fits.
+
+| .NET type | MessagePack |
+|---|---|
+| `bool`, integers, `float`, `double` | bool, int/uint families, float32/float64 |
+| `decimal` | string (invariant culture) |
+| `string` | str |
+| `char` | uint |
+| `byte[]` | bin |
+| `Guid` | "D" string. A 16-byte bin is also accepted on read |
+| `DateTime` | timestamp extension (type -1), as UTC |
+| `DateTimeOffset` | `[local clock time as a timestamp, offset minutes]`, MessagePack-CSharp's layout |
+| `DateOnly`, `TimeOnly`, `Uri` | string |
+| `TimeSpan` | int64 ticks |
+| enum | its number, or its name with `JsonStringEnumConverter` |
+| `null` | nil |
+
+The reader accepts every MessagePack type (unknown members, including extensions, are skipped) and rejects trailing bytes. Nesting is capped at 512 levels.
+
+## Streams
+
+`DeserializeAsyncEnumerable<T>` reads a top-level array one element at a time.
+
+---
+
 # Serialization Release Notes
 
 Source: https://www.shinylib.net/serialization/release-notes/
+
+## v7
+
+### 7.0 - TBD
+New packages `Shiny.Extensions.Serialization.Cbor`, `Shiny.Extensions.Serialization.MessagePack` and `Shiny.Extensions.Serialization.Bson`: binary serializers with source-generated, zero-reflection codecs. Mark a type `[ShinySerializable]` (or `[assembly: ShinySerializable(typeof(T))]` for types you don't own or closed generics) and every referenced format gets a codec, registered before `Main` by a `[ModuleInitializer]`. Member types, `[JsonDerivedType]` subtypes and the standard collections of each root come along automatically. No third-party serializer dependency, and AOT and trim clean
+The binary codecs honor System.Text.Json attributes, so one model serves JSON and binary: `[JsonPropertyName]`, `[JsonIgnore]` (with `Condition`), `[JsonPropertyOrder]`, `[JsonInclude]`, `[JsonConstructor]`, `required`/`init` members, records, string enums with `[JsonStringEnumMemberName]`, and polymorphism through `[JsonPolymorphic]`/`[JsonDerivedType]` (string or number discriminators, found anywhere in the incoming data)
+DI: `AddCborSerialization()`, `AddMessagePackSerialization()` and `AddBsonSerialization()` register each format as a keyed `IBinarySerializer` (`"cbor"`, `"msgpack"`, `"bson"`). Pass `asDefault: true` to make one the unkeyed `IBinarySerializer`. Static accessors: `Shiny.Cbor.Default`, `Shiny.MsgPack.Default`, `Shiny.Bson.Default`
+Binary generator diagnostics: `SBIN000` (`[ShinySerializable]` used with no format package referenced - the attribute is only generated when one is, so a missing package fails the build instead of generating nothing), `SBIN001` (unsupported member type), `SBIN002` (no usable constructor), `SBIN003` (open generic), `SBIN004` (inaccessible type), `SBIN005` (BSON dictionary key without a string form)
+A registered context that declares its own options no longer takes over types it only references. Every context has metadata for the types its declared types use (`string`, `DateTime`, a shared DTO), so a camelCase context with a `DateTime` converter also changed how `Shiny.Stores` saved a plain `DateTime`, and which context won depended on registration order. Primitives and BCL value types now always use the shared options. A context owns the types it declares with `[JsonSerializable]`, and a context that declares a type wins over one that only references it, whatever the order
+`Json.AddContext(context, params Type[] declaredTypes)` (and `services.AddJsonContext`, `DefaultJsonSerializer.AddContext`) take the types a context declares, so its options apply to exactly those. The `[ShinyJsonContext]` generator passes them automatically
+Registering another instance of an already registered context type (`new MyContext(options)` after the module initializer's `MyContext.Default`) was silently ignored. It now replaces the earlier instance, so its options apply
+Every serialize and deserialize call searched all registered contexts again for types without their own options, which is most types. The resolved metadata is now cached per type and cleared when contexts or configuration change
+A collection routed to a context's options that the context can't build threw a raw `NotSupportedException`. It now falls back to the shared options and then to the usual descriptive `InvalidOperationException`
+`Configure` could apply a configuration twice, or miss it, for a context whose options were being created at the same moment. A configuration that threw was also still applied to context options created later. It is now applied everywhere first and recorded only once that succeeds, under the same lock that creates context options
+`ISerializer` is split into `IStringSerializer` (`string Serialize`/`Deserialize(string)`) and `IBinarySerializer` (`byte[] Serialize`, `IBufferWriter<byte>`, `ReadOnlyMemory<byte>`/`ReadOnlySequence<byte>` and stream overloads, plus `DeserializeAsyncEnumerable`). Both have `object`/`Type` overloads and a `ContentType`. `ISerializer` is removed: inject `IStringSerializer` where you injected `ISerializer`. `SerializeToUtf8Bytes(...)` becomes `IBinarySerializer.Serialize(...)`, and `Deserialize(ReadOnlySpan<byte>)` becomes `Deserialize(ReadOnlyMemory<byte>)`
+`Shiny.Json.Default` is typed `DefaultJsonSerializer` (it implements both interfaces). `AddJsonSerialization()` registers it as `IStringSerializer`, as the unkeyed `IBinarySerializer` and as the keyed `"json"` `IBinarySerializer`
+`AddSerializer(...)`, `AddSerializer<T>()`, `IServiceProvider.UseSerializer()` and `Json.SetDefault(...)` are removed. Use `AddStringSerializer(...)`/`AddStringSerializer<T>()` to replace the text serializer, `AddBinarySerializer(key, serializer, asDefault)` to add a binary one, and `Shiny.Stores.Serializer = ...` for the static stores
 
 ## v6
 
@@ -144337,6 +145914,10 @@ Source: https://www.shinylib.net/speech/release-notes/
 
 ## v4
 
+### 4.1.1 - December 30, 2026
+
+**Stopping capture no longer crashes on Linux.** `LinuxAudioSource.StopCaptureAsync` and `LinuxAudioMonitor.Stop` freed the PulseAudio (or ALSA) stream while the capture thread was still blocked reading it, and libpulse aborted the process (`pa_context_get_state`: `_ref >= 1` failed). The thread that reads a stream now frees it once its read returns, and stopping only cancels and waits for it.
+
 ### 4.1 - December 16, 2026
 
 **Choose the microphones and speakers.** `SpeechRecognitionOptions.InputDevices` and `TextToSpeechOptions.OutputDevices` take an ordered list of `AudioDevice`s (from `IAudioDevices.GetInputs()` / `GetOutputs()`): the first one connected is used, and the system default when none is, so a list can name a headset first and the built-in microphone after it. In Shiny.Audio, `AudioCaptureOptions.InputDevices` and `AudioRecordingOptions.InputDevices` do the same for capture and recording (`AudioCaptureOptions.InputDevice` still works, as a one-item list), and the new `AudioPlaybackOptions.OutputDevices` is taken by new `IAudioPlayer.StartAsync` / `PlayAsync` overloads. These overloads are default interface methods, so an `IAudioPlayer` of your own keeps working and plays to the default device. `AudioDevicePreference` holds the rule, for apps that want to show which device is in use. Honoured by every cloud provider and by Apple's recognizer and voice on macOS, and by capture and playback on macOS, Windows, Linux and Android (9 or later for output). On iOS and Mac Catalyst a microphone is set as the preferred input and output follows the audio route. Windows' and Android's own recognizers, Android's voice and the browser ignore it. On macOS, `IAudioDevices.GetOutputs()` now lists the speakers.
@@ -145121,7 +146702,7 @@ Each platform provides different store implementations, registered as **keyed** 
 | Blazor WebAssembly | `StoreKeys.Default` | localStorage |
 
 :::note[Serialization]
-Values that aren't natively stored by the platform go through the shared `Shiny.Json` serializer (the secure stores and localStorage serialize every value). Primitives (`string`, `bool`, numerics, `Guid`, `DateTime`, etc.) work with no setup; your own complex types need a registered `JsonSerializerContext` (e.g. `[ShinyJsonContext]`).
+Values that aren't natively stored by the platform go through the shared `Shiny.Json` serializer (the secure stores and localStorage serialize every value). Primitives (`string`, `bool`, numerics, `Guid`, `DateTime`, etc.) work with no setup; your own complex types need a registered `JsonSerializerContext` (e.g. `[ShinyJsonContext]`). Stores take an `IStringSerializer`. To use a different one, set `Shiny.Stores.Serializer` before the static stores are first used (the platform stores behind `Stores.Default`/`Secure`), and register it with `services.AddStringSerializer(...)` for repositories and DI-constructed stores.
 :::
 
 :::note[Desktop persistence]
@@ -145290,6 +146871,12 @@ For tests, use `Shiny.Stores.Register(key, store)` to swap in a `MemoryKeyValueS
 # Stores Release Notes
 
 Source: https://www.shinylib.net/stores/release-notes/
+
+## v7
+
+### 7.0 - TBD
+Stores, repositories and the localStorage store take `IStringSerializer` instead of the removed `ISerializer` (see the Serialization 7.0 notes). Repositories and DI-constructed stores (such as the localStorage store) resolve the registered `IStringSerializer`, so `services.AddStringSerializer(...)` changes what they use. The platform stores behind `Stores.Default`/`Secure` use `Shiny.Stores.Serializer`
+`Shiny.Stores.Serializer` can be set, to give the static `Shiny.Stores.Default`/`Secure`/`Keyed(...)` stores a different text serializer before they're first used. It defaults to `Shiny.Json.Default`
 
 ## v6
 

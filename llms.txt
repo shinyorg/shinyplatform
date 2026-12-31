@@ -189,6 +189,7 @@ This file lists the available documentation pages so language models can quickly
 - [Resiliency](https://www.shinylib.net/mediator/middleware/resilience/)
 - [Event Sample](https://www.shinylib.net/mediator/middleware/sample/)
 - [Command Scheduling](https://www.shinylib.net/mediator/middleware/scheduling/)
+- [Telemetry](https://www.shinylib.net/mediator/middleware/telemetry/)
 - [Event Throttle](https://www.shinylib.net/mediator/middleware/throttle/)
 - [Validation](https://www.shinylib.net/mediator/middleware/validation/)
 - [Mediator Releases](https://www.shinylib.net/mediator/release-notes/)
@@ -876,7 +877,9 @@ This file lists the available documentation pages so language models can quickly
 - [Shell | Navigation Interceptors](https://www.shinylib.net/mauishell/interceptors/): Cancel or redirect any navigation with INavigationInterceptor - auth guards, unsaved changes, audit logging
 - [Shell | ViewModel Lifecycle](https://www.shinylib.net/mauishell/lifecycle/): Lifecycle interfaces for page appearing, navigation confirmation, navigation awareness, and disposal
 - [Shell | Navigation](https://www.shinylib.net/mauishell/navigation/): Full INavigator API reference for route-based and ViewModel-based navigation
+- [Shell | Notification Taps](https://www.shinylib.net/mauishell/notifications/): Navigate to the right page when the user taps a push or local notification, cold start included
 - [Shell | Observing Navigation](https://www.shinylib.net/mauishell/observers/): See every navigation and how it ended with INavigationObserver - analytics, diagnostics and tests
+- [Shell | Privacy Screen](https://www.shinylib.net/mauishell/privacy/): Hide the app's content in the app switcher when it leaves the foreground, like a banking app
 - [Shell Releases](https://www.shinylib.net/mauishell/release-notes/)
 - [Shell | Source Generation](https://www.shinylib.net/mauishell/sourcegen/): Eliminate boilerplate with ShellMap and ShellProperty source generation attributes
 - [Getting Started](https://www.shinylib.net/music/)
@@ -924,6 +927,10 @@ This file lists the available documentation pages so language models can quickly
 - [JSON Serialization](https://www.shinylib.net/reflector/json/)
 - [Reflector Release Notes](https://www.shinylib.net/reflector/release-notes/)
 - [Serialization](https://www.shinylib.net/serialization/)
+- [Binary Serializers](https://www.shinylib.net/serialization/binary/)
+- [BSON](https://www.shinylib.net/serialization/bson/)
+- [CBOR](https://www.shinylib.net/serialization/cbor/)
+- [MessagePack](https://www.shinylib.net/serialization/messagepack/)
 - [Serialization Release Notes](https://www.shinylib.net/serialization/release-notes/)
 - [Getting Started](https://www.shinylib.net/speech/)
 - [Architecture](https://www.shinylib.net/speech/architecture/)
