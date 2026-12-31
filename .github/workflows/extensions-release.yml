@@ -73,6 +73,9 @@ jobs:
     - name: Test Stores
       run: dotnet test ./tests/Shiny.Extensions.Stores.Tests/Shiny.Extensions.Stores.Tests.csproj -c Release --no-build --nologo --no-restore --verbosity normal -l "trx;LogFilePrefix=testresults" --collect "Code Coverage" --logger GitHubActions -property:Version="$VERSION"
 
+    - name: Test Serialization formats
+      run: dotnet test ./tests/Shiny.Extensions.Serialization.Binary.Tests/Shiny.Extensions.Serialization.Binary.Tests.csproj -c Release --nologo --verbosity normal -l "trx;LogFilePrefix=testresults" --logger GitHubActions -property:Version="$VERSION"
+
     # Only packages stamped with this release's version: anything else in the tree (an older
     # build, a sample) never ships.
     - name: Collect packages
@@ -109,10 +112,15 @@ jobs:
       if: startsWith(github.ref, 'refs/tags/')
       env:
         GH_TOKEN: ${{ github.token }}
-      run: >
-        gh release create "$TAG"
-        --repo "${{ github.repository }}"
-        --title "Shiny Extensions $VERSION"
-        --generate-notes
-        --target "$GITHUB_SHA"
-        $PRERELEASE
+      # a release already made by hand in the GitHub UI for this tag is kept as it is
+      run: |
+        if gh release view "$TAG" --repo "${{ github.repository }}" > /dev/null 2>&1; then
+          echo "Release $TAG already exists - leaving it as is"
+        else
+          gh release create "$TAG" \
+            --repo "${{ github.repository }}" \
+            --title "Shiny Extensions $VERSION" \
+            --generate-notes \
+            --target "$GITHUB_SHA" \
+            $PRERELEASE
+        fi

@@ -50,6 +50,9 @@ jobs:
 
     - name: Test Stores
       run: dotnet test ./tests/Shiny.Extensions.Stores.Tests/Shiny.Extensions.Stores.Tests.csproj -c Release --no-build --nologo --no-restore --verbosity normal -l "trx;LogFilePrefix=testresults" --collect "Code Coverage" --logger GitHubActions
+
+    - name: Test Serialization formats
+      run: dotnet test ./tests/Shiny.Extensions.Serialization.Binary.Tests/Shiny.Extensions.Serialization.Binary.Tests.csproj -c Release --nologo --verbosity normal -l "trx;LogFilePrefix=testresults" --logger GitHubActions
       
     - name: Post NuGet Artifacts
       uses: actions/upload-artifact@v7

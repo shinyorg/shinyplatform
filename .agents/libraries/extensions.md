@@ -85,6 +85,6 @@ Release notes live at `docs/src/content/docs/<area>/release-notes.mdx`.
 Versions come from git tags (see [RELEASING.md](../../RELEASING.md)):
 
 - Push an `extensions/v7.0.0` (or `extensions/v7.0.0-beta.1`) tag on a `main` commit, or run **extensions: Release** by hand (a dry run). `extensions-release.yml` runs every `tests/*.Tests` project, builds `extensions.build.slnf` with `-p:Version=<tag>`, pushes every package (`.nupkg` + `.snupkg`) to NuGet and creates a GitHub release. A `-suffix` makes both prerelease. Every package ships at the same version.
-- **CI** (`extensions-ci.yml`) tests and builds pushes and PRs that touch `libs/extensions/**`, and publishes nothing.
+- **CI** (`extensions-build.yml`) tests and builds pushes and PRs that touch `libs/extensions/**`, and publishes nothing.
 - Skills live in `skills/plugins/shiny/skills/` at the repo root; merging to `main` publishes them.
 - Untagged builds are `0.0.0-dev` (root `Directory.Build.props`).
